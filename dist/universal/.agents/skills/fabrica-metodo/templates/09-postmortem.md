@@ -1,5 +1,5 @@
 # Incidente: <título>
-Comando: McClane · Severidade: SEV1 | SEV2 | SEV3 | SEV4
+Comando: McClane. Severidade: SEV1 | SEV2 | SEV3 | SEV4
 
 ## Impacto
 Quem, quanto, por quanto tempo.

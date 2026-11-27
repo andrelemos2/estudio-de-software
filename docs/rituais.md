@@ -37,7 +37,7 @@ Só existem os arquivos das etapas que o M escolheu. Tudo fica versionado no git
 O PR template do repositório traz o mesmo checklist.
 
 ## ADR (quando a decisão é cara de desfazer)
-`/fabrica:adr <decisão>` → Yoda escreve com alternativas e trade-offs; Hunt e McClane opinam. Fica **proposto** até um humano aceitar.
+`/fabrica:adr <decisão>` → Yoda escreve com alternativas e trade-offs; Hunt e McClane opinam. Fica proposto até um humano aceitar.
 
 ## Incidente
 `/fabrica:incidente <sintoma>` → McClane assume. Ordem: mitigar, comunicar, corrigir, aprender. Nenhuma ação em produção sem um humano autorizar. Termina com postmortem sem culpados e runbook do Gump.

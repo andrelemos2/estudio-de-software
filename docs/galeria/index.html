@@ -116,13 +116,13 @@ document.getElementById('figs').innerHTML = [[A.length, 'agentes'], [covered + '
 document.getElementById('finding').textContent = `Todas as ${AR.length} áreas têm ao menos uma referência. ${thin.map(x => x.ar).join(', ')} dependem de uma pessoa só: ${thin.map(x => x.who[0]).join(', ')}.`;
 
 const head = `<thead><tr><th class="who">Agente</th>${AR.map((a, j) => `<th title="${esc(a)}">${esc(SHORT[j])}</th>`).join('')}</tr></thead>`;
-const body = A.map(a => `<tr><td class="who"><a href="#${esc(a.slug)}">${a.svg}<span><b>${esc(a.nome)}</b><small>${esc(a.papel)}</small></span></a></td>${a.mapa.map((n, j) => `<td class="c lv${n}" title="${esc(a.nome)} · ${esc(AR[j])}: ${n} (${NIV[n]})" aria-label="${esc(AR[j])} nível ${n}">${n}</td>`).join('')}</tr>`).join('');
+const body = A.map(a => `<tr><td class="who"><a href="#${esc(a.slug)}">${a.svg}<span><b>${esc(a.nome)}</b><small>${esc(a.papel)}</small></span></a></td>${a.mapa.map((n, j) => `<td class="c lv${n}" title="${esc(a.nome)}, ${esc(AR[j])}: ${n} (${NIV[n]})" aria-label="${esc(AR[j])} nível ${n}">${n}</td>`).join('')}</tr>`).join('');
 const foot = `<tfoot><tr><td class="who" style="color:var(--mute);font-size:13px">Referências (nível 5)</td>${refs.map(r => `<td>${r.length}</td>`).join('')}</tr></tfoot>`;
 document.getElementById('mx').innerHTML = head + '<tbody>' + body + '</tbody>' + foot;
 
 document.getElementById('cards').innerHTML = A.map(a => `
 <article class="card" id="${esc(a.slug)}">
-  <div class="id">${a.svg}<div><h3>${esc(a.nome)}</h3><div class="role">${esc(a.papel)}</div><div class="film">Origem: ${esc(a.filme)} · ${esc(a.arquetipo)}</div></div></div>
+  <div class="id">${a.svg}<div><h3>${esc(a.nome)}</h3><div class="role">${esc(a.papel)}</div><div class="film">Origem: ${esc(a.filme)}. ${esc(a.arquetipo)}</div></div></div>
   <p class="quote">“${esc(a.frase)}”</p>
   <dl><dt>Fala</dt><dd>${esc(a.estilo)}</dd><dt>Decide</dt><dd>${esc(a.decide)}</dd><dt>Ponto cego</dt><dd>${esc(a.ponto_cego)}</dd></dl>
   <div class="sk"><h4>Soft skills</h4><div class="chips">${a.soft.map(s => `<span>${esc(s)}</span>`).join('')}</div></div>

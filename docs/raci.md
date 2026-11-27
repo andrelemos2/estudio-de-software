@@ -1,6 +1,6 @@
 # Matriz RACI
 
-**R** executa · **A** responde pelo resultado (um por linha) · **C** é consultado · **I** é informado
+R executa, A responde pelo resultado (um por linha), C é consultado e I é informado.
 
 | Atividade | M | Morpheus | Yoda | 007 | Q | Trinity | Smith | T-800 | Murdock | Wonka | Maguire | Hunt | McClane | Beane | Gump |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|

@@ -1,5 +1,5 @@
 # ADR-<nnnn>: <título>
-Dono: Yoda · Status: proposto | aceito | substituído por ADR-<n>
+Dono: Yoda. Status: proposto | aceito | substituído por ADR-<n>
 Data: AAAA-MM-DD
 
 ## Contexto

@@ -29,7 +29,7 @@ Ligar os 15 agentes no primeiro dia gera cerimônia demais para pouco ganho. Ado
 - Retro a cada duas semanas com `/fabrica:retro`.
 
 ## Onde os humanos ficam
-Os agentes produzem e revisam; **as pessoas decidem**. Em todo nível:
+Os agentes produzem e revisam; as pessoas decidem. Em todo nível:
 - Um humano aprova o plano da missão, o merge e o deploy.
 - Um humano aprova qualquer comunicação com cliente.
 - Um humano aceita ADRs.

@@ -26,7 +26,7 @@ def agents():
     out = []
     for p in sorted((SRC / "agents").glob("*.md")):
         fm, body = fm_split(p.read_text(encoding="utf-8"))
-        h = re.search(r"^# Agente (.+?) — (.+)$", body, re.M)
+        h = re.search(r"^# Agente (.+?): (.+)$", body, re.M)
         tools = [t.strip() for t in fm["tools"].split(",") if t.strip()]
         out.append(dict(slug=p.stem, fm=fm, body=body, nome=h.group(1), papel=h.group(2), tools=tools, raw=p.read_text(encoding="utf-8")))
     return out

@@ -1,7 +1,7 @@
 # Personalizar
 
 ## Anatomia de um agente
-Edite sempre a **fonte** em `src/`; os formatos de cada ferramenta em `dist/` são gerados por `python3 scripts/gerar.py`. Todo arquivo em `src/agents/` tem:
+Edite sempre a fonte em `src/`; os formatos de cada ferramenta em `dist/` são gerados por `python3 scripts/gerar.py`. Todo arquivo em `src/agents/` tem:
 
 ```markdown
 ---
@@ -10,7 +10,7 @@ description: <quando usar este agente; o Claude Code usa isso para escolher>
 tools: Read, Grep, Glob, ...      # só o que o papel precisa
 model: opus | sonnet | haiku
 ---
-# Agente <Nome> — <Papel>
+# Agente <Nome>: <Papel>
 > Origem: <filme>
 ## Persona          arquétipo, frase, comunicação, decisão, ponto cego, soft/hard skills, mapa
 ## Missão
@@ -20,7 +20,7 @@ model: opus | sonnet | haiku
 ## Handoffs
 ```
 
-`scripts/validate_agents.py` confere frontmatter, seções obrigatórias, menor privilégio de ferramentas, se a seção **Regras de segurança** é idêntica a `src/skills/fabrica-metodo/regras-de-seguranca.md` e se há sinais de prompt injection escondidos.
+`scripts/validate_agents.py` confere frontmatter, seções obrigatórias, menor privilégio de ferramentas, se a seção Regras de segurança é idêntica a `src/skills/fabrica-metodo/regras-de-seguranca.md` e se há sinais de prompt injection escondidos.
 
 ## Trocar nome ou persona
 Edite o arquivo. Se mudar o `name`, renomeie o arquivo e procure o nome antigo nas skills e nos outros agentes (`grep -r nome-antigo src`), e rode `python3 scripts/gerar.py`.

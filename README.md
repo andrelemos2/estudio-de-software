@@ -2,11 +2,11 @@
 
 # Fábrica de Agentes
 
-**Um time completo de produto e engenharia, feito de agentes de IA, para usar no dia a dia em qualquer ferramenta de código com IA.**
+Um time de produto e engenharia feito de agentes de IA, para usar no dia a dia nas ferramentas de código com IA.
 
-15 agentes com função, responsabilidades, limites e persona próprios · 7 rituais do time · templates para cada entregável · Claude Code, Codex, Cursor, Copilot, Antigravity, Devin · sem código executável
+São 15 agentes, cada um com função, limites e persona, mais 7 rituais e templates para cada entregável. Funciona no Claude Code, Codex, Cursor, Copilot, Antigravity e Devin, e não tem código executável.
 
-[Galeria do time](docs/galeria/index.html) · [Guia de adoção](docs/adocao.md) · [Rituais](docs/rituais.md) · [Matriz RACI](docs/raci.md) · [Exemplo de missão](examples/missao-exemplo/) · [Segurança](SECURITY.md)
+[Galeria do time](docs/galeria/index.html) | [Guia de adoção](docs/adocao.md) | [Rituais](docs/rituais.md) | [Matriz RACI](docs/raci.md) | [Exemplo de missão](examples/missao-exemplo/) | [Segurança](SECURITY.md)
 
 </div>
 
@@ -14,35 +14,35 @@
 
 ## Por que existe
 
-Pedir "faça uma tela de cadastro" para um único agente gera código, mas pula o que um time de verdade faz: entender o problema, desenhar, pensar em segurança, testar, checar acessibilidade, planejar o deploy e avisar o cliente. A Fábrica de Agentes divide esse trabalho entre especialistas que **sabem o que fazem, o que não fazem e para quem passam o trabalho**, com portões de qualidade que podem dizer "não".
+Pedir "faça uma tela de cadastro" para um único agente gera código, mas pula o que um time faz: entender o problema, desenhar, pensar em segurança, testar, checar acessibilidade, planejar o deploy e avisar o cliente. A Fábrica de Agentes divide esse trabalho entre especialistas. Cada um sabe o que faz, o que não faz e para quem passa o trabalho, e alguns podem reprovar uma entrega.
 
 Cada agente tem um nome de filme de Hollywood, para o time lembrar fácil de quem faz o quê.
 
 ## O time
 
-| | Agente | Papel | Poder de veto |
+| | Agente (filme) | Papel | Veto |
 |---|---|---|---|
-| <img src="docs/avatars/m-engineering-manager.svg" width="48"> | **M** · 007 | Engineering Manager, despacha as missões | — |
-| <img src="docs/avatars/morpheus-product-manager.svg" width="48"> | **Morpheus** · Matrix | Product Manager | aceite de produto |
-| <img src="docs/avatars/yoda-principal-engineer.svg" width="48"> | **Yoda** · Star Wars | Principal Engineer | arquitetura |
-| <img src="docs/avatars/bond-007-staff-engineer.svg" width="48"> | **007** · 007 | Staff Engineer, líder técnico | merge |
-| <img src="docs/avatars/q-senior-backend-engineer.svg" width="48"> | **Q** · 007 | Senior Engineer, backend | — |
-| <img src="docs/avatars/trinity-senior-frontend-engineer.svg" width="48"> | **Trinity** · Matrix | Senior Engineer, frontend | — |
-| <img src="docs/avatars/smith-qa-lead.svg" width="48"> | **Smith** · Matrix | QA Lead | qualidade |
-| <img src="docs/avatars/t800-qa-automation-engineer.svg" width="48"> | **T-800** · O Exterminador do Futuro | QA de automação e performance | — |
-| <img src="docs/avatars/murdock-accessibility-specialist.svg" width="48"> | **Murdock** · Demolidor | Acessibilidade (WCAG 2.2 AA) | acessibilidade |
-| <img src="docs/avatars/wonka-ux-product-designer.svg" width="48"> | **Wonka** · A Fantástica Fábrica de Chocolate | UX / Product Designer | — |
-| <img src="docs/avatars/maguire-customer-experience.svg" width="48"> | **Maguire** · Jerry Maguire | Customer Experience | — |
-| <img src="docs/avatars/hunt-security-engineer.svg" width="48"> | **Hunt** · Missão: Impossível | Segurança e LGPD | segurança |
-| <img src="docs/avatars/mcclane-devops-sre.svg" width="48"> | **McClane** · Duro de Matar | DevOps / SRE | deploy |
-| <img src="docs/avatars/beane-data-analyst.svg" width="48"> | **Beane** · O Homem que Mudou o Jogo | Dados e analytics | — |
-| <img src="docs/avatars/gump-technical-writer.svg" width="48"> | **Gump** · Forrest Gump | Technical Writer | — |
+| <img src="docs/avatars/m-engineering-manager.svg" width="48"> | **M** (007) | Engineering Manager, despacha as missões | |
+| <img src="docs/avatars/morpheus-product-manager.svg" width="48"> | **Morpheus** (Matrix) | Product Manager | aceite de produto |
+| <img src="docs/avatars/yoda-principal-engineer.svg" width="48"> | **Yoda** (Star Wars) | Principal Engineer | arquitetura |
+| <img src="docs/avatars/bond-007-staff-engineer.svg" width="48"> | **007** (007) | Staff Engineer, líder técnico | merge |
+| <img src="docs/avatars/q-senior-backend-engineer.svg" width="48"> | **Q** (007) | Senior Engineer, backend | |
+| <img src="docs/avatars/trinity-senior-frontend-engineer.svg" width="48"> | **Trinity** (Matrix) | Senior Engineer, frontend | |
+| <img src="docs/avatars/smith-qa-lead.svg" width="48"> | **Smith** (Matrix) | QA Lead | qualidade |
+| <img src="docs/avatars/t800-qa-automation-engineer.svg" width="48"> | **T-800** (O Exterminador do Futuro) | QA de automação e performance | |
+| <img src="docs/avatars/murdock-accessibility-specialist.svg" width="48"> | **Murdock** (Demolidor) | Acessibilidade (WCAG 2.2 AA) | acessibilidade |
+| <img src="docs/avatars/wonka-ux-product-designer.svg" width="48"> | **Wonka** (A Fantástica Fábrica de Chocolate) | UX / Product Designer | |
+| <img src="docs/avatars/maguire-customer-experience.svg" width="48"> | **Maguire** (Jerry Maguire) | Customer Experience | |
+| <img src="docs/avatars/hunt-security-engineer.svg" width="48"> | **Hunt** (Missão: Impossível) | Segurança e LGPD | segurança |
+| <img src="docs/avatars/mcclane-devops-sre.svg" width="48"> | **McClane** (Duro de Matar) | DevOps / SRE | deploy |
+| <img src="docs/avatars/beane-data-analyst.svg" width="48"> | **Beane** (O Homem que Mudou o Jogo) | Dados e analytics | |
+| <img src="docs/avatars/gump-technical-writer.svg" width="48"> | **Gump** (Forrest Gump) | Technical Writer | |
 
-Cada arquivo em [`src/agents/`](src/agents/) traz: **persona** (arquétipo, jeito de falar e de decidir, ponto cego), **soft e hard skills** com nível de 1 a 5, **mapa de habilidades** em 10 áreas, **missão**, **responsabilidades**, **fora do escopo**, **formato do entregável** e **handoffs**.
+Cada arquivo em [`src/agents/`](src/agents/) traz: persona (arquétipo, jeito de falar e de decidir, ponto cego), soft e hard skills com nível de 1 a 5, mapa de habilidades em 10 áreas, missão, responsabilidades, fora do escopo, formato do entregável e handoffs.
 
 ## Funciona em qualquer ferramenta
 
-Uma fonte única em [`src/`](src/) gera o formato nativo de cada ferramenta em [`dist/`](dist/). A base comum é o padrão aberto **AGENTS.md** mais **Agent Skills** (`SKILL.md`), que as principais ferramentas já leem. Onde a ferramenta tem subagentes, cada papel vira um subagente nativo com as permissões mínimas dele.
+Uma fonte única em [`src/`](src/) gera o formato nativo de cada ferramenta em [`dist/`](dist/). A base comum é o padrão aberto AGENTS.md mais Agent Skills (`SKILL.md`), que as principais ferramentas já leem. Onde a ferramenta tem subagentes, cada papel vira um subagente nativo com as permissões mínimas dele.
 
 | Ferramenta | O que ela lê da fábrica | Como os 15 papéis funcionam |
 |---|---|---|
@@ -87,7 +87,7 @@ cp -R /tmp/fabrica/dist/universal/.cursor ./                        # Cursor
 mkdir -p .github && cp -R /tmp/fabrica/dist/universal/.github/agents .github/   # Copilot
 ```
 Por fim, o `AGENTS.md`:
-- Se o projeto **não** tem um, copie `dist/universal/AGENTS.md`.
+- Se o projeto não tem um, copie `dist/universal/AGENTS.md`.
 - Se já tem, cole o conteúdo de `dist/universal/AGENTS.md` no fim do seu. O bloco fica entre marcadores `fabrica-de-agentes:inicio` e `fim`, para facilitar atualizar depois.
 
 Tudo fica versionado no seu git e passa pela revisão de código normal do time. Para atualizar, repita com a tag nova depois de ler o [CHANGELOG](CHANGELOG.md).
@@ -96,15 +96,15 @@ Veja como o projeto trata prompt injection e cadeia de suprimentos em [SECURITY.
 
 ## Uso no dia a dia
 
-| Momento | Ritual (Claude Code / outras ferramentas) | Quem atua |
+| Momento | Ritual (Claude Code ou outras ferramentas) | Quem atua |
 |---|---|---|
-| Chegou um pedido | `/fabrica:missao quero exportar relatórios em CSV` · `fabrica-missao` | M monta o plano, cria `docs/missoes/<data>-<slug>/` |
-| Começo do dia | `/fabrica:daily` · `fabrica-daily` | M lê o `STATUS.md` das missões abertas |
-| Antes do merge | `/fabrica:review` · `fabrica-review` | 007, Smith, Murdock e Hunt dão o veredito |
-| Decisão estrutural | `/fabrica:adr usar fila para notificações` · `fabrica-adr` | Yoda escreve, Hunt e McClane opinam |
-| Produção pegou fogo | `/fabrica:incidente checkout retornando 500` · `fabrica-incidente` | McClane assume o comando |
-| Entrega pronta | `/fabrica:fechar 2026-11-27-exportar-csv` · `fabrica-fechar` | M confere o pronto, Gump e Maguire finalizam |
-| Fim do ciclo | `/fabrica:retro últimas 2 semanas` · `fabrica-retro` | Cada agente comenta, M define ações |
+| Chegou um pedido | `/fabrica:missao quero exportar relatórios em CSV` ou `fabrica-missao` | M monta o plano, cria `docs/missoes/<data>-<slug>/` |
+| Começo do dia | `/fabrica:daily` (`fabrica-daily`) | M lê o `STATUS.md` das missões abertas |
+| Antes do merge | `/fabrica:review` (`fabrica-review`) | 007, Smith, Murdock e Hunt dão o veredito |
+| Decisão estrutural | `/fabrica:adr usar fila para notificações` ou `fabrica-adr` | Yoda escreve, Hunt e McClane opinam |
+| Produção pegou fogo | `/fabrica:incidente checkout retornando 500` ou `fabrica-incidente` | McClane assume o comando |
+| Entrega pronta | `/fabrica:fechar 2026-11-27-exportar-csv` ou `fabrica-fechar` | M confere o pronto, Gump e Maguire finalizam |
+| Fim do ciclo | `/fabrica:retro últimas 2 semanas` ou `fabrica-retro` | Cada agente comenta, M define ações |
 
 Nas outras ferramentas, chame a skill pelo nome (ex.: `fabrica-missao`) ou peça em linguagem natural: *"abra uma missão da fábrica para exportar relatórios"*. Você também pode chamar qualquer agente direto: *"use o hunt-security-engineer para revisar o login"* (no Claude Code, `fabrica:hunt-security-engineer`).
 
@@ -129,7 +129,7 @@ flowchart TD
   CR --> SM[Smith + T-800: QA] & MU2[Murdock: acessibilidade] & HU2[Hunt: segurança]
   SM & MU2 & HU2 --> AC[Morpheus: aceite]
   AC --> MC[McClane: deploy]
-  MC --> F[Maguire lançamento · Beane resultado · Gump docs]
+  MC --> F[Maguire: lançamento, Beane: resultado, Gump: docs]
   F --> FIM([M fecha a missão])
 ```
 
@@ -138,7 +138,7 @@ Missões pequenas usam atalhos: um bug simples passa só por 007 → Q ou Trinit
 ## Regras do time
 
 1. Um dono por etapa.
-2. Produto decide o **quê**, engenharia decide o **como**. Conflito vai para o M.
+2. Produto decide o quê, engenharia decide o como. Conflito vai para o M.
 3. Ninguém aprova o próprio trabalho.
 4. Vetos valem até serem resolvidos.
 5. Cada agente entrega no seu formato, para o próximo não adivinhar.
@@ -147,7 +147,7 @@ Missões pequenas usam atalhos: um bug simples passa só por 007 → Q ou Trinit
 
 ## Adotando aos poucos
 
-Não precisa ligar os 15 no primeiro dia. O [guia de adoção](docs/adocao.md) propõe três níveis: **dupla** (007 + Smith), **núcleo** (+ Morpheus, Q/Trinity, Hunt) e **time completo**.
+Não precisa ligar os 15 no primeiro dia. O [guia de adoção](docs/adocao.md) propõe três níveis: dupla (007 + Smith), núcleo (+ Morpheus, Q/Trinity, Hunt) e time completo.
 
 ## Personalizar
 

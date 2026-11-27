@@ -1,5 +1,5 @@
 # Spec de Design: <fluxo>
-Dono: Wonka · Revisão: Murdock
+Dono: Wonka. Revisão: Murdock.
 
 ## Jornada (passo a passo)
 ## Telas

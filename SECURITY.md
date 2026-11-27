@@ -1,8 +1,8 @@
 # Segurança
 
 ## Resumo
-- **Sem código executável.** O que vai para o seu projeto são só arquivos `.md`, `.toml`, `.json` e imagens, em qualquer ferramenta. Não tem script de instalação, hooks, servidores MCP, binários nem `settings.json`. A validação do repositório falha se algo assim aparecer em `dist/`.
-- **Instalação pelo mecanismo oficial** de plugins do Claude Code, fixada em uma tag. Você escolhe quando atualizar.
+- Sem código executável. O que vai para o seu projeto são só arquivos `.md`, `.toml`, `.json` e imagens, em qualquer ferramenta. Não tem script de instalação, hooks, servidores MCP, binários nem `settings.json`. A validação do repositório falha se algo assim aparecer em `dist/`.
+- Instalação pelo mecanismo oficial de plugins do Claude Code, fixada em uma tag. Você escolhe quando atualizar.
 - **Prompt injection tratado em três camadas:** regras em cada agente, regras de orquestração na skill `metodo` e menor privilégio de ferramentas.
 - **Cadeia de suprimentos protegida:** CODEOWNERS, validação no CI e varredura de texto escondido em todo PR.
 
@@ -18,10 +18,10 @@
 | PR malicioso no próprio repositório | contribuição adiciona instrução escondida em um agente | CODEOWNERS, validação no CI: caracteres invisíveis, comentários HTML, URLs, base64 e frases típicas de injection em agentes, comandos e skill; seção de segurança precisa ser idêntica à canônica |
 | Atualização silenciosa | versão nova muda o comportamento | Instalação presa a uma tag; CHANGELOG obrigatório |
 
-Nenhuma regra em texto elimina prompt injection por completo. Por isso as ações que não têm volta (merge, deploy, mudança em produção, mensagem para fora, mudança de permissões ou de CI) **sempre** dependem de um humano.
+Nenhuma regra em texto elimina prompt injection por completo. Por isso as ações que não têm volta (merge, deploy, mudança em produção, mensagem para fora, mudança de permissões ou de CI) sempre dependem de um humano.
 
 ## Força das restrições por ferramenta
-As regras de segurança são as mesmas em todas as ferramentas, mas a forma de **impor** os limites de cada papel muda:
+As regras de segurança são as mesmas em todas as ferramentas, mas a forma de impor os limites de cada papel muda:
 
 | Ferramenta | Limite de ferramentas por papel |
 |---|---|
@@ -62,4 +62,4 @@ git log -1 --format='%H %an %ad'   # confira o commit da tag
 ```
 
 ## Reportar uma vulnerabilidade
-Não abra issue pública. Use **Security → Report a vulnerability** (aviso privado de segurança do GitHub) neste repositório. Responderemos em até 7 dias.
+Não abra issue pública. Use Security → Report a vulnerability (aviso privado de segurança do GitHub) neste repositório. Responderemos em até 7 dias.

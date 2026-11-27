@@ -14,9 +14,9 @@ Humano responsável: @<usuario>
 | 4 | Implementação | Q / Trinity | pendente | PR #… |
 | 5 | Portões: QA, acessibilidade, segurança | Smith, Murdock, Hunt | pendente | 04, 05, 06 |
 | 6 | Deploy | McClane | pendente | 07-deploy.md |
-| 7 | Fechamento | M | pendente | — |
+| 7 | Fechamento | M | pendente | |
 
-Estados possíveis: pendente · em andamento · feito · reprovado · não se aplica
+Estados possíveis: pendente, em andamento, feito, reprovado ou não se aplica
 
 ## Decisões e bloqueios
-- AAAA-MM-DD — <decisão ou bloqueio, quem decidiu>
+- AAAA-MM-DD: <decisão ou bloqueio, quem decidiu>

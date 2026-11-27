@@ -11,7 +11,7 @@ Quem sofre, com que frequência, qual o custo de não resolver.
 - Como <persona>, quero <ação>, para <benefício>.
 
 ## Critérios de aceite
-- **Dado** … **quando** … **então** …
+- Dado … quando … então …
 
 ## Métricas
 - Sucesso:

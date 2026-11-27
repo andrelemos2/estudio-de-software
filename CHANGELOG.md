@@ -2,23 +2,23 @@
 
 ## [0.3.0] - 2026-11-27
 ### Adicionado
-- Suporte a **OpenAI Codex, Cursor, GitHub Copilot, Google Antigravity e Devin**, além do Claude Code.
+- Suporte a OpenAI Codex, Cursor, GitHub Copilot, Google Antigravity e Devin, além do Claude Code.
 - Fonte única em `src/` e gerador `scripts/gerar.py` (só para mantenedores) que produz `dist/claude-code` (plugin) e `dist/universal` (`AGENTS.md`, Agent Skills em `.agents/skills/`, `.codex/agents/*.toml`, `.cursor/agents/`, `.github/agents/*.agent.md`, papéis neutros em `.agents/fabrica/agents/`).
 - Validação de cada formato (TOML do Codex, frontmatter do Cursor e do Copilot, nome das skills, tamanho do `AGENTS.md`) e checagem de que `dist/` está em dia com `src/`.
 
 ### Mudado
-- Rituais viraram **Agent Skills** (`fabrica-missao`, `fabrica-review`...). No Claude Code continuam `/fabrica:missao` etc.
+- Rituais viraram Agent Skills (`fabrica-missao`, `fabrica-review`...). No Claude Code continuam `/fabrica:missao` etc.
 - Marketplace do Claude Code aponta para `./dist/claude-code`.
 
 ## [0.2.0] - 2026-11-27
 ### Mudado
-- Distribuição como **plugin do Claude Code** (marketplace no próprio repositório). Removido o `install.sh`.
+- Distribuição como plugin do Claude Code (marketplace no próprio repositório). Removido o `install.sh`.
 - Comandos agora são `/fabrica:<comando>` e agentes `fabrica:<nome>`.
 - Regras de orquestração e templates movidos para a skill `metodo`.
 - Maguire e Wonka perderam acesso à web (menor privilégio).
 
 ### Adicionado
-- Seção **Regras de segurança** contra prompt injection em todos os agentes, idêntica à versão canônica.
+- Seção Regras de segurança contra prompt injection em todos os agentes, idêntica à versão canônica.
 - Fronteira de confiança e embrulho `<dados-nao-confiaveis>` na orquestração e nos comandos.
 - Validador com checagem de menor privilégio, proibição de código executável e varredura de caracteres invisíveis, comentários HTML, URLs, base64 e frases de injection.
 - `SECURITY.md`, `CODEOWNERS`, validação oficial `claude plugin validate --strict` no CI, ícone do plugin.

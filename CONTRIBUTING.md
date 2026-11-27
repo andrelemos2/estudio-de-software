@@ -11,7 +11,7 @@ Obrigado por querer melhorar a Fábrica de Agentes.
 
 ## Regras
 1. Todo agente segue a anatomia de [docs/personalizar.md](docs/personalizar.md).
-2. Todo agente diz o que **não** faz e com quem faz handoff.
+2. Todo agente diz o que não faz e com quem faz handoff.
 3. Revisores não ganham ferramentas de edição.
 4. Nomes de filmes são homenagem: nada de imagens, falas longas ou marcas dos filmes. Retratos são ilustrações originais.
 5. `python3 scripts/validate_agents.py` e `claude plugin validate . --strict` precisam passar.

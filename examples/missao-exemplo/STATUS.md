@@ -15,8 +15,8 @@ Aberta em: 2026-11-17
 | 6 | Acessibilidade | Murdock | feito | 05-acessibilidade.md |
 | 7 | QA | Smith | feito | 04-qa.md |
 | 8 | Deploy | McClane | feito | 07-deploy.md |
-| 9 | Fechamento | M | feito | — |
+| 9 | Fechamento | M | feito | |
 
 ## Decisões e bloqueios
-- 2026-11-18 — Morpheus cortou exportação em Excel do escopo (fica para depois).
-- 2026-11-20 — Hunt reprovou: CSV incluía CPF completo. Q mascarou; Hunt aprovou na segunda rodada.
+- 2026-11-18: Morpheus cortou exportação em Excel do escopo (fica para depois).
+- 2026-11-20: Hunt reprovou: CSV incluía CPF completo. Q mascarou; Hunt aprovou na segunda rodada.

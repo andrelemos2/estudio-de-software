@@ -1,5 +1,5 @@
 # Tech Spec: <título>
-Dono: 007 · Aval estrutural: Yoda (se aplicável)
+Dono: 007. Aval estrutural: Yoda, se aplicável.
 
 ## Contexto
 Link para o PRD e o design.
