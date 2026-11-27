@@ -1,0 +1,15 @@
+name: Problema
+description: Um agente ou comando não se comportou como o esperado
+labels: [bug]
+body:
+  - type: input
+    id: onde
+    attributes: {label: Agente ou comando, placeholder: "ex.: /review ou smith-qa-lead"}
+    validations: {required: true}
+  - type: textarea
+    id: oque
+    attributes: {label: O que aconteceu e o que você esperava}
+    validations: {required: true}
+  - type: input
+    id: versao
+    attributes: {label: Versão do Claude Code e modelo usado}

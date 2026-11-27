@@ -1,0 +1,18 @@
+name: Proposta de agente novo
+description: Sugira um papel que falta no time
+labels: [agente-novo]
+body:
+  - type: input
+    id: papel
+    attributes: {label: Papel, placeholder: "ex.: DBA, Mobile, Compliance"}
+    validations: {required: true}
+  - type: input
+    id: nome
+    attributes: {label: Nome e filme de origem, placeholder: "ex.: Ripley (Alien)"}
+  - type: textarea
+    id: responsabilidades
+    attributes: {label: Responsabilidades e o que ele NÃO faz}
+    validations: {required: true}
+  - type: textarea
+    id: handoffs
+    attributes: {label: De quem recebe e para quem entrega}

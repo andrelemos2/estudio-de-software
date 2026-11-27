@@ -1,0 +1,26 @@
+name: Validar plugin
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Fonte, formatos de cada ferramenta, dist em dia e varredura de prompt injection
+        run: python3 scripts/validate_agents.py
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Validador oficial do Claude Code
+        run: |
+          npx --yes @anthropic-ai/claude-code@2.1.332 plugin validate . --strict
+          npx --yes @anthropic-ai/claude-code@2.1.332 plugin validate dist/claude-code --strict

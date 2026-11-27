@@ -1,0 +1,7 @@
+# Mudanças em agentes, skills, gerador, distribuições e CI exigem revisão do mantenedor.
+*                    @andrelemos2
+/src/                @andrelemos2
+/dist/               @andrelemos2
+/scripts/            @andrelemos2
+/.claude-plugin/     @andrelemos2
+/.github/            @andrelemos2

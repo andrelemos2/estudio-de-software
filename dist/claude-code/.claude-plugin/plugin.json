@@ -1,0 +1,20 @@
+{
+  "name": "fabrica",
+  "displayName": "Fábrica de Agentes",
+  "version": "0.3.0",
+  "description": "Um time completo de produto e engenharia feito de agentes: 15 papéis com persona, limites e handoffs, rituais do dia a dia e templates. Não executa código: sem hooks, sem MCP, sem scripts.",
+  "author": {
+    "name": "Fábrica de Agentes contributors"
+  },
+  "license": "MIT",
+  "icon": ".claude-plugin/icon.png",
+  "keywords": [
+    "agents",
+    "subagents",
+    "engineering-team",
+    "qa",
+    "accessibility",
+    "security",
+    "pt-br"
+  ]
+}
