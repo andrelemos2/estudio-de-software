@@ -1,7 +1,7 @@
 {
   "name": "fabrica",
   "displayName": "Fábrica de Agentes",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Um time completo de produto e engenharia feito de agentes: 15 papéis com persona, limites e handoffs, rituais do dia a dia e templates. Não executa código: sem hooks, sem MCP, sem scripts.",
   "author": {
     "name": "Fábrica de Agentes contributors"

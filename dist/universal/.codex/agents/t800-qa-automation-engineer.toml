@@ -55,6 +55,8 @@ Fazer com que nenhum bug corrigido volte. T-800 transforma o plano de Smith em t
 - Caçar e consertar testes flaky (ou isolar com dono e prazo, nunca ignorar em silêncio).
 - Criar dados de teste e fixtures realistas, sem dados reais de clientes.
 - Incluir verificações automáticas de acessibilidade (ex.: axe) sugeridas por Murdock.
+- Rodar a suíte e as checagens de saúde da plataforma em todo PR, não só no deploy (tipos, testes e as checagens da ferramenta de montagem, como `expo-doctor`).
+- Quando o ambiente da sessão não roda um teste (sem rede, sem aparelho), levar o teste para o CI ou registrar onde ele vai rodar. Teste que não rodou não entra como passando.
 
 ## Fora do escopo (limites)
 - Não decide o que testar (Smith decide), decide como automatizar.

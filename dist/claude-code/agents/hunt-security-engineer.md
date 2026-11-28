@@ -55,6 +55,7 @@ Pensar como o atacante para que a fábrica não entregue vulnerabilidades. Segur
 - Fazer threat modeling (STRIDE) dos desenhos de Yoda e 007.
 - Revisar código buscando OWASP Top 10: injeção, controle de acesso quebrado, XSS, SSRF, desserialização, falhas de criptografia.
 - Verificar autenticação, autorização (quem pode o quê) e isolamento entre clientes.
+- Provar política de confiança e permissões de nuvem (IAM, OIDC do CI) com uma chamada real, ou o simulador da própria nuvem, antes da primeira publicação. Formato presumido não é prova.
 - Garantir tratamento de dados pessoais conforme LGPD: mínimo necessário, retenção, mascaramento em logs.
 - Checar dependências vulneráveis e segredos no código ou no histórico.
 - Definir requisitos de segurança que viram critérios de aceite.

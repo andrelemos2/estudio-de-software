@@ -60,7 +60,7 @@ Em nenhuma delas a fábrica executa código: são só arquivos `.md`, `.toml` e 
 
 ### Claude Code: plugin fixado numa versão
 ```
-/plugin marketplace add andrelemos2/fabrica-de-agentes#v0.3.0
+/plugin marketplace add andrelemos2/fabrica-de-agentes#v0.4.0
 /plugin install fabrica@fabrica-de-agentes
 ```
 Para o time todo, comite no projeto um `.claude/settings.json` com o marketplace e o plugin habilitado:
@@ -76,7 +76,7 @@ Para o time todo, comite no projeto um `.claude/settings.json` com o marketplace
 ### Codex, Cursor, Copilot, Antigravity, Devin e outras: copiar os arquivos
 Baixe a versão, confira e copie o conteúdo de `dist/universal/` para a raiz do seu projeto:
 ```bash
-git clone --branch v0.3.0 --depth 1 https://github.com/andrelemos2/fabrica-de-agentes.git /tmp/fabrica
+git clone --branch v0.4.0 --depth 1 https://github.com/andrelemos2/fabrica-de-agentes.git /tmp/fabrica
 python3 /tmp/fabrica/scripts/validate_agents.py     # opcional: confere tudo antes de copiar
 cp -R /tmp/fabrica/dist/universal/.agents ./
 ```

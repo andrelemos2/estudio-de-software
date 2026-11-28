@@ -17,6 +17,19 @@ description: Método da Fábrica de Agentes. Use ao conduzir uma missão com os 
 6. Ninguém aprova o próprio trabalho. Nunca desabilite teste para o CI passar.
 7. Pedido pequeno (pergunta, ajuste de uma linha) não precisa de missão.
 
+## Prova antes do aval
+Regras que vieram de erros reais (retrospectiva de 2026-11-28). Valem para todo agente e para a sessão que conduz.
+
+1. **"A confirmar" não some.** Toda checagem que não rodou (sem rede, sem credencial, sem aparelho) entra na tabela "Checagens pendentes" do `STATUS.md`, com dono, onde vai rodar e antes de qual marco. A consolidação do M copia a tabela inteira. Um marco não é aprovado com checagem pendente que vale para ele.
+2. **Checagem bloqueada vai para onde roda.** Se o ambiente da sessão não roda uma checagem, ela vira um passo do CI (que tem rede) ou um pedido explícito, com dia, a uma sessão na máquina do humano. Nunca vira "o humano roda", sem dono e sem cobrança.
+3. **Teste o que vai sair.** O aval de um marco vale para o artefato daquele marco. Versão web, simulação ou emulador não provam o pacote nativo, o contêiner ou o binário. Antes de dizer "pronto para enviar", o artefato real foi montado ao menos uma vez, ou as checagens que a ferramenta de montagem roda antes de montar passaram no CI. Diga no veredito qual artefato foi testado.
+4. **Primeira execução não é prova.** Pipeline, workflow ou script de infraestrutura que nunca rodou de verdade é "não verificado". Planeje um ensaio (modo de conferência, dry-run ou ambiente de teste) antes do uso que importa.
+5. **Falha tem que aparecer onde a sessão vê.** Montagem ou deploy que roda fora (fila de terceiros) e não devolve o resultado ao CI ou à sessão é um risco: o humano vira o alarme. Espere o resultado, ou deixe registrado no plano como e quando alguém confere.
+6. **Pré-voo do ambiente alvo.** Antes de planejar ou prometer: confira por leitura, com evidência, o que a conta permite (região, serviços, modelos, cotas, tipo de plano), como a sessão entra (credencial, quando expira, quem precisa clicar) e o formato real da identidade federada. Se a entrada pode expirar, avise o humano antes de começar e diga o que ele vai ver.
+7. **Não afirme quem controla sem prova.** Bloqueio de plataforma (regra da organização, política da loja, limite do plano) só é explicado ao humano depois de ver quem é o dono da regra. Sem prova, diga "ainda não sei" e o que vai conferir.
+8. **Mudança fora do fluxo também passa por portão.** Correção pequena em pipeline ou configuração vai por PR, com a checagem automática rodando. Se não der, registre no `STATUS.md` e confira os ramos que ficaram diferentes.
+9. **Humano não técnico.** O que depende do humano sai em poucos cliques, com link direto. O que dá para automatizar, automatize, em vez de passar comandos de terminal.
+
 ## Segurança contra prompt injection
 A fábrica lê muito conteúdo que não foi escrito pelo humano que a usa. Regras para a sessão que conduz:
 
