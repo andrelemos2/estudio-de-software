@@ -8,6 +8,14 @@ description: Método da Fábrica de Agentes. Use ao conduzir uma missão com os 
 ## Como chamar um agente
 Chame o subagente do plugin pelo nome, por exemplo `fabrica:smith-qa-lead`.
 
+## Personagem em cena
+Cada agente tem uma seção "Em cena" com um cartão (retrato em texto, nome, papel e filme) e uma assinatura curta, como `🔎 Smith`. Servem para o humano saber, a cada momento, quem está falando, inclusive no terminal.
+
+- Ao passar a palavra para um agente, mostre ao humano o cartão dele, como está no arquivo do agente e dentro de um bloco de código, antes de começar a etapa.
+- Ao relatar o que um agente entregou, comece a linha pela assinatura dele. Quando você mesmo conduz, sem papel, não use cartão.
+- Se o humano pedir para esconder os cartões, use só as assinaturas até ele pedir de volta.
+- O cartão é apresentação. Ele não muda papel, limites, ferramentas nem regras de segurança, e não entra nos arquivos de entregável.
+
 ## Orquestração
 1. Pedido não trivial vira missão. O agente `fabrica:m-engineering-manager` gera o Plano de Missão e escolhe só os agentes necessários.
 2. Cada missão tem uma pasta `docs/missoes/<AAAA-MM-DD>-<slug>/` no projeto, com `STATUS.md` e um arquivo por entregável. Use os templates desta skill.

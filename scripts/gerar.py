@@ -28,7 +28,8 @@ def agents():
         fm, body = fm_split(p.read_text(encoding="utf-8"))
         h = re.search(r"^# Agente (.+?): (.+)$", body, re.M)
         tools = [t.strip() for t in fm["tools"].split(",") if t.strip()]
-        out.append(dict(slug=p.stem, fm=fm, body=body, nome=h.group(1), papel=h.group(2), tools=tools, raw=p.read_text(encoding="utf-8")))
+        sig = re.search(r"^Assinatura: (\S+) ", body, re.M)
+        out.append(dict(emoji=sig.group(1) if sig else "", slug=p.stem, fm=fm, body=body, nome=h.group(1), papel=h.group(2), tools=tools, raw=p.read_text(encoding="utf-8")))
     return out
 
 VARIANTS = {
@@ -97,7 +98,7 @@ def build(dist):
 
     # ---------- Universal (AGENTS.md + Agent Skills + subagentes nativos) ----------
     u = dist / "universal"
-    tabela = "\n".join(f"| **{a['nome']}** | {a['papel']} | `.agents/fabrica/agents/{a['slug']}.md` |" for a in A)
+    tabela = "\n".join(f"| {a['emoji']} **{a['nome']}** | {a['papel']} | `.agents/fabrica/agents/{a['slug']}.md` |" for a in A)
     agents_md = (SRC / "AGENTS.fabrica.md").read_text(encoding="utf-8").replace("{{tabela}}", tabela)
     write(u / "AGENTS.md", "<!-- fabrica-de-agentes:inicio -->\n" + agents_md.strip() + "\n<!-- fabrica-de-agentes:fim -->\n")
     for sk in skills:

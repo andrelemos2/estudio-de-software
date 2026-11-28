@@ -15,7 +15,8 @@ DIST, CC, UNI = ROOT / "dist", ROOT / "dist" / "claude-code", ROOT / "dist" / "u
 CANON = (SKILLS / "fabrica-metodo" / "regras-de-seguranca.md").read_text(encoding="utf-8").strip()
 COPILOT_TOOLS = {"read", "search", "edit", "execute", "web"}
 MARKERS = ("<!-- fabrica-de-agentes:inicio -->", "<!-- fabrica-de-agentes:fim -->")
-SECTIONS = ["## Persona", "## Missão", "## Responsabilidades", "## Fora do escopo", "## Entregável", "## Handoffs", "## Regras de segurança"]
+SECTIONS = ["## Em cena", "## Persona", "## Missão", "## Responsabilidades", "## Fora do escopo", "## Entregável", "## Handoffs", "## Regras de segurança"]
+COLORS = {"red", "blue", "green", "yellow", "purple", "orange", "pink", "cyan"}  # cores aceitas pelo Claude Code
 MODELS = {"opus", "sonnet", "haiku", "fable", "inherit"}
 WEB = {"WebFetch", "WebSearch"}
 WRITE = {"Bash", "Edit", "Write", "NotebookEdit"}
@@ -56,6 +57,7 @@ for k in ("hooks", "mcpServers", "lspServers", "monitors"):
 
 # 2. Agentes
 names = set()
+signatures = {}
 for path in sorted(AGENTS.glob("*.md")):
     fm, body = frontmatter(path)
     if not fm: continue
@@ -75,6 +77,20 @@ for path in sorted(AGENTS.glob("*.md")):
         if s not in body: err(path, f"falta a seção '{s}'")
     if "## Regras de segurança" in body and body[body.index("## Regras de segurança"):].strip() != CANON:
         err(path, "a seção 'Regras de segurança' difere de skills/metodo/regras-de-seguranca.md")
+    if fm.get("color") not in COLORS: err(path, f"color deve ser uma de {sorted(COLORS)}")
+    if "## Em cena" in body:
+        cena = body[body.index("## Em cena"):body.index("## Persona")] if "## Persona" in body else ""
+        sig = re.search(r"^Assinatura: (\S+) (.+)$", cena, re.M)
+        card = re.search(r"```text\n(.*?)\n```", cena, re.S)
+        if not sig: err(path, "Em cena sem a linha 'Assinatura: <emoji> <Nome>'")
+        elif sig.group(1) in signatures: err(path, f"emoji da assinatura repetido com {signatures[sig.group(1)]}")
+        else: signatures[sig.group(1)] = name
+        if not card: err(path, "Em cena sem o cartão em bloco ```text")
+        else:
+            lines = card.group(1).split("\n")
+            if len(lines) > 8: err(path, "cartão com mais de 8 linhas (o terminal fica poluído)")
+            if any(len(l) > 80 for l in lines): err(path, "cartão com linha acima de 80 colunas")
+            if not all(l[:14].isascii() for l in lines[:-1]): err(path, "retrato do cartão deve ser só ASCII (renderiza igual em qualquer terminal)")
     for img in re.findall(r"!\[[^\]]*\]\(([^)]+)\)", body):
         if not (path.parent / img).resolve().exists(): err(path, f"imagem não encontrada {img}")
 

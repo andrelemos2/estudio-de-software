@@ -9,9 +9,11 @@ name: <slug-igual-ao-nome-do-arquivo>
 description: <quando usar este agente; o Claude Code usa isso para escolher>
 tools: Read, Grep, Glob, ...      # só o que o papel precisa
 model: opus | sonnet | haiku
+color: red | blue | green | yellow | purple | orange | pink | cyan
 ---
 # Agente <Nome>: <Papel>
 > Origem: <filme>
+## Em cena          assinatura com emoji e cartão em texto para o terminal
 ## Persona          arquétipo, frase, comunicação, decisão, ponto cego, soft/hard skills, mapa
 ## Missão
 ## Responsabilidades
@@ -24,6 +26,15 @@ model: opus | sonnet | haiku
 
 ## Trocar nome ou persona
 Edite o arquivo. Se mudar o `name`, renomeie o arquivo e procure o nome antigo nas skills e nos outros agentes (`grep -r nome-antigo src`), e rode `python3 scripts/gerar.py`.
+
+## Trocar o personagem em cena
+A seção `## Em cena` de cada agente tem a assinatura (`Assinatura: <emoji> <Nome>`) e o cartão em bloco ```` ```text ````. O campo `color` do frontmatter dá a cor do agente no Claude Code (`red`, `blue`, `green`, `yellow`, `purple`, `orange`, `pink` ou `cyan`). O validador cobra:
+
+- emoji da assinatura diferente para cada agente;
+- cartão com até 8 linhas e 80 colunas;
+- retrato (as 14 primeiras colunas) só com ASCII, para alinhar igual em qualquer terminal, inclusive no Windows.
+
+Para desligar os cartões no seu time, apague o bloco `text` da seção e deixe só a assinatura.
 
 ## Escolher o modelo
 - `opus`: decisões caras de errar (M, Morpheus, Yoda, 007, Hunt, Atticus).
