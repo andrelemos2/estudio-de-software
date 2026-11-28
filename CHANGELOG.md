@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.5.0] - 2026-11-28
+Lições da primeira missão real (Ensaio, app Expo nas lojas): a prontidão foi aprovada, mas a primeira montagem nativa parou no `expo doctor`. Retrospectiva no repositório do projeto, em `docs/retros/2026-11-28.md`.
+
+### Adicionado
+- Método: seção "Prova antes do aval", com 9 regras ("a confirmar" não some, checagem bloqueada vai para o CI, teste o artefato que vai sair, primeira execução não é prova, falha aparece onde a sessão vê, pré-voo do ambiente alvo, não afirmar quem controla sem prova, correção fora do fluxo também passa por portão, humano não técnico).
+- Templates: tabela "Checagens pendentes" no `STATUS.md`; "Artefato testado" e "Checagens que não rodaram" no QA; pré-voo, primeira execução e checagens da ferramenta de montagem no deploy; ambiente alvo, artefato do marco e perfil do humano no plano; premissas de ambiente no ADR.
+
+### Mudado
+- M: consolidação carrega todo "a confirmar"; a Definição de Pronto exige pendências fechadas e o artefato do marco montado de verdade.
+- McClane: pré-voo da conta e da credencial, primeira execução de pipeline, falha visível, checagens de montagem em todo PR, comandos de saúde do projeto em todo portão.
+- Smith e T-800: veredito diz qual artefato foi testado; o que não rodou vai para o CI ou para as pendências.
+- Yoda: premissas de ambiente verificadas antes de aceitar um ADR. Hunt: política de confiança provada com chamada real. Maguire: o humano responsável também é cliente da entrega.
+- Rituais `fechar` e `retro` conferem as pendências e ligam cada ação a um arquivo da fábrica.
+
 ## [0.4.0] - 2026-11-28
 ### Adicionado
 - Agente Atticus (O Sol é para Todos): privacidade e jurídico de software. Classifica dados pessoais e sensíveis, define base legal, retenção e direitos do titular (LGPD e GDPR), faz o RIPD, revisa termos, contratos com fornecedores e licenças open source. Tem veto e não edita arquivos.

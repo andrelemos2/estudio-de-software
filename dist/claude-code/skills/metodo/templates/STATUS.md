@@ -18,5 +18,11 @@ Humano responsável: @<usuario>
 
 Estados possíveis: pendente, em andamento, feito, reprovado ou não se aplica
 
+## Checagens pendentes
+Tudo o que algum agente marcou "a confirmar" ou "sem evidência". Só sai daqui com o resultado. Um marco não fecha com linha aberta que vale para ele.
+
+| Checagem | Quem pediu | Por que não rodou | Onde vai rodar (CI, máquina do humano, aparelho) | Dono | Antes de qual marco | Resultado |
+|---|---|---|---|---|---|---|
+
 ## Decisões e bloqueios
 - AAAA-MM-DD: <decisão ou bloqueio, quem decidiu>

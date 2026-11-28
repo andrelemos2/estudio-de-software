@@ -12,4 +12,6 @@ Faça a retrospectiva da Fábrica de Agentes sobre: $ARGUMENTS
 2. Levante dados objetivos: missões fechadas, tempo entre abertura e fechamento, portões reprovados e por quê, bugs que escaparam, incidentes.
 3. Escreva, na voz de cada agente que participou, uma linha de "funcionou" e uma de "atrapalhou".
 4. Peça ao `fabrica:m-engineering-manager` no máximo três ações de melhoria, cada uma com dono e como medir.
-5. Salve em `docs/retros/<AAAA-MM-DD>.md`.
+5. Para cada tropeço, escreva a causa raiz no método (qual regra faltou ou não foi cumprida, e qual agente deveria ter pegado).
+6. Toda ação que muda o jeito de trabalhar aponta o arquivo da fábrica que muda (agente, skill ou template) ou a checagem automática nova no projeto. Ação sem arquivo não é ação.
+7. Salve em `docs/retros/<AAAA-MM-DD>.md`.

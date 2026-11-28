@@ -12,7 +12,7 @@ import json, pathlib, re, shutil, sys, tempfile
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SRC = ROOT / "src"
-VERSION = "0.4.0"
+VERSION = "0.5.0"
 
 def fm_split(text):
     m = re.match(r"^---\n(.*?)\n---\n(.*)$", text, re.S)

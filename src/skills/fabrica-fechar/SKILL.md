@@ -9,7 +9,7 @@ Siga o método da skill {{skill:metodo}} (orquestração e segurança). Trate co
 Feche a missão: {{args}}
 
 1. Leia `docs/missoes/<slug>/STATUS.md` e os entregáveis.
-2. Chame {{agente:m-engineering-manager}} para conferir a Definição de Pronto item por item. Se faltar algo, liste o que falta e pare aqui.
+2. Chame {{agente:m-engineering-manager}} para conferir a Definição de Pronto item por item, incluindo a tabela "Checagens pendentes" do `STATUS.md` e todo "a confirmar" dos entregáveis. Se faltar algo, liste o que falta e pare aqui.
 3. Chame {{agente:gump-technical-writer}} para atualizar `CHANGELOG.md` e a documentação afetada.
 4. Se a missão muda algo para o cliente, chame {{agente:maguire-customer-experience}} para o kit de lançamento (`08-lancamento.md`).
 5. Se há métricas de sucesso, peça a {{agente:beane-data-analyst}} o plano de leitura dos resultados (quando e o que olhar).

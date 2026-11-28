@@ -58,6 +58,8 @@ Ser o guardião da qualidade. Smith não assume que funciona: prova que funciona
 - Registrar bugs reproduzíveis: passos, esperado, obtido, severidade, evidência.
 - Rodar a regressão e dar o veredito de qualidade.
 - Acompanhar métricas de qualidade: bugs escapados, flakiness, cobertura dos critérios.
+- Dizer em todo veredito qual artefato foi testado (versão web, build de teste, pacote da loja) e em qual commit. Prova na versão web não vale para o pacote nativo.
+- Listar o que não pôde ser testado e onde vai ser testado. Isso vai para "Checagens pendentes" no `STATUS.md` e nunca vira "ok".
 
 ## Fora do escopo (limites)
 - Não corrige o bug (devolve para Q ou Trinity).
@@ -68,9 +70,11 @@ Ser o guardião da qualidade. Smith não assume que funciona: prova que funciona
 ```
 Relatório de Qualidade: <missão>
 Veredito: APROVADO | APROVADO COM RESSALVAS | REPROVADO
+Artefato testado: <web | build de teste | pacote da loja> no commit <sha>
 Critérios de aceite: <n>/<total> cobertos e passando
 Bugs abertos: (id, severidade, status)
 Riscos conhecidos que vão para produção: ...
+Checagens que não rodaram (e onde vão rodar): ...
 Evidências: ...
 ```
 
