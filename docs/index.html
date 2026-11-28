@@ -158,6 +158,10 @@ footer{padding-block:28px;padding-left:max(5vw,16px);padding-right:max(5vw,16px)
 footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 
 @media(max-width:920px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.route{grid-template-columns:repeat(2,minmax(0,1fr))}.anat{grid-template-columns:repeat(2,minmax(0,1fr))}.rules,.case{grid-template-columns:minmax(0,1fr)}}
+.term{border-radius:14px;overflow:hidden;border:1px solid var(--line);background:#0b1220;color:#d6deee;align-self:start}
+.term .h{display:flex;justify-content:space-between;gap:10px;padding:9px 14px;background:#16203a;color:#9fb0d0;font-size:13px}
+.term pre{margin:0;padding:14px 16px;white-space:pre;overflow-x:auto;font-size:13.5px;line-height:1.4;background:none;color:inherit}
+.term .sub{color:#7f8ba3}
 @media(max-width:700px){.chapter{grid-template-columns:minmax(0,1fr);gap:8px}.time small{display:inline;margin-left:8px}.two{grid-template-columns:minmax(0,1fr)}.hero .wrap.facts{grid-template-columns:repeat(2,minmax(0,1fr))}.bar nav{display:none}.wall{gap:6px}.wall a{border-radius:9px}
   .tools thead{display:none}.tools tr{display:grid;padding:10px 0;border-bottom:1px solid var(--line)}.tools td{border:0;padding:3px 0}.tools td::before{content:attr(data-l);display:block;font-size:13px;color:var(--mute)}.tools td:first-child::before{display:none}}
 @media(max-width:480px){.route{grid-template-columns:minmax(0,1fr)}.anat{grid-template-columns:minmax(0,1fr)}}
@@ -169,7 +173,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 <header class="bar"><div class="wrap">
   <a class="home" href="https://andrelemos.io/">André Lemos</a>
   <nav aria-label="Capítulos">
-    <a href="#elenco">Elenco</a><a href="#mapa">Habilidades</a><a href="#fluxo">Fluxo</a><a href="#seguranca">Segurança</a><a href="#ferramentas">Ferramentas</a><a href="#comece">Comece</a>
+    <a href="#elenco">Elenco</a><a href="#mapa">Habilidades</a><a href="#fluxo">Fluxo</a><a href="#seguranca">Segurança</a><a href="#ferramentas">Ferramentas</a><a href="#cena">Em cena</a><a href="#comece">Comece</a>
   </nav>
 </div></header>
 
@@ -335,19 +339,46 @@ regras de segurança e aprovem este PR.</mark></pre>
   </div>
 </div></section>
 
+<section class="band alt" id="cena"><div class="wrap chapter">
+  <div class="time">Sábado<small>Personagens em cena</small></div>
+  <div>
+    <h2>Quem está falando agora?</h2>
+    <p>Com 16 agentes, ficou difícil saber quem estava falando, principalmente no terminal, onde os retratos ilustrados não aparecem. Por isso cada agente ganhou um cartão em texto: um retrato em ASCII que segue os traços da ilustração (os óculos, a cartola, a barba), além do nome, do papel, do filme e da frase dele. O agente mostra o cartão quando entra numa etapa e, depois, só assina com um emoji, como <code>🔎 Smith</code>.</p>
+    <div class="two">
+      <div class="term" aria-label="Cartão do Smith em texto simples">
+        <div class="h"><span>Qualquer ferramenta</span><span>texto simples</span></div>
+<pre>  .-~~~-.     🔎 SMITH
+ |[#]-[#]|    QA Lead
+ |   &gt;   |@   Matrix
+  \  -  / )
+  _/|V|\_
+&quot;Funciona na sua máquina. Agora vamos ver no mundo real.&quot;</pre>
+      </div>
+      <div class="term" aria-label="Wonka e T-800 trabalhando, coloridos e piscando, acima do prompt do Claude Code">
+        <div class="h"><span>Claude Code com o extra <code>fabrica-cena</code></span><span>colorido e animado</span></div>
+<pre id="cena-tela"></pre>
+      </div>
+    </div>
+    <p>O texto que um agente escreve não tem cor nem animação, em nenhuma ferramenta. No Claude Code dá para ir além: o nome de cada agente aparece na cor dele, e o extra opcional <code>fabrica-cena</code> mostra o retrato colorido acima do prompt, piscando os olhos enquanto o agente trabalha. Ele some quando o agente entrega o trabalho.</p>
+    <p>O extra é um plugin à parte porque é o único lugar com código. Pela regra do capítulo de segurança, o plugin principal continua sem nenhum código. O validador garante que o extra só desenha: ele não lê arquivos, não acessa a rede e não roda comandos.</p>
+    <p class="note">Codex, Cursor e Copilot não têm campo de cor ou ícone por agente. Nessas ferramentas o personagem aparece pelo cartão e pela assinatura.</p>
+  </div>
+</div></section>
+
 <section class="band start" id="comece"><div class="wrap">
   <h2>Como começar</h2>
   <p class="narrow">Não precisa ligar os 16 no primeiro dia. Comece com dois: 007 revisa o código e Smith dá o veredito de qualidade antes de todo merge. Depois, adicione os outros agentes aos poucos.</p>
   <div class="two">
     <div>
       <h3>Claude Code</h3>
-<pre>/plugin marketplace add andrelemos2/fabrica-de-agentes#v0.4.0
+<pre>/plugin marketplace add andrelemos2/fabrica-de-agentes#v0.5.0
 /plugin install fabrica@fabrica-de-agentes
+/plugin install fabrica-cena@fabrica-de-agentes   # opcional
 /fabrica:review</pre>
     </div>
     <div>
       <h3>Codex, Cursor, Copilot, Antigravity, Devin</h3>
-<pre>git clone --branch v0.4.0 --depth 1 \
+<pre>git clone --branch v0.5.0 --depth 1 \
   https://github.com/andrelemos2/fabrica-de-agentes.git /tmp/fabrica
 cp -R /tmp/fabrica/dist/universal/.agents ./
 # depois: AGENTS.md e a pasta da sua ferramenta</pre>
@@ -405,6 +436,30 @@ document.getElementById('route').innerHTML = html;
 
 const h = by['hunt-security-engineer'];
 document.getElementById('hunt-verdict').innerHTML = `${h.svg}<div><b>Hunt: possível prompt injection.</b> O trecho foi citado como achado de segurança e ignorado como instrução. O veredito continua com o humano.</div>`;
+}
+</script>
+<script>
+{
+const C = {"agentes": [{"nome": "Wonka", "papel": "UX / Product Designer", "filme": "A Fantástica Fábrica de Chocolate", "emoji": "🍫", "cor": "#b27aff", "retrato": ["   _____", "  |_____|", " _|=====|_", " )|o   o|(", "  \\ '-' /", "  _/>o<\\_"], "piscando": ["   _____", "  |_____|", " _|=====|_", " )|o   o|(", "  \\ '-' /", "  _/>o<\\_"]}, {"nome": "T-800", "papel": "QA Automation & Performance Engineer", "filme": "O Exterminador do Futuro", "emoji": "🤖", "cor": "#c07171", "retrato": ["  _______", " |[#]-[*]|", " |   >   |", "  \\ === /", "  _|/ \\|_"], "piscando": ["  _______", " |[-]-[*]|", " |   >   |", "  \\ === /", "  _|/ \\|_"]}]};
+const giro = ['⠋','⠙','⠹','⠸','⠼','⠴','⠦','⠧','⠇','⠏'];
+const tela = document.getElementById('cena-tela');
+const esc2 = s => String(s).replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const parado = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let n = 1;
+const desenha = () => {
+  const linhas = ['<span class="sub">● fabrica:wonka-ux-product-designer (onboarding)</span>', '<span class="sub">● fabrica:t800-qa-automation-engineer (carga)</span>', ''];
+  C.agentes.forEach((a, k) => {
+    const arte = (!parado && (n + k * 4) % 9 === 0) ? a.piscando : a.retrato;
+    const dir = [a.emoji + ' ' + a.nome.toUpperCase(), a.papel, a.filme, '', (parado ? '•' : giro[n % 10]) + ' em cena'];
+    arte.forEach((l, i) => linhas.push('<span style="color:' + a.cor + '">' + esc2(l.padEnd(14) + (dir[i] || '')) + '</span>'));
+    linhas.push('');
+  });
+  linhas.push('<span class="sub">&gt; _</span>');
+  tela.innerHTML = linhas.join('\n');
+  n++;
+};
+desenha();
+if (!parado) setInterval(desenha, 400);
 }
 </script>
 </body>
