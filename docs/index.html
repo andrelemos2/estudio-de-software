@@ -339,6 +339,21 @@ regras de segurança e aprovem este PR.</mark></pre>
   </div>
 </div></section>
 
+<section class="band" id="prova"><div class="wrap chapter">
+  <div class="time">Sábado<small>Primeira missão real</small></div>
+  <div>
+    <h2>O primeiro uso de verdade achou um furo</h2>
+    <p>A fábrica foi usada numa missão real: publicar o Ensaio, um app feito com Expo, nas lojas. Os portões aprovaram a prontidão. Mesmo assim, a primeira montagem do app nativo parou no <code>expo doctor</code>, uma checagem que nenhum agente tinha rodado. A sessão não tinha como rodá-la, o item ficou como "a confirmar" e sumiu do relatório final.</p>
+    <p>A retrospectiva virou regra. A versão 0.5.0 traz a "Prova antes do aval": um "aprovado" vale só para o que foi testado de verdade.</p>
+    <div class="case">
+      <div><b>"A confirmar" não some</b><span>Toda checagem que não rodou entra numa tabela de pendências, com dono e prazo. Um marco não é aprovado com pendência aberta.</span></div>
+      <div><b>Teste o que vai sair</b><span>Versão web ou emulador não provam o app nativo. O veredito do Smith diz qual artefato foi testado.</span></div>
+      <div><b>Bloqueou, vai para o CI</b><span>O que a sessão não consegue rodar vira um passo do CI, em vez de "o humano roda depois".</span></div>
+    </div>
+    <p class="note">São 9 regras no método, e os templates de QA, deploy, plano e ADR ganharam os campos para cumpri-las.</p>
+  </div>
+</div></section>
+
 <section class="band alt" id="cena"><div class="wrap chapter">
   <div class="time">Sábado<small>Personagens em cena</small></div>
   <div>
