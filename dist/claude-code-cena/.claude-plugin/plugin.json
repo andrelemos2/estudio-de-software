@@ -1,0 +1,11 @@
+{
+  "name": "fabrica-cena",
+  "version": "0.5.0",
+  "description": "Extra opcional da Fábrica de Agentes: mostra acima do prompt o retrato colorido e animado do agente que está trabalhando. Só desenha: sem rede, sem arquivos, sem comandos.",
+  "author": {
+    "name": "Fábrica de Agentes contributors"
+  },
+  "license": "MIT",
+  "icon": ".claude-plugin/icon.png",
+  "types": "./types/index.d.ts"
+}

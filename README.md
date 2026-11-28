@@ -41,6 +41,37 @@ Cada agente tem um nome de filme de Hollywood, para o time lembrar fácil de que
 
 Cada arquivo em [`src/agents/`](src/agents/) traz: persona (arquétipo, jeito de falar e de decidir, ponto cego), soft e hard skills com nível de 1 a 5, mapa de habilidades em 10 áreas, missão, responsabilidades, fora do escopo, formato do entregável e handoffs.
 
+### O personagem em cena
+Quando um agente entra em uma etapa, ele se apresenta com um cartão em texto, que aparece igual em qualquer terminal ou chat:
+
+```text
+  .-~~~-.     🔎 SMITH
+ |[#]-[#]|    QA Lead
+ |   >   |@   Matrix
+  \  -  / )
+  _/|V|\_
+"Funciona na sua máquina. Agora vamos ver no mundo real."
+```
+
+Nas respostas seguintes, ele assina só com `🔎 Smith`. Cada retrato em texto segue os traços do retrato ilustrado (óculos, chapéu, barba, fone). Se preferir menos enfeite, peça "esconda os cartões" e ficam só as assinaturas.
+
+| Ferramenta | Como o personagem aparece |
+|---|---|
+| Claude Code | nome do agente na cor dele no terminal (campo `color`) e o cartão quando o agente entra em cena |
+| Codex, Cursor, GitHub Copilot | o cartão e a assinatura, pelas instruções do agente. Essas ferramentas não têm campo de cor ou ícone por agente |
+| Antigravity, Devin e outras | o agente principal mostra o cartão ao assumir o papel, pelo `AGENTS.md` |
+
+#### Cor e movimento no Claude Code (extra opcional)
+Texto escrito pelo agente não tem cor nem animação em nenhuma ferramenta. No Claude Code dá para ir além com o extra `fabrica-cena`: enquanto um agente da fábrica trabalha, o retrato dele aparece acima do prompt, na cor do personagem, piscando os olhos, e some quando ele entrega.
+
+```
+/plugin install fabrica-cena@fabrica-de-agentes
+```
+
+O extra é um plugin separado porque, diferente do plugin principal, ele tem código: um módulo pequeno que só desenha. Ele ouve apenas o início e a entrega dos subagentes e usa só o relógio e a tela. Não lê arquivos, não acessa rede, não roda comandos e não muda o que os agentes fazem; o validador do repositório falha se isso mudar. Quem não instalar fica com o cartão em texto.
+
+O retrato ilustrado (SVG) aparece no GitHub, na página do projeto e em editores que mostram imagem. Terminal não exibe SVG, por isso o cartão é em texto.
+
 ## Funciona em qualquer ferramenta
 
 Uma fonte única em [`src/`](src/) gera o formato nativo de cada ferramenta em [`dist/`](dist/). A base comum é o padrão aberto AGENTS.md mais Agent Skills (`SKILL.md`), que as principais ferramentas já leem. Onde a ferramenta tem subagentes, cada papel vira um subagente nativo com as permissões mínimas dele.

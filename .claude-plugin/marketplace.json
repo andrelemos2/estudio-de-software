@@ -1,12 +1,19 @@
 {
   "name": "fabrica-de-agentes",
-  "owner": { "name": "Fábrica de Agentes contributors" },
+  "owner": {
+    "name": "Fábrica de Agentes contributors"
+  },
   "description": "Marketplace da Fábrica de Agentes: um time de produto e engenharia feito de agentes para o Claude Code.",
   "plugins": [
     {
       "name": "fabrica",
       "source": "./dist/claude-code",
       "description": "Time de 16 agentes com função, responsabilidades, limites e persona, mais rituais do dia a dia e templates."
+    },
+    {
+      "name": "fabrica-cena",
+      "source": "./dist/claude-code-cena",
+      "description": "Extra opcional: retrato colorido e animado do agente que está trabalhando, acima do prompt do Claude Code. Só desenha."
     }
   ]
 }

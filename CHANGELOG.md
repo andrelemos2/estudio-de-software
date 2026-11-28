@@ -4,6 +4,8 @@
 Lições da primeira missão real (Ensaio, app Expo nas lojas): a prontidão foi aprovada, mas a primeira montagem nativa parou no `expo doctor`. Retrospectiva no repositório do projeto, em `docs/retros/2026-11-28.md`.
 
 ### Adicionado
+- Personagem em cena: cada agente tem um cartão em texto (retrato em ASCII, nome, papel e filme) e uma assinatura com emoji, mostrados ao entrar em uma etapa, inclusive no terminal. No Claude Code, cada agente também ganha cor própria (`color`). O método e o `AGENTS.md` pedem para a sessão que conduz mostrar o cartão ao passar a palavra. O validador confere assinatura única, tamanho do cartão e cor.
+- Extra opcional `fabrica-cena` para o Claude Code: retrato colorido e animado (olhos piscando) do agente que está trabalhando, acima do prompt. Plugin separado, gerado de `src/cena` e de `src/agents`, com testes (`claude plugin test`) no CI e limites cobrados pelo validador: só desenha.
 - Método: seção "Prova antes do aval", com 9 regras ("a confirmar" não some, checagem bloqueada vai para o CI, teste o artefato que vai sair, primeira execução não é prova, falha aparece onde a sessão vê, pré-voo do ambiente alvo, não afirmar quem controla sem prova, correção fora do fluxo também passa por portão, humano não técnico).
 - Templates: tabela "Checagens pendentes" no `STATUS.md`; "Artefato testado" e "Checagens que não rodaram" no QA; pré-voo, primeira execução e checagens da ferramenta de montagem no deploy; ambiente alvo, artefato do marco e perfil do humano no plano; premissas de ambiente no ADR.
 
