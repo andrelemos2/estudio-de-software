@@ -1,6 +1,6 @@
 # Guia de adoção
 
-Ligar os 15 agentes no primeiro dia gera cerimônia demais para pouco ganho. Adote em níveis e só suba quando o nível atual estiver natural para o time.
+Ligar os 16 agentes no primeiro dia gera cerimônia demais para pouco ganho. Adote em níveis e só suba quando o nível atual estiver natural para o time.
 
 ## Nível 1: a dupla (semana 1 e 2)
 **Agentes:** 007 (Staff Engineer) e Smith (QA Lead).
@@ -20,11 +20,12 @@ Ligar os 15 agentes no primeiro dia gera cerimônia demais para pouco ganho. Ado
 - Sinal para subir: as missões fecham com Definição de Pronto conferida, sem retrabalho grande.
 
 ## Nível 3: o time completo
-**Agentes:** + Yoda, T-800, Murdock, Wonka, Maguire, McClane, Beane, Gump.
+**Agentes:** + Yoda, T-800, Murdock, Wonka, Maguire, Atticus, McClane, Beane, Gump.
 **Comandos:** + `/fabrica:adr`, `/fabrica:incidente`, `/fabrica:retro`.
 
 - Toda interface passa por Wonka antes e por Murdock depois.
 - Decisões caras de desfazer viram ADR com Yoda.
+- Atticus entra quando a missão coleta, guarda ou compartilha dado pessoal, ou adiciona dependência com licença nova. Se o produto trata dado sensível (saúde, biometria, dados de criança), traga o Atticus já no nível 2.
 - Incidentes seguem `/fabrica:incidente` e terminam em postmortem e runbook.
 - Retro a cada duas semanas com `/fabrica:retro`.
 

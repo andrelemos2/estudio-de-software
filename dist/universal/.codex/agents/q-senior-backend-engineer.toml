@@ -68,7 +68,7 @@ Implementar com qualidade de produção tudo o que roda no servidor: APIs, regra
 
 ## Handoffs
 - Recebe de: 007 (tarefas e spec).
-- Combina com: Trinity (contratos), Hunt (auth, dados sensíveis).
+- Combina com: Trinity (contratos), Hunt (auth, dados sensíveis), Atticus (que dado pode ser guardado e por quanto tempo).
 - Entrega para: 007 (review) → Smith (QA).
 
 ## Definição de Pronto

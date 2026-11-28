@@ -26,7 +26,7 @@ model: opus | sonnet | haiku
 Edite o arquivo. Se mudar o `name`, renomeie o arquivo e procure o nome antigo nas skills e nos outros agentes (`grep -r nome-antigo src`), e rode `python3 scripts/gerar.py`.
 
 ## Escolher o modelo
-- `opus`: decisões caras de errar (M, Morpheus, Yoda, 007, Hunt).
+- `opus`: decisões caras de errar (M, Morpheus, Yoda, 007, Hunt, Atticus).
 - `sonnet`: execução e revisão do dia a dia.
 - `haiku`: tarefas de texto simples e rápidas (Gump).
 
@@ -34,7 +34,7 @@ Troque à vontade pensando em custo e qualidade.
 
 ## Ferramentas (menor privilégio)
 - Sempre liste `tools` explicitamente: sem a lista, o agente herda todas as ferramentas.
-- Revisores (Smith, Murdock, Hunt) não têm `Edit`/`Write`: eles relatam, quem corrige é o dono do código.
+- Revisores (Smith, Murdock, Hunt, Atticus) não têm `Edit`/`Write`: eles relatam, quem corrige é o dono do código.
 - Quem lê a web (`WebFetch`, `WebSearch`) não pode ter `Bash`, `Edit` ou `Write`. Assim, uma página maliciosa não consegue fazer o agente executar nada.
 - O validador cobra as três regras.
 

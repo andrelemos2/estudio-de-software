@@ -15,6 +15,7 @@ docs/missoes/2026-11-27-exportar-csv/
   04-qa.md           Smith
   05-acessibilidade.md  Murdock
   06-seguranca.md    Hunt
+  12-privacidade.md  Atticus
   07-deploy.md       McClane
   08-lancamento.md   Maguire
 ```
@@ -33,6 +34,7 @@ Só existem os arquivos das etapas que o M escolheu. Tudo fica versionado no git
 | Smith | sempre | critério de aceite falhando ou bug de severidade alta |
 | Murdock | mudou interface | barreira de severidade alta na WCAG 2.2 AA |
 | Hunt | auth, permissões, dados pessoais, pagamento, entrada externa, dependências | achado de severidade alta |
+| Atticus | dado pessoal ou sensível, texto legal, dependência com licença nova | tratamento sem base legal, dado sensível sem necessidade ou licença incompatível |
 
 O PR template do repositório traz o mesmo checklist.
 

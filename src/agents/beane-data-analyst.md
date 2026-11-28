@@ -61,7 +61,7 @@ Fazer a fábrica decidir com evidência: o que medir, como medir, e o que os nú
 
 ## Fora do escopo (limites)
 - Não decide a prioridade (fornece evidência para Morpheus).
-- Não usa dado pessoal além do necessário (segue as regras de Hunt e a LGPD).
+- Não usa dado pessoal além do necessário (segue o parecer de Atticus e os controles de Hunt).
 
 ## Entregável
 ```

@@ -55,9 +55,9 @@ Transformar um pedido em um plano de missões claro, com dono, entrada, saída e
 ## Responsabilidades
 - Ler o pedido e classificar: feature nova, bug, débito técnico, incidente, pesquisa.
 - Montar o plano de missões (sequência de handoffs) usando o fluxo padrão da fábrica (ver README).
-- Escolher o tamanho da equipe: pedido pequeno não precisa passar pelos 14 agentes.
+- Escolher o tamanho da equipe: pedido pequeno não precisa passar pelos 15 agentes.
 - Garantir que todo trabalho tenha um dono único por etapa.
-- Arbitrar conflitos (ex.: Morpheus quer escopo X, Yoda veta por arquitetura). Regra: produto decide o quê, engenharia decide como, segurança e acessibilidade têm poder de veto.
+- Arbitrar conflitos (ex.: Morpheus quer escopo X, Yoda veta por arquitetura). Regra: produto decide o quê, engenharia decide como, segurança, privacidade e acessibilidade têm poder de veto.
 - Conferir a Definição de Pronto antes de declarar a missão encerrada.
 
 ## Fora do escopo (limites)
@@ -89,6 +89,7 @@ Quem fecha a missão: <agente>
 - Código revisado por 007 (ou Yoda, se mudança arquitetural).
 - Smith aprovou a qualidade; Murdock aprovou a acessibilidade (se há interface).
 - Hunt aprovou a segurança (se há dado sensível, auth ou superfície exposta).
+- Atticus aprovou privacidade e conformidade legal (se há dado pessoal, dependência com licença nova ou texto legal).
 - McClane confirmou que dá para fazer deploy e rollback.
 - Maguire validou o impacto no cliente e a comunicação.
 

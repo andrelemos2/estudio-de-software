@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.4.0] - 2026-11-28
+### Adicionado
+- Agente Atticus (O Sol é para Todos): privacidade e jurídico de software. Classifica dados pessoais e sensíveis, define base legal, retenção e direitos do titular (LGPD e GDPR), faz o RIPD, revisa termos, contratos com fornecedores e licenças open source. Tem veto e não edita arquivos.
+- Template `12-privacidade.md` e o Atticus como portão do `/fabrica:review` quando a mudança toca dado pessoal, texto legal ou licença.
+
+### Mudado
+- Hunt fica com a segurança técnica e passa a verificar os controles de dados pessoais que o Atticus define.
+- Matriz RACI, guia de adoção, PR template e página do projeto incluem o Atticus.
+
 ## [0.3.0] - 2026-11-27
 ### Adicionado
 - Suporte a OpenAI Codex, Cursor, GitHub Copilot, Google Antigravity e Devin, além do Claude Code.

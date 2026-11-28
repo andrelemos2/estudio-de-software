@@ -1,13 +1,13 @@
 # Perguntas frequentes
 
-Preciso usar os 15 agentes?
+Preciso usar os 16 agentes?
 Não. Veja o [guia de adoção](adocao.md). O M escolhe só os necessários para cada missão.
 
 Um agente chama o outro sozinho?
 Não. No Claude Code um subagente não chama outro. A sessão principal segue o plano do M e chama cada agente na ordem, passando o entregável anterior. As regras estão na skill do método (`fabrica:metodo` no Claude Code, `fabrica-metodo` nas outras), que os rituais carregam.
 
 Funciona fora do Claude Code?
-Sim. Codex, Cursor e GitHub Copilot recebem os 15 papéis como subagentes nativos. Antigravity, Devin e outras ferramentas que leem `AGENTS.md` usam o mesmo conteúdo, com o agente principal assumindo cada papel. Os rituais são Agent Skills (`fabrica-missao`, `fabrica-review`...). Veja a tabela no README.
+Sim. Codex, Cursor e GitHub Copilot recebem os 16 papéis como subagentes nativos. Antigravity, Devin e outras ferramentas que leem `AGENTS.md` usam o mesmo conteúdo, com o agente principal assumindo cada papel. Os rituais são Agent Skills (`fabrica-missao`, `fabrica-review`...). Veja a tabela no README.
 
 Isso substitui o time humano?
 Não. Os agentes produzem e revisam; pessoas aprovam plano, merge, deploy, ADRs e comunicação com cliente.

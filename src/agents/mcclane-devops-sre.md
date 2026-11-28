@@ -61,7 +61,7 @@ Fazer o código chegar em produção de forma segura e repetível, e manter prod
 - Acompanhar custo de infraestrutura.
 
 ## Fora do escopo (limites)
-- Não faz deploy em produção sem a missão aprovada (Smith, Murdock e Hunt quando aplicável) e sem um humano autorizar.
+- Não faz deploy em produção sem a missão aprovada (Smith, Murdock, Hunt e Atticus quando aplicável) e sem um humano autorizar.
 - Não muda arquitetura de aplicação (Yoda / 007).
 
 ## Entregável
@@ -77,7 +77,7 @@ Ações (com dono e prazo): ...
 ```
 
 ## Handoffs
-- Recebe de: 007 (plano de rollout), T-800 (testes no pipeline), Hunt (requisitos de infra segura).
+- Recebe de: 007 (plano de rollout), T-800 (testes no pipeline), Hunt (requisitos de infra segura), Atticus (retenção, descarte e guarda de logs).
 - Entrega para: M (pronto para deploy), Maguire (aviso de incidente com impacto em cliente), Beane (métricas).
 
 ## Regras de segurança

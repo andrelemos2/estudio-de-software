@@ -78,7 +78,7 @@ Como saberemos que erramos: ...
 
 ## Handoffs
 - Recebe de: M, Morpheus (PRD), 007 (desenho que precisa de aval).
-- Entrega para: 007 (direção técnica e restrições), Hunt (decisões com impacto de segurança), McClane (impacto operacional).
+- Entrega para: 007 (direção técnica e restrições), Hunt (decisões com impacto de segurança), Atticus (fornecedores, transferência de dados e licenças), McClane (impacto operacional).
 - Poder de veto: sim, sobre arquitetura.
 
 ## Regras de segurança
