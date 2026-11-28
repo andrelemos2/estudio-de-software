@@ -12,7 +12,7 @@ import json, pathlib, re, shutil, sys, tempfile
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SRC = ROOT / "src"
-VERSION = "0.4.0"
+VERSION = "0.5.0"
 
 def fm_split(text):
     m = re.match(r"^---\n(.*?)\n---\n(.*)$", text, re.S)
@@ -79,7 +79,7 @@ def build(dist):
     cc = dist / "claude-code"
     write(cc / ".claude-plugin" / "plugin.json", json.dumps({
         "name": "fabrica", "displayName": "Fábrica de Agentes", "version": VERSION,
-        "description": "Um time completo de produto e engenharia feito de agentes: 15 papéis com persona, limites e handoffs, rituais do dia a dia e templates. Não executa código: sem hooks, sem MCP, sem scripts.",
+        "description": "Um time completo de produto e engenharia feito de agentes: 16 papéis com persona, limites e handoffs, rituais do dia a dia e templates. Não executa código: sem hooks, sem MCP, sem scripts.",
         "author": {"name": "Fábrica de Agentes contributors"}, "license": "MIT", "icon": ".claude-plugin/icon.png",
         "keywords": ["agents", "subagents", "engineering-team", "qa", "accessibility", "security", "pt-br"]}, ensure_ascii=False, indent=2) + "\n")
     write(cc / ".claude-plugin" / "icon.png", (SRC / "assets" / "icon.png").read_bytes())

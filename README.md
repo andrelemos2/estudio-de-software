@@ -4,7 +4,7 @@
 
 Um time de produto e engenharia feito de agentes de IA, para usar no dia a dia nas ferramentas de código com IA.
 
-São 15 agentes, cada um com função, limites e persona, mais 7 rituais e templates para cada entregável. Funciona no Claude Code, Codex, Cursor, Copilot, Antigravity e Devin, e não tem código executável.
+São 16 agentes, cada um com função, limites e persona, mais 7 rituais e templates para cada entregável. Funciona no Claude Code, Codex, Cursor, Copilot, Antigravity e Devin, e não tem código executável.
 
 [Galeria do time](docs/galeria/index.html) | [Guia de adoção](docs/adocao.md) | [Rituais](docs/rituais.md) | [Matriz RACI](docs/raci.md) | [Exemplo de missão](examples/missao-exemplo/) | [Segurança](SECURITY.md)
 
@@ -33,7 +33,8 @@ Cada agente tem um nome de filme de Hollywood, para o time lembrar fácil de que
 | <img src="docs/avatars/murdock-accessibility-specialist.svg" width="48"> | **Murdock** (Demolidor) | Acessibilidade (WCAG 2.2 AA) | acessibilidade |
 | <img src="docs/avatars/wonka-ux-product-designer.svg" width="48"> | **Wonka** (A Fantástica Fábrica de Chocolate) | UX / Product Designer | |
 | <img src="docs/avatars/maguire-customer-experience.svg" width="48"> | **Maguire** (Jerry Maguire) | Customer Experience | |
-| <img src="docs/avatars/hunt-security-engineer.svg" width="48"> | **Hunt** (Missão: Impossível) | Segurança e LGPD | segurança |
+| <img src="docs/avatars/hunt-security-engineer.svg" width="48"> | **Hunt** (Missão: Impossível) | Segurança | segurança |
+| <img src="docs/avatars/atticus-privacy-legal-counsel.svg" width="48"> | **Atticus** (O Sol é para Todos) | Privacidade e jurídico de software (LGPD, GDPR, licenças, termos) | privacidade e jurídico |
 | <img src="docs/avatars/mcclane-devops-sre.svg" width="48"> | **McClane** (Duro de Matar) | DevOps / SRE | deploy |
 | <img src="docs/avatars/beane-data-analyst.svg" width="48"> | **Beane** (O Homem que Mudou o Jogo) | Dados e analytics | |
 | <img src="docs/avatars/gump-technical-writer.svg" width="48"> | **Gump** (Forrest Gump) | Technical Writer | |
@@ -44,7 +45,7 @@ Cada arquivo em [`src/agents/`](src/agents/) traz: persona (arquétipo, jeito de
 
 Uma fonte única em [`src/`](src/) gera o formato nativo de cada ferramenta em [`dist/`](dist/). A base comum é o padrão aberto AGENTS.md mais Agent Skills (`SKILL.md`), que as principais ferramentas já leem. Onde a ferramenta tem subagentes, cada papel vira um subagente nativo com as permissões mínimas dele.
 
-| Ferramenta | O que ela lê da fábrica | Como os 15 papéis funcionam |
+| Ferramenta | O que ela lê da fábrica | Como os 16 papéis funcionam |
 |---|---|---|
 | **Claude Code** | plugin (`dist/claude-code`) | subagentes nativos `fabrica:<nome>`, ferramentas restritas por papel |
 | **OpenAI Codex** | `AGENTS.md`, `.agents/skills/`, `.codex/agents/*.toml` | subagentes nativos; limites de ferramenta por instrução |
@@ -60,7 +61,7 @@ Em nenhuma delas a fábrica executa código: são só arquivos `.md`, `.toml` e 
 
 ### Claude Code: plugin fixado numa versão
 ```
-/plugin marketplace add andrelemos2/fabrica-de-agentes#v0.4.0
+/plugin marketplace add andrelemos2/fabrica-de-agentes#v0.5.0
 /plugin install fabrica@fabrica-de-agentes
 ```
 Para o time todo, comite no projeto um `.claude/settings.json` com o marketplace e o plugin habilitado:
@@ -76,7 +77,7 @@ Para o time todo, comite no projeto um `.claude/settings.json` com o marketplace
 ### Codex, Cursor, Copilot, Antigravity, Devin e outras: copiar os arquivos
 Baixe a versão, confira e copie o conteúdo de `dist/universal/` para a raiz do seu projeto:
 ```bash
-git clone --branch v0.4.0 --depth 1 https://github.com/andrelemos2/fabrica-de-agentes.git /tmp/fabrica
+git clone --branch v0.5.0 --depth 1 https://github.com/andrelemos2/fabrica-de-agentes.git /tmp/fabrica
 python3 /tmp/fabrica/scripts/validate_agents.py     # opcional: confere tudo antes de copiar
 cp -R /tmp/fabrica/dist/universal/.agents ./
 ```
@@ -100,7 +101,7 @@ Veja como o projeto trata prompt injection e cadeia de suprimentos em [SECURITY.
 |---|---|---|
 | Chegou um pedido | `/fabrica:missao quero exportar relatórios em CSV` ou `fabrica-missao` | M monta o plano, cria `docs/missoes/<data>-<slug>/` |
 | Começo do dia | `/fabrica:daily` (`fabrica-daily`) | M lê o `STATUS.md` das missões abertas |
-| Antes do merge | `/fabrica:review` (`fabrica-review`) | 007, Smith, Murdock e Hunt dão o veredito |
+| Antes do merge | `/fabrica:review` (`fabrica-review`) | 007, Smith, Murdock, Hunt e Atticus dão o veredito |
 | Decisão estrutural | `/fabrica:adr usar fila para notificações` ou `fabrica-adr` | Yoda escreve, Hunt e McClane opinam |
 | Produção pegou fogo | `/fabrica:incidente checkout retornando 500` ou `fabrica-incidente` | McClane assume o comando |
 | Entrega pronta | `/fabrica:fechar 2026-11-27-exportar-csv` ou `fabrica-fechar` | M confere o pronto, Gump e Maguire finalizam |
@@ -124,10 +125,12 @@ flowchart TD
   Y -- não --> S7[007: tech spec]
   MU1 --> S7
   S7 --> HU1[Hunt: threat model]
+  MO --> AT1[Atticus: dados e base legal]
+  AT1 --> S7
   S7 --> Q[Q: backend] & T[Trinity: frontend]
   Q & T --> CR[007: code review]
-  CR --> SM[Smith + T-800: QA] & MU2[Murdock: acessibilidade] & HU2[Hunt: segurança]
-  SM & MU2 & HU2 --> AC[Morpheus: aceite]
+  CR --> SM[Smith + T-800: QA] & MU2[Murdock: acessibilidade] & HU2[Hunt: segurança] & AT2[Atticus: privacidade]
+  SM & MU2 & HU2 & AT2 --> AC[Morpheus: aceite]
   AC --> MC[McClane: deploy]
   MC --> F[Maguire: lançamento, Beane: resultado, Gump: docs]
   F --> FIM([M fecha a missão])
@@ -147,7 +150,7 @@ Missões pequenas usam atalhos: um bug simples passa só por 007 → Q ou Trinit
 
 ## Adotando aos poucos
 
-Não precisa ligar os 15 no primeiro dia. O [guia de adoção](docs/adocao.md) propõe três níveis: dupla (007 + Smith), núcleo (+ Morpheus, Q/Trinity, Hunt) e time completo.
+Não precisa ligar os 16 no primeiro dia. O [guia de adoção](docs/adocao.md) propõe três níveis: dupla (007 + Smith), núcleo (+ Morpheus, Q/Trinity, Hunt) e time completo.
 
 ## Personalizar
 

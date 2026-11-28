@@ -1,6 +1,6 @@
 # Changelog
 
-## [0.4.0] - 2026-11-28
+## [0.5.0] - 2026-11-28
 Lições da primeira missão real (Ensaio, app Expo nas lojas): a prontidão foi aprovada, mas a primeira montagem nativa parou no `expo doctor`. Retrospectiva no repositório do projeto, em `docs/retros/2026-11-28.md`.
 
 ### Adicionado
@@ -13,6 +13,15 @@ Lições da primeira missão real (Ensaio, app Expo nas lojas): a prontidão foi
 - Smith e T-800: veredito diz qual artefato foi testado; o que não rodou vai para o CI ou para as pendências.
 - Yoda: premissas de ambiente verificadas antes de aceitar um ADR. Hunt: política de confiança provada com chamada real. Maguire: o humano responsável também é cliente da entrega.
 - Rituais `fechar` e `retro` conferem as pendências e ligam cada ação a um arquivo da fábrica.
+
+## [0.4.0] - 2026-11-28
+### Adicionado
+- Agente Atticus (O Sol é para Todos): privacidade e jurídico de software. Classifica dados pessoais e sensíveis, define base legal, retenção e direitos do titular (LGPD e GDPR), faz o RIPD, revisa termos, contratos com fornecedores e licenças open source. Tem veto e não edita arquivos.
+- Template `12-privacidade.md` e o Atticus como portão do `/fabrica:review` quando a mudança toca dado pessoal, texto legal ou licença.
+
+### Mudado
+- Hunt fica com a segurança técnica e passa a verificar os controles de dados pessoais que o Atticus define.
+- Matriz RACI, guia de adoção, PR template e página do projeto incluem o Atticus.
 
 ## [0.3.0] - 2026-11-27
 ### Adicionado

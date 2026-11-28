@@ -12,7 +12,7 @@ Humano responsável: @<usuario>
 | 2 | Design | Wonka | pendente | 02-design.md |
 | 3 | Tech spec | 007 | pendente | 03-tech-spec.md |
 | 4 | Implementação | Q / Trinity | pendente | PR #… |
-| 5 | Portões: QA, acessibilidade, segurança | Smith, Murdock, Hunt | pendente | 04, 05, 06 |
+| 5 | Portões: QA, acessibilidade, segurança, privacidade | Smith, Murdock, Hunt, Atticus | pendente | 04, 05, 06, 12 |
 | 6 | Deploy | McClane | pendente | 07-deploy.md |
 | 7 | Fechamento | M | pendente | |
 

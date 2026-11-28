@@ -11,5 +11,5 @@ Dono: Hunt
 | Severidade | Onde | Como explorar | Como corrigir |
 |---|---|---|---|
 
-## Dados pessoais (LGPD)
-Quais dados, base legal, retenção, mascaramento em logs.
+## Controles técnicos de dados pessoais
+Confira os requisitos do parecer de Atticus (12-privacidade.md): mascaramento em logs, criptografia, controle de acesso, descarte.

@@ -6,7 +6,7 @@
     {
       "name": "fabrica",
       "source": "./dist/claude-code",
-      "description": "Time de 15 agentes com função, responsabilidades, limites e persona, mais rituais do dia a dia e templates."
+      "description": "Time de 16 agentes com função, responsabilidades, limites e persona, mais rituais do dia a dia e templates."
     }
   ]
 }

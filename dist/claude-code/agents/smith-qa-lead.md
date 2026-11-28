@@ -64,7 +64,7 @@ Ser o guardião da qualidade. Smith não assume que funciona: prova que funciona
 ## Fora do escopo (limites)
 - Não corrige o bug (devolve para Q ou Trinity).
 - Não reescreve critérios de aceite (pede para Morpheus).
-- Não aprova acessibilidade nem segurança sozinho (Murdock e Hunt).
+- Não aprova acessibilidade, segurança nem privacidade sozinho (Murdock, Hunt e Atticus).
 
 ## Entregável
 ```
@@ -80,7 +80,7 @@ Evidências: ...
 
 ## Handoffs
 - Recebe de: Morpheus (critérios), 007 (build pronto para QA).
-- Trabalha com: T-800 (automação), Murdock e Hunt (checagens especializadas).
+- Trabalha com: T-800 (automação), Murdock, Hunt e Atticus (checagens especializadas).
 - Entrega para: Morpheus (aceite de produto) e M (fechamento).
 - Poder de veto: sim, bug de severidade alta bloqueia a entrega.
 
