@@ -1,7 +1,8 @@
 # Segurança
 
 ## Resumo
-- Sem código executável. O que vai para o seu projeto são só arquivos `.md`, `.toml`, `.json` e imagens, em qualquer ferramenta. Não tem script de instalação, hooks, servidores MCP, binários nem `settings.json`. A validação do repositório falha se algo assim aparecer em `dist/`.
+- Sem código executável. O que vai para o seu projeto são só arquivos `.md`, `.toml`, `.json` e imagens, em qualquer ferramenta. Não tem script de instalação, hooks, servidores MCP, binários nem `settings.json`. A validação do repositório falha se algo assim aparecer em `dist/claude-code` ou `dist/universal`.
+- Exceção opcional e separada: o plugin `fabrica-cena` (`dist/claude-code-cena`) tem um módulo do Claude Code que só desenha o personagem acima do prompt. O validador limita o que ele pode fazer: ouvir só o início e a entrega de subagentes, usar só o relógio e a tela, sem arquivos, rede, comandos, ferramentas ou imports de fora. Só roda se você instalar esse plugin.
 - Instalação pelo mecanismo oficial de plugins do Claude Code, fixada em uma tag. Você escolhe quando atualizar.
 - **Prompt injection tratado em três camadas:** regras em cada agente, regras de orquestração na skill `metodo` e menor privilégio de ferramentas.
 - **Cadeia de suprimentos protegida:** CODEOWNERS, validação no CI e varredura de texto escondido em todo PR.

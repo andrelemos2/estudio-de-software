@@ -12,6 +12,7 @@ import subprocess, tomllib
 SRC = ROOT / "src"
 AGENTS, SKILLS = SRC / "agents", SRC / "skills"
 DIST, CC, UNI = ROOT / "dist", ROOT / "dist" / "claude-code", ROOT / "dist" / "universal"
+CENA = DIST / "claude-code-cena"
 CANON = (SKILLS / "fabrica-metodo" / "regras-de-seguranca.md").read_text(encoding="utf-8").strip()
 COPILOT_TOOLS = {"read", "search", "edit", "execute", "web"}
 MARKERS = ("<!-- fabrica-de-agentes:inicio -->", "<!-- fabrica-de-agentes:fim -->")
@@ -51,6 +52,20 @@ for p in UNI.rglob("*"):
     if p.is_file() and p.suffix not in {".md", ".toml", ".svg"}: err(p, "a distribuição universal só pode ter .md, .toml e .svg")
 for p in CC.rglob("*"):
     if p.is_file() and p.suffix not in {".md", ".json", ".svg", ".png"}: err(p, "o plugin só pode ter .md, .json, .svg e .png")
+# 1b. Extra opcional fabrica-cena: só desenha. Sem rede, arquivos, comandos, prompts ou ferramentas.
+for p in CENA.rglob("*"):
+    if p.is_file() and p.suffix not in {".json", ".ts", ".tsx", ".png"}: err(p, "o extra fabrica-cena só pode ter .json, .ts, .tsx e .png")
+CENA_EVENTOS = {"agent.spawn", "agent.report", "ui.render"}
+CENA_CHAMADAS = {"clock.every", "ui.resolve"}
+for p in sorted((CENA / "hooks").glob("*.ts*")):
+    if p.name.endswith(".test.tsx"): continue
+    code = p.read_text(encoding="utf-8")
+    for ev in set(re.findall(r"\bon\(\s*'([a-z.]+)'", code)) - CENA_EVENTOS: err(p, f"o extra não pode ouvir o evento '{ev}'")
+    for call in set(re.findall(r"\$\.([a-zA-Z]+\.[a-zA-Z]+)", code)) - CENA_CHAMADAS: err(p, f"o extra não pode chamar $.{call} (só desenha)")
+    if re.search(r"\bimport\s*\(|\bfetch\b|\beval\b|new Function", code): err(p, "o extra não pode importar dinamicamente, buscar na rede nem avaliar código")
+    for imp in re.findall(r"from '([^']+)'", code):
+        if imp not in {"claude-code", "../types", "./elenco"}: err(p, f"import não permitido no extra: {imp}")
+
 manifest = json.loads((CC / ".claude-plugin" / "plugin.json").read_text())
 for k in ("hooks", "mcpServers", "lspServers", "monitors"):
     if k in manifest: err(ROOT / ".claude-plugin/plugin.json", f"campo proibido '{k}'")
@@ -143,7 +158,7 @@ def hidden_chars(text):
             yield i, f"U+{cp:04X}"
 
 component_files = [p for d in (SRC, DIST, ROOT / ".claude-plugin") for p in d.rglob("*") if p.is_file() and p.suffix in {".md", ".json", ".toml"}]
-text_files = [p for p in ROOT.rglob("*") if p.is_file() and ".git" not in p.parts and p.suffix in {".md", ".json", ".yml", ".yaml", ".py", ".svg", ".html"}]
+text_files = [p for p in ROOT.rglob("*") if p.is_file() and ".git" not in p.parts and p.suffix in {".md", ".json", ".yml", ".yaml", ".py", ".svg", ".html", ".ts", ".tsx"}]
 for path in text_files:
     text = path.read_text(encoding="utf-8")
     for i, code in hidden_chars(text):
@@ -161,4 +176,4 @@ for path in component_files:
 
 if errors:
     print("\n".join("ERRO " + e for e in errors)); sys.exit(1)
-print(f"OK: {len(names)} agentes e {len(list(SKILLS.glob('*/SKILL.md')))} skills validados na fonte; dist/ em dia para Claude Code, Codex, Cursor, GitHub Copilot, Antigravity e Devin. Nenhum código executável, nenhum sinal de prompt injection.")
+print(f"OK: {len(names)} agentes e {len(list(SKILLS.glob('*/SKILL.md')))} skills validados na fonte; dist/ em dia para Claude Code, Codex, Cursor, GitHub Copilot, Antigravity e Devin. Plugin principal e pacote universal sem código executável; extra fabrica-cena só desenha. Nenhum sinal de prompt injection.")

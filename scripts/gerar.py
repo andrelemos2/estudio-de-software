@@ -125,6 +125,39 @@ def build(dist):
               f"name = {json.dumps(a['slug'])}\ndescription = {json.dumps(a['fm']['description'], ensure_ascii=False)}\ndeveloper_instructions = '''\n{instr}'''\n")
     for s in avatars: write(u / ".agents" / "fabrica" / "avatars" / s.name, s.read_bytes())
 
+    # ---------- Extra opcional: personagem em cena no Claude Code (mod) ----------
+    ce = dist / "claude-code-cena"
+    write(ce / ".claude-plugin" / "plugin.json", json.dumps({
+        "name": "fabrica-cena", "version": VERSION,
+        "description": "Extra opcional da Fábrica de Agentes: mostra acima do prompt o retrato colorido e animado do agente que está trabalhando. Só desenha: sem rede, sem arquivos, sem comandos.",
+        "author": {"name": "Fábrica de Agentes contributors"}, "license": "MIT", "icon": ".claude-plugin/icon.png", "types": "./types/index.d.ts"}, ensure_ascii=False, indent=2) + "\n")
+    write(ce / ".claude-plugin" / "icon.png", (SRC / "assets" / "icon.png").read_bytes())
+    write(ce / "hooks" / "hooks.json", json.dumps({"modules": ["./register.tsx"]}, indent=2) + "\n")
+    write(ce / "hooks" / "register.tsx", (SRC / "cena" / "register.tsx").read_bytes())
+    write(ce / "hooks" / "register.test.tsx", (SRC / "cena" / "register.test.tsx").read_bytes())
+    write(ce / "hooks" / "elenco.ts", cena(A))
+    write(ce / "types" / "index.d.ts", (SRC / "cena" / "types" / "index.d.ts").read_bytes())
+
+def clarear(hexcor, k=0.35):
+    r, g_, b = (int(hexcor[i:i + 2], 16) for i in (1, 3, 5))
+    return "#" + "".join(f"{round(c + (255 - c) * k):02x}" for c in (r, g_, b))
+
+def cena(A):
+    """Dados do extra fabrica-cena: retrato, cor e assinatura de cada agente, tirados de src/."""
+    itens = []
+    for i, a in enumerate(A):
+        cena_ = a["body"][a["body"].index("## Em cena"):a["body"].index("## Persona")]
+        linhas = re.search(r"```text\n(.*?)\n```", cena_, re.S).group(1).split("\n")[:-1]
+        retrato = [l[:14].rstrip() for l in linhas]
+        piscando = list(retrato); piscando[1] = re.sub(r"[o@^#=]", "-", piscando[1].replace("<=>", "<->"))
+        svg = (ROOT / "docs" / "avatars" / f"{a['slug']}.svg").read_text(encoding="utf-8")
+        cor = clarear(re.search(r'stop-color="(#[0-9a-fA-F]{6})"', svg).group(1))
+        filme = re.search(r"^Agente .+? \((.+?)\)\.", a["fm"]["description"]).group(1)
+        itens.append(f"  {json.dumps(a['slug'])}: " + json.dumps(dict(nome=a["nome"], papel=a["papel"], filme=filme, emoji=a["emoji"], cor=cor, fase=i * 2, retrato=retrato, piscando=piscando), ensure_ascii=False))
+    return ("// Gerado por scripts/gerar.py a partir de src/agents. Não edite à mão.\n"
+            "export type Personagem = { nome: string; papel: string; filme: string; emoji: string; cor: string; fase: number; retrato: string[]; piscando: string[] }\n\n"
+            "export const ELENCO: Record<string, Personagem> = {\n" + ",\n".join(itens) + ",\n}\n")
+
 def tree(d):
     return {str(p.relative_to(d)): p.read_bytes() for p in sorted(d.rglob("*")) if p.is_file()}
 

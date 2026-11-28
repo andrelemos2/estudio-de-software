@@ -61,6 +61,15 @@ Nas respostas seguintes, ele assina só com `🔎 Smith`. Cada retrato em texto 
 | Codex, Cursor, GitHub Copilot | o cartão e a assinatura, pelas instruções do agente. Essas ferramentas não têm campo de cor ou ícone por agente |
 | Antigravity, Devin e outras | o agente principal mostra o cartão ao assumir o papel, pelo `AGENTS.md` |
 
+#### Cor e movimento no Claude Code (extra opcional)
+Texto escrito pelo agente não tem cor nem animação em nenhuma ferramenta. No Claude Code dá para ir além com o extra `fabrica-cena`: enquanto um agente da fábrica trabalha, o retrato dele aparece acima do prompt, na cor do personagem, piscando os olhos, e some quando ele entrega.
+
+```
+/plugin install fabrica-cena@fabrica-de-agentes
+```
+
+O extra é um plugin separado porque, diferente do plugin principal, ele tem código: um módulo pequeno que só desenha. Ele ouve apenas o início e a entrega dos subagentes e usa só o relógio e a tela. Não lê arquivos, não acessa rede, não roda comandos e não muda o que os agentes fazem; o validador do repositório falha se isso mudar. Quem não instalar fica com o cartão em texto.
+
 O retrato ilustrado (SVG) aparece no GitHub, na página do projeto e em editores que mostram imagem. Terminal não exibe SVG, por isso o cartão é em texto.
 
 ## Funciona em qualquer ferramenta
