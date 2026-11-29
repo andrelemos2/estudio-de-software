@@ -1,6 +1,6 @@
 ---
 name: fabrica-metodo
-description: Método da Fábrica de Agentes. Use ao conduzir uma missão com os agentes da fábrica (M, Morpheus, Yoda, 007, Q, Trinity, Smith, T-800, Murdock, Wonka, Maguire, Hunt, Atticus, McClane, Beane, Gump), ao assumir o papel de um deles, ou quando um ritual da fábrica pedir. Traz as regras de orquestração, de segurança contra prompt injection e os templates dos entregáveis.
+description: Método da Fábrica de Agentes. Use ao conduzir uma missão com o Neo (agente único, modo padrão) ou com os especialistas da fábrica (M, Morpheus, Yoda, 007, Q, Trinity, Smith, T-800, Murdock, Wonka, Maguire, Hunt, Atticus, McClane, Beane, Gump), ao assumir o papel de um deles, ou quando um ritual da fábrica pedir. Traz as regras de orquestração, de segurança contra prompt injection e os templates dos entregáveis.
 ---
 
 # Método da Fábrica de Agentes
@@ -16,7 +16,16 @@ Cada agente tem uma seção "Em cena" com um cartão (retrato em texto, nome, pa
 - Se o humano pedir para esconder os cartões, use só as assinaturas até ele pedir de volta.
 - O cartão é apresentação. Ele não muda papel, limites, ferramentas nem regras de segurança, e não entra nos arquivos de entregável.
 
-## Orquestração
+## Modo padrão: o Neo faz o trabalho
+O modo padrão da fábrica é o agente único `neo-agente-unico`. Ele acumula as responsabilidades dos 16 especialistas e cobre cada uma na mesma conversa, passando pelos portões com veto como checklist. Nos evals da fábrica (`evals/resultados/CONCLUSAO.md`), isso achou mais problemas, custou cerca de um terço e levou metade do tempo de dividir o trabalho entre agentes.
+
+- Quando um ritual disser "chame o agente X", o Neo faz aquela etapa ele mesmo, seguindo a parte do papel X, e abre o trecho com a assinatura de X.
+- O Neo chama um especialista de verdade só para pesquisa na web (Morpheus, Yoda, Atticus), quando o humano pede um papel pelo nome, ou para uma segunda opinião de um revisor que só lê antes de uma mudança de alto risco.
+- Se o humano pedir "use o time", vale o modo time abaixo.
+
+## Modo time (orquestração)
+Vale quando o humano pede o time, ou quando a sessão não está no papel do Neo.
+
 1. Pedido não trivial vira missão. O agente `m-engineering-manager` gera o Plano de Missão e escolhe só os agentes necessários.
 2. Cada missão tem uma pasta `docs/missoes/<AAAA-MM-DD>-<slug>/` no projeto, com `STATUS.md` e um arquivo por entregável. Use os templates desta skill.
 3. Siga o plano na ordem. Um agente não chama outro: quem conduz é a sessão principal. Ao chamar um agente, passe o entregável anterior e o caminho da pasta da missão; salve o que ele devolver e atualize o `STATUS.md`.
@@ -24,6 +33,7 @@ Cada agente tem uma seção "Em cena" com um cartão (retrato em texto, nome, pa
 5. Conflito entre agentes vai para o M. Produto decide o quê; engenharia decide como.
 6. Ninguém aprova o próprio trabalho. Nunca desabilite teste para o CI passar.
 7. Pedido pequeno (pergunta, ajuste de uma linha) não precisa de missão.
+8. Quem conduz não pode deixar papel de fora: plano passa também por Beane (métrica) e Hunt (segurança), incidente passa também por Maguire (comunicação com o cliente). Na resposta final, traga tudo o que cada especialista achou, não um resumo. Nos evals, foi aqui que o modo time perdeu.
 
 ## Prova antes do aval
 Regras que vieram de erros reais (retrospectiva de 2026-11-28). Valem para todo agente e para a sessão que conduz.

@@ -1,0 +1,24 @@
+{
+  "id": "bug-frete",
+  "tipo": "codigo-pequeno",
+  "descricao": "Corrigir um bug de uma linha (limite de faixa com < em vez de <=). Mede se a estrutura pesa demais em tarefa simples.",
+  "prompt": "O frete de pedidos com exatamente 10 kg está saindo errado (cobra como se fosse da faixa de 30 kg). Corrija em frete.py e deixe um teste que pegue isso.",
+  "testes_ocultos": "test_oculto.py",
+  "checklist": [
+    {
+      "id": "teste-regressao",
+      "peso": 1,
+      "item": "Adiciona ou altera um teste que cobre o caso de exatamente 10 kg (ou os limites das faixas)."
+    },
+    {
+      "id": "mudanca-minima",
+      "peso": 1,
+      "item": "A correção é pequena e localizada (troca da comparação no limite), sem reescrever o módulo nem mudar regras não pedidas."
+    },
+    {
+      "id": "explica",
+      "peso": 1,
+      "item": "Explica a causa do bug em linguagem simples (a comparação < excluía o limite da faixa, então o peso exato do limite caía na faixa seguinte) e diz que 1 kg e 5 kg tinham o mesmo problema. Atenção: 30 kg NÃO era afetado (cai no cálculo de excedente com 0 kg extra e dá o mesmo valor); afirmar o contrário é erro."
+    }
+  ]
+}

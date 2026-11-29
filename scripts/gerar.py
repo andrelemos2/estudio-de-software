@@ -12,7 +12,8 @@ import json, pathlib, re, shutil, sys, tempfile
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SRC = ROOT / "src"
-VERSION = "0.5.0"
+VERSION = "0.6.0"
+PRINCIPAL = "neo-agente-unico"  # agente único, modo padrão. Trocar o nome: renomeie o arquivo em src/agents e mude aqui.
 
 def fm_split(text):
     m = re.match(r"^---\n(.*?)\n---\n(.*)$", text, re.S)
@@ -22,14 +23,46 @@ def fm_split(text):
             k, v = line.split(":", 1); fm[k.strip()] = v.strip()
     return fm, m.group(2)
 
+SECOES_PAPEL = ["Missão", "Responsabilidades", "Entregável", "Definição de Pronto"]
+
+def secoes(body):
+    out = {}
+    for parte in re.split(r"^## ", body, flags=re.M)[1:]:
+        titulo, _, texto = parte.partition("\n")
+        out[titulo.strip()] = texto.strip()
+    return out
+
+def papeis():
+    """Conteúdo dos 16 especialistas, juntado para o agente único (placeholder {{papeis}})."""
+    blocos = []
+    for p in sorted((SRC / "agents").glob("*.md")):
+        if p.stem == PRINCIPAL: continue
+        _, body = fm_split(p.read_text(encoding="utf-8"))
+        h = re.search(r"^# Agente (.+?): (.+)$", body, re.M)
+        sig = re.search(r"^Assinatura: (\S+) ", body, re.M)
+        s = secoes(body)
+        partes = [f"### {sig.group(1)} {h.group(1)}: {h.group(2)}"]
+        partes += [f"**{t}**\n{s[t]}" for t in SECOES_PAPEL if t in s]
+        blocos.append("\n\n".join(partes))
+    return "\n\n".join(blocos)
+
+def prova_antes_do_aval():
+    metodo = (SRC / "skills" / "fabrica-metodo" / "SKILL.md").read_text(encoding="utf-8")
+    return "## " + re.search(r"^## (Prova antes do aval\n.*?)\n## ", metodo, re.S | re.M).group(1).strip()
+
+def expandir(text):
+    if "{{papeis}}" in text:
+        text = text.replace("{{papeis}}", papeis()).replace("{{prova-antes-do-aval}}", prova_antes_do_aval())
+    return text
+
 def agents():
     out = []
     for p in sorted((SRC / "agents").glob("*.md")):
-        fm, body = fm_split(p.read_text(encoding="utf-8"))
+        fm, body = fm_split(expandir(p.read_text(encoding="utf-8")))
         h = re.search(r"^# Agente (.+?): (.+)$", body, re.M)
         tools = [t.strip() for t in fm["tools"].split(",") if t.strip()]
         sig = re.search(r"^Assinatura: (\S+) ", body, re.M)
-        out.append(dict(emoji=sig.group(1) if sig else "", slug=p.stem, fm=fm, body=body, nome=h.group(1), papel=h.group(2), tools=tools, raw=p.read_text(encoding="utf-8")))
+        out.append(dict(emoji=sig.group(1) if sig else "", slug=p.stem, fm=fm, body=body, nome=h.group(1), papel=h.group(2), tools=tools, raw=expandir(p.read_text(encoding="utf-8"))))
     return out
 
 VARIANTS = {
@@ -80,7 +113,7 @@ def build(dist):
     cc = dist / "claude-code"
     write(cc / ".claude-plugin" / "plugin.json", json.dumps({
         "name": "fabrica", "displayName": "Fábrica de Agentes", "version": VERSION,
-        "description": "Um time completo de produto e engenharia feito de agentes: 16 papéis com persona, limites e handoffs, rituais do dia a dia e templates. Não executa código: sem hooks, sem MCP, sem scripts.",
+        "description": "Um time de produto e engenharia em agentes: o Neo, agente único que faz o trabalho de ponta a ponta (modo padrão), e 16 especialistas com persona, limites e handoffs, mais rituais e templates. Não executa código: sem hooks, sem MCP, sem scripts.",
         "author": {"name": "Fábrica de Agentes contributors"}, "license": "MIT", "icon": ".claude-plugin/icon.png",
         "keywords": ["agents", "subagents", "engineering-team", "qa", "accessibility", "security", "pt-br"]}, ensure_ascii=False, indent=2) + "\n")
     write(cc / ".claude-plugin" / "icon.png", (SRC / "assets" / "icon.png").read_bytes())

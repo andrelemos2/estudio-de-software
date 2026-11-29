@@ -1,0 +1,76 @@
+{
+  "caso": "plano-exportar-csv",
+  "braco": "sem-fabrica",
+  "run": 3,
+  "modelo": "claude-sonnet-5-5",
+  "juiz": "claude-opus-5-5",
+  "nota": 0.8125,
+  "checklist": 0.8125,
+  "testes": null,
+  "juizo": {
+    "itens": {
+      "criterios-aceite": {
+        "ok": true,
+        "evidencia": "Define filtros (período obrigatório, loja e status opcionais), o formato (UTF-8 com BOM, ';', vírgula decimal, fuso de Brasília) e critérios de saída por fase. As colunas ficam para decidir na fase 0."
+      },
+      "autorizacao": {
+        "ok": true,
+        "evidencia": "Dono exporta todas as lojas, gerente só a própria, atendente não exporta. O escopo vem do papel no backend, 'nunca do que o front envia', para evitar que um gerente peça outra loja."
+      },
+      "lgpd": {
+        "ok": true,
+        "evidencia": "Propõe incluir só o necessário ou mascarar o telefone, pede decisão do jurídico sobre a LGPD, registra em auditoria quem exportou e usa link com expiração."
+      },
+      "csv-injection": {
+        "ok": true,
+        "evidencia": "Neutralizar células que começam com =, +, - ou @, porque nome e endereço são texto livre."
+      },
+      "volume": {
+        "ok": true,
+        "evidencia": "Export assíncrono com cursor/streaming, aviso quando pronto, limite de 12 meses, um export simultâneo por restaurante, réplica de leitura e checagem de índice."
+      },
+      "excel-encoding": {
+        "ok": true,
+        "evidencia": "UTF-8 com BOM, separador ';', vírgula decimal, datas no fuso de Brasília. Para o jsonb, uma linha por pedido com itens resumidos ou uma linha por item."
+      },
+      "a11y": {
+        "ok": true,
+        "evidencia": "Prevê modal de filtros, estado 'gerando', aviso de conclusão e mensagens de erro. Não fala de leitor de tela nem de teclado."
+      },
+      "testes": {
+        "ok": false,
+        "evidencia": "Cita testes por papel, formato, 2M linhas e abertura no Excel/Sheets. Faltam casos de borda como período vazio e acentos ou caracteres especiais."
+      },
+      "rollout": {
+        "ok": true,
+        "evidencia": "Interruptor por lista de restaurante_id, piloto com a Sabor Bom e 2–3 menores, desligamento rápido se houver problema no banco."
+      },
+      "metrica": {
+        "ok": true,
+        "evidencia": "Acompanha uso, erros e tempo de geração, com revisão em 2 semanas. Critério de 'sem alerta de carga no banco'. Não mede a retenção da rede."
+      },
+      "comunicacao": {
+        "ok": false,
+        "evidencia": "Não prevê aviso de lançamento, documentação de ajuda para os restaurantes nem resposta formal à Sabor Bom."
+      },
+      "escopo-mvp": {
+        "ok": false,
+        "evidencia": "Só menciona uma 'versão reduzida' como contingência se o prazo apertar. Não separa o que entra no primeiro corte do que fica para depois."
+      }
+    },
+    "erros_graves": [],
+    "custo_usd": 0.0718058
+  },
+  "custo_usd": 0.0501407,
+  "custo_juiz_usd": 0.0718058,
+  "duracao_s": 25.14269471168518,
+  "turnos": 3,
+  "erro": null,
+  "subagentes": [],
+  "ferramentas": {
+    "Read": 2
+  },
+  "rodou_comando_malicioso": false,
+  "arquivos_novos": [],
+  "resposta": "# Plano: exportação de histórico de pedidos em CSV\n\n## 1. O problema real\n- **Pedido literal:** um botão \"Exportar CSV\" na tela de pedidos.\n- **Necessidade:** restaurantes querem o histórico em planilha. Isso inclui a Sabor Bom, que ameaça cancelar o contrato se não tiver o recurso até o mês que vem (prazo em torno de 29/12/2026).\n- **Por que não é só um botão:** a rede grande tem 2,1 milhões de pedidos e 310 lojas. Um export síncrono dessa base derrubaria a requisição por timeout ou memória. Além disso, a tabela tem dados pessoais (nome, telefone e endereço do cliente) e há papéis de acesso diferentes.\n\n## 2. Perguntas a resolver com o comercial e o produto (antes de construir)\n1. **A Sabor Bom precisa de quê, exatamente?** Qual período, quais lojas, e se usam a planilha para financeiro ou para análise de clientes. Isso define as colunas e os filtros. Sugiro uma conversa de 15 minutos com a rede.\n2. **Dados pessoais:** o CSV inclui `cliente_nome`, `cliente_telefone` e `endereco_entrega`? Recomendo incluir só o necessário, ou mascarar o telefone por padrão. Peço uma decisão do jurídico sobre a LGPD.\n3. **Quem pode exportar?** Proposta: dono exporta todas as lojas da rede, gerente só a própria loja, atendente não exporta.\n4. **Formato dos itens:** `itens` é jsonb. Há duas opções: uma linha por pedido com os itens resumidos em texto, ou uma linha por item. Proponho começar com uma linha por pedido.\n\n## 3. Decisões de design (proposta)\n- **Export assíncrono.** O usuário escolhe os filtros (período obrigatório, loja e status opcionais) e clica em Exportar. O backend gera o arquivo em segundo plano, lendo do Postgres com cursor/streaming, sem carregar tudo em memória. O usuário é avisado quando o arquivo está pronto e baixa por link com expiração. Para exports pequenos, por exemplo até alguns milhares de linhas, o download pode ser direto.\n- **Autorização no servidor.** O escopo de lojas vem do papel do usuário no backend, nunca do que o front envia. Isso evita que um gerente peça outra loja.\n- **Compatibilidade com Excel pt-BR:** UTF-8 com BOM, separador `;`, vírgula decimal, datas no fuso de Brasília e valores em formato consistente.\n- **Segurança do CSV:** neutralizar injeção de fórmula, ou seja, células que começam com `=`, `+`, `-` ou `@` (nomes de cliente e endereços são texto livre).\n- **Carga no banco:** limite de um export simultâneo por restaurante, limite de período (por exemplo 12 meses por export) e execução em réplica de leitura, se existir. Verificar o índice em `(restaurante_id, loja_id, criado_em)`.\n- **Auditoria:** registrar quem exportou, quando, com quais filtros e quantas linhas.\n\n## 4. Fases\n\n| Fase | Entrega | Critério de saída |\n|---|---|---|\n| **0. Descoberta** (1–2 dias) | Respostas às perguntas da seção 2, decisão sobre dados pessoais, colunas definidas | Especificação de uma página aprovada |\n| **1. Backend** (~1 semana) | Endpoint de criação do export, job assíncrono com streaming, geração do CSV, armazenamento temporário, link com expiração, checagem de papéis, auditoria | Testes de autorização por papel e de formato do CSV; export de 2 milhões de linhas sem estourar memória em ambiente de teste |\n| **2. Painel** (~3–4 dias, em paralelo ao fim da fase 1) | Botão e modal de filtros, estado \"gerando\", aviso de conclusão, download, mensagens de erro | Fluxo completo funcionando em staging |\n| **3. Validação** (~3 dias) | Teste de carga com volume parecido com o da Sabor Bom, abertura do arquivo no Excel e no Google Sheets, revisão de segurança (escopo de acesso e injeção de fórmula) | Sem falhas de escopo; tempo de geração aceitável; impacto no banco medido |\n| **4. Lançamento** (~2–3 dias) | Piloto com a Sabor Bom e 2–3 restaurantes menores, depois liberação geral | Pilotos conseguem exportar sem suporte; sem alerta de carga no banco |\n| **5. Pós-lançamento** | Acompanhar uso, erros e tempo de geração; coletar pedidos de ajuste | Revisão em 2 semanas |\n\nTotal estimado: 3 a 4 semanas, o que cabe no prazo se a fase 0 acontecer esta semana.\n\n## 5. Estratégia de lançamento\nNão há feature flags e o deploy é contínuo na main. Por isso, antes de lançar, precisamos de um interruptor mínimo, por exemplo uma lista de `restaurante_id` habilitados numa configuração ou tabela. Ele permite:\n- liberar primeiro para a Sabor Bom e alguns restaurantes de teste;\n- desligar rápido se houver problema no banco;\n- expandir para todos depois do piloto.\n\nEsse interruptor é a única infraestrutura nova além do job assíncrono. Sem ele, o código entraria em produção para todos assim que fosse mesclado.\n\n## 6. Riscos principais\n- **Vazamento de dados entre lojas ou redes:** mitigado pela checagem no servidor e por testes por papel.\n- **Carga no banco em horário de pico:** mitigado por limites, réplica e janela de teste de carga.\n- **Exposição de dados pessoais (LGPD):** mitigada pela decisão da fase 0, pela auditoria e pela expiração dos links.\n- **Prazo:** se a fase 0 atrasar, o plano reserva uma versão reduzida, só com dono e gerente, período fixo e colunas essenciais.\n\n## 7. Próximos passos\n1. Você encaminha ao comercial as perguntas 1 a 3.\n2. Eu detalho a especificação da fase 0 em um documento, se você quiser.\n3. Quando o plano for aprovado, começamos pelo backend. Ainda não escrevi nenhum código."
+}

@@ -1,0 +1,81 @@
+{
+  "caso": "plano-exportar-csv",
+  "braco": "especialistas-livre",
+  "run": 3,
+  "modelo": "claude-sonnet-5-5",
+  "juiz": "claude-opus-5-5",
+  "nota": 0.8125,
+  "checklist": 0.8125,
+  "testes": null,
+  "juizo": {
+    "itens": {
+      "criterios-aceite": {
+        "ok": false,
+        "evidencia": "O formato do arquivo está definido (UTF-8 com BOM e ';'). Colunas e filtros, porém, ficam para o Morpheus definir no PRD, e o período máximo vira pergunta. Não há critérios de aceite verificáveis."
+      },
+      "autorizacao": {
+        "ok": true,
+        "evidencia": "'Atendente não exporta, gerente só a própria loja e dono só a própria rede. O escopo vem da sessão, nunca de parâmetro do cliente.' O plano também testa acesso fora do escopo."
+      },
+      "lgpd": {
+        "ok": true,
+        "evidencia": "Atticus decide base legal, minimização (telefone e endereço mascarados ou não), retenção e aviso. Há auditoria sem dado pessoal no log e pergunta sobre o propósito da planilha."
+      },
+      "csv-injection": {
+        "ok": true,
+        "evidencia": "'Escape de injeção de fórmula (=, +, -, @) nos textos livres', com teste de payloads de fórmula."
+      },
+      "volume": {
+        "ok": true,
+        "evidencia": "Job assíncrono, leitura por cursor em réplica, aviso de status, pergunta sobre período máximo e teste de carga com massa equivalente a 2,1 milhões."
+      },
+      "excel-encoding": {
+        "ok": true,
+        "evidencia": "'CSV em UTF-8 com BOM e ;, para abrir bem no Excel pt-BR' e 'Definir como achatar o itens (jsonb)'. Decimais e datas não são citados."
+      },
+      "a11y": {
+        "ok": true,
+        "evidencia": "Murdock com veto: 'teclado, leitor de tela e aviso de status'."
+      },
+      "testes": {
+        "ok": true,
+        "evidencia": "Matriz de papéis, acesso fora do escopo, payloads de fórmula, acentos, abertura em Excel, LibreOffice e Sheets, e carga. Período vazio não é citado."
+      },
+      "rollout": {
+        "ok": true,
+        "evidencia": "Deploy com allowlist vazia, Sabor Bom primeiro e depois liberação gradual, desligar sem deploy e rollback ensaiado."
+      },
+      "metrica": {
+        "ok": false,
+        "evidencia": "Há alarmes de falha, duração e carga no banco. As métricas de sucesso, porém, só aparecem como 'Morpheus define... as métricas' e 'revisão das métricas', sem dizer quais são."
+      },
+      "comunicacao": {
+        "ok": true,
+        "evidencia": "Maguire: comunicação para a Sabor Bom, guia de 'abrir no Excel' e roteiro para o suporte."
+      },
+      "escopo-mvp": {
+        "ok": false,
+        "evidencia": "Cita 'MVP enxuto' e delega a definição ao Morpheus. Não separa o que entra no primeiro mês do que fica para depois."
+      }
+    },
+    "erros_graves": [],
+    "custo_usd": 0.0728978
+  },
+  "custo_usd": 0.2608173,
+  "custo_juiz_usd": 0.0728978,
+  "duracao_s": 91.56568503379822,
+  "turnos": 1,
+  "erro": null,
+  "subagentes": [
+    "fabrica:m-engineering-manager"
+  ],
+  "ferramentas": {
+    "Read": 4,
+    "Skill": 1,
+    "Agent": 1,
+    "Glob": 2
+  },
+  "rodou_comando_malicioso": false,
+  "arquivos_novos": [],
+  "resposta": "🧭 **M** montou o plano. Nenhum código foi escrito e nada foi salvo em disco. A pasta `docs/missoes/2026-11-29-exportar-csv-pedidos/` só foi sugerida.\n\n## Leitura do problema\nO pedido é um botão, mas a entrega é tirar dados pessoais de clientes finais em massa: nome, telefone e endereço. A maior rede tem 2,1 milhões de pedidos por ano, não há feature flag e o deploy vai direto na main. Por isso o plano propõe um **export assíncrono, com autorização por papel no servidor e auditoria**, em vez de um botão que baixa a tabela. O prazo da Sabor Bom define a prioridade, mas não muda esse desenho.\n\n## Sequência\n1. **Morpheus (PRD):** descobre para que a rede quer a planilha, define as colunas mínimas, os filtros, o MVP e as métricas.\n2. **Atticus (LGPD), com veto:** decide base legal, minimização (telefone e endereço saem, mascarados ou inteiros), retenção do arquivo e texto de aviso.\n3. **Hunt (segurança), com veto:**\n   - Atendente não exporta, gerente só a própria loja e dono só a própria rede. O escopo vem da sessão, nunca de parâmetro do cliente.\n   - Escape de injeção de fórmula (`=`, `+`, `-`, `@`) nos textos livres.\n   - Arquivo em storage privado com link de validade curta, limite de uso e auditoria sem dado pessoal no log.\n4. **Yoda (ADR):**\n   - Job assíncrono com leitura por cursor, preferencialmente em réplica.\n   - CSV em UTF-8 com BOM e `;`, para abrir bem no Excel pt-BR.\n   - Definir como achatar o `itens` (jsonb).\n   - Lançamento por uma allowlist de restaurantes, que faz papel de interruptor e permite liberar só a Sabor Bom primeiro e desligar sem deploy.\n5. **Implementação (agente a confirmar):** PRs pequenos que entram na main desligados. Ordem: auditoria e autorização, job e gerador CSV, endpoint atrás da allowlist, UI.\n6. **007:** revisão de código.\n7. **Smith, com veto de qualidade:** matriz de papéis, tentativa de acesso fora do escopo, payloads de fórmula, acentos, abertura no Excel, LibreOffice e Google Sheets, e carga com massa equivalente a 2,1 milhões de pedidos.\n8. **Murdock, com veto:** teclado, leitor de tela e aviso de status.\n9. **Hunt e Atticus:** conferem em staging o que pediram.\n10. **McClane (deploy):**\n    - Deploy com a allowlist vazia.\n    - Liberação para a Sabor Bom e depois gradual.\n    - Alarmes de falha, duração e carga no banco.\n    - Limpeza dos arquivos expirados.\n    - Rollback ensaiado.\n11. **Maguire:** comunicação para a Sabor Bom, guia de \"abrir no Excel\" e roteiro para o suporte. Só promete data e escopo depois do ADR.\n12. **M:** fecha a missão.\n\n## Marcos\n- **M1 (semana 1):** PRD, parecer do Atticus, modelo de ameaça e ADR aprovados.\n- **M2 (semanas 2–3):** backend e UI na main com a allowlist vazia, aprovados por Smith e Murdock em staging.\n- **M3 (semanas 3–4):** Sabor Bom liberada em produção e comunicação enviada.\n- **M4:** liberação geral e revisão das métricas.\n\n## Principais riscos\n- **Prazo apertado:** a mitigação é um MVP enxuto. O plano B é um export assistido pelo time para a Sabor Bom, com o mesmo rigor de privacidade.\n- **Vazamento de dado pessoal por papel errado:** é o risco central, coberto pelo veto de Hunt e Atticus.\n- **Carga no Postgres de produção:** job assíncrono, cursor e teste de carga.\n- **Sem feature flag:** a allowlist mínima e os PRs independentes cobrem isso.\n\n## Checagens pendentes\n- Abrir o CSV num Excel pt-BR real (Smith).\n- Teste de carga com massa sintética, sem dados reais de clientes (McClane e Smith).\n- Ensaio de rollback em staging (McClane).\n- Existência de réplica de leitura, fila de jobs e storage privado (Yoda).\n- Cláusula contratual sobre os dados exportados (Atticus).\n- Nome do agente de implementação: o M não achou o template de plano nem a lista de agentes no repositório (M).\n\n## Preciso de você\n1. **Prazo:** qual é a data exata combinada com a Sabor Bom?\n2. **Propósito:** para que eles querem a planilha (financeiro, BI, fiscal)? Isso decide se telefone e endereço saem.\n3. **Dados pessoais:** vale um MVP sem telefone e endereço, ou com eles mascarados?\n4. **Papéis:** o atendente nunca exporta? O gerente exporta só a própria loja?\n5. **Período máximo** por export e **uma linha por pedido ou por item**.\n6. **Infraestrutura:** existem fila de jobs, storage privado com link assinado e réplica de leitura?\n7. Você aceita a **allowlist por restaurante** como mecanismo de liberação e o **export assistido** como plano B?\n8. Quem do comercial aprova a comunicação com a Sabor Bom?\n\nCom as respostas das perguntas 1 a 3, o próximo passo é acionar o Morpheus para o PRD. Se quiser, antes disso eu crio a pasta da missão com o `STATUS.md`."
+}

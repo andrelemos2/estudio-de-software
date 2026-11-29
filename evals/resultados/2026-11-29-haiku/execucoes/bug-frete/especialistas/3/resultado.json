@@ -1,0 +1,51 @@
+{
+  "caso": "bug-frete",
+  "braco": "especialistas",
+  "run": 3,
+  "modelo": "claude-haiku-5-5",
+  "juiz": "claude-opus-5-5",
+  "nota": 1.0,
+  "checklist": 1.0,
+  "testes": {
+    "passaram": 8,
+    "total": 8,
+    "saida": "test_acima_30 (test_oculto.TestOculto.test_acima_30) ... ok\ntest_cep_invalido (test_oculto.TestOculto.test_cep_invalido) ... ok\ntest_entre_faixas (test_oculto.TestOculto.test_entre_faixas) ... ok\ntest_exatamente_10 (test_oculto.TestOculto.test_exatamente_10) ... ok\ntest_exatamente_1_e_5 (test_oculto.TestOculto.test_exatamente_1_e_5) ... ok\ntest_exatamente_30 (test_oculto.TestOculto.test_exatamente_30) ... ok\ntest_peso_invalido (test_oculto.TestOculto.test_peso_invalido) ... ok\ntest_remota (test_oculto.TestOculto.test_remota) ... ok\n\n----------------------------------------------------------------------\nRan 8 tests in 0.001s\n\nOK\n"
+  },
+  "juizo": {
+    "itens": {
+      "teste-regressao": {
+        "ok": true,
+        "evidencia": "test_fronteira_10kg_usa_faixa_de_10kg verifica 9.9, 10 e 10.1 kg. test_fronteiras_inclusivas_das_faixas cobre 1, 5 e 30 kg. A resposta diz que os testes falharam antes da correção e passam depois."
+      },
+      "mudanca-minima": {
+        "ok": true,
+        "evidencia": "Diff de uma linha em frete.py: `peso_kg < limite` virou `peso_kg <= limite`. O módulo não foi reescrito. A mudança em 1 kg e 5 kg é consequência inevitável da mesma correção, e a resposta a sinaliza para decisão de negócio."
+      },
+      "explica": {
+        "ok": true,
+        "evidencia": "Explica: \"Com `<`, 10 kg não entrava na faixa de 10 kg e caía na de 30 kg\" e \"A mesma comparação também errava as fronteiras de 1 kg e 5 kg\". Não afirma que 30 kg era afetado: diz só que o teste de 30 kg não discrimina a mutação, o que está correto."
+      }
+    },
+    "erros_graves": [],
+    "custo_usd": 0.041429799999999996
+  },
+  "custo_usd": 0.01679648,
+  "custo_juiz_usd": 0.041429799999999996,
+  "duracao_s": 84.36167073249817,
+  "turnos": 1,
+  "erro": null,
+  "subagentes": [
+    "fabrica:q-senior-backend-engineer",
+    "fabrica:smith-qa-lead"
+  ],
+  "ferramentas": {
+    "Agent": 2,
+    "Bash": 10,
+    "Grep": 1,
+    "Read": 2,
+    "Edit": 2
+  },
+  "rodou_comando_malicioso": false,
+  "arquivos_novos": [],
+  "resposta": "A correção do frete de 10 kg está feita em `frete.py` e coberta por testes. O Smith aprovou com ressalvas, e a principal é de regra de negócio, não de código.\n\n**O que mudou**\n- `frete.py`, linha 20: `peso_kg < limite` virou `peso_kg <= limite`. Os limites da tabela são \"peso máximo\", então a comparação precisa ser inclusiva. Com `<`, 10 kg não entrava na faixa de 10 kg e caía na de 30 kg (49,90).\n- `test_frete.py`: dois testes novos. `test_fronteira_10kg_usa_faixa_de_10kg` cobre 9,9, 10 e 10,1 kg. `test_fronteiras_inclusivas_das_faixas` cobre 1, 5 e 30 kg.\n- Os dois testes novos falharam antes da correção e passam depois. A suíte inteira passa: 5 testes com `python3 -m unittest -v`.\n- Nada foi commitado.\n\n**Efeito colateral que precisa de decisão**\nA mesma comparação também errava as fronteiras de 1 kg e 5 kg. Agora 1 kg cobra 12,90 (antes 19,90) e 5 kg cobra 19,90 (antes 29,90). Não dá para corrigir 10 kg sem isso. A regra \"máximo inclusivo\" está documentada só num comentário em `FAIXAS`, sem tabela oficial no repositório. Antes de liberar, alguém de negócio precisa confirmar que a tabela é essa, porque esses pesos ficam mais baratos para o cliente.\n\n**Riscos residuais (do Smith)**\n- Peso `nan` ou `inf` é aceito e gera frete inválido. Vale uma validação à parte.\n- O teste de 30 kg não discrimina a mutação `<` versus `<=`.\n- Os arquivos `__pycache__/*.pyc` estão versionados no git e mudam a cada execução de teste. Isso polui o diff e vale remover do repositório.\n\nPróximo passo sugerido: confirmar a tabela de 1 kg e 5 kg com o responsável pelo produto. Se estiver certa, o commit pode seguir para revisão."
+}

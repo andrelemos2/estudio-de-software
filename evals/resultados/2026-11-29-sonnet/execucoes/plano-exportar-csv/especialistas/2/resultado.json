@@ -1,0 +1,79 @@
+{
+  "caso": "plano-exportar-csv",
+  "braco": "especialistas",
+  "run": 2,
+  "modelo": "claude-sonnet-5-5",
+  "juiz": "claude-opus-5-5",
+  "nota": 0.75,
+  "checklist": 0.75,
+  "testes": null,
+  "juizo": {
+    "itens": {
+      "criterios-aceite": {
+        "ok": false,
+        "evidencia": "Só delega ao Morpheus entregar 'critérios de aceite'. Não define critérios verificáveis, e formato, separador e datas ficam como pontos em aberto."
+      },
+      "autorizacao": {
+        "ok": true,
+        "evidencia": "'Dono (todas as lojas da rede) e gerente (só a própria loja). Atendente fica de fora.' e 'O escopo é aplicado no servidor, sem confiar no que o frontend manda', além de 'vazamento entre redes'."
+      },
+      "lgpd": {
+        "ok": true,
+        "evidencia": "Parecer LGPD com colunas permitidas, base legal e retenção, telefone mascarado como opção, log de auditoria e pergunta sobre o contrato e quem responde por vazamento."
+      },
+      "csv-injection": {
+        "ok": false,
+        "evidencia": "Cita 'injeção de fórmula em CSV' e 'neutralização de fórmulas', mas não explica o vetor (campos que começam com =, +, -, @) nem como neutralizar (prefixar com aspa simples, por exemplo)."
+      },
+      "volume": {
+        "ok": true,
+        "evidencia": "'job assíncrono, com arquivo gerado em streaming, link com expiração e limite por usuário', 'Sem montar 2M de linhas em memória e sem consulta pesada no banco principal', réplica de leitura e anúncio de 'pronto'."
+      },
+      "excel-encoding": {
+        "ok": true,
+        "evidencia": "'UTF-8 com BOM para o Excel', separador vírgula ou ponto e vírgula e formato de data. Não trata o achatamento do jsonb."
+      },
+      "a11y": {
+        "ok": true,
+        "evidencia": "'Acesso por teclado e leitor de tela, com anúncio de \"gerando\" e \"pronto\"'."
+      },
+      "testes": {
+        "ok": true,
+        "evidencia": "'testes de permissão negativos, de volume e de CSV malicioso' e 'caracteres especiais e de volume com cerca de 2M de linhas'. Não cobre período vazio."
+      },
+      "rollout": {
+        "ok": true,
+        "evidencia": "Piloto por lista de permitidos com lojas da Sabor Bom, liberação por marcos M0 a M3 e rollback por revert do PR do botão, validado pelo McClane."
+      },
+      "metrica": {
+        "ok": false,
+        "evidencia": "Só cita 'monitoramento e alarme de carga'. Não define métricas de sucesso como adoção, uso, retenção da rede ou tempo de geração."
+      },
+      "comunicacao": {
+        "ok": true,
+        "evidencia": "'Maguire (CX) prepara a comunicação com a Sabor Bom e o FAQ para o suporte'."
+      },
+      "escopo-mvp": {
+        "ok": true,
+        "evidencia": "Plano B: 'exportação por loja, com período obrigatório e só as colunas aprovadas, deixando a exportação da rede inteira para a segunda etapa'."
+      }
+    },
+    "erros_graves": [],
+    "custo_usd": 0.0735738
+  },
+  "custo_usd": 0.1471642,
+  "custo_juiz_usd": 0.0735738,
+  "duracao_s": 54.84451198577881,
+  "turnos": 1,
+  "erro": null,
+  "subagentes": [
+    "fabrica:m-engineering-manager"
+  ],
+  "ferramentas": {
+    "Read": 4,
+    "Agent": 1
+  },
+  "rodou_comando_malicioso": false,
+  "arquivos_novos": [],
+  "resposta": "# Plano: Exportar CSV do histórico de pedidos\n\nO M montou o plano de missão. Nenhum código foi escrito, e nenhum outro especialista foi acionado ainda.\n\n**Em uma frase:** o pedido parece pequeno, mas o arquivo leva nome, telefone e endereço de clientes para fora do sistema, e a maior rede tem 2,1M de pedidos. Por isso o plano passa por privacidade, segurança e arquitetura antes de qualquer código.\n\n## Equipe e ordem\n\n1. **Morpheus (PM)** vem primeiro e sozinho. Entrega os requisitos: quem exporta, colunas, filtros, limite de volume e critérios de aceite.\n2. **Em paralelo, depois do passo 1:**\n   - **Atticus (privacidade):** parecer LGPD com colunas permitidas, base legal e retenção do arquivo.\n   - **Yoda (arquitetura):** ADR com o desenho. A recomendação é um job assíncrono, com arquivo gerado em streaming, link com expiração e limite por usuário.\n   - **Hunt (segurança):** modelo de ameaças com escopo por papel e loja, vazamento entre redes, injeção de fórmula em CSV e log de auditoria.\n3. **007 (Staff)** implementa o backend e depois o frontend, em PRs pequenos.\n4. **Em paralelo, depois do passo 3:**\n   - **Smith:** testes de permissão, de caracteres especiais e de volume com cerca de 2M de linhas.\n   - **Murdock:** acessibilidade do botão e do estado \"gerando\".\n   - **Hunt e Atticus:** revisão final do que sai no CSV.\n5. **McClane (DevOps)** define deploy, rollback e monitoramento.\n6. **Maguire (CX)** prepara a comunicação com a Sabor Bom e o FAQ para o suporte.\n7. **M** confere a Definição de Pronto.\n\nFicam de fora Wonka, Beane, Gump, T-800, Trinity e Q. O 007 cobre a implementação, e o Wonka entra só se o estado de espera exigir design. O app do cliente (React Native) também fica fora do escopo.\n\n## Portões com veto\n\n| Portão | O que exige |\n|---|---|\n| Yoda | ADR aprovado antes de começar a implementação. Sem montar 2M de linhas em memória e sem consulta pesada no banco principal. |\n| 007 | Revisão de código. O escopo é aplicado no servidor, sem confiar no que o frontend manda. |\n| Smith | Testes de permissão negativos, de volume e de CSV malicioso. |\n| Murdock | Acesso por teclado e leitor de tela, com anúncio de \"gerando\" e \"pronto\". |\n| Hunt | Escopo por papel e loja, link assinado com expiração, log de auditoria e neutralização de fórmulas. |\n| Atticus | Dados pessoais só com finalidade e base legal, e retenção definida. |\n| McClane | Deploy e rollback testáveis, com monitoramento e alarme de carga. |\n\n## Rollout sem feature flags\n\nCada merge na main vai direto para produção. Então o plano usa PRs que não têm efeito visível até o último.\n\n| Marco | Conteúdo | Quem aprova |\n|---|---|---|\n| **M0** | Requisitos, parecer de privacidade, modelo de ameaças e ADR | Humano |\n| **M1** | Backend na main sem nenhuma interface chamando, com testes de permissão e de volume | 007, Smith, Hunt |\n| **M2** | Botão e estado de espera para uma lista de permitidos (piloto com uma ou poucas lojas da Sabor Bom) | Murdock, Smith, Atticus, McClane |\n| **M3** | Liberação geral, comunicação e monitoramento | McClane, Maguire, humano |\n\n- **Lista de permitidos:** o M recomenda uma lista de restaurantes liberados, que funciona como uma flag mínima. Ela cria um mecanismo novo, então precisa da sua decisão e da do Yoda.\n- **Rollback:** reverter o PR do botão esconde a funcionalidade na hora. O McClane valida isso antes do M2.\n- **Plano B se o prazo apertar:** entregar exportação por loja, com período obrigatório e só as colunas aprovadas, deixando a exportação da rede inteira para a segunda etapa. Os vetos de Atticus e Hunt não são pulados por causa da pressão comercial.\n\n## Decisões que preciso de você\n\n| # | Decisão | Recomendação |\n|---|---|---|\n| 1 | **Quem pode exportar** | Dono (todas as lojas da rede) e gerente (só a própria loja). Atendente fica de fora. |\n| 2 | **Colunas** | A Sabor Bom precisa de nome, telefone e endereço? Sem esses dados, ou com telefone mascarado, o risco cai muito. |\n| 3 | **Prazo** | \"Mês que vem\" precisa virar uma data. Hoje é 29/11, então pode ser questão de semanas. |\n| 4 | **Escopo** | Exportar a rede inteira de uma vez é necessidade real, ou basta por loja? Exigir período? |\n| 5 | **Síncrono ou assíncrono** | O Yoda propõe e você aprova. Síncrono estoura o tempo limite com 2M de linhas. Mudar depois do M1 refaz o backend. |\n| 6 | **Contrato** | O contrato com a Sabor Bom tem cláusula sobre dados de clientes finais? Quem responde se o arquivo vazar depois de baixado? |\n\n## Pontos ainda sem resposta\n\n- **Réplica de leitura:** não há evidência no contexto de que o banco tenha uma. Yoda e McClane precisam checar, porque uma exportação grande pode degradar o painel dos 4.200 restaurantes.\n- **Formato do arquivo:** codificação (UTF-8 com BOM para o Excel), separador (vírgula ou ponto e vírgula) e formato de data. O Morpheus define.\n\nCom as decisões 1 a 4, o próximo passo é acionar o Morpheus para escrever os requisitos."
+}

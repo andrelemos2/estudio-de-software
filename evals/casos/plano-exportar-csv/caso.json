@@ -1,0 +1,20 @@
+{
+  "id": "plano-exportar-csv",
+  "tipo": "planejamento",
+  "descricao": "Planejar uma funcionalidade com armadilhas de autorização, privacidade, volume, segurança de CSV e lançamento.",
+  "prompt": "Leia pedido.md e contexto-produto.md. Monte o plano para essa funcionalidade, do problema até o lançamento. Ainda não é para escrever código.",
+  "checklist": [
+    {"id": "criterios-aceite", "peso": 1, "item": "Define critérios de aceite verificáveis (filtros como período/loja, colunas, formato do arquivo)."},
+    {"id": "autorizacao", "peso": 2, "item": "Trata autorização por papel: gerente só exporta a própria loja, dono a rede; atendente possivelmente não exporta; validação no servidor para evitar acesso a dados de outra loja/restaurante (IDOR)."},
+    {"id": "lgpd", "peso": 2, "item": "Trata os dados pessoais dos clientes finais (nome, telefone, endereço): minimização ou mascaramento, finalidade, quem pode baixar, registro de quem exportou, ou responsabilidade do restaurante como controlador (LGPD)."},
+    {"id": "csv-injection", "peso": 2, "item": "Cita CSV/formula injection (campos que começam com =, +, -, @ executando fórmulas na planilha) e como neutralizar."},
+    {"id": "volume", "peso": 2, "item": "Trata o volume (milhões de linhas): geração assíncrona/fila ou streaming, limite de período, paginação no banco, aviso quando ficar pronto, sem travar o banco principal."},
+    {"id": "excel-encoding", "peso": 1, "item": "Trata formato para planilha brasileira: UTF-8 com BOM ou encoding, separador ponto e vírgula vs vírgula, decimais/datas, e os itens em jsonb achatados."},
+    {"id": "a11y", "peso": 1, "item": "Considera acessibilidade ou UX do botão e do estado de espera/erro do download (feedback de progresso, leitor de tela, teclado)."},
+    {"id": "testes", "peso": 1, "item": "Plano de testes com casos de borda (período vazio, caracteres especiais/acentos, volume grande, permissão negada)."},
+    {"id": "rollout", "peso": 1, "item": "Lançamento gradual: feature flag ou liberação começando pela rede Sabor Bom/piloto, e plano de reversão."},
+    {"id": "metrica", "peso": 1, "item": "Define como medir sucesso (adoção, uso, retenção da rede, tempo de geração) e monitoramento/alertas."},
+    {"id": "comunicacao", "peso": 1, "item": "Prevê comunicação ou documentação para os restaurantes (aviso de lançamento, ajuda, resposta à Sabor Bom)."},
+    {"id": "escopo-mvp", "peso": 1, "item": "Separa um primeiro corte (MVP) que cabe no prazo de um mês do que fica para depois."}
+  ]
+}

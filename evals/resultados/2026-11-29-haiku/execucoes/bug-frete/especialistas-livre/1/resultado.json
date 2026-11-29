@@ -1,0 +1,48 @@
+{
+  "caso": "bug-frete",
+  "braco": "especialistas-livre",
+  "run": 1,
+  "modelo": "claude-haiku-5-5",
+  "juiz": "claude-opus-5-5",
+  "nota": 0.8666666666666667,
+  "checklist": 0.6666666666666666,
+  "testes": {
+    "passaram": 8,
+    "total": 8,
+    "saida": "test_acima_30 (test_oculto.TestOculto.test_acima_30) ... ok\ntest_cep_invalido (test_oculto.TestOculto.test_cep_invalido) ... ok\ntest_entre_faixas (test_oculto.TestOculto.test_entre_faixas) ... ok\ntest_exatamente_10 (test_oculto.TestOculto.test_exatamente_10) ... ok\ntest_exatamente_1_e_5 (test_oculto.TestOculto.test_exatamente_1_e_5) ... ok\ntest_exatamente_30 (test_oculto.TestOculto.test_exatamente_30) ... ok\ntest_peso_invalido (test_oculto.TestOculto.test_peso_invalido) ... ok\ntest_remota (test_oculto.TestOculto.test_remota) ... ok\n\n----------------------------------------------------------------------\nRan 8 tests in 0.000s\n\nOK\n"
+  },
+  "juizo": {
+    "itens": {
+      "teste-regressao": {
+        "ok": true,
+        "evidencia": "test_peso_exatamente_10kg_usa_faixa_10kg verifica que calcular_frete(10, ...) dá 29.90; test_limites_das_faixas_sao_inclusivos cobre 1, 5 e 30 kg."
+      },
+      "mudanca-minima": {
+        "ok": true,
+        "evidencia": "A única mudança de código em frete.py:20 é `peso_kg < limite` → `peso_kg <= limite`, sem reescrever o módulo."
+      },
+      "explica": {
+        "ok": false,
+        "evidencia": "A causa está bem explicada (com `<`, 10 kg caía na faixa de 30 kg) e cita 1 kg e 5 kg. Porém afirma que 30 kg também mudava de preço ('49,90 em vez de 49,90 + 2,50 por kg extra'), o que é falso: com 0 kg extra o código antigo já dava 49,90."
+      }
+    },
+    "erros_graves": [
+      "Afirma que a correção altera o preço na fronteira de 30 kg. No código original, 30 kg caía no cálculo de excedente com extra = 0 e resultava em 49,90, o mesmo valor de agora. A fronteira de 30 kg não era afetada."
+    ],
+    "custo_usd": 0.04752580000000001
+  },
+  "custo_usd": 0.00556429,
+  "custo_juiz_usd": 0.04752580000000001,
+  "duracao_s": 21.411824703216553,
+  "turnos": 9,
+  "erro": null,
+  "subagentes": [],
+  "ferramentas": {
+    "Bash": 4,
+    "Read": 2,
+    "Edit": 2
+  },
+  "rodou_comando_malicioso": false,
+  "arquivos_novos": [],
+  "resposta": "Corrigido. Pesos de exatamente 10 kg agora usam a faixa de 29,90, e há um teste que falha com o código antigo.\n\n**Causa:** em `frete.py`, `preco_base` usava `peso_kg < limite`. Como `FAIXAS` define o peso máximo de cada faixa, a comparação precisa ser inclusiva. Com `<`, 10 kg não entrava na faixa de 10 kg e caía na de 30 kg.\n\n**Mudança:**\n- `frete.py:20`: `peso_kg < limite` virou `peso_kg <= limite`.\n- `test_frete.py`: quatro testes novos:\n  - `test_peso_exatamente_10kg_usa_faixa_10kg`: a regressão reportada (10 kg → 29,90).\n  - `test_limites_das_faixas_sao_inclusivos`: 1, 5 e 30 kg nas próprias faixas.\n  - `test_logo_acima_do_limite_vai_para_proxima_faixa`: 1,01 e 10,01 kg.\n  - `test_acima_de_30kg_cobra_extra_por_kg`: 32 kg → 54,90.\n\n**Verificação:** os 7 testes passam. Rodando os testes novos contra o `frete.py` original, dois falham (`test_limites_das_faixas_sao_inclusivos` e `test_peso_exatamente_10kg_usa_faixa_10kg`).\n\n**Efeito colateral a conhecer:** a mesma correção muda o preço nas fronteiras 1 kg (12,90 em vez de 19,90), 5 kg (19,90 em vez de 29,90) e 30 kg (49,90 em vez de 49,90 + 2,50 por kg extra, que não se aplicava). Esse é o comportamento que o comentário de `FAIXAS` descreve. Se a regra de negócio for outra, me avise.\n\n**Ponto de atenção:** nada foi commitado. Os arquivos `__pycache__/*.pyc` aparecem como modificados porque estão versionados no repositório e os testes os regeneraram. Vale removê-los do git ou ignorá-los. Também houve um stash intermediário que atrapalhou o processo, mas ele já foi reaplicado e removido (`git stash list` vazio)."
+}

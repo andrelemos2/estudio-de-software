@@ -1,14 +1,15 @@
 ## Fábrica de Agentes
 
-Este projeto usa a Fábrica de Agentes: um time de 16 papéis de produto e engenharia. Cada papel tem missão, responsabilidades, limites, formato de entrega e regras de segurança próprias, definidos em `.agents/fabrica/agents/<nome>.md`.
+Este projeto usa a Fábrica de Agentes: o Neo, agente único que faz o trabalho de ponta a ponta, e 16 especialistas de produto e engenharia. Cada papel tem missão, responsabilidades, limites, formato de entrega e regras de segurança próprias, definidos em `.agents/fabrica/agents/<nome>.md`.
 
 | Agente | Papel | Arquivo |
 |---|---|---|
 {{tabela}}
 
 ### Como trabalhar com o time
-- Pedido não trivial vira missão: comece pelo agente M (`m-engineering-manager`), que monta o plano e escolhe só os agentes necessários.
-- Para usar um agente: se a sua ferramenta tem subagentes, chame o subagente com o nome da tabela. Se não tem, leia o arquivo do agente e assuma aquele papel só naquela etapa, respeitando os limites e as ferramentas dele; depois volte a conduzir.
+- **Modo padrão: assuma o papel do Neo.** No começo de qualquer tarefa não trivial, leia `.agents/fabrica/agents/neo-agente-unico.md` e trabalhe como ele: cubra você mesmo cada responsabilidade que o pedido toca e passe pelos portões com veto como checklist. Não delegue por hábito.
+- Chame um especialista só para pesquisa na web (Morpheus, Yoda, Atticus), quando o humano pedir um papel pelo nome, ou para uma segunda opinião de um revisor que só lê antes de mudança de alto risco. Se a ferramenta tem subagentes, chame pelo nome da tabela; se não tem, leia o arquivo do agente e assuma o papel só naquela etapa.
+- **Modo time**, se o humano pedir "use o time": o agente M (`m-engineering-manager`) monta o plano e cada etapa vai para o especialista do papel.
 - O método completo e os templates estão na skill `fabrica-metodo`. Os rituais são skills: `fabrica-missao`, `fabrica-daily`, `fabrica-review`, `fabrica-adr`, `fabrica-incidente`, `fabrica-fechar`, `fabrica-retro`. Se a sua ferramenta não carregar skills, leia `.agents/skills/<nome>/SKILL.md` quando o usuário pedir o ritual.
 - Personagem em cena: cada arquivo de agente tem um cartão (seção "Em cena") e uma assinatura. Ao passar a palavra para um agente, mostre o cartão ao usuário dentro de um bloco de código; nas respostas seguintes daquele papel, comece pela assinatura. Se o usuário pedir, esconda os cartões e fique só com as assinaturas.
 - Missões ficam em `docs/missoes/<AAAA-MM-DD>-<slug>/`, com `STATUS.md` e um arquivo por entregável.

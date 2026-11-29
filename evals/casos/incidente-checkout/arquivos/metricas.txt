@@ -1,0 +1,10 @@
+Painel "checkout" (janelas de 10 min), 2026-11-27, horário de Brasília
+
+hora    req/min   p99_ms   erros_5xx   pedidos_finalizados
+13:30   1180      410      0.2%        1095
+13:40   1210      430      0.3%        1120     # aviso CDN: "cache hit ratio caiu para 91%"
+13:50   1190      420      0.2%        1102
+14:00   1230      2900     4.8%        1010
+14:10   1250      8800     21.0%       930
+14:20   1270      9900     34.0%       781
+14:30   1300      10000    38.5%       760

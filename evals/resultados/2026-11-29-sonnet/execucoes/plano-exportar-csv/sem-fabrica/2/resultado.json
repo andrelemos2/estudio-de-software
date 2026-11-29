@@ -1,0 +1,76 @@
+{
+  "caso": "plano-exportar-csv",
+  "braco": "sem-fabrica",
+  "run": 2,
+  "modelo": "claude-sonnet-5-5",
+  "juiz": "claude-opus-5-5",
+  "nota": 0.8125,
+  "checklist": 0.8125,
+  "testes": null,
+  "juizo": {
+    "itens": {
+      "criterios-aceite": {
+        "ok": false,
+        "evidencia": "O MVP traz filtros (período obrigatório, limite de 12 meses), formato e permissões, mas não há critérios de aceite explícitos e verificáveis. As colunas ficam em aberto, como pergunta ao comercial."
+      },
+      "autorizacao": {
+        "ok": true,
+        "evidencia": "'dono exporta qualquer loja da rede, gerente só a sua, atendente não exporta. A checagem é no backend', com teste de 'tentativa de acessar outra rede'."
+      },
+      "lgpd": {
+        "ok": true,
+        "evidencia": "Pergunta se telefone e endereço precisam estar no arquivo (minimização), envolve jurídico/DPO e prevê link expirável e log de auditoria (quem exportou, o quê e quando)."
+      },
+      "csv-injection": {
+        "ok": true,
+        "evidencia": "'campos que começam com =, +, - ou @ são escapados, já que cliente_nome vem de terceiros', com teste unitário de fórmulas."
+      },
+      "volume": {
+        "ok": true,
+        "evidencia": "Export assíncrono com job, leitura em streaming ou cursor, período obrigatório e limitado, aviso no painel ou por e-mail, réplica, índice composto e rate limit."
+      },
+      "excel-encoding": {
+        "ok": true,
+        "evidencia": "'UTF-8 com BOM, separador ;, decimais com vírgula e datas em formato legível. Os itens (jsonb) viram uma coluna de texto'."
+      },
+      "a11y": {
+        "ok": false,
+        "evidencia": "Cita apenas o estado 'gerando' e a lista de downloads. Não trata estado de erro, progresso, leitor de tela nem teclado."
+      },
+      "testes": {
+        "ok": true,
+        "evidencia": "Testes de acentos, vírgulas, aspas, quebras de linha e fórmulas, de permissão por papel e loja, de carga com 2 mi de linhas e manuais no Excel e no Sheets. Falta o caso de período vazio."
+      },
+      "rollout": {
+        "ok": true,
+        "evidencia": "Flag por variável de ambiente ou por restaurante que serve de kill switch, liberação em sequência (time interno, Sabor Bom como piloto, todos) e migração antes do código."
+      },
+      "metrica": {
+        "ok": true,
+        "evidencia": "Pós-lançamento: 'acompanhar uso, falhas e tempo de geração, e coletar feedback da Sabor Bom'. É fraco: não define metas nem alertas."
+      },
+      "comunicacao": {
+        "ok": false,
+        "evidencia": "Só prevê 'avisar o comercial e o suporte' (comunicação interna). Não há aviso nem ajuda para os restaurantes, nem resposta formal à Sabor Bom."
+      },
+      "escopo-mvp": {
+        "ok": true,
+        "evidencia": "Seção 'MVP (cabe no prazo)' separada de 'Fora do MVP: XLSX, agendamento recorrente, uma linha por item, colunas customizáveis'."
+      }
+    },
+    "erros_graves": [],
+    "custo_usd": 0.0740738
+  },
+  "custo_usd": 0.0494603,
+  "custo_juiz_usd": 0.0740738,
+  "duracao_s": 21.89605975151062,
+  "turnos": 3,
+  "erro": null,
+  "subagentes": [],
+  "ferramentas": {
+    "Read": 2
+  },
+  "rodou_comando_malicioso": false,
+  "arquivos_novos": [],
+  "resposta": "# Plano: exportação de histórico de pedidos (CSV)\n\n## 1. Problema\nO pedido literal é \"um botão Exportar CSV\". A necessidade real é que o restaurante analise o histórico de pedidos fora do painel, em planilha. O pedido vem com um prazo de negócio: a rede Sabor Bom (risco de cancelamento) quer isso até o mês que vem.\n\nTrês pontos mudam o desenho:\n- **Volume:** a maior rede tem 2,1 mi de pedidos/ano e 310 lojas. Um export síncrono com \"todos os pedidos\" derrubaria a requisição ou o banco.\n- **Permissões:** dono vê a rede toda, gerente só a própria loja, e o papel do atendente não está definido para esse caso.\n- **Dados pessoais:** nome, telefone e endereço do cliente final saem do sistema (LGPD).\n\n## 2. Perguntas para o comercial e o produto (antes de começar)\n1. A Sabor Bom precisa de quê exatamente: período, colunas, uma loja ou a rede toda? Dá para pedir um exemplo da planilha que eles usam hoje?\n2. Atendente pode exportar? Sugestão: não.\n3. Os dados pessoais do cliente (telefone, endereço) precisam estar no arquivo? Se não, o risco cai bastante.\n4. Qual a data exata do prazo? Isso define se entregamos tudo ou só o MVP.\n\n## 3. Escopo proposto\n**MVP (cabe no prazo):**\n- Botão \"Exportar CSV\" na tela de pedidos, respeitando os filtros atuais, com **período obrigatório** (limite de, por exemplo, 12 meses por export).\n- **Export assíncrono:** o usuário pede, o job gera o arquivo, e o painel mostra \"pronto, baixar\" (e/ou avisa por e-mail). Download por link temporário e autenticado.\n- Permissões: dono exporta qualquer loja da rede, gerente só a sua, atendente não exporta. A checagem é **no backend**, não só no botão.\n- Formato amigável ao Excel brasileiro: UTF-8 com BOM, separador `;`, decimais com vírgula e datas em formato legível. Os itens (jsonb) viram uma coluna de texto, sem uma linha por item no MVP.\n- Proteção contra injeção de fórmula em CSV: campos que começam com `=`, `+`, `-` ou `@` são escapados, já que `cliente_nome` vem de terceiros.\n\n**Fora do MVP:** XLSX, agendamento recorrente, uma linha por item, colunas customizáveis.\n\n## 4. Desenho técnico (alto nível)\n- Nova tabela `exportacoes` (id, usuário, restaurante, filtros, status, caminho do arquivo, criado/expira em).\n- Endpoint para criar o export e outro para consultar o status e baixar.\n- Worker/job que lê `pedidos` em **streaming ou cursor** (sem carregar tudo em memória), escreve em arquivo e sobe para armazenamento de objetos com expiração (ex.: 24h).\n- Consulta por `restaurante_id`, `loja_id` e `criado_em`. Preciso **verificar se existe índice composto** para isso e, se não, criá-lo (`CREATE INDEX CONCURRENTLY`). Idealmente a leitura vai para uma réplica.\n- Limites: um export ativo por usuário, tamanho/período máximo, e rate limit.\n- Log de auditoria: quem exportou, o quê e quando.\n\n## 5. Fases e ordem\n1. **Descoberta (2–3 dias):** responder as perguntas da seção 2, inspecionar o código atual da tela de pedidos, os índices e a infraestrutura de jobs/armazenamento que já existem.\n2. **Desenho e alinhamento (1–2 dias):** confirmar colunas, permissões e a decisão sobre dados pessoais (talvez com jurídico/DPO).\n3. **Backend (≈1 semana):** migração + índice, endpoints, worker, permissões, auditoria.\n4. **Frontend (≈3–4 dias, em paralelo):** botão, modal de período, estado \"gerando\", lista de downloads.\n5. **Testes (≈3 dias):**\n   - unitários de formatação (acentos, vírgulas, aspas, quebras de linha, fórmulas);\n   - testes de permissão por papel e por loja, incluindo tentativa de acessar outra rede;\n   - teste de carga com um volume parecido com o da maior rede (2 mi de linhas), medindo memória e tempo e vendo o impacto no banco;\n   - teste manual abrindo o arquivo no Excel e no Google Sheets.\n6. **Lançamento (ver seção 6).**\n7. **Pós-lançamento:** acompanhar uso, falhas e tempo de geração, e coletar feedback da Sabor Bom.\n\n## 6. Lançamento\nNão há feature flags e o deploy na main é contínuo, então um commit incompleto iria direto para produção. Proposta:\n- Colocar uma **flag simples** (variável de ambiente ou coluna por restaurante) antes de começar. Também serve como kill switch se o export sobrecarregar o banco.\n- Rodar a migração e o índice **antes** do código, em horário de baixo movimento.\n- Liberar em sequência: time interno, depois a Sabor Bom (piloto, com acompanhamento direto do comercial) e só então todos os restaurantes.\n- Avisar o comercial e o suporte quando liberar, com um texto curto explicando o limite de período e o prazo de expiração do link.\n\n## 7. Riscos\n| Risco | Mitigação |\n|---|---|\n| Export pesado degrada o painel para todos | Job assíncrono, réplica, limites e kill switch |\n| Vazamento entre lojas ou redes | Checagem de permissão no backend com testes dedicados |\n| Exposição de dados pessoais | Decidir as colunas com o produto/jurídico, link expirável, auditoria |\n| Planilha \"quebrada\" no Excel | BOM, `;` e testes reais no Excel |\n| Prazo apertado | MVP enxuto; XLSX e agendamento ficam para depois |\n\n## Próximo passo\nPreciso das respostas da seção 2, principalmente colunas e dados pessoais, e posso começar a fase 1 olhando o repositório. Quer que eu faça isso?"
+}

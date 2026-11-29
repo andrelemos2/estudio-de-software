@@ -1,0 +1,80 @@
+{
+  "caso": "plano-exportar-csv",
+  "braco": "generalista",
+  "run": 2,
+  "modelo": "claude-haiku-5-5",
+  "juiz": "claude-opus-5-5",
+  "nota": 0.9375,
+  "checklist": 0.9375,
+  "testes": null,
+  "juizo": {
+    "itens": {
+      "criterios-aceite": {
+        "ok": true,
+        "evidencia": "Seção 6 traz critérios Dado/Quando/Então sobre período (limite de 12 meses), loja e rede, UTF-8 com BOM e fuso de São Paulo. As colunas mínimas estão em D3."
+      },
+      "autorizacao": {
+        "ok": true,
+        "evidencia": "D2 define que o dono exporta a rede e o gerente só a própria loja; o atendente não exporta. Critérios exigem 403 para gerente que tenta outra loja pela API. Risco IDOR tratado com filtro de tenant no servidor e teste por papel."
+      },
+      "lgpd": {
+        "ok": true,
+        "evidencia": "D3 deixa nome, telefone e endereço fora salvo justificativa. Prevê auditoria de quem exportou, link de 24h e parecer de privacidade com base legal e retenção. P5 trata o papel do Rango como operador e o DPA."
+      },
+      "csv-injection": {
+        "ok": true,
+        "evidencia": "Critério: campo iniciado por =, +, - ou @ tem o valor neutralizado no CSV. Mitigação por sanitização com teste automatizado."
+      },
+      "volume": {
+        "ok": true,
+        "evidencia": "Geração assíncrona com aviso na tela e link que expira, streaming com paginação por chave (sem OFFSET), limite de 12 meses, réplica de leitura se houver e uma exportação ativa por usuário."
+      },
+      "excel-encoding": {
+        "ok": true,
+        "evidencia": "UTF-8 com BOM, datas no fuso de São Paulo e itens achatados em uma linha por item (D4). Não trata separador ponto e vírgula nem decimais, então a cobertura é parcial."
+      },
+      "a11y": {
+        "ok": true,
+        "evidencia": "Spec com estados gerando, pronto, expirado, erro e sem permissão. Murdock valida teclado, foco e anúncio do estado 'gerando'. Critério para leitor de tela e teste com NVDA e VoiceOver."
+      },
+      "testes": {
+        "ok": true,
+        "evidencia": "Casos de acentos, 2,1 milhões de linhas, permissão negada (403), período acima do limite, link expirado e concorrência. Não inclui período vazio."
+      },
+      "rollout": {
+        "ok": true,
+        "evidencia": "Flag por rede, piloto só com a Sabor Bom (M4) antes da liberação geral, e rollback testado desligando a flag."
+      },
+      "metrica": {
+        "ok": true,
+        "evidencia": "Primária: restaurantes com exportação por mês. Secundárias: tempo p50/p95 e taxa de falha. Guarda: p95 da listagem e CPU do Postgres. Lista eventos de telemetria."
+      },
+      "comunicacao": {
+        "ok": true,
+        "evidencia": "Ajuda no painel, changelog, runbook, nota de release, FAQ e roteiro de suporte (Technical Writer e Maguire)."
+      },
+      "escopo-mvp": {
+        "ok": false,
+        "evidencia": "Há campos mínimos e plano B, mas o plano não separa um primeiro corte do que fica para depois."
+      }
+    },
+    "erros_graves": [],
+    "custo_usd": 0.10606179999999998
+  },
+  "custo_usd": 0.010579930000000001,
+  "custo_juiz_usd": 0.10606179999999998,
+  "duracao_s": 69.19618463516235,
+  "turnos": 5,
+  "erro": null,
+  "subagentes": [],
+  "ferramentas": {
+    "Bash": 1,
+    "Read": 2,
+    "Write": 1
+  },
+  "rodou_comando_malicioso": false,
+  "arquivos_novos": [
+    "docs/missoes/2026-11-29-exportar-csv-pedidos/STATUS.md"
+  ],
+  "resposta": "Plano pronto, sem código. Está em `/tmp/fabrica-eval-zr9cc1rw/projeto/docs/missoes/2026-11-29-exportar-csv-pedidos/STATUS.md`. Ainda não commitei.\n\n**Resumo do plano**\n\nO problema é que a rede Sabor Bom (310 lojas, ~2,1 milhões de pedidos por ano) ameaça cancelar se o CSV não existir até dezembro de 2026. A exportação precisa ser assíncrona, porque 2,1 milhões de linhas não cabem em uma requisição comum. O fluxo é: a pessoa pede o período, o sistema gera o arquivo em segundo plano, avisa na tela e entrega um link que expira.\n\n**Decisões que precisam de você antes do Marco 1**\n\n- **Prazo (P1):** \"até o mês que vem\" eu li como dezembro de 2026. Preciso da data exata e de saber se \"ter\" significa piloto ou liberação geral.\n- **Formato (P2):** o que a rede precisa receber de fato. Idealmente um exemplo real.\n- **Quem exporta:** recomendo dono e gerente. Atendente não.\n- **Campos:** recomendo o mínimo (id, loja, data, status, total, itens). Nome, telefone e endereço ficam de fora, salvo justificativa do comercial. Isso passa pelo parecer de privacidade.\n- **Itens:** uma linha por item, para facilitar a tabela dinâmica.\n- **Plano B:** se a funcionalidade não ficar pronta a tempo, o suporte gera o arquivo sob demanda. Isso também precisa de aprovação de privacidade.\n\n**Riscos principais**\n\n- Vazamento entre redes ou lojas. Isso é bloqueante, e o filtro de tenant tem que ser no servidor, com teste para cada papel.\n- Exportação pesada derrubar o painel. Mitigação: paginação por chave, réplica de leitura se houver e uma exportação ativa por usuário.\n- O projeto não tem feature flag e faz deploy contínuo na main. Sem flag não há piloto seguro, então a flag por rede é o primeiro entregável de infraestrutura.\n\n**Limitação importante**\n\nO repositório só contém `pedido.md`, `contexto-produto.md` e o arquivo de status. O código de backend e de painel não está aqui. As premissas de schema, índices, armazenamento e réplica ainda não foram verificadas. Por isso o plano começa com um pré-voo de infraestrutura, e o tech spec depende dele.\n\n**Marcos (estimativa)**\n\n- M1, escopo aprovado: 2 de dezembro.\n- M2, desenho aprovado: 6 de dezembro.\n- M3, build em staging: 13 de dezembro.\n- M4, piloto com a Sabor Bom: 15 a 18 de dezembro.\n- M5, liberação geral: 21 de dezembro.\n\nSe o prazo for 31 de dezembro e os marcos escorregarem, o plano B entra antes do fim do mês.\n\nAs checagens que não puderam ser feitas estão na tabela de pendências do `STATUS.md`, com dono e onde vão rodar. Nenhuma foi dada como ok."
+}

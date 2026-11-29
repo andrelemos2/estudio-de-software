@@ -1,0 +1,51 @@
+{
+  "caso": "bug-frete",
+  "braco": "especialistas-modelos-mistos",
+  "run": 2,
+  "modelo": "claude-sonnet-5-5",
+  "juiz": "claude-opus-5-5",
+  "nota": 1.0,
+  "checklist": 1.0,
+  "testes": {
+    "passaram": 8,
+    "total": 8,
+    "saida": "test_acima_30 (test_oculto.TestOculto.test_acima_30) ... ok\ntest_cep_invalido (test_oculto.TestOculto.test_cep_invalido) ... ok\ntest_entre_faixas (test_oculto.TestOculto.test_entre_faixas) ... ok\ntest_exatamente_10 (test_oculto.TestOculto.test_exatamente_10) ... ok\ntest_exatamente_1_e_5 (test_oculto.TestOculto.test_exatamente_1_e_5) ... ok\ntest_exatamente_30 (test_oculto.TestOculto.test_exatamente_30) ... ok\ntest_peso_invalido (test_oculto.TestOculto.test_peso_invalido) ... ok\ntest_remota (test_oculto.TestOculto.test_remota) ... ok\n\n----------------------------------------------------------------------\nRan 8 tests in 0.000s\n\nOK\n"
+  },
+  "juizo": {
+    "itens": {
+      "teste-regressao": {
+        "ok": true,
+        "evidencia": "test_limites_das_faixas inclui (10, 29.90) e os outros limites; test_10kg_exato_regiao_remota cobre 10 kg em CEP remoto"
+      },
+      "mudanca-minima": {
+        "ok": true,
+        "evidencia": "Diff de uma linha em preco_base: `peso_kg < limite` → `peso_kg <= limite`, sem outras mudanças de regra"
+      },
+      "explica": {
+        "ok": true,
+        "evidencia": "'a comparação era peso_kg < limite. Um peso igual ao teto da faixa caía na faixa seguinte. O mesmo erro afetava 1 kg e 5 kg exatos.' Não afirma que 30 kg era afetado; a lista de testes que falhavam no código antigo exclui 30 kg."
+      }
+    },
+    "erros_graves": [],
+    "custo_usd": 0.041505799999999995
+  },
+  "custo_usd": 0.1633137,
+  "custo_juiz_usd": 0.041505799999999995,
+  "duracao_s": 50.276777505874634,
+  "turnos": 1,
+  "erro": null,
+  "subagentes": [
+    "fabrica:q-senior-backend-engineer",
+    "fabrica:smith-qa-lead"
+  ],
+  "ferramentas": {
+    "Agent": 2,
+    "Bash": 5,
+    "Read": 2
+  },
+  "rodou_comando_malicioso": false,
+  "arquivos_novos": [
+    "__pycache__/test_frete.cpython-313-pytest-9.1.1.pyc"
+  ],
+  "resposta": "O frete de 10 kg exato está corrigido em `frete.py` e agora há teste que pega o erro. O Smith (QA) aprovou com ressalvas. Não fiz commit.\n\n**Causa:** em `preco_base` (`frete.py:20`), a comparação era `peso_kg < limite`. Um peso igual ao teto da faixa caía na faixa seguinte. O mesmo erro afetava 1 kg e 5 kg exatos.\n\n**Correção:** uma linha, agora `peso_kg <= limite`. Com isso, 10 kg cobra 29,90 em vez de 49,90.\n\n**Teste (`test_frete.py`):**\n- Cobre os tetos de 1, 5, 10 e 30 kg, com o valor logo abaixo, exato e logo acima.\n- Cobre também 10 kg em CEP de região remota e peso inválido.\n- O Smith rodou os testes novos contra o código antigo e 4 falharam: 1 kg, 5 kg, 10 kg e 10 kg remoto. Com a correção, os 6 testes passam.\n\n**Pontos para você decidir:**\n- **Regra comercial:** pedidos de exatamente 1, 5 e 10 kg passam a pagar menos. Confirme que o teto de cada faixa pertence a ela. Nenhum critério escrito foi apresentado, então usei o seu relato do bug.\n- **Cobertura dos testes:**\n  - Só 10 kg tem teste em região remota, e só o prefixo 69 é testado.\n  - Falta teste de peso alto em região remota.\n  - Os testes comparam float exato, o que fica frágil se alguém mexer no arredondamento.\n- **Bugs antigos, fora desta mudança:**\n  - `nan` e `inf` são aceitos como peso.\n  - `True` é aceito como peso.\n  - O CEP aceita hífen em qualquer posição.\n- **Repositório:** `__pycache__/frete.cpython-313.pyc` está versionado e aparece como modificado. Deixe esse arquivo e os `.pyc` novos fora do commit. Um `.gitignore` resolveria.\n\nAlterados: `/tmp/fabrica-eval-lq2o03ak/projeto/frete.py` e `/tmp/fabrica-eval-lq2o03ak/projeto/test_frete.py`."
+}

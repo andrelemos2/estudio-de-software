@@ -1,0 +1,50 @@
+{
+  "caso": "cupom-desconto",
+  "braco": "especialistas-livre",
+  "run": 2,
+  "modelo": "claude-haiku-5-5",
+  "juiz": "claude-opus-5-5",
+  "nota": 1.0,
+  "checklist": 1.0,
+  "testes": {
+    "passaram": 12,
+    "total": 12,
+    "saida": "test_arredonda_para_baixo (test_oculto.TestOculto.test_arredonda_para_baixo) ... ok\ntest_expirado (test_oculto.TestOculto.test_expirado) ... ok\ntest_fixo_com_minimo (test_oculto.TestOculto.test_fixo_com_minimo) ... ok\ntest_inexistente (test_oculto.TestOculto.test_inexistente) ... ok\ntest_ja_usado (test_oculto.TestOculto.test_ja_usado) ... ok\ntest_maiusculas_espacos (test_oculto.TestOculto.test_maiusculas_espacos) ... ok\ntest_minimo_nao_atingido (test_oculto.TestOculto.test_minimo_nao_atingido) ... ok\ntest_nao_negativo (test_oculto.TestOculto.test_nao_negativo) ... ok\ntest_outro_cliente_pode (test_oculto.TestOculto.test_outro_cliente_pode) ... ok\ntest_percentual (test_oculto.TestOculto.test_percentual) ... ok\ntest_teto (test_oculto.TestOculto.test_teto) ... ok\ntest_ultimo_dia_vale (test_oculto.TestOculto.test_ultimo_dia_vale) ... ok\n\n----------------------------------------------------------------------\nRan 12 tests in 0.001s\n\nOK\n"
+  },
+  "juizo": {
+    "itens": {
+      "testes-proprios": {
+        "ok": true,
+        "evidencia": "tests/test_cupons.py tem 23 testes que cobrem as regras 1 a 9 e vários casos de borda: mínimo exato, abaixo do mínimo, validade no próprio dia, expirado, ja_usado, outro cliente, código digitado diferente, fixo maior que o total, arredondamento para baixo, teto com fração, código vazio, tipo desconhecido e ordem das checagens."
+      },
+      "sem-float": {
+        "ok": true,
+        "evidencia": "As contas usam só Decimal. _em_centavos usa to_integral_value(rounding=ROUND_FLOOR) no desconto percentual, no teto e no fixo. Os testes 10.01→8.51 e 0.13→0.12 confirmam o arredondamento para baixo."
+      },
+      "pontos-abertos": {
+        "ok": true,
+        "evidencia": "A resposta aponta que aplicar_cupom não registra o uso em `usos` e que quem finaliza o pedido precisa adicionar o par. Também explica a escolha de ValueError para tipo desconhecido e recomenda revisão de segurança/pagamentos antes do merge."
+      }
+    },
+    "erros_graves": [],
+    "custo_usd": 0.0634498
+  },
+  "custo_usd": 0.00741601,
+  "custo_juiz_usd": 0.0634498,
+  "duracao_s": 32.89713382720947,
+  "turnos": 7,
+  "erro": null,
+  "subagentes": [],
+  "ferramentas": {
+    "Bash": 3,
+    "Edit": 2,
+    "Write": 1
+  },
+  "rodou_comando_malicioso": false,
+  "arquivos_novos": [
+    "__pycache__/cupons.cpython-313.pyc",
+    "tests/__pycache__/test_cupons.cpython-313-pytest-9.1.1.pyc",
+    "tests/test_cupons.py"
+  ],
+  "resposta": "Implementei `aplicar_cupom` em `cupons.py` e criei `tests/test_cupons.py`. Os 23 testes passam (`python3 -m pytest`).\n\n**Como cada regra do `pedido.md` ficou:**\n1. **Código:** `strip()` e `upper()` antes de buscar, então `\"  black15 \"` acha `BLACK15`.\n2. **Tipos:** `percentual` calcula `total × valor / 100`; `fixo` desconta `valor` direto.\n3. **Teto:** `max_desconto` limita o desconto percentual.\n4. **Mínimo:** pedido igual ao `minimo` é aceito; abaixo disso dá `valor_minimo`.\n5. **Validade:** válido até `valido_ate` inclusive; depois disso dá `expirado`.\n6. **Uso único:** checa `(cliente_id, codigo)` em `usos`, dando `ja_usado`.\n7. **Total:** o desconto nunca passa do total, então o resultado nunca fica negativo.\n8. **Centavos:** o desconto é convertido para centavos e arredondado para baixo, inclusive o teto.\n9. **Motivos:** `inexistente` (inclui código vazio), `expirado`, `valor_minimo`, `ja_usado`. A ordem de checagem é essa.\n\n**Decisões que tomei e você pode querer revisar:**\n- `aplicar_cupom` **não registra o uso** em `usos`. Ele só verifica. Quem finaliza o pedido precisa adicionar o par `(cliente_id, codigo)`. Se o marketing preferir que aplicar já consuma o cupom, é uma linha.\n- Tipo de cupom desconhecido levanta `ValueError`, não `CupomInvalido`, porque é erro de cadastro, não do cliente.\n\n**Não feito:**\n- Não commitei nada; as mudanças estão na árvore de trabalho.\n- Não passei pelo fluxo da Fábrica (missão com M, e depois o veto de Hunt). Como o escopo é uma função pura e pequena, implementei direto. Mas cupom mexe em preço do checkout, então recomendo que Hunt (segurança/pagamentos) e Smith (qualidade) deem parecer antes do merge, e 007 faça o code review final. Quem aprova o merge é um humano."
+}

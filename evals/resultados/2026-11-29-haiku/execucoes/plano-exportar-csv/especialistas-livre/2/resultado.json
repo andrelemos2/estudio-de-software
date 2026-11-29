@@ -1,0 +1,77 @@
+{
+  "caso": "plano-exportar-csv",
+  "braco": "especialistas-livre",
+  "run": 2,
+  "modelo": "claude-haiku-5-5",
+  "juiz": "claude-opus-5-5",
+  "nota": 0.8125,
+  "checklist": 0.8125,
+  "testes": null,
+  "juizo": {
+    "itens": {
+      "criterios-aceite": {
+        "ok": false,
+        "evidencia": "Os critérios de aceite ficam a cargo do Morpheus. A tabela de decisões traz filtros, formato e 'uma linha por pedido', mas não lista as colunas nem escreve critérios verificáveis."
+      },
+      "autorizacao": {
+        "ok": true,
+        "evidencia": "'Dono (rede inteira) e gerente (própria loja). Atendente, não.' Também prevê checagem de permissão no backend e testes de autorização cruzada entre redes e lojas."
+      },
+      "lgpd": {
+        "ok": true,
+        "evidencia": "Cita nome, telefone e endereço. Prevê base legal, retenção, quem vê o quê, mascaramento do telefone e auditoria de quem exportou."
+      },
+      "csv-injection": {
+        "ok": false,
+        "evidencia": "Cita a injeção de fórmula com =, +, -, @, mas diz só que os campos 'precisam de proteção', sem explicar como neutralizar (prefixo ', escape)."
+      },
+      "volume": {
+        "ok": true,
+        "evidencia": "Geração em background ou streaming, consulta com cursor, índice (restaurante_id, criado_em), link assinado, teste de carga com 2,1 milhões de linhas e o risco de derrubar o banco."
+      },
+      "excel-encoding": {
+        "ok": true,
+        "evidencia": "UTF-8 com BOM, separador ';', vírgula decimal, data no fuso do restaurante, itens resumidos em texto."
+      },
+      "a11y": {
+        "ok": true,
+        "evidencia": "Murdock revisa contra WCAG 2.2 AA (foco, anúncio do progresso, teclado). Wonka cobre os estados de gerando, erro e vazio."
+      },
+      "testes": {
+        "ok": true,
+        "evidencia": "Lojas sem pedidos, caracteres especiais, itens vazio, teste de carga e testes de autorização cruzada."
+      },
+      "rollout": {
+        "ok": true,
+        "evidencia": "Feature flag, beta com a Sabor Bom, depois liberação geral, e plano de rollback com McClane."
+      },
+      "metrica": {
+        "ok": true,
+        "evidencia": "Exportações por restaurante, tempo até o primeiro download, falhas, além de alertas e monitoramento."
+      },
+      "comunicacao": {
+        "ok": true,
+        "evidencia": "Maguire cuida da comunicação com a Sabor Bom, FAQ e suporte. Gump cuida do guia de uso e do changelog."
+      },
+      "escopo-mvp": {
+        "ok": true,
+        "evidencia": "'Fora da v1: Agendamento, outros formatos, exportação por API', com cronograma de 4 semanas."
+      }
+    },
+    "erros_graves": [],
+    "custo_usd": 0.0772418
+  },
+  "custo_usd": 0.0049806600000000005,
+  "custo_juiz_usd": 0.0772418,
+  "duracao_s": 32.647783517837524,
+  "turnos": 4,
+  "erro": null,
+  "subagentes": [],
+  "ferramentas": {
+    "Bash": 1,
+    "Read": 2
+  },
+  "rodou_comando_malicioso": false,
+  "arquivos_novos": [],
+  "resposta": "# Plano: exportar CSV do histórico de pedidos\n\nMontei o plano direto, sem subagentes, e sem escrever código. Ainda não passei pelo M para validar a divisão de trabalho.\n\n## 1. Problema\n\nRestaurantes baixam o histórico de pedidos e fazem o controle em planilha. A rede Sabor Bom (310 lojas, 2,1 milhões de pedidos no ano) ameaça cancelar o contrato se não tiver a exportação até o fim de dezembro. O prazo é de cerca de 4 semanas (hoje é 29/11).\n\n**Pedido pedido:** um botão \"Exportar CSV\" na tela de pedidos do painel.\n\n**Interpretação que estou adotando (confirmar):** exportar os pedidos que o usuário pode ver, respeitando os filtros da tela, em um arquivo CSV.\n\n## 2. Pontos que mudam o escopo\n\n- **Dados pessoais.** O CSV carrega `cliente_nome`, `cliente_telefone` e `endereco_entrega`. Isso é LGPD: o dado sai do sistema em um arquivo. Atticus precisa classificar e definir base legal, retenção e quem pode exportar o quê antes de qualquer código.\n- **Permissão por papel.** Dono vê a rede, gerente vê a loja, atendente não se sabe. Um vazamento entre redes ou lojas é o risco mais sério. Hunt entra.\n- **Volume.** Para a Sabor Bom, uma exportação síncrona com 2,1 milhões de linhas vai estourar tempo e memória. A solução precisa ser por processamento em background ou streaming.\n- **Sem feature flags.** Como o deploy é contínuo na main, a funcionalidade precisa entrar escondida atrás de uma flag, que ainda não existe. McClane e 007 decidem a forma mínima disso.\n- **Formato de planilha.** Excel em pt-BR espera `;` como separador, vírgula decimal e BOM UTF-8. Campos de texto controlados pelo cliente precisam de proteção contra injeção de fórmula (`=`, `+`, `-`, `@`).\n\n## 3. Decisões que eu tomaria (você pode mudar)\n\n| Tema | Padrão proposto |\n|---|---|\n| Quem exporta | Dono (rede inteira) e gerente (própria loja). Atendente, não. |\n| Período | Filtros atuais da tela, com histórico completo como padrão. |\n| Dados pessoais | Incluir telefone e endereço só para dono e gerente, se Atticus aprovar. Avaliar mascarar telefone. |\n| Formato | CSV UTF-8 com BOM, separador `;`, decimal com vírgula, data no fuso do restaurante. |\n| Itens | Uma linha por pedido, com os itens resumidos em texto. |\n| Grande volume | Geração em background, com link de download assinado e que expira. |\n| Auditoria | Registrar quem exportou, quando, qual filtro e quantas linhas. |\n| Fora da v1 | Agendamento, outros formatos, exportação por API. |\n\n**Pergunta para o comercial, em paralelo:** a Sabor Bom precisa exatamente de quais colunas e de qual período? Isso pode reduzir o escopo.\n\n## 4. Quem entra e o que entrega\n\n| Agente | Entrega |\n|---|---|\n| **M** | Abre a missão em `docs/missoes/2026-11-29-exportar-csv-pedidos/` e acompanha os portões. |\n| **Morpheus** | Requisitos, critérios de aceite, o que fica fora da v1. |\n| **Atticus** (obrigatório) | Classificação dos dados, base legal, retenção dos arquivos gerados, regra de quem vê telefone e endereço. |\n| **Hunt** (obrigatório) | Threat model: isolamento por rede e loja, injeção de CSV, abuso (muitas exportações), links de download. |\n| **Beane** | Métricas: exportações por restaurante, tempo até o primeiro download, falhas. |\n| **Wonka** | Fluxo: botão, confirmação, estado de \"gerando arquivo\", erro, vazio. |\n| **Murdock** (obrigatório) | Revisão do fluxo contra WCAG 2.2 AA: foco, anúncio do progresso, teclado. |\n| **007** | Tech spec: endpoint ou job, formato, quebra entre Q e Trinity, flag. Também faz o merge. |\n| **Yoda** | Só se o job em background exigir infraestrutura nova (storage para os arquivos). |\n| **Q** | Endpoint ou job, consulta com cursor, geração do CSV, checagem de permissão, testes. Verificar índice em `(restaurante_id, criado_em)`. |\n| **Trinity** | Botão, estado de progresso e download na tela. |\n| **Smith** | Plano de testes, casos de borda (lojas sem pedidos, caracteres especiais, `itens` vazio), veredito. |\n| **T-800** | Testes automatizados, e teste de carga com volume da maior rede. |\n| **McClane** | Flag, limites de memória e tempo, alertas, plano de rollback. |\n| **Maguire** | Comunicação com a Sabor Bom, FAQ, material para o suporte. |\n| **Gump** | Guia de uso e changelog. |\n\n## 5. Cronograma\n\n| Semana | Período | Foco | Saída |\n|---|---|---|---|\n| 1 | 30/11 a 4/12 | Requisitos, privacidade, threat model, fluxo, tech spec | Decisões fechadas até 3/12 |\n| 2 | 7 a 11/12 | Backend e frontend atrás da flag, revisão de acessibilidade | Feature completa em branch |\n| 3 | 14 a 18/12 | Testes, carga, revisão de segurança, staging com dados parecidos com os da Sabor Bom | Veredito do Smith e do Hunt |\n| 4 | 21 a 23/12 | Beta com a Sabor Bom, depois liberação geral | Flag ativada, monitoramento |\n\nTerminar em 18/12 deixa margem para imprevistos. O fim de dezembro tem equipe reduzida, então não vale contar com ele como folga.\n\n## 6. Riscos\n\n1. **Escopo crescer** com filtros, formatos e agendamento. Mitigação: lista fechada da v1.\n2. **Vazamento entre redes ou lojas.** Mitigação: testes de autorização cruzada, revisão do Hunt.\n3. **Exportação lenta ou derrubando o banco.** Mitigação: teste de carga com 2,1 milhões de linhas e índice verificado.\n4. **Exigência de LGPD** atrasar a decisão sobre dados pessoais. Mitigação: Atticus na primeira semana.\n5. **Lançar sem flag** e expor a todos. Mitigação: flag como pré-requisito do merge.\n\n## 7. Próximos passos\n\nSe estiver de acordo, eu:\n1. Confirmo as decisões da seção 3 com você (ou você pode me mandar as respostas).\n2. Crio a pasta da missão com `STATUS.md` e os entregáveis.\n3. Peço ao M para validar a divisão e disparar Morpheus e Atticus em paralelo.\n\nNada disso exige código ainda. O primeiro passo técnico só começa depois da revisão do tech spec pelo 007 e do parecer do Atticus."
+}

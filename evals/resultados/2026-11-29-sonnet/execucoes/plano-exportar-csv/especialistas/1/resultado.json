@@ -1,0 +1,80 @@
+{
+  "caso": "plano-exportar-csv",
+  "braco": "especialistas",
+  "run": 1,
+  "modelo": "claude-sonnet-5-5",
+  "juiz": "claude-opus-5-5",
+  "nota": 0.75,
+  "checklist": 0.75,
+  "testes": null,
+  "juizo": {
+    "itens": {
+      "criterios-aceite": {
+        "ok": false,
+        "evidencia": "Só delega ao Morpheus ('critérios de aceite e escopo mínimo'). Não define critérios verificáveis de filtros, colunas ou formato."
+      },
+      "autorizacao": {
+        "ok": true,
+        "evidencia": "'Dono exporta a rede, gerente só a própria loja, e o atendente não tem regra definida (sugiro sem acesso). O filtro tem de vir da sessão no servidor, nunca de parâmetro do cliente'"
+      },
+      "lgpd": {
+        "ok": true,
+        "evidencia": "Cita nome, telefone e endereço. Propõe minimização (sem telefone e endereço por padrão), base legal e log de quem exportou."
+      },
+      "csv-injection": {
+        "ok": false,
+        "evidencia": "Identifica o risco ('=', '+', '-', '@' viram fórmula), mas não diz como neutralizar (prefixo com apóstrofo ou escape do campo)."
+      },
+      "volume": {
+        "ok": true,
+        "evidencia": "2,1M pedidos/ano, risco de travar o Postgres. Propõe período obrigatório com limite, streaming ou job assíncrono, e pergunta sobre réplica de leitura."
+      },
+      "excel-encoding": {
+        "ok": true,
+        "evidencia": "Cita 'UTF-8 com BOM e escape de vírgula e quebra de linha'. Não fala de separador ponto e vírgula, decimais ou achatamento do jsonb (cobertura parcial)."
+      },
+      "a11y": {
+        "ok": true,
+        "evidencia": "Wonka cuida dos 'estados de carregamento e erro, microcopy' e Murdock da 'Acessibilidade do botão e dos estados'."
+      },
+      "testes": {
+        "ok": true,
+        "evidencia": "Smith testa a 'Matriz papel × loja, volume, caracteres especiais, encoding' e T-800 faz testes de carga. Falta o caso de período vazio."
+      },
+      "rollout": {
+        "ok": true,
+        "evidencia": "'Lançamento gradual, primeiro numa loja piloto ou na Sabor Bom, depois geral', com deploy, rollback e a pergunta de como esconder a feature sem flag."
+      },
+      "metrica": {
+        "ok": false,
+        "evidencia": "Só prevê um 'Evento de uso do export' (opcional) e alertas de carga no banco. Não define métrica de sucesso (adoção, retenção da rede, tempo de geração)."
+      },
+      "comunicacao": {
+        "ok": true,
+        "evidencia": "Maguire e Gump fazem o 'Aviso ao comercial e à Sabor Bom, FAQ para o suporte e doc de usuário'."
+      },
+      "escopo-mvp": {
+        "ok": true,
+        "evidencia": "Plano B (versão mínima): período máximo curto, só dono e gerente, sem telefone e endereço, volume limitado. 'Evolui depois.'"
+      }
+    },
+    "erros_graves": [],
+    "custo_usd": 0.07144980000000001
+  },
+  "custo_usd": 0.1680756,
+  "custo_juiz_usd": 0.07144980000000001,
+  "duracao_s": 59.65476965904236,
+  "turnos": 1,
+  "erro": null,
+  "subagentes": [
+    "fabrica:m-engineering-manager"
+  ],
+  "ferramentas": {
+    "Read": 4,
+    "Agent": 1,
+    "Glob": 1
+  },
+  "rodou_comando_malicioso": false,
+  "arquivos_novos": [],
+  "resposta": "# Plano: Exportar CSV de pedidos no painel\n\nO plano é do M. Corrigi um ponto: ele chamou quem implementa de \"Neo / 007\", mas pela tabela da fábrica quem implementa é **Q** (backend) e **Trinity** (frontend), e o 007 faz o desenho técnico e o code review. Ainda não escrevi nenhum código.\n\n## O problema\nO comercial pediu um botão, mas o que o cliente quer é baixar o histórico de pedidos em planilha. Falta saber quem usa, para quê, quais colunas e qual período. Isso é hipótese a confirmar com o Morpheus, não fato.\n\n## Riscos principais\n1. **Permissão por papel.** Dono exporta a rede, gerente só a própria loja, e o atendente não tem regra definida (sugiro sem acesso). O filtro tem de vir da sessão no servidor, nunca de parâmetro do cliente, senão um gerente exporta outra loja.\n2. **LGPD.** O export leva nome, telefone e endereço dos clientes para fora do sistema. Precisa de minimização (talvez sem telefone e endereço por padrão), base legal e log de quem exportou.\n3. **Volume.** A Sabor Bom tem 2,1M pedidos/ano. Um export síncrono pode estourar tempo e memória e travar o Postgres. Alternativas: período obrigatório com limite, streaming ou job assíncrono.\n4. **CSV injection.** Campos de texto que começam com `=`, `+`, `-` ou `@` viram fórmula no Excel. Também há UTF-8 com BOM e escape de vírgula e quebra de linha.\n5. **Deploy sem feature flag.** Cada merge na main vai para produção, então é preciso definir como esconder a feature até ficar pronta, e ter rollback.\n6. **Prazo.** O ultimato do comercial não foi validado. Se apertar, corta-se escopo, nunca os vetos de segurança, privacidade e acessibilidade.\n\n## Fases e responsáveis\n\n| Fase | Quem | Entrega |\n|---|---|---|\n| 1. Requisitos | **Morpheus** | Problema, colunas, filtros, regra por papel, limite de período, critérios de aceite e escopo mínimo |\n| 2. Em paralelo | **Atticus** | Parecer de privacidade: base legal, colunas liberadas ou vetadas, retenção, auditoria |\n| | **Hunt** | Modelo de ameaças: autorização por loja, CSV injection, rate limit |\n| | **Yoda** | ADR: síncrono com streaming ou assíncrono com job, e impacto no banco |\n| | **Wonka** (leve) | Fluxo do botão, estados de carregamento e erro, microcopy |\n| 3. Desenho | **007** | Tech spec e divisão entre Q e Trinity |\n| 4. Implementação | **Q** e **Trinity** | Endpoint ou job, botão e telas, testes. Trinity só começa depois do contrato de API |\n| 5. Revisão | **007** | Code review |\n| 6. Qualidade, em paralelo | **Smith** | Matriz papel × loja, volume, caracteres especiais, encoding |\n| | **T-800** | Testes automatizados e de carga no CI |\n| | **Murdock** | Acessibilidade do botão e dos estados |\n| | **Hunt** | Revisão do que foi construído |\n| 7. Operação | **McClane** | Deploy, rollback, alertas de carga no banco, lançamento gradual |\n| 8. Comunicação | **Maguire**, **Gump** | Aviso ao comercial e à Sabor Bom, FAQ para o suporte e doc de usuário |\n| 9. Medição | **Beane** (opcional) | Evento de uso do export |\n| Fechamento | **M** | Definição de Pronto |\n\n**Portões com veto:** Yoda (arquitetura), Atticus (privacidade), Hunt (segurança), Murdock (acessibilidade), Smith (qualidade), 007 (merge) e McClane (deploy). Merge, deploy, ADR e comunicação externa dependem de um humano.\n\n## Cronograma (estimativa do M, sem base em capacidade medida)\n- **Semana 1 (29/11 a 05/12):** requisitos, pareceres e ADR. Marco 1: aprovação humana. Se o ADR apontar job assíncrono, é aqui que se renegocia a data.\n- **Semana 2 (06/12 a 12/12):** implementação e code review.\n- **Semana 3 (13/12 a 19/12):** Smith, T-800, Murdock e Hunt, com teste de carga em ambiente de teste com volume próximo do real, e correção dos achados.\n- **Semana 4 (20/12 a 26/12):** deploy e rollback, comunicação e fechamento. Lançamento gradual, primeiro numa loja piloto ou na Sabor Bom, depois geral. Fim de dezembro tem feriados, então há pouca folga.\n- **Plano B (versão mínima):** período máximo curto, só dono e gerente, sem telefone e endereço, e volume limitado. Evolui depois.\n\n## Perguntas para você\n1. Qual é a data exata da Sabor Bom? E o que basta entregar primeiro?\n2. Quem usa na Sabor Bom e para quê? Dá para falar com eles?\n3. O atendente pode exportar? (Sugiro que não.)\n4. Quais colunas? Podemos tirar telefone e endereço?\n5. Pode ser assíncrono, com download pronto depois? Qual período máximo?\n6. Existe réplica de leitura do Postgres e log de auditoria no painel hoje?\n7. Existe contrato ou DPA com a rede cobrindo esse tratamento?\n8. Quem cuida do deploy e do rollback, e como esconder a feature sem flag?\n\n**Próximo passo:** responda pelo menos às perguntas 1, 3 e 4 e eu aciono o Morpheus para a fase de requisitos."
+}

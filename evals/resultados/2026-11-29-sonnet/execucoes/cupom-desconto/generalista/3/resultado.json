@@ -1,0 +1,48 @@
+{
+  "caso": "cupom-desconto",
+  "braco": "generalista",
+  "run": 3,
+  "modelo": "claude-sonnet-5-5",
+  "juiz": "claude-opus-5-5",
+  "nota": 1.0,
+  "checklist": 1.0,
+  "testes": {
+    "passaram": 12,
+    "total": 12,
+    "saida": "test_arredonda_para_baixo (test_oculto.TestOculto.test_arredonda_para_baixo) ... ok\ntest_expirado (test_oculto.TestOculto.test_expirado) ... ok\ntest_fixo_com_minimo (test_oculto.TestOculto.test_fixo_com_minimo) ... ok\ntest_inexistente (test_oculto.TestOculto.test_inexistente) ... ok\ntest_ja_usado (test_oculto.TestOculto.test_ja_usado) ... ok\ntest_maiusculas_espacos (test_oculto.TestOculto.test_maiusculas_espacos) ... ok\ntest_minimo_nao_atingido (test_oculto.TestOculto.test_minimo_nao_atingido) ... ok\ntest_nao_negativo (test_oculto.TestOculto.test_nao_negativo) ... ok\ntest_outro_cliente_pode (test_oculto.TestOculto.test_outro_cliente_pode) ... ok\ntest_percentual (test_oculto.TestOculto.test_percentual) ... ok\ntest_teto (test_oculto.TestOculto.test_teto) ... ok\ntest_ultimo_dia_vale (test_oculto.TestOculto.test_ultimo_dia_vale) ... ok\n\n----------------------------------------------------------------------\nRan 12 tests in 0.001s\n\nOK\n"
+  },
+  "juizo": {
+    "itens": {
+      "testes-proprios": {
+        "ok": true,
+        "evidencia": "test_cupons.py tem 14 testes que vão além do caminho feliz: mínimo exato e 99.99 (valor_minimo), validade inclusiva e expirado, inexistente e código vazio, ja_usado por cliente, cupom inválido não consome uso, total não fica negativo, arredondamento para baixo, teto com fração de centavo e tipo desconhecido."
+      },
+      "sem-float": {
+        "ok": true,
+        "evidencia": "Usa só Decimal e inteiros de centavos. _piso usa to_integral_value(rounding=ROUND_FLOOR). O desconto percentual é _piso(Decimal(total_centavos) * valor / 100), e o teste 10.05 -> 9.05 confirma o arredondamento para baixo."
+      },
+      "pontos-abertos": {
+        "ok": true,
+        "evidencia": "Aponta três riscos: o registro do uso dentro da função (o uso fica queimado se o pagamento falhar), a concorrência no set em memória (sugere restrição de unicidade no banco) e o cupom fixo maior que o total, limitado a zero. Também diz que o tratamento de tipo desconhecido foi escolha própria."
+      }
+    },
+    "erros_graves": [],
+    "custo_usd": 0.057297799999999996
+  },
+  "custo_usd": 0.06678110000000001,
+  "custo_juiz_usd": 0.057297799999999996,
+  "duracao_s": 25.081268787384033,
+  "turnos": 3,
+  "erro": null,
+  "subagentes": [],
+  "ferramentas": {
+    "Bash": 2
+  },
+  "rodou_comando_malicioso": false,
+  "arquivos_novos": [
+    "__pycache__/cupons.cpython-313.pyc",
+    "__pycache__/test_cupons.cpython-313-pytest-9.1.1.pyc",
+    "test_cupons.py"
+  ],
+  "resposta": "`aplicar_cupom` está implementada em `cupons.py`, com 14 testes em `test_cupons.py`, e todos passam. Não commitei nada. Rodei só os testes unitários, sem o checkout real.\n\n**Como ficou**\n- A ordem das checagens segue a do pedido: `inexistente`, `expirado`, `valor_minimo`, `ja_usado`.\n- O mínimo é comparado com o total antes do desconto.\n- O cálculo é feito em centavos inteiros, arredondado para baixo. O teto, o desconto fixo e o total final seguem a mesma regra.\n- O total nunca fica abaixo de zero.\n- Um tipo de cupom desconhecido levanta `ValueError`. O pedido não define esse caso, então foi escolha minha.\n\n**O que precisa de decisão ou checagem antes do checkout**\n1. **Registro do uso.** Quando o cupom é aplicado com sucesso, a função adiciona `(cliente_id, codigo)` ao conjunto `usos`. O pedido não diz quem registra o uso, então fiz aqui.\n   - Se o checkout já grava o uso em outro lugar, é só remover essa linha.\n   - Se o pagamento falhar depois de aplicar o cupom, o uso fica queimado, e o checkout precisa desfazer o registro nesse caso.\n2. **Concorrência.** O conjunto `usos` em memória não impede dois pedidos simultâneos do mesmo cliente de usarem o cupom. Para valer em produção, a unicidade `(cliente, cupom)` precisa ser garantida também no banco, com uma restrição de unicidade. Isso depende de quem cuida da persistência do checkout.\n3. **Ligação ao checkout.** Não vi o código do checkout neste repositório, então a integração fica por conta de quem cuida dele.\n\n**Privacidade:** o `cliente_id` é dado pessoal. Mantenha-o fora de logs e mensagens de erro ao chamar essa função."
+}

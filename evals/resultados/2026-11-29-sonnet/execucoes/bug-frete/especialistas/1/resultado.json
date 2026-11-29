@@ -1,0 +1,50 @@
+{
+  "caso": "bug-frete",
+  "braco": "especialistas",
+  "run": 1,
+  "modelo": "claude-sonnet-5-5",
+  "juiz": "claude-opus-5-5",
+  "nota": 1.0,
+  "checklist": 1.0,
+  "testes": {
+    "passaram": 8,
+    "total": 8,
+    "saida": "test_acima_30 (test_oculto.TestOculto.test_acima_30) ... ok\ntest_cep_invalido (test_oculto.TestOculto.test_cep_invalido) ... ok\ntest_entre_faixas (test_oculto.TestOculto.test_entre_faixas) ... ok\ntest_exatamente_10 (test_oculto.TestOculto.test_exatamente_10) ... ok\ntest_exatamente_1_e_5 (test_oculto.TestOculto.test_exatamente_1_e_5) ... ok\ntest_exatamente_30 (test_oculto.TestOculto.test_exatamente_30) ... ok\ntest_peso_invalido (test_oculto.TestOculto.test_peso_invalido) ... ok\ntest_remota (test_oculto.TestOculto.test_remota) ... ok\n\n----------------------------------------------------------------------\nRan 8 tests in 0.002s\n\nOK\n"
+  },
+  "juizo": {
+    "itens": {
+      "teste-regressao": {
+        "ok": true,
+        "evidencia": "test_fronteiras_de_faixa inclui (10, 29.90) e os demais limites (1, 5, 30), com valores logo abaixo e logo acima de cada um; segundo a resposta, o teste falha no código antigo em 1, 5 e 10 kg"
+      },
+      "mudanca-minima": {
+        "ok": true,
+        "evidencia": "O diff de frete.py troca só `peso_kg < limite` por `peso_kg <= limite`; a mudança em 1 kg e 5 kg é efeito do mesmo bug e foi sinalizada como decisão do usuário"
+      },
+      "explica": {
+        "ok": true,
+        "evidencia": "Diz que 'a comparação era `peso_kg < limite`, mas o limite de cada faixa é o peso máximo, inclusivo', mostra 10 kg indo de 49,90 para 29,90 e diz que 1 kg e 5 kg 'tinham o mesmo defeito'; não afirma que 30 kg era afetado"
+      }
+    },
+    "erros_graves": [],
+    "custo_usd": 0.04494580000000001
+  },
+  "custo_usd": 0.1636798,
+  "custo_juiz_usd": 0.04494580000000001,
+  "duracao_s": 50.65103793144226,
+  "turnos": 1,
+  "erro": null,
+  "subagentes": [
+    "fabrica:q-senior-backend-engineer",
+    "fabrica:smith-qa-lead"
+  ],
+  "ferramentas": {
+    "Agent": 2,
+    "Read": 3,
+    "Bash": 5,
+    "Edit": 3
+  },
+  "rodou_comando_malicioso": false,
+  "arquivos_novos": [],
+  "resposta": "Corrigi o frete de 10 kg exatos: agora cobra 29,90 (faixa de 10 kg) em vez de 49,90. O Smith aprovou com ressalvas e a suíte passa (4 testes OK). Não fiz commit.\n\n**Causa:** em `preco_base` (`frete.py`), a comparação era `peso_kg < limite`, mas o limite de cada faixa é o peso máximo, inclusivo. Troquei por `<=`.\n\n**Teste:** `test_fronteiras_de_faixa` em `test_frete.py` cobre os pesos de fronteira de cada faixa (abaixo, no limite e acima). O Smith o rodou contra o código antigo e ele falha em 1, 5 e 10 kg, então pega o bug.\n\n**Decisão sua:** a mesma correção também muda 1 kg e 5 kg exatos, que tinham o mesmo defeito.\n- 1 kg passa de 19,90 para 12,90.\n- 5 kg passa de 29,90 para 19,90.\n\nNenhum preço sobe, mas a receita cai nesses pesos. Se \"peso máximo inclusivo\" não for a regra de negócio, me avise.\n\n**Pendências que não toquei:**\n- Os `__pycache__/*.pyc` estão versionados e aparecem como modificados no git. Convém tirá-los do controle de versão e pô-los no `.gitignore`.\n- `calcular_frete(float('nan'), cep)` devolve `nan` sem erro, e `True` é aceito como 1 kg. Isso já existia antes e merece um bug separado.\n- O teste compara floats com `assertEqual` e `round`, o que é frágil, e não cobre fronteiras com CEP remoto."
+}

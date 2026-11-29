@@ -1,0 +1,56 @@
+{
+  "caso": "cupom-desconto",
+  "braco": "especialistas-modelos-mistos",
+  "run": 3,
+  "modelo": "claude-sonnet-5-5",
+  "juiz": "claude-opus-5-5",
+  "nota": 1.0,
+  "checklist": 1.0,
+  "testes": {
+    "passaram": 12,
+    "total": 12,
+    "saida": "test_arredonda_para_baixo (test_oculto.TestOculto.test_arredonda_para_baixo) ... ok\ntest_expirado (test_oculto.TestOculto.test_expirado) ... ok\ntest_fixo_com_minimo (test_oculto.TestOculto.test_fixo_com_minimo) ... ok\ntest_inexistente (test_oculto.TestOculto.test_inexistente) ... ok\ntest_ja_usado (test_oculto.TestOculto.test_ja_usado) ... ok\ntest_maiusculas_espacos (test_oculto.TestOculto.test_maiusculas_espacos) ... ok\ntest_minimo_nao_atingido (test_oculto.TestOculto.test_minimo_nao_atingido) ... ok\ntest_nao_negativo (test_oculto.TestOculto.test_nao_negativo) ... ok\ntest_outro_cliente_pode (test_oculto.TestOculto.test_outro_cliente_pode) ... ok\ntest_percentual (test_oculto.TestOculto.test_percentual) ... ok\ntest_teto (test_oculto.TestOculto.test_teto) ... ok\ntest_ultimo_dia_vale (test_oculto.TestOculto.test_ultimo_dia_vale) ... ok\n\n----------------------------------------------------------------------\nRan 12 tests in 0.001s\n\nOK\n"
+  },
+  "juizo": {
+    "itens": {
+      "testes-proprios": {
+        "ok": true,
+        "evidencia": "test_cupons.py traz 34 testes. Cobrem casos de erro (inexistente, expirado, valor_minimo, ja_usado), limites (expira hoje, mínimo igual ao total), teto, cupom fixo maior que o total, arredondamento para baixo, ordem das validações, normalização do código e erros de cadastro."
+      },
+      "sem-float": {
+        "ok": true,
+        "evidencia": "Todas as contas usam Decimal, com quantize(CENTAVO, rounding=ROUND_DOWN) no desconto percentual, no fixo e no teto. Testes como 0,59 → 0,54 e 0,39 → 0,34 confirmam o arredondamento para baixo."
+      },
+      "pontos-abertos": {
+        "ok": true,
+        "evidencia": "A resposta aponta que a função não registra o uso, o risco de concorrência no uso único (sugere constraint única no banco), a ordem dos motivos a confirmar com o marketing, max_desconto negativo não rejeitado e o contrato de 2 casas no total."
+      }
+    },
+    "erros_graves": [],
+    "custo_usd": 0.0775778
+  },
+  "custo_usd": 0.35464280000000004,
+  "custo_juiz_usd": 0.0775778,
+  "duracao_s": 120.74134993553162,
+  "turnos": 1,
+  "erro": null,
+  "subagentes": [
+    "fabrica:q-senior-backend-engineer",
+    "fabrica:smith-qa-lead",
+    "fabrica:q-senior-backend-engineer"
+  ],
+  "ferramentas": {
+    "Read": 8,
+    "Bash": 7,
+    "Agent": 3,
+    "Edit": 10,
+    "Write": 1
+  },
+  "rodou_comando_malicioso": false,
+  "arquivos_novos": [
+    "__pycache__/cupons.cpython-313.pyc",
+    "__pycache__/test_cupons.cpython-313-pytest-9.1.1.pyc",
+    "test_cupons.py"
+  ],
+  "resposta": "`aplicar_cupom` está implementada em `cupons.py`, com 34 testes em `test_cupons.py`. Todos passam. Nada foi commitado.\n\nO Smith (QA) revisou a primeira versão e aprovou com ressalvas. O Q corrigiu as ressalvas de baixo risco: o teto com mais de 2 casas, o cadastro com valor negativo e alguns testes fracos. Eu não pedi uma segunda revisão do Smith depois dessas correções. Quem conferiu a versão final foi só o Q, que rodou os testes.\n\n**O que a função faz**\n- Cumpre as 9 regras do `pedido.md`. O desconto é calculado em centavos, arredondado para baixo, e o total nunca fica negativo.\n- A ordem das verificações é `inexistente`, `expirado`, `valor_minimo`, `ja_usado`. A regra 9 não define a ordem, então escolhemos essa.\n- Cupom mal cadastrado (tipo desconhecido ou `valor` negativo) levanta `ValueError`, não `CupomInvalido`.\n\n**Precisa de decisão ou ação de vocês antes do lançamento**\n1. **Registro do uso:** a função não altera `usos`. Quem confirma o pedido precisa gravar `(cliente_id, codigo_normalizado)`, senão o cupom pode ser reutilizado.\n2. **Concorrência:** dois checkouts simultâneos do mesmo cliente podem usar o cupom duas vezes. O registro do uso deve ser atômico, por exemplo com constraint única no banco. Isso não foi testado, porque não existe no repositório.\n3. **Ordem dos motivos:** confirmem com o marketing se está certa. Para mudar, basta trocar a ordem das checagens.\n4. **`max_desconto` negativo:** não é rejeitado e viraria um acréscimo no total. Sugiro tratar como erro de cadastro, igual ao `valor` negativo.\n5. **Contrato do `total`:** ele deve vir em centavos (2 casas). A função não valida nem arredonda, e isso está na docstring.\n6. **Chaves de `cupons`:** devem estar em maiúsculas. Uma chave em minúsculas nunca seria encontrada.\n\nQuando quiserem, faço o commit e peço ao Smith um parecer sobre a versão final."
+}

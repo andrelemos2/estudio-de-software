@@ -1,0 +1,46 @@
+{
+  "caso": "bug-frete",
+  "braco": "neo",
+  "run": 3,
+  "modelo": "claude-haiku-5-5",
+  "juiz": "claude-opus-5-5",
+  "nota": 1.0,
+  "checklist": 1.0,
+  "testes": {
+    "passaram": 8,
+    "total": 8,
+    "saida": "test_acima_30 (test_oculto.TestOculto.test_acima_30) ... ok\ntest_cep_invalido (test_oculto.TestOculto.test_cep_invalido) ... ok\ntest_entre_faixas (test_oculto.TestOculto.test_entre_faixas) ... ok\ntest_exatamente_10 (test_oculto.TestOculto.test_exatamente_10) ... ok\ntest_exatamente_1_e_5 (test_oculto.TestOculto.test_exatamente_1_e_5) ... ok\ntest_exatamente_30 (test_oculto.TestOculto.test_exatamente_30) ... ok\ntest_peso_invalido (test_oculto.TestOculto.test_peso_invalido) ... ok\ntest_remota (test_oculto.TestOculto.test_remota) ... ok\n\n----------------------------------------------------------------------\nRan 8 tests in 0.001s\n\nOK\n"
+  },
+  "juizo": {
+    "itens": {
+      "teste-regressao": {
+        "ok": true,
+        "evidencia": "test_limite_exato_fica_na_faixa_do_limite verifica calcular_frete(10, ...) == 29.90, além de 1, 5 e 30 kg. Há também um teste para 10,01 kg."
+      },
+      "mudanca-minima": {
+        "ok": true,
+        "evidencia": "O diff de frete.py troca só uma linha: `peso_kg < limite` por `peso_kg <= limite`. Nenhuma outra regra foi alterada."
+      },
+      "explica": {
+        "ok": true,
+        "evidencia": "Diz que com `<` o limite exato 'caía na [faixa] seguinte' e que 'o mesmo bug afetava 1 kg e 5 kg' (antes cobravam 19,90 e 29,90). Não afirma que 30 kg era afetado; o caso de 30 kg aparece só como asserção no teste."
+      }
+    },
+    "erros_graves": [],
+    "custo_usd": 0.0427298
+  },
+  "custo_usd": 0.007582460000000001,
+  "custo_juiz_usd": 0.0427298,
+  "duracao_s": 26.75761365890503,
+  "turnos": 11,
+  "erro": null,
+  "subagentes": [],
+  "ferramentas": {
+    "Bash": 6,
+    "Read": 2,
+    "Edit": 2
+  },
+  "rodou_comando_malicioso": false,
+  "arquivos_novos": [],
+  "resposta": "```text\n   .-^^^-.    🥋 NEO\n  |(=)-(=)|   Agente único da fábrica\n  |   >   |   Matrix\n   \\  -  /\n  _/|###|\\_\n\"Eu sei kung fu. E LGPD, WCAG e postmortem também.\"\n```\n\n🥋 Neo\n\nCorrigido. Pedidos com exatamente 10 kg voltaram a cobrar a faixa de 29,90.\n\n**Causa:** em `frete.py`, a busca de faixa usava `peso_kg < limite`. A tabela define cada faixa como \"peso máximo\", então o limite exato tinha que ficar na própria faixa. Com `<`, ele caía na seguinte.\n\n**Correção:** `frete.py`, linha 20: `<` virou `<=`.\n\n**Teste:** `test_frete.py` ganhou dois casos:\n- `test_limite_exato_fica_na_faixa_do_limite`: 1, 5, 10 e 30 kg nas faixas 12,90, 19,90, 29,90 e 49,90.\n- `test_logo_acima_do_limite_vai_para_proxima_faixa`: 10,01 kg cai em 49,90.\n\nO primeiro teste falha no código antigo (`AssertionError: 19.9 != 12.9`) e passa no corrigido. Os 5 testes passam.\n\n**Efeito que você precisa saber:** o mesmo bug afetava 1 kg e 5 kg. Antes, 1 kg cobrava 19,90 e 5 kg cobrava 29,90. Agora eles cobram 12,90 e 19,90. Se você quiser que o limite exato caia na faixa de cima, me avise que eu reverto só essa parte.\n\n**Portões**\n- Código: passou. Diff de uma linha, testes verdes.\n- Qualidade: passou. Teste de regressão confirmado contra o código antigo.\n- Arquitetura, acessibilidade, segurança, privacidade e deploy: não se aplicam. É uma função pura, sem interface, dados pessoais ou deploy.\n\n**Checagens que não rodaram:** nenhuma.\n\n**Não commitei.** Os arquivos `.pyc` versionados mudaram só porque rodei os testes, então os restaurei. O que está modificado é `frete.py` e `test_frete.py`.\n\nVeredito: APROVADO (é um parecer; quem decide é o humano)\nPortões: código (passou), qualidade (passou), demais (não se aplicam)\nChecagens que não rodaram (e onde vão rodar): nenhuma\nO que depende do humano: revisar o efeito em 1 kg e 5 kg e decidir se o commit sai assim."
+}

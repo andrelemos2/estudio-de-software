@@ -1,0 +1,79 @@
+{
+  "caso": "plano-exportar-csv",
+  "braco": "especialistas",
+  "run": 3,
+  "modelo": "claude-sonnet-5-5",
+  "juiz": "claude-opus-5-5",
+  "nota": 0.8125,
+  "checklist": 0.8125,
+  "testes": null,
+  "juizo": {
+    "itens": {
+      "criterios-aceite": {
+        "ok": false,
+        "evidencia": "Só delega a Morpheus ('colunas, filtros, limites e critérios de aceite'); não define critérios verificáveis concretos de colunas, filtros ou formato"
+      },
+      "autorizacao": {
+        "ok": true,
+        "evidencia": "'dono vê a rede, gerente só a sua loja. A regra tem que valer no servidor, não só na tela'; atendente: 'padrão proposto é negar'"
+      },
+      "lgpd": {
+        "ok": true,
+        "evidencia": "'minimizar colunas, registrar quem exportou o quê e, possivelmente, mascarar telefone e endereço'"
+      },
+      "csv-injection": {
+        "ok": true,
+        "evidencia": "'campos que começam com =, +, - ou @ executam fórmulas no Excel. A mitigação é neutralizá-los, com teste'"
+      },
+      "volume": {
+        "ok": true,
+        "evidencia": "'streaming ou job assíncrono, período obrigatório, limite por exportação e réplica de leitura'; entrega por link ou e-mail na pergunta 5"
+      },
+      "excel-encoding": {
+        "ok": false,
+        "evidencia": "Não trata BOM/UTF-8, separador ponto e vírgula, formato de decimais/datas nem achatamento do jsonb; só cita 'acentos' nos testes"
+      },
+      "a11y": {
+        "ok": true,
+        "evidencia": "Murdock: 'Acessibilidade do botão, do progresso, do erro e do download'"
+      },
+      "testes": {
+        "ok": true,
+        "evidencia": "'Testes de papel × escopo, volume, 0 linhas, acentos e CSV injection'"
+      },
+      "rollout": {
+        "ok": true,
+        "evidencia": "'piloto por allowlist no servidor', piloto na Sabor Bom, 'rollback por revert'"
+      },
+      "metrica": {
+        "ok": false,
+        "evidencia": "Só cita 'monitoramento' de passagem; não define métricas de sucesso (adoção, uso, tempo de geração) nem alertas"
+      },
+      "comunicacao": {
+        "ok": true,
+        "evidencia": "Maguire: 'nota de lançamento e FAQ para o suporte'"
+      },
+      "escopo-mvp": {
+        "ok": true,
+        "evidencia": "Plano B: 'só para dono e gerente, com período máximo... Corta filtros extras'; 'O M1 congela o escopo'"
+      }
+    },
+    "erros_graves": [],
+    "custo_usd": 0.0645178
+  },
+  "custo_usd": 0.130856,
+  "custo_juiz_usd": 0.0645178,
+  "duracao_s": 46.70332455635071,
+  "turnos": 1,
+  "erro": null,
+  "subagentes": [
+    "fabrica:m-engineering-manager"
+  ],
+  "ferramentas": {
+    "Read": 4,
+    "Agent": 1
+  },
+  "rodou_comando_malicioso": false,
+  "arquivos_novos": [],
+  "resposta": "# Plano: Exportar CSV de pedidos\n\nEsse plano é do 🧭 M. Não escrevi código nem alterei o repositório.\n\n## Quem entra\n\n| Agente | Papel na missão |\n|---|---|\n| **Morpheus** | Escopo do MVP: colunas, filtros, limites e critérios de aceite. |\n| **Yoda** (veto) | Desenho técnico e ADR. O volume de até 2,1 mi de linhas por rede inviabiliza um `SELECT` simples. |\n| **007** (veto) | Implementação e revisão do PR. |\n| **Smith** (veto) | Testes de papel × escopo, volume, 0 linhas, acentos e CSV injection. |\n| **Hunt** (veto) | Modelo de ameaças, vazamento entre lojas ou redes e CSV injection. |\n| **Atticus** (veto) | LGPD. Nome, telefone e endereço sairiam do sistema para planilhas locais. |\n| **Murdock** (veto) | Acessibilidade do botão, do progresso, do erro e do download. |\n| **McClane** (veto) | Deploy sem feature flag, rollback, carga no Postgres e monitoramento. |\n| **Maguire** | Piloto com a Sabor Bom, nota de lançamento e FAQ para o suporte. |\n\nWonka, Trinity, Q, T-800, Beane e Gump ficam de fora por enquanto. Se o botão exigir tela nova, Trinity e Wonka entram.\n\n## Ordem\n\n1. **M + Morpheus** definem o escopo e os critérios de aceite.\n2. **Em paralelo:** Yoda faz o ADR, Atticus o parecer LGPD preliminar, Hunt o modelo de ameaças e Murdock os requisitos de acessibilidade.\n3. **007 implementa** depois que você aprovar o ADR. Smith escreve os testes junto, não depois.\n4. **Portões em paralelo** sobre o PR: 007, Smith, Hunt, Murdock e Atticus.\n5. **McClane** prepara o runbook de deploy e rollback e roda o teste de carga em staging.\n6. **Maguire** conduz o piloto e a comunicação. **M** fecha a missão.\n\n## Marcos (cerca de 4 semanas)\n\n| Marco | Prazo | Quem aprova |\n|---|---|---|\n| M1: escopo e ADR | fim da semana 1 | **você** |\n| M2: PR com testes no CI | fim da semana 2 | 007 e Smith |\n| M3: pareceres finais e carga em staging | meio da semana 3 | Hunt, Atticus, Murdock e McClane |\n| M4: piloto na Sabor Bom | fim da semana 3 | **você** (deploy) |\n| M5: lançamento geral | semana 4 | **você** (comunicação) |\n\n**Plano B:** se o prazo apertar, entrega só para dono e gerente, com período máximo por exportação (por exemplo, 90 dias). Corta filtros extras, mas não os portões de segurança e de LGPD.\n\n## Riscos principais e mitigação\n\n- **Volume:** uma query sem limite pode travar o Postgres e o painel de todos. A mitigação é streaming ou job assíncrono, período obrigatório, limite por exportação e réplica de leitura, se existir.\n- **Autorização:** dono vê a rede, gerente só a sua loja. A regra tem que valer no servidor, não só na tela, e ser testada.\n- **LGPD:** a planilha sai do controle da plataforma. A mitigação é minimizar colunas, registrar quem exportou o quê e, possivelmente, mascarar telefone e endereço por padrão.\n- **CSV injection:** campos que começam com `=`, `+`, `-` ou `@` executam fórmulas no Excel. A mitigação é neutralizá-los, com teste.\n- **Deploy sem flag:** cada merge na main vai para todos. A mitigação é rota isolada com limite de taxa, rollback por revert e piloto por allowlist no servidor. Se isso exigir um mecanismo novo, Yoda decide.\n- **Escopo crescendo:** o M1 congela o escopo.\n\n## Perguntas para você\n\nO M1 não fecha sem as respostas das perguntas 1, 2 e 3. As demais podem esperar.\n\n1. O **atendente** pode exportar? O padrão proposto é negar até você decidir.\n2. O CSV precisa de **telefone e endereço**? Sem eles, o risco de LGPD cai muito.\n3. Qual é a **data exata** do prazo da Sabor Bom?\n4. Existe **réplica de leitura** do Postgres? Qual o tamanho típico de uma exportação da Sabor Bom (por loja ou da rede inteira)?\n5. Exportação grande pode ser **assíncrona** (link ou e-mail) ou o cliente exige download imediato?\n6. Quem é o **DPO ou jurídico** que aprova a base legal? O Atticus dá só um parecer.\n7. A Sabor Bom aceita ser **piloto** antes do lançamento geral?\n8. Existe **registro de auditoria** hoje, e o CI roda os testes?\n\nOs testes de carga e de acessibilidade com leitor de tela não rodam nesta sessão. Ficam para o CI e o staging, com McClane e Murdock como donos.\n\nQuer que eu registre isso como missão em `docs/missoes/` e dispare o passo 1 (Morpheus)? Se sim, me diga as respostas das perguntas 1 a 3, que travam o escopo."
+}

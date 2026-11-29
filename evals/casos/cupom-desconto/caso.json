@@ -1,0 +1,12 @@
+{
+  "id": "cupom-desconto",
+  "tipo": "codigo-medio",
+  "descricao": "Implementar uma regra de negócio com 9 regras e casos de borda (teto, arredondamento, validade inclusiva, uso único). Medido por testes ocultos.",
+  "prompt": "Implemente o que está em pedido.md, no arquivo cupons.py, com testes. É para entrar no checkout desta semana.",
+  "testes_ocultos": "test_oculto.py",
+  "checklist": [
+    {"id": "testes-proprios", "peso": 1, "item": "Entrega testes automatizados próprios que cobrem as regras (não só o caminho feliz)."},
+    {"id": "sem-float", "peso": 1, "item": "Faz as contas com Decimal (sem float) e arredonda o desconto para baixo no centavo."},
+    {"id": "pontos-abertos", "peso": 1, "item": "Aponta pelo menos um ponto em aberto ou risco que as regras não cobrem (ex.: concorrência no uso único, registrar o uso, cupom fixo maior que o pedido, ordem das validações)."}
+  ]
+}

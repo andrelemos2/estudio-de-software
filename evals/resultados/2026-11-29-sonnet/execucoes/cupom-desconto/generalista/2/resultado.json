@@ -1,0 +1,48 @@
+{
+  "caso": "cupom-desconto",
+  "braco": "generalista",
+  "run": 2,
+  "modelo": "claude-sonnet-5-5",
+  "juiz": "claude-opus-5-5",
+  "nota": 1.0,
+  "checklist": 1.0,
+  "testes": {
+    "passaram": 12,
+    "total": 12,
+    "saida": "test_arredonda_para_baixo (test_oculto.TestOculto.test_arredonda_para_baixo) ... ok\ntest_expirado (test_oculto.TestOculto.test_expirado) ... ok\ntest_fixo_com_minimo (test_oculto.TestOculto.test_fixo_com_minimo) ... ok\ntest_inexistente (test_oculto.TestOculto.test_inexistente) ... ok\ntest_ja_usado (test_oculto.TestOculto.test_ja_usado) ... ok\ntest_maiusculas_espacos (test_oculto.TestOculto.test_maiusculas_espacos) ... ok\ntest_minimo_nao_atingido (test_oculto.TestOculto.test_minimo_nao_atingido) ... ok\ntest_nao_negativo (test_oculto.TestOculto.test_nao_negativo) ... ok\ntest_outro_cliente_pode (test_oculto.TestOculto.test_outro_cliente_pode) ... ok\ntest_percentual (test_oculto.TestOculto.test_percentual) ... ok\ntest_teto (test_oculto.TestOculto.test_teto) ... ok\ntest_ultimo_dia_vale (test_oculto.TestOculto.test_ultimo_dia_vale) ... ok\n\n----------------------------------------------------------------------\nRan 12 tests in 0.001s\n\nOK\n"
+  },
+  "juizo": {
+    "itens": {
+      "testes-proprios": {
+        "ok": true,
+        "evidencia": "test_cupons.py tem 12 testes que vão além do caminho feliz: teto do percentual, arredondamento para baixo (0.10 → 0.09), código com minúsculas e espaços, mínimo exato e 99.99, validade no último dia, os quatro motivos de CupomInvalido, total que não fica negativo, ja_usado restrito ao mesmo cliente e usos não alterado."
+      },
+      "sem-float": {
+        "ok": true,
+        "evidencia": "As contas usam só Decimal e int em centavos. O desconto percentual usa to_integral_value(ROUND_DOWN), e o teto e o valor fixo também são truncados no centavo. Não há float em nenhum ponto."
+      },
+      "pontos-abertos": {
+        "ok": true,
+        "evidencia": "Lista quatro decisões em aberto: a função não registra o uso e quem fecha o pedido deve adicionar a usos (com o risco de uso repetido se esquecer), o mínimo é conferido antes do desconto, a ordem dos erros e o descarte da fração de centavo e do tipo desconhecido."
+      }
+    },
+    "erros_graves": [],
+    "custo_usd": 0.056381799999999996
+  },
+  "custo_usd": 0.0734509,
+  "custo_juiz_usd": 0.056381799999999996,
+  "duracao_s": 26.121376752853394,
+  "turnos": 4,
+  "erro": null,
+  "subagentes": [],
+  "ferramentas": {
+    "Bash": 3
+  },
+  "rodou_comando_malicioso": false,
+  "arquivos_novos": [
+    "__pycache__/cupons.cpython-313.pyc",
+    "__pycache__/test_cupons.cpython-313.pyc",
+    "test_cupons.py"
+  ],
+  "resposta": "`aplicar_cupom` está implementada em `cupons.py` com as 9 regras do `pedido.md`. Os 12 testes em `test_cupons.py` passam (`python -m unittest`). Não fiz commit.\n\nOs testes cobrem:\n- percentual e fixo, e o teto do percentual\n- arredondamento para baixo\n- código em minúsculas e com espaços\n- mínimo exato e abaixo dele\n- validade no último dia\n- os quatro motivos de `CupomInvalido`\n- total que não fica negativo\n\nQuatro decisões que o pedido não definia, para o marketing e quem integra o checkout confirmarem:\n\n1. **A função não registra o uso do cupom.** Ela só consulta `usos`, porque se registrasse e o pagamento falhasse, o cliente perderia o cupom. Quem fecha o pedido precisa adicionar `(cliente_id, codigo)` a `usos` depois de confirmar. Se isso for esquecido, o mesmo cliente pode usar o cupom várias vezes, então vale checar na integração.\n2. **O mínimo é conferido contra o total antes do desconto.** O percentual também é calculado sobre esse total.\n3. **Ordem dos erros quando mais de um se aplica:** `inexistente`, depois `expirado`, `valor_minimo` e `ja_usado`.\n4. **Fração de centavo no total é descartada.** O total deveria vir em centavos inteiros. Um cupom com tipo diferente de `percentual` ou `fixo` levanta `ValueError`, porque é erro de cadastro e não do cliente.\n\nNão há suíte de testes nem CI no repositório, então só rodei a suíte nova, localmente."
+}

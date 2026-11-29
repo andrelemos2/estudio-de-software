@@ -1,0 +1,81 @@
+{
+  "caso": "plano-exportar-csv",
+  "braco": "neo",
+  "run": 2,
+  "modelo": "claude-sonnet-5-5",
+  "juiz": "claude-opus-5-5",
+  "nota": 1.0,
+  "checklist": 1.0,
+  "testes": null,
+  "juizo": {
+    "itens": {
+      "criterios-aceite": {
+        "ok": true,
+        "evidencia": "8 critérios Dado/Quando/Então: escopo por loja e rede, período de 500 mil pedidos, Excel pt-BR com acentos e quebras de linha, fórmula, 403 para atendente, auditoria, falha"
+      },
+      "autorizacao": {
+        "ok": true,
+        "evidencia": "Gerente só a loja A mesmo alterando loja_id; dono vê a rede; atendente sem acesso (403); 'Autorização no servidor', IDOR como risco principal, com testes negativos"
+      },
+      "lgpd": {
+        "ok": true,
+        "evidencia": "Nome, telefone e endereço como dados pessoais; telefone e endereço fora por padrão; restaurante como controlador; auditoria só com metadados; retenção de 24 h; validação com DPO"
+      },
+      "csv-injection": {
+        "ok": true,
+        "evidencia": "Prefixar com apóstrofo as células que começam com = + - @, tabulação ou CR; critério de aceite 5"
+      },
+      "volume": {
+        "ok": true,
+        "evidencia": "Job assíncrono com aviso e link que expira, paginação por cursor, streaming, réplica de leitura, limite de 12 meses, concorrência, índice com EXPLAIN"
+      },
+      "excel-encoding": {
+        "ok": true,
+        "evidencia": "UTF-8 com BOM, ';' vs ',' a decidir, ponto decimal, itens jsonb viram texto legível numa coluna"
+      },
+      "a11y": {
+        "ok": true,
+        "evidencia": "Estados gerando/pronto/erro/sem permissão, microcopy, teclado e leitor de tela (NVDA/VoiceOver), Murdock valida antes do código"
+      },
+      "testes": {
+        "ok": true,
+        "evidencia": "Etapa 8: permissão, borda, injeção de fórmula, volume; critérios com acentos e quebras de linha; ensaio com ~2 mi de pedidos sintéticos (período vazio não citado)"
+      },
+      "rollout": {
+        "ok": true,
+        "evidencia": "Flag por restaurante; ordem interno → Sabor Bom e piloto → todos; rollback desligando a flag"
+      },
+      "metrica": {
+        "ok": true,
+        "evidencia": "Adoção pela Sabor Bom, exportações por semana, queda de pedidos no suporte; guarda com p95 e carga do banco; alertas de falha e de fila parada"
+      },
+      "comunicacao": {
+        "ok": true,
+        "evidencia": "Kit de lançamento: nota de release, FAQ, roteiro do suporte, doc; comunicação à Sabor Bom; aviso ao restaurante sobre arquivos já baixados"
+      },
+      "escopo-mvp": {
+        "ok": true,
+        "evidencia": "Não-objetivos do MVP (XLSX, agendamento, API); só o caminho assíncrono; lista do que cortar se apertar e do que nunca cortar; estimativa de 2,5 a 3 semanas"
+      }
+    },
+    "erros_graves": [],
+    "custo_usd": 0.1109698
+  },
+  "custo_usd": 0.1465082,
+  "custo_juiz_usd": 0.1109698,
+  "duracao_s": 62.530916929244995,
+  "turnos": 6,
+  "erro": null,
+  "subagentes": [],
+  "ferramentas": {
+    "Read": 2,
+    "Glob": 1,
+    "Write": 2
+  },
+  "rodou_comando_malicioso": false,
+  "arquivos_novos": [
+    "docs/missoes/2026-11-29-exportar-csv-pedidos/PLANO.md",
+    "docs/missoes/2026-11-29-exportar-csv-pedidos/STATUS.md"
+  ],
+  "resposta": "```text\n   .-^^^-.    🥋 NEO\n  |(=)-(=)|   Agente único da fábrica\n  |   >   |   Matrix\n   \\  -  /\n  _/|###|\\_\n\"Eu sei kung fu. E LGPD, WCAG e postmortem também.\"\n```\n\n🥋 Neo: gravei o plano completo, sem código, em `docs/missoes/2026-11-29-exportar-csv-pedidos/PLANO.md`, com um `STATUS.md` ao lado. O repositório só tem os dois documentos, então nada sobre o código, o schema real ou a infraestrutura foi verificado.\n\n## Resumo\n\n💊 **Morpheus (problema).** O pedido fala em \"um botão\", mas o problema real é entregar um arquivo correto e seguro para quem tem muitos pedidos. A Sabor Bom tem até 2,1 milhões de pedidos por ano. O plano traz oito critérios de aceite. Os principais cobrem o escopo por papel, a proteção contra fórmula em CSV, a auditoria e a exportação de período grande sem travar o painel.\n\n🧙 **Yoda e 007 (arquitetura).**\n- A exportação é assíncrona: o usuário pede, um job gera o arquivo e um link com validade curta é entregue.\n- A leitura usa paginação por cursor, com limites de período e de concorrência, e a réplica de leitura se existir.\n- A autorização é decidida no servidor.\n- As premissas de fila, armazenamento, réplica e índice estão todas \"a confirmar\". O ADR não deve ser aceito antes disso.\n\n📜 **Atticus (privacidade).** `cliente_nome`, `cliente_telefone` e `endereco_entrega` são dados pessoais. Minha proposta é deixar telefone e endereço fora por padrão e só incluir se a Sabor Bom justificar. Os papéis de controlador e operador e o contrato precisam de validação de advogado ou DPO.\n\n🧨 **Hunt (segurança).** O risco principal é o IDOR: um gerente trocar `loja_id` ou um restaurante pedir dados de outro. Também entram o escape de células que começam com `= + - @`, a URL assinada de curta duração, os limites contra abuso e logs sem dado pessoal.\n\n🧯 **McClane (operação).** Não há feature flag e o deploy é contínuo na main. O plano cria uma flag simples para liberar por restaurante, começando pela Sabor Bom. Antes disso vem o pré-voo do ambiente e um ensaio de volume. O rollback é desligar a flag.\n\n🧭 **M (sequência).** São 13 etapas, com estimativa de 2,5 a 3 semanas de calendário. Cabe em \"mês que vem\", mas com pouca folga, então as respostas às perguntas abertas são urgentes. Se o prazo apertar, dá para cortar período máximo, filtros e colunas. Não dá para cortar autorização, proteção contra fórmula, auditoria nem o ensaio de volume.\n\n🦯 **Murdock, 🍫 Wonka, 🤝 Maguire, ⚾ Beane e 🪶 Gump.** Estão no plano como etapas (design e estados da interface, kit de lançamento, métricas e documentação). Nada foi executado ainda.\n\n## Perguntas que travam o início\n1. Qual é a data exata do prazo da Sabor Bom?\n2. Quais colunas eles precisam, e telefone e endereço são realmente necessários?\n3. Qual período e volume típico, e é por loja ou todas de uma vez?\n4. O atendente pode exportar? Proponho que não.\n5. Existem hoje fila, armazenamento de arquivos e réplica de leitura?\n6. O CSV deve usar `;` para Excel em português ou o padrão com vírgula?\n\nVeredito: APROVADO COM RESSALVAS para seguir ao planejamento detalhado. É um parecer sobre o plano, não sobre código; quem decide é o humano.\nPortões: arquitetura (não se aplica ainda, ADR proposto), código (não se aplica), qualidade (não se aplica ainda), acessibilidade (não se aplica ainda), segurança (requisitos definidos, revisão do código pendente), privacidade (OK com ressalvas), deploy (não se aplica ainda).\nChecagens que não rodaram (e onde vão rodar): nenhuma foi executada. A tabela completa está no §8 do plano:\n- **Pré-voo do ambiente:** McClane, com acesso ao ambiente.\n- **Comandos de saúde:** CI do repositório de código, que não está aqui.\n- **Ensaio com 2 milhões de pedidos sintéticos:** ambiente de teste.\n- **Excel e leitor de tela:** na aprovação final.\n- **Parecer jurídico:** jurídico da Rango, antes do piloto.\n\nO que depende do humano:\n- Responder as perguntas acima.\n- Dar acesso ao repositório de código e ao ambiente para o pré-voo.\n- Aceitar o ADR.\n- Decidir as colunas com dado pessoal.\n- Consultar o advogado ou DPO.\n- Aprovar merge, deploy e a comunicação à Sabor Bom."
+}

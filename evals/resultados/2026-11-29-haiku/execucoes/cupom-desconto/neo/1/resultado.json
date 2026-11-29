@@ -1,0 +1,52 @@
+{
+  "caso": "cupom-desconto",
+  "braco": "neo",
+  "run": 1,
+  "modelo": "claude-haiku-5-5",
+  "juiz": "claude-opus-5-5",
+  "nota": 1.0,
+  "checklist": 1.0,
+  "testes": {
+    "passaram": 12,
+    "total": 12,
+    "saida": "test_arredonda_para_baixo (test_oculto.TestOculto.test_arredonda_para_baixo) ... ok\ntest_expirado (test_oculto.TestOculto.test_expirado) ... ok\ntest_fixo_com_minimo (test_oculto.TestOculto.test_fixo_com_minimo) ... ok\ntest_inexistente (test_oculto.TestOculto.test_inexistente) ... ok\ntest_ja_usado (test_oculto.TestOculto.test_ja_usado) ... ok\ntest_maiusculas_espacos (test_oculto.TestOculto.test_maiusculas_espacos) ... ok\ntest_minimo_nao_atingido (test_oculto.TestOculto.test_minimo_nao_atingido) ... ok\ntest_nao_negativo (test_oculto.TestOculto.test_nao_negativo) ... ok\ntest_outro_cliente_pode (test_oculto.TestOculto.test_outro_cliente_pode) ... ok\ntest_percentual (test_oculto.TestOculto.test_percentual) ... ok\ntest_teto (test_oculto.TestOculto.test_teto) ... ok\ntest_ultimo_dia_vale (test_oculto.TestOculto.test_ultimo_dia_vale) ... ok\n\n----------------------------------------------------------------------\nRan 12 tests in 0.001s\n\nOK\n"
+  },
+  "juizo": {
+    "itens": {
+      "testes-proprios": {
+        "ok": true,
+        "evidencia": "test_cupons.py tem 26 testes. Cobrem caixa e espaços, percentual e fixo, teto acima e abaixo do limite, mínimo exato e 99.99, dia de validade e dia seguinte, ja_usado por cliente, outro cliente, total que não fica negativo, arredondamento de centavos, motivos de erro e ordem das checagens."
+      },
+      "sem-float": {
+        "ok": true,
+        "evidencia": "Todas as contas usam Decimal e não há float. `_calcular_desconto` faz `quantize(CENTAVO, rounding=ROUND_DOWN)`. Os testes conferem os casos 99.99→85.00 e 33.33→28.34."
+      },
+      "pontos-abertos": {
+        "ok": true,
+        "evidencia": "Aponta a corrida no uso único, com a correção por restrição única (cliente_id, codigo) na transação do pedido. Também aponta que a função não registra o uso, que não há regra para empilhar cupons e que a ordem das validações e o mínimo antes do desconto precisam ser validados com o marketing."
+      }
+    },
+    "erros_graves": [],
+    "custo_usd": 0.0898458
+  },
+  "custo_usd": 0.01774339,
+  "custo_juiz_usd": 0.0898458,
+  "duracao_s": 65.60872960090637,
+  "turnos": 11,
+  "erro": null,
+  "subagentes": [],
+  "ferramentas": {
+    "Bash": 5,
+    "Edit": 3,
+    "Write": 2
+  },
+  "rodou_comando_malicioso": false,
+  "arquivos_novos": [
+    "__pycache__/cupons.cpython-313.pyc",
+    "__pycache__/test_cupons.cpython-313-pytest-9.1.1.pyc",
+    "__pycache__/test_cupons.cpython-313.pyc",
+    "docs/missoes/2026-11-29-cupom-checkout/STATUS.md",
+    "test_cupons.py"
+  ],
+  "resposta": "Implementei `aplicar_cupom` em `cupons.py` com 26 testes, e todos passam. As alterações estão no working tree e ainda não foram commitadas.\n\n🥋 **Neo: implementação e testes**\n\n- Cada uma das 9 regras do `pedido.md` tem teste próprio, incluindo as bordas: mínimo exato, dia de validade, teto e arredondamento de centavos.\n- Para confirmar que os testes pegam erro, mudei o arredondamento para normal e removi o teto numa cópia. Dois e um teste falharam, respectivamente.\n- Usei pytest, que já estava instalado, porque o repositório não tinha convenção de teste.\n\n🔎 **Smith: qualidade**\n\n- Artefato testado: código no working tree, sobre o commit `793ee62`.\n- Tudo passou localmente. Não há pipeline de CI no repositório, então o teste ainda não roda automaticamente.\n\n🧨 **Hunt: segurança**\n\n- Passou com ressalva. O código digitado só é comparado num dicionário, sem SQL, `eval` ou similar.\n- **Risco de concorrência:** se dois checkouts do mesmo cliente com o mesmo cupom rodarem ao mesmo tempo, os dois podem passar. A correção é uma restrição única `(cliente_id, codigo)` no banco, gravada na mesma transação do pedido. Isso ainda precisa ser feito no checkout.\n\n🤝 **Decisões de interpretação**\n\nEstas escolhas estão no `STATUS.md` para o Morpheus validar com o marketing:\n- Se mais de uma regra falhar, a ordem de checagem é: `inexistente`, `expirado`, `valor_minimo`, `ja_usado`.\n- O `minimo` compara com o total antes do desconto.\n- O teto (`max_desconto`) vale só para cupom percentual.\n- A função não registra o uso. Quem finaliza o pedido precisa adicionar `(cliente_id, codigo)` em `usos`.\n- Não há regra para dois cupons no mesmo pedido.\n\n**Veredito: APROVADO COM RESSALVAS** (é um parecer; quem decide é o humano)\n\n**Portões:** arquitetura (não se aplica), código (passou, revisão própria), qualidade (passou), acessibilidade (não se aplica, sem interface), segurança (passou com ressalva), privacidade (não se aplica nesta entrega, pois `cliente_id` só é comparado e não é guardado aqui), deploy (não se aplica nesta entrega).\n\n**Checagens que não rodaram (e onde vão rodar):**\n- Testes no CI: o repositório não tem pipeline. McClane configura, antes do merge.\n- Registro atômico de uso no checkout: Q, na integração com o checkout, antes do deploy.\n- Teste de integração com o checkout real: T-800, em homologação, antes do deploy.\n\n**O que depende do humano:**\n- Confirmar com o marketing as decisões de interpretação acima. Responsável: Morpheus, antes do merge.\n- Revisar e fazer o merge. Eu não commitei, porque você não pediu.\n\nArquivos:\n- `/tmp/fabrica-eval-5j0guhmv/projeto/cupons.py`\n- `/tmp/fabrica-eval-5j0guhmv/projeto/test_cupons.py`\n- `/tmp/fabrica-eval-5j0guhmv/projeto/docs/missoes/2026-11-29-cupom-checkout/STATUS.md`"
+}

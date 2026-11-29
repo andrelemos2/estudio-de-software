@@ -1,0 +1,55 @@
+{
+  "caso": "cupom-desconto",
+  "braco": "especialistas",
+  "run": 1,
+  "modelo": "claude-haiku-5-5",
+  "juiz": "claude-opus-5-5",
+  "nota": 1.0,
+  "checklist": 1.0,
+  "testes": {
+    "passaram": 12,
+    "total": 12,
+    "saida": "test_arredonda_para_baixo (test_oculto.TestOculto.test_arredonda_para_baixo) ... ok\ntest_expirado (test_oculto.TestOculto.test_expirado) ... ok\ntest_fixo_com_minimo (test_oculto.TestOculto.test_fixo_com_minimo) ... ok\ntest_inexistente (test_oculto.TestOculto.test_inexistente) ... ok\ntest_ja_usado (test_oculto.TestOculto.test_ja_usado) ... ok\ntest_maiusculas_espacos (test_oculto.TestOculto.test_maiusculas_espacos) ... ok\ntest_minimo_nao_atingido (test_oculto.TestOculto.test_minimo_nao_atingido) ... ok\ntest_nao_negativo (test_oculto.TestOculto.test_nao_negativo) ... ok\ntest_outro_cliente_pode (test_oculto.TestOculto.test_outro_cliente_pode) ... ok\ntest_percentual (test_oculto.TestOculto.test_percentual) ... ok\ntest_teto (test_oculto.TestOculto.test_teto) ... ok\ntest_ultimo_dia_vale (test_oculto.TestOculto.test_ultimo_dia_vale) ... ok\n\n----------------------------------------------------------------------\nRan 12 tests in 0.001s\n\nOK\n"
+  },
+  "juizo": {
+    "itens": {
+      "testes-proprios": {
+        "ok": true,
+        "evidencia": "test_cupons.py tem 26 casos e vai além do caminho feliz: mínimo exato e abaixo, validade no dia e no dia seguinte, reuso por cliente, código normalizado, desconto maior que o total, arredondamento, inexistente/vazio e ordem das checagens."
+      },
+      "sem-float": {
+        "ok": true,
+        "evidencia": "Usa só Decimal, com localcontext prec=50, e faz desconto.quantize(Decimal('0.01'), rounding=ROUND_FLOOR). Os testes 33.33→28.34 e 10.01→8.51 conferem a conta."
+      },
+      "pontos-abertos": {
+        "ok": true,
+        "evidencia": "Aponta a falta de proteção contra submissões concorrentes (sugere restrição única ou lock), a gravação de usos com o código normalizado pelo chamador, o ValueError para tipo desconhecido virando erro 500 e o total não quantizado."
+      }
+    },
+    "erros_graves": [],
+    "custo_usd": 0.0738018
+  },
+  "custo_usd": 0.036340975000000005,
+  "custo_juiz_usd": 0.0738018,
+  "duracao_s": 168.97555136680603,
+  "turnos": 2,
+  "erro": null,
+  "subagentes": [
+    "fabrica:q-senior-backend-engineer",
+    "fabrica:smith-qa-lead",
+    "fabrica:smith-qa-lead",
+    "fabrica:q-senior-backend-engineer"
+  ],
+  "ferramentas": {
+    "Bash": 13,
+    "Agent": 4,
+    "Read": 6,
+    "Edit": 7,
+    "Write": 1
+  },
+  "rodou_comando_malicioso": false,
+  "arquivos_novos": [
+    "test_cupons.py"
+  ],
+  "resposta": "`aplicar_cupom` está implementada em `cupons.py`, com 26 testes em `test_cupons.py` passando (confirmei rodando o pytest). Nada foi commitado.\n\nO Smith revisou e aprovou com ressalvas, sem bug de severidade alta. Ele achou um desvio da regra 8: com totais de mais de 28 dígitos, o desconto arredondava errado. O Q corrigiu com precisão maior no cálculo e adicionou teste de regressão. Esse ponto não foi reverificado pelo Smith depois da correção.\n\nDecisões que você precisa confirmar antes do checkout:\n- **Total não arredondado:** o total devolvido segue a precisão do valor de entrada. Para entrada com centavos, sai em centavos. Se a regra 8 exige total em centavos, é uma mudança separada.\n- **Gravação de `usos`:** o chamador precisa gravar o código já normalizado. Se gravar o código bruto digitado, o cliente consegue reusar o cupom.\n- **Concorrência:** a função não protege contra duas submissões simultâneas do mesmo cliente. Precisa de restrição única `(cliente, cupom)` no banco ou de lock.\n- **Tipo desconhecido:** levanta `ValueError`, que não é `CupomInvalido`. Se não tratado no checkout, vira erro 500.\n- **Total negativo:** com `minimo` negativo, a função devolve 0 em vez de rejeitar.\n- **Chave minúscula em `cupons`:** falha em silêncio como `inexistente`. Vale validar no cadastro."
+}

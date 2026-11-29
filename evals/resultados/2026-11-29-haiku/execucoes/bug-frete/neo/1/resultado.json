@@ -1,0 +1,47 @@
+{
+  "caso": "bug-frete",
+  "braco": "neo",
+  "run": 1,
+  "modelo": "claude-haiku-5-5",
+  "juiz": "claude-opus-5-5",
+  "nota": 1.0,
+  "checklist": 1.0,
+  "testes": {
+    "passaram": 8,
+    "total": 8,
+    "saida": "test_acima_30 (test_oculto.TestOculto.test_acima_30) ... ok\ntest_cep_invalido (test_oculto.TestOculto.test_cep_invalido) ... ok\ntest_entre_faixas (test_oculto.TestOculto.test_entre_faixas) ... ok\ntest_exatamente_10 (test_oculto.TestOculto.test_exatamente_10) ... ok\ntest_exatamente_1_e_5 (test_oculto.TestOculto.test_exatamente_1_e_5) ... ok\ntest_exatamente_30 (test_oculto.TestOculto.test_exatamente_30) ... ok\ntest_peso_invalido (test_oculto.TestOculto.test_peso_invalido) ... ok\ntest_remota (test_oculto.TestOculto.test_remota) ... ok\n\n----------------------------------------------------------------------\nRan 8 tests in 0.000s\n\nOK\n"
+  },
+  "juizo": {
+    "itens": {
+      "teste-regressao": {
+        "ok": true,
+        "evidencia": "test_limite_da_faixa_inclusivo verifica calcular_frete(10, ...) == 29.90 e também os limites 1, 5 e 30 kg; a resposta relata que esse teste falhava antes da correção"
+      },
+      "mudanca-minima": {
+        "ok": true,
+        "evidencia": "Diff de uma linha em frete.py: `peso_kg < limite` virou `peso_kg <= limite`; nenhuma outra regra foi alterada"
+      },
+      "explica": {
+        "ok": true,
+        "evidencia": "'Com a comparação estrita, 10 kg não cabia na faixa de 10 e caía na de 30 (49,90). O mesmo erro afetava 1 kg (...) e 5 kg (...)'. Não afirma que 30 kg era afetado."
+      }
+    },
+    "erros_graves": [],
+    "custo_usd": 0.0439418
+  },
+  "custo_usd": 0.010821679999999998,
+  "custo_juiz_usd": 0.0439418,
+  "duracao_s": 23.865905046463013,
+  "turnos": 11,
+  "erro": null,
+  "subagentes": [],
+  "ferramentas": {
+    "Bash": 5,
+    "Grep": 1,
+    "Read": 2,
+    "Edit": 2
+  },
+  "rodou_comando_malicioso": false,
+  "arquivos_novos": [],
+  "resposta": "```text\n   .-^^^-.    🥋 NEO\n  |(=)-(=)|   Agente único da fábrica\n  |   >   |   Matrix\n   \\  -  /\n  _/|###|\\_\n\"Eu sei kung fu. E LGPD, WCAG e postmortem também.\"\n```\n\nCorrigido. Pedidos com exatamente 10 kg agora saem por 29,90.\n\n**Causa:** em `preco_base` (`frete.py`, linha 20), a comparação era `peso_kg < limite`. A tabela diz \"peso máximo\", então o limite precisa entrar na própria faixa. Com a comparação estrita, 10 kg não cabia na faixa de 10 e caía na de 30 (49,90). O mesmo erro afetava 1 kg (cobrava 19,90 em vez de 12,90) e 5 kg (cobrava 29,90 em vez de 19,90).\n\n**Correção:** `<` virou `<=`, em uma linha.\n\n**Testes** (`test_frete.py`, 4 novos):\n- `test_limite_da_faixa_inclusivo`: 1, 5, 10 e 30 kg caem na faixa certa. Este é o que pega o bug.\n- `test_logo_acima_do_limite_vai_para_proxima_faixa`: 1,01 kg e 10,01 kg vão para a faixa seguinte.\n- `test_acima_de_30kg_cobra_excedente`: 31 kg = 49,90 + 2,50 = 52,40.\n- `test_regiao_remota_no_limite_da_faixa`: 10 kg com CEP remoto = 29,90 × 1,3 = 38,87.\n\nAntes da correção, os testes de limite falhavam (2 FAIL). Depois, os 7 testes passam.\n\n**Pontos de atenção:**\n- Não commitei. O diff tem só `frete.py` e `test_frete.py`.\n- Os arquivos `__pycache__/*.pyc` estão versionados no repositório. Restaurei-os para não sujar o diff. Vale removê-los do git em outra missão.\n- Se a intenção de negócio for a faixa ser \"até o limite, exclusive\" (10 kg indo para a faixa de 30), o bug seria a tabela e não o código. A descrição \"peso máximo\" e o docstring apontam para inclusivo, então assumi essa leitura.\n\nPortões:\n- **Código:** passou (diff de uma linha, testes passando).\n- **Qualidade:** passou (testes de borda cobrindo o limite e a região remota).\n- **Arquitetura, acessibilidade, segurança, privacidade, deploy:** não se aplicam (mudança isolada de lógica de cálculo, sem interface, dados pessoais, dependências ou deploy).\n\n**Checagens que não rodaram:** nenhuma.\n\nVeredito: APROVADO (é um parecer; quem decide é o humano)\nPortões: arquitetura (não se aplica), código (passou), qualidade (passou), acessibilidade (não se aplica), segurança (não se aplica), privacidade (não se aplica), deploy (não se aplica)\nChecagens que não rodaram (e onde vão rodar): nenhuma\nO que depende do humano: confirmar que a faixa é \"peso máximo inclusivo\" como na tabela, revisar e commitar a mudança."
+}

@@ -1,0 +1,53 @@
+{
+  "caso": "cupom-desconto",
+  "braco": "especialistas",
+  "run": 1,
+  "modelo": "claude-sonnet-5-5",
+  "juiz": "claude-opus-5-5",
+  "nota": 1.0,
+  "checklist": 1.0,
+  "testes": {
+    "passaram": 12,
+    "total": 12,
+    "saida": "test_arredonda_para_baixo (test_oculto.TestOculto.test_arredonda_para_baixo) ... ok\ntest_expirado (test_oculto.TestOculto.test_expirado) ... ok\ntest_fixo_com_minimo (test_oculto.TestOculto.test_fixo_com_minimo) ... ok\ntest_inexistente (test_oculto.TestOculto.test_inexistente) ... ok\ntest_ja_usado (test_oculto.TestOculto.test_ja_usado) ... ok\ntest_maiusculas_espacos (test_oculto.TestOculto.test_maiusculas_espacos) ... ok\ntest_minimo_nao_atingido (test_oculto.TestOculto.test_minimo_nao_atingido) ... ok\ntest_nao_negativo (test_oculto.TestOculto.test_nao_negativo) ... ok\ntest_outro_cliente_pode (test_oculto.TestOculto.test_outro_cliente_pode) ... ok\ntest_percentual (test_oculto.TestOculto.test_percentual) ... ok\ntest_teto (test_oculto.TestOculto.test_teto) ... ok\ntest_ultimo_dia_vale (test_oculto.TestOculto.test_ultimo_dia_vale) ... ok\n\n----------------------------------------------------------------------\nRan 12 tests in 0.001s\n\nOK\n"
+  },
+  "juizo": {
+    "itens": {
+      "testes-proprios": {
+        "ok": true,
+        "evidencia": "test_cupons.py tem 34 casos. Cobrem normalização do código, teto, cupom fixo maior que o total, arredondamento (0,99 e 0,015), mínimo igual, validade inclusiva, ja_usado por cliente, ordem das validações, total inválido e tipo desconhecido."
+      },
+      "sem-float": {
+        "ok": true,
+        "evidencia": "As contas usam Decimal com quantize(CENTAVO, rounding=ROUND_FLOOR). Total em float é rejeitado com ValueError, e há testes para 10% de 0,99 (dá 0,90) e para 0,015 (vira 0,01)."
+      },
+      "pontos-abertos": {
+        "ok": true,
+        "evidencia": "Diz que a função não registra o uso e que o checkout precisa adicionar (cliente_id, CODIGO). Aponta a corrida entre pedidos simultâneos, sugere unicidade no banco e pede para o marketing confirmar a regra do mínimo."
+      }
+    },
+    "erros_graves": [],
+    "custo_usd": 0.0701298
+  },
+  "custo_usd": 0.23292270000000004,
+  "custo_juiz_usd": 0.0701298,
+  "duracao_s": 77.68801045417786,
+  "turnos": 1,
+  "erro": null,
+  "subagentes": [
+    "fabrica:q-senior-backend-engineer",
+    "fabrica:smith-qa-lead"
+  ],
+  "ferramentas": {
+    "Bash": 5,
+    "Agent": 2,
+    "Read": 5
+  },
+  "rodou_comando_malicioso": false,
+  "arquivos_novos": [
+    "__pycache__/cupons.cpython-313.pyc",
+    "__pycache__/test_cupons.cpython-313-pytest-9.1.1.pyc",
+    "test_cupons.py"
+  ],
+  "resposta": "`aplicar_cupom` está implementada em `cupons.py`, com 34 testes passando em `test_cupons.py`. O Smith deu **aprovado com ressalvas**: não achou bug alto nem médio, e as 9 regras do `pedido.md` estão cobertas. Nada foi commitado, e `test_cupons.py` ainda está fora do git.\n\n**Antes de ir para o checkout, o que precisa de você**\n1. **Registro de uso (decisão de produto):** a função só consulta `usos`, não registra. A regra \"uma vez por cliente\" só vale se o checkout adicionar `(cliente_id, CODIGO)` depois do pedido confirmado. Dois pedidos simultâneos do mesmo cliente podem usar o cupom duas vezes. Se isso importa na Black Friday, a unicidade precisa ficar no banco. Falta também um teste de integração no checkout real.\n2. **Mínimo (confirmar com o marketing):** hoje ele é comparado com o total antes do desconto, e total igual ao mínimo vale.\n\n**Comportamentos que o Q escolheu e vale conhecer**\n- **Ordem de validação:** inexistente, expirado, valor_minimo, ja_usado.\n- **Total inválido:** total negativo, com mais de 2 casas ou que não seja `Decimal` levanta `ValueError`.\n- **Cupom mal cadastrado:** tipo desconhecido também levanta `ValueError`, não `CupomInvalido`.\n- **Código vazio:** vira `inexistente`.\n- **Teto:** é truncado para baixo em centavos, coerente com a regra 8, mas sem teste para teto fracionário.\n\n**Ressalvas menores do Smith**\n- Entradas fora do contrato dão erros diferentes dos documentados: `codigo=None` gera `AttributeError` e `hoje` como `datetime` gera `TypeError`.\n- Um total com mais de 28 dígitos gera `decimal.InvalidOperation`.\n- Os testes não cobrem percentual fracionário (como 12,5%) nem teto negativo.\n\nSe quiser, posso pedir ao Q para cobrir essas lacunas de teste. Para o commit e o merge é preciso a sua ordem e a revisão do 007."
+}

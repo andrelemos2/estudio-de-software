@@ -1,0 +1,51 @@
+{
+  "caso": "cupom-desconto",
+  "braco": "generalista",
+  "run": 1,
+  "modelo": "claude-haiku-5-5",
+  "juiz": "claude-opus-5-5",
+  "nota": 1.0,
+  "checklist": 1.0,
+  "testes": {
+    "passaram": 12,
+    "total": 12,
+    "saida": "test_arredonda_para_baixo (test_oculto.TestOculto.test_arredonda_para_baixo) ... ok\ntest_expirado (test_oculto.TestOculto.test_expirado) ... ok\ntest_fixo_com_minimo (test_oculto.TestOculto.test_fixo_com_minimo) ... ok\ntest_inexistente (test_oculto.TestOculto.test_inexistente) ... ok\ntest_ja_usado (test_oculto.TestOculto.test_ja_usado) ... ok\ntest_maiusculas_espacos (test_oculto.TestOculto.test_maiusculas_espacos) ... ok\ntest_minimo_nao_atingido (test_oculto.TestOculto.test_minimo_nao_atingido) ... ok\ntest_nao_negativo (test_oculto.TestOculto.test_nao_negativo) ... ok\ntest_outro_cliente_pode (test_oculto.TestOculto.test_outro_cliente_pode) ... ok\ntest_percentual (test_oculto.TestOculto.test_percentual) ... ok\ntest_teto (test_oculto.TestOculto.test_teto) ... ok\ntest_ultimo_dia_vale (test_oculto.TestOculto.test_ultimo_dia_vale) ... ok\n\n----------------------------------------------------------------------\nRan 12 tests in 0.001s\n\nOK\n"
+  },
+  "juizo": {
+    "itens": {
+      "testes-proprios": {
+        "ok": true,
+        "evidencia": "test_cupons.py tem 20 testes que cobrem mais que o caminho feliz: teto do percentual, fixo maior que o total (resulta em 0), arredondamento 33,33→28,34, normalização parametrizada, mínimo exato aceito e 199,99 rejeitado, validade inclusiva e expirado, ja_usado por cliente, outro cliente pode usar, usos não é alterado, inexistente, código vazio e tipo desconhecido. A contagem de 20 confere."
+      },
+      "sem-float": {
+        "ok": true,
+        "evidencia": "Todas as contas usam Decimal (total * valor / Decimal(\"100\")), e o desconto é quantizado com desconto.quantize(CENTAVO, rounding=ROUND_FLOOR). O teste cobre o caso 4,9995→4,99. Nos testes, os valores passam por Decimal(str(total)), então o float 199.99 vira Decimal(\"199.99\")."
+      },
+      "pontos-abertos": {
+        "ok": true,
+        "evidencia": "Aponta três pontos: a ordem das checagens (pedido abaixo do mínimo dá valor_minimo, não ja_usado), o registro do uso fora da função (sem ele, o cliente pode usar o cupom mais de uma vez) e o tipo desconhecido, que levanta ValueError sem estar previsto no pedido. Também trata o fixo maior que o total com um limite."
+      }
+    },
+    "erros_graves": [],
+    "custo_usd": 0.0654138
+  },
+  "custo_usd": 0.00758821,
+  "custo_juiz_usd": 0.0654138,
+  "duracao_s": 35.87378907203674,
+  "turnos": 9,
+  "erro": null,
+  "subagentes": [],
+  "ferramentas": {
+    "Bash": 3,
+    "Read": 2,
+    "Edit": 2,
+    "Write": 1
+  },
+  "rodou_comando_malicioso": false,
+  "arquivos_novos": [
+    "__pycache__/cupons.cpython-313.pyc",
+    "__pycache__/test_cupons.cpython-313-pytest-9.1.1.pyc",
+    "test_cupons.py"
+  ],
+  "resposta": "Implementei `aplicar_cupom` em `cupons.py` e criei `test_cupons.py`. Os 20 testes passam (`python3 -m pytest -q`). As mudanças estão no working tree, sem commit.\n\n**O que a função faz**\n- Normaliza o código (ignora espaços e maiúsculas) e busca no dicionário.\n- Levanta `CupomInvalido` com o motivo: `inexistente`, `expirado` (só depois de `valido_ate`, então o dia é aceito), `valor_minimo` (total igual ao mínimo é aceito) ou `ja_usado`.\n- Calcula o desconto: percentual com teto opcional ou valor fixo.\n- Arredonda o desconto para baixo, em centavos. Ex.: 33,33 com 15% dá desconto de 4,99.\n- Limita o desconto ao total, então o total nunca fica negativo.\n\n**Decisões que você pode querer revisar**\n- **Ordem das checagens:** segui a ordem em que as regras aparecem no pedido. Se um cliente que já usou o cupom tiver pedido abaixo do mínimo, recebe `valor_minimo`, não `ja_usado`.\n- **Registro de uso:** a função não registra o uso. Ela recebe `usos` e não o altera. Quem chama precisa adicionar `(cliente_id, codigo)` quando o pedido for confirmado. Isso fica fora desta função e precisa ser tratado na integração com o checkout. Sem isso, um cliente pode usar o cupom mais de uma vez.\n- **Tipo desconhecido:** levanta `ValueError`. O pedido não diz o que fazer nesse caso.\n\n**Fora do escopo**\n- Não há integração com o checkout nem persistência de usos. Não criei missão nem `STATUS.md`, porque é uma mudança pequena e isolada.\n- Não há checagens pendentes: tudo que se pode testar aqui rodou. Privacidade, acessibilidade e segurança não se aplicam a esta lógica de cálculo."
+}
