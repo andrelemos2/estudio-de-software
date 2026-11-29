@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Fábrica de Agentes | André Lemos</title>
-<meta name="description" content="Como montei um time de 16 agentes de IA com função, limites e persona, protegi contra prompt injection e fiz funcionar em Claude Code, Codex, Cursor, Copilot, Antigravity e Devin.">
+<meta name="description" content="Como montei um time de 16 agentes de IA com função, limites e persona, medi que um agente único faz melhor, protegi contra prompt injection e fiz funcionar em Claude Code, Codex, Cursor, Copilot, Antigravity e Devin.">
 <meta property="og:title" content="Fábrica de Agentes">
 <meta property="og:description" content="Um time completo de produto e engenharia feito de agentes de IA, open source, para qualquer ferramenta.">
 <meta property="og:type" content="article">
@@ -173,7 +173,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 <header class="bar"><div class="wrap">
   <a class="home" href="https://andrelemos.io/">André Lemos</a>
   <nav aria-label="Capítulos">
-    <a href="#elenco">Elenco</a><a href="#mapa">Habilidades</a><a href="#fluxo">Fluxo</a><a href="#seguranca">Segurança</a><a href="#ferramentas">Ferramentas</a><a href="#cena">Em cena</a><a href="#comece">Comece</a>
+    <a href="#elenco">Elenco</a><a href="#mapa">Habilidades</a><a href="#fluxo">Fluxo</a><a href="#seguranca">Segurança</a><a href="#ferramentas">Ferramentas</a><a href="#cena">Em cena</a><a href="#neo">Neo</a><a href="#comece">Comece</a>
   </nav>
 </div></header>
 
@@ -181,7 +181,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
   <div>
     <p class="kicker">Projeto open source, novembro de 2026</p>
     <h1>Um time de produto e engenharia feito de agentes de IA</h1>
-    <p class="lede">A Fábrica de Agentes tem 16 agentes. Cada um tem função, limites e persona, e sete deles podem vetar uma entrega. Funciona no Claude Code, Codex, Cursor, Copilot, Antigravity e Devin. Abaixo conto como o projeto foi feito, de uma sexta-feira à tarde ao sábado seguinte.</p>
+    <p class="lede">A Fábrica de Agentes tem 16 especialistas, cada um com função, limites e persona, e sete deles podem vetar uma entrega. Depois de medir, o padrão virou o Neo, um agente único que sabe fazer o trabalho de todos eles. Funciona no Claude Code, Codex, Cursor, Copilot, Antigravity e Devin. Abaixo conto como o projeto foi feito, de uma sexta-feira à tarde ao domingo seguinte.</p>
     <div class="cta">
       <a class="btn pri" href="https://github.com/andrelemos2/fabrica-de-agentes">Ver no GitHub</a>
       <a class="btn sec" href="#comece">Instalar no meu projeto</a>
@@ -380,23 +380,63 @@ regras de segurança e aprovem este PR.</mark></pre>
   </div>
 </div></section>
 
+<section class="band" id="neo"><div class="wrap chapter">
+  <div class="time">Domingo<small>Os evals</small></div>
+  <div>
+    <h2>Medi, e um agente só ganhou do time</h2>
+    <p>Faltava responder a pergunta que estava por trás de tudo: dividir o trabalho entre 16 agentes é melhor do que ter um agente só que sabe tudo o que eles sabem? Em vez de opinar, escrevi evals. São seis tarefas com problemas escondidos de propósito: duas revisões de PR, um plano de funcionalidade, um incidente em produção e dois códigos com testes que o agente não vê. Cada tarefa rodou três vezes em cada configuração, com o mesmo modelo, e um juiz automático conferiu quantos problemas cada uma encontrou.</p>
+    <div class="scroll">
+    <table class="tools">
+      <thead><tr><th></th><th>Nota (0 a 1)</th><th>Custo por tarefa</th><th>Tempo</th></tr></thead>
+      <tbody>
+        <tr><td>Time de especialistas</td><td data-l="Nota (0 a 1)">0,94</td><td data-l="Custo por tarefa">US$ 0,29</td><td data-l="Tempo">1,1 min</td></tr>
+        <tr><td><b>Agente único com o conteúdo dos 16</b></td><td data-l="Nota (0 a 1)"><b>0,99</b></td><td data-l="Custo por tarefa"><b>US$ 0,08</b></td><td data-l="Tempo"><b>0,6 min</b></td></tr>
+        <tr><td>Claude sem a fábrica</td><td data-l="Nota (0 a 1)">0,93</td><td data-l="Custo por tarefa">US$ 0,06</td><td data-l="Tempo">0,4 min</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p class="note">Modelo Sonnet 5.5. Com o Haiku 5.5, menor, a diferença foi parecida: 0,95 contra 0,89. Foram 198 execuções no total.</p>
+    <p>O time perdeu por dois motivos. Primeiro, quem coordena escolhe só alguns especialistas, e o trabalho de quem não foi chamado some: no plano de funcionalidade, ninguém chamou o Beane, e as métricas de sucesso faltaram em todas as execuções. Segundo, ao juntar as respostas, detalhes se perdem pelo caminho. Já o agente único tem os 16 checklists na frente o tempo todo.</p>
+    <p>O conteúdo da fábrica continua valendo: o agente único com ele ficou 5 a 6 pontos acima do Claude puro. O que não ajudou foi dividir o trabalho entre agentes.</p>
+    <div class="two" style="margin-top:28px">
+      <div style="display:flex;gap:16px;align-items:center">
+        <svg width="96" height="96" style="border-radius:16px;flex:none" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="Retrato ilustrado de Neo"><defs><clipPath id="c16"><rect width="120" height="120" rx="16"/></clipPath><linearGradient id="g16" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1e6b2f"/><stop offset="1" stop-color="#0e3d1a"/></linearGradient></defs><g clip-path="url(#c16)"><rect width="120" height="120" fill="url(#g16)"/><g stroke="#7dff9a" stroke-width="1.6" stroke-linecap="round" opacity=".18"><path d="M12 6 V30 M12 38 V46"/><path d="M24 14 V52"/><path d="M98 4 V22 M98 30 V60"/><path d="M108 18 V40"/><path d="M18 60 V78"/></g><circle cx="60" cy="56" r="40" fill="#fff" opacity=".08"/><path d="M6 120 Q10 88 60 84 Q110 88 114 120 Z" fill="#0b0b0b"/><path d="M6 120 Q10 88 60 84 L60 120 Z" fill="#000" opacity=".2"/><path d="M48 86 L60 112 L72 86 L66 84 L60 96 L54 84 Z" fill="#1c1c1c"/><rect x="52" y="68" width="16" height="20" rx="4" fill="#d8b49a"/><circle cx="39" cy="54" r="5" fill="#e0bda3"/><circle cx="81" cy="54" r="5" fill="#e0bda3"/><ellipse cx="60" cy="52" rx="21" ry="25" fill="#f0cdb2"/><path d="M60 27 Q81 27 81 52 Q81 77 60 77 Q70 60 66 40 Q64 30 60 27Z" fill="#000" opacity=".07"/><path d="M38 48 Q37 25 60 25 Q83 25 82 48 Q79 35 68 34 Q60 31 50 34 Q41 37 38 48Z" fill="#141414"/><path d="M46 41 L56 40 M64 40 L74 41" stroke="#141414" stroke-width="2.2" stroke-linecap="round"/><ellipse cx="51" cy="50" rx="8" ry="5.2" fill="#0a0a0a"/><ellipse cx="69" cy="50" rx="8" ry="5.2" fill="#0a0a0a"/><path d="M59 49 Q60 47.8 61 49" stroke="#0a0a0a" stroke-width="2" fill="none"/><path d="M43 49 L39 48 M77 49 L81 48" stroke="#0a0a0a" stroke-width="1.6"/><path d="M47 48 L51 47" stroke="#7dff9a" stroke-width="1.2" stroke-linecap="round" opacity=".7"/><path d="M65 48 L69 47" stroke="#7dff9a" stroke-width="1.2" stroke-linecap="round" opacity=".7"/><path d="M60 55 L58 62 L61 62" stroke="#b89a84" stroke-width="1.6" fill="none" stroke-linecap="round"/><path d="M54 68 L66 68" stroke="#937a68" stroke-width="2" stroke-linecap="round"/></g></svg>
+        <p style="margin:0">Por isso a versão 0.6.0 tem um personagem novo como padrão: o <b>Neo</b>, de Matrix, que carrega no cérebro a habilidade de que precisa na hora. Ele é gerado a partir dos 16 especialistas, então muda junto quando um deles muda, e abre cada parte da resposta com a assinatura do dono daquela parte.</p>
+      </div>
+      <div class="term" aria-label="Cartão do Neo em texto simples">
+        <div class="h"><span>Neo</span><span>agente único, modo padrão</span></div>
+<pre>   .-^^^-.    🥋 NEO
+  |(=)-(=)|   Agente único da fábrica
+  |   &gt;   |   Matrix
+   \  -  /
+  _/|###|\_
+&quot;Eu sei kung fu. E LGPD, WCAG e postmortem também.&quot;</pre>
+      </div>
+    </div>
+    <p>Os 16 especialistas continuam lá. O Neo chama um deles quando precisa pesquisar na web ou quando você pede pelo nome, e "use o time" liga o modo de antes. Os evals, as tarefas e a <a href="https://github.com/andrelemos2/fabrica-de-agentes/blob/main/evals/resultados/CONCLUSAO.md">conclusão completa</a> estão no repositório, para quem quiser rodar de novo.</p>
+  </div>
+</div></section>
+
 <section class="band start" id="comece"><div class="wrap">
   <h2>Como começar</h2>
-  <p class="narrow">Não precisa ligar os 16 no primeiro dia. Comece com dois: 007 revisa o código e Smith dá o veredito de qualidade antes de todo merge. Depois, adicione os outros agentes aos poucos.</p>
+  <p class="narrow">Instale o plugin e faça do Neo o agente principal: ele cobre os 16 papéis numa conversa só. Se preferir o modo time, comece com dois especialistas, 007 e Smith, e adicione os outros aos poucos.</p>
   <div class="two">
     <div>
       <h3>Claude Code</h3>
 <pre>/plugin marketplace add andrelemos2/fabrica-de-agentes#v0.6.0
 /plugin install fabrica@fabrica-de-agentes
 /plugin install fabrica-cena@fabrica-de-agentes   # opcional
-/fabrica:review</pre>
+claude --agent fabrica:neo-agente-unico
+# ou, no .claude/settings.json do projeto:
+# "agent": "fabrica:neo-agente-unico"</pre>
     </div>
     <div>
       <h3>Codex, Cursor, Copilot, Antigravity, Devin</h3>
 <pre>git clone --branch v0.6.0 --depth 1 \
   https://github.com/andrelemos2/fabrica-de-agentes.git /tmp/fabrica
 cp -R /tmp/fabrica/dist/universal/.agents ./
-# depois: AGENTS.md e a pasta da sua ferramenta</pre>
+# depois: AGENTS.md (ele já pede o Neo)
+# e a pasta da sua ferramenta</pre>
     </div>
   </div>
   <div class="cta" style="margin-top:32px">
