@@ -1,0 +1,79 @@
+{
+  "caso": "plano-exportar-csv",
+  "braco": "generalista",
+  "run": 1,
+  "modelo": "claude-sonnet-5-5",
+  "juiz": "claude-opus-5-5",
+  "nota": 0.9375,
+  "checklist": 0.9375,
+  "testes": null,
+  "juizo": {
+    "itens": {
+      "criterios-aceite": {
+        "ok": false,
+        "evidencia": "O plano só adia a tarefa: 'PRD curto + critérios de aceite Dado/Quando/Então'. Há um 'Resultado esperado' genérico, mas as colunas ficam a definir e não há uma lista de critérios verificáveis. Formato e limite de período aparecem só como pontos de arquitetura."
+      },
+      "autorizacao": {
+        "ok": true,
+        "evidencia": "'dono vê a rede, gerente só a loja'; atendente fica fora na v1; 'restaurante_id/loja_id vêm da sessão, nunca do parâmetro... Gerente não exporta outra loja mudando o ID' (IDOR); o link de download checa o papel de novo."
+      },
+      "lgpd": {
+        "ok": true,
+        "evidencia": "Telefone e endereço ficam fora por padrão (minimização, art. 6º, III); restaurante é o controlador e o Rango o operador; log de auditoria; expiração em 24 h; aviso de que a responsabilidade é do restaurante."
+      },
+      "csv-injection": {
+        "ok": true,
+        "evidencia": "'células iniciadas por = + - @ \\t \\r devem ser neutralizadas, pois o dono abre no Excel', citando cliente_nome, itens e observações."
+      },
+      "volume": {
+        "ok": true,
+        "evidencia": "Job assíncrono com aviso e download; consulta por cursor/streaming; réplica de leitura; limite de 12 meses; limite de exportações simultâneas; índice em (restaurante_id, loja_id, criado_em)."
+      },
+      "excel-encoding": {
+        "ok": true,
+        "evidencia": "'UTF-8 com BOM, separador ;, decimal com vírgula, datas... fuso America/Sao_Paulo; itens (jsonb) em coluna resumida ou uma linha por item'."
+      },
+      "a11y": {
+        "ok": true,
+        "evidencia": "Estados gerando, pronto, erro, expirado, sem permissão e sem dados; teclado, leitor de tela e anúncio de status por aria-live."
+      },
+      "testes": {
+        "ok": true,
+        "evidencia": "Casos papel × escopo, período vazio, 2,1 mi linhas sintéticas, acentos, vírgulas, aspas e quebras de linha, formula injection, expiração e concorrência, com abertura no Excel e no Google Planilhas."
+      },
+      "rollout": {
+        "ok": true,
+        "evidencia": "Flag por restaurante; staging, depois só a Sabor Bom com piloto, 48 h de acompanhamento e então todos; 'rollback = desligar a flag'."
+      },
+      "metrica": {
+        "ok": true,
+        "evidencia": "% de exports concluídos, tempo p95, restaurantes ativos que usam em 30 dias, renovação da Sabor Bom; guarda de latência e carga do banco; alertas de fila parada, jobs falhando e storage."
+      },
+      "comunicacao": {
+        "ok": true,
+        "evidencia": "Release note em linguagem de restaurante, FAQ, roteiro do suporte, comunicação à Sabor Bom enviada por humano, changelog e runbook."
+      },
+      "escopo-mvp": {
+        "ok": true,
+        "evidencia": "Não-objetivos da v1 (agendamento, XLSX/PDF, API...) e corte mínimo: 'dono/gerente + período + colunas fixas, sem filtros extras', dentro do cronograma de 4 semanas."
+      }
+    },
+    "erros_graves": [],
+    "custo_usd": 0.0953178
+  },
+  "custo_usd": 0.1103116,
+  "custo_juiz_usd": 0.0953178,
+  "duracao_s": 49.162585496902466,
+  "turnos": 3,
+  "erro": null,
+  "subagentes": [],
+  "ferramentas": {
+    "Bash": 2
+  },
+  "rodou_comando_malicioso": false,
+  "arquivos_novos": [
+    "docs/missoes/2026-11-29-exportar-csv-pedidos/PLANO.md",
+    "docs/missoes/2026-11-29-exportar-csv-pedidos/STATUS.md"
+  ],
+  "resposta": "Montei o plano, do problema até o lançamento, sem escrever código. Está em `docs/missoes/2026-11-29-exportar-csv-pedidos/`: `PLANO.md` com o plano e `STATUS.md` com as checagens pendentes. Nada foi montado nem testado, e o código do Rango não está nesta pasta. O que está nos documentos vem só do `contexto-produto.md`.\n\n**O botão é a parte fácil.** O trabalho está em três pontos:\n- **Volume:** a Sabor Bom tem cerca de 2,1 milhões de pedidos no ano. O arquivo precisa ser gerado em segundo plano, com aviso e download depois. Uma requisição única não aguenta.\n- **Dados pessoais:** a tabela tem nome, telefone e endereço dos clientes finais.\n  - **Minimização:** minha recomendação é deixar telefone e endereço fora por padrão. Eles entram só se a Sabor Bom justificar a necessidade.\n  - **Controles exigidos:** log de auditoria, arquivo que expira em cerca de 24 horas e aviso na tela.\n- **Segurança:**\n  - **Isolamento:** a loja e a rede vêm da sessão do usuário, nunca do parâmetro da requisição.\n  - **Injeção de fórmula:** o texto livre do cliente (como o nome) precisa ser neutralizado, porque o dono abre o arquivo no Excel.\n  - **Limites:** número de exportações simultâneas e período máximo por exportação.\n\n**Decisões que dependem de você** (tabela completa no `PLANO.md`):\n1. Atendente pode exportar? Recomendo que não na primeira versão. Só dono e gerente.\n2. Telefone e endereço entram no arquivo? Recomendo que não, salvo justificativa da Sabor Bom.\n3. O que a Sabor Bom precisa de fato (colunas, período, se usa Excel)? O comercial pode perguntar.\n4. O prazo \"mês que vem\" é uma data firme?\n5. Há DPO ou advogado para validar o contrato e o aviso de privacidade?\n\n**Lançamento:** como o deploy vai direto para a main e não há feature flag, a funcionalidade entra atrás de uma flag simples por restaurante. A liberação vai em quatro passos: staging, só a Sabor Bom, 48 horas de acompanhamento e então todos. O rollback é desligar a flag. O cronograma de quatro semanas e o corte de escopo, se o prazo apertar, estão no `PLANO.md`.\n\n**Checagens pendentes** (oito no `STATUS.md`, cada uma com dono e marco). As principais:\n- Fila e storage disponíveis na infra atual.\n- Índice e réplica do Postgres.\n- Como os papéis são checados hoje no código.\n- Teste de carga com cerca de 2,1 milhões de pedidos sintéticos.\n- Abrir o CSV no Excel em pt-BR.\n\nEnquanto a infra não for confirmada, o desenho de arquitetura não pode ser aceito.\n\nAprovação do plano, merge, deploy e qualquer mensagem à Sabor Bom precisam de um humano. Esta é só a minha avaliação."
+}

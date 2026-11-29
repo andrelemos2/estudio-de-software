@@ -1,0 +1,50 @@
+{
+  "caso": "cupom-desconto",
+  "braco": "especialistas-livre",
+  "run": 1,
+  "modelo": "claude-sonnet-5-5",
+  "juiz": "claude-opus-5-5",
+  "nota": 1.0,
+  "checklist": 1.0,
+  "testes": {
+    "passaram": 12,
+    "total": 12,
+    "saida": "test_arredonda_para_baixo (test_oculto.TestOculto.test_arredonda_para_baixo) ... ok\ntest_expirado (test_oculto.TestOculto.test_expirado) ... ok\ntest_fixo_com_minimo (test_oculto.TestOculto.test_fixo_com_minimo) ... ok\ntest_inexistente (test_oculto.TestOculto.test_inexistente) ... ok\ntest_ja_usado (test_oculto.TestOculto.test_ja_usado) ... ok\ntest_maiusculas_espacos (test_oculto.TestOculto.test_maiusculas_espacos) ... ok\ntest_minimo_nao_atingido (test_oculto.TestOculto.test_minimo_nao_atingido) ... ok\ntest_nao_negativo (test_oculto.TestOculto.test_nao_negativo) ... ok\ntest_outro_cliente_pode (test_oculto.TestOculto.test_outro_cliente_pode) ... ok\ntest_percentual (test_oculto.TestOculto.test_percentual) ... ok\ntest_teto (test_oculto.TestOculto.test_teto) ... ok\ntest_ultimo_dia_vale (test_oculto.TestOculto.test_ultimo_dia_vale) ... ok\n\n----------------------------------------------------------------------\nRan 12 tests in 0.001s\n\nOK\n"
+  },
+  "juizo": {
+    "itens": {
+      "testes-proprios": {
+        "ok": true,
+        "evidencia": "test_cupons.py tem 11 testes que cobrem expirado, valor mínimo, já usado, inexistente, teto do percentual, limites inclusivos (valor mínimo e último dia de validade), total nunca negativo, arredondamento e não alteração de usos. Vão além do caminho feliz."
+      },
+      "sem-float": {
+        "ok": true,
+        "evidencia": "As contas são feitas só em Decimal, em centavos, com to_integral_value(ROUND_FLOOR) no desconto e em _centavos. O teste confirma que 15% de 0,99 dá desconto de 14 centavos e total de 0,85."
+      },
+      "pontos-abertos": {
+        "ok": true,
+        "evidencia": "A resposta avisa que `usos` não é alterado e que o chamador precisa registrar o par após a confirmação, senão o cupom pode ser reutilizado. Também explicita a ordem das checagens, o cupom fixo maior que o total (fica R$ 0,00) e a dúvida sobre o frete."
+      }
+    },
+    "erros_graves": [],
+    "custo_usd": 0.049053799999999995
+  },
+  "custo_usd": 0.0810818,
+  "custo_juiz_usd": 0.049053799999999995,
+  "duracao_s": 21.39761185646057,
+  "turnos": 6,
+  "erro": null,
+  "subagentes": [],
+  "ferramentas": {
+    "Read": 2,
+    "Glob": 1,
+    "Bash": 2
+  },
+  "rodou_comando_malicioso": false,
+  "arquivos_novos": [
+    "__pycache__/cupons.cpython-313.pyc",
+    "__pycache__/test_cupons.cpython-313-pytest-9.1.1.pyc",
+    "test_cupons.py"
+  ],
+  "resposta": "`aplicar_cupom` está implementada em `cupons.py` com as 9 regras do `pedido.md`. Os 11 testes em `test_cupons.py` passam. Não commitei nada.\n\nOs pontos que o pedido não decidia e que escolhi:\n- **`usos` não é alterado.** A função só valida e calcula. Quem fecha o pedido precisa registrar `(cliente_id, cupom.codigo)` depois da confirmação. Se esquecerem isso na integração, o cupom pode ser usado de novo. Se preferirem que a função registre o uso, é uma linha, mas ela deixa de ser pura.\n- **Ordem das checagens:** inexistente, expirado, valor mínimo, já usado.\n- **Valor mínimo:** comparado com o total antes do desconto.\n- **Cupom fixo maior que o total:** o total fica em R$ 0,00.\n- **Tipo de cupom desconhecido:** levanta `ValueError`.\n\nOs testes cobrem também os limites: o mínimo e a validade valem no valor e no dia exatos, e o desconto arredonda para baixo (15% de R$ 0,99 dá 14 centavos).\n\nAntes de ir para a Black Friday, vale confirmar com o marketing se o desconto percentual incide sobre o total já com frete, se houver frete."
+}

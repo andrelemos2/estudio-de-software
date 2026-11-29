@@ -1,5 +1,9 @@
 # Changelog
 
+## [Não lançado]
+### Adicionado
+- Evals em `evals/`: as mesmas 6 tarefas (duas revisões de PR, um plano, um incidente e dois códigos com testes ocultos) rodadas com o time de especialistas, com um agente único que tem o conteúdo dos 16 papéis e com o Claude puro. Harness em Python (`rodar.py`, `relatorio.py`), braços gerados de `src/` por `bracos.py` e conferidos no CI. Primeira rodada e conclusão em `evals/resultados/`.
+
 ## [0.5.0] - 2026-11-28
 Lições da primeira missão real (Ensaio, app Expo nas lojas): a prontidão foi aprovada, mas a primeira montagem nativa parou no `expo doctor`. Retrospectiva no repositório do projeto, em `docs/retros/2026-11-28.md`.
 

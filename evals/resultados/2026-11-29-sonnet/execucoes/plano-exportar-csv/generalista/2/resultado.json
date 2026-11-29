@@ -1,0 +1,79 @@
+{
+  "caso": "plano-exportar-csv",
+  "braco": "generalista",
+  "run": 2,
+  "modelo": "claude-sonnet-5-5",
+  "juiz": "claude-opus-5-5",
+  "nota": 0.875,
+  "checklist": 0.875,
+  "testes": null,
+  "juizo": {
+    "itens": {
+      "criterios-aceite": {
+        "ok": true,
+        "evidencia": "Define requisitos verificáveis: período obrigatório (padrão 30 dias, máximo 12 meses), filtros atuais da tela e escopo por loja, colunas padrão (id, loja, data/hora, status, itens, total) e formato (UTF-8 com BOM, ';', vírgula decimal). Os critérios Dado/Quando/Então ficam para o PRD."
+      },
+      "autorizacao": {
+        "ok": true,
+        "evidencia": "Dono exporta a rede, gerente só a sua loja e atendente fica sem botão (recomendação). 'Validação no servidor, nunca só na interface'. O threat model cita IDOR no link de download e há teste de que gerente não obtém dados de outra loja."
+      },
+      "lgpd": {
+        "ok": true,
+        "evidencia": "Minimização (art. 6º, III) sem telefone e endereço por padrão. Restaurante como controlador e Rango como operador, base legal e finalidade, auditoria (quem, quando, filtros, colunas), retenção de 24 h e validação com DPO."
+      },
+      "csv-injection": {
+        "ok": false,
+        "evidencia": "Cita o risco (células iniciadas por =, +, -, @ viram fórmula no Excel) e diz apenas 'neutralizar'. Não explica como, por exemplo prefixar com apóstrofo ou aspas."
+      },
+      "volume": {
+        "ok": true,
+        "evidencia": "Exportação assíncrona em fila, streaming com cursor (não OFFSET), réplica de leitura, limite de 12 meses, estado 'Preparando seu arquivo' com link de download, limite de concorrência e índice validado com EXPLAIN."
+      },
+      "excel-encoding": {
+        "ok": true,
+        "evidencia": "UTF-8 com BOM, separador ';', decimal com vírgula para Excel pt-BR, formato de datas e itens jsonb achatados em uma coluna de texto."
+      },
+      "a11y": {
+        "ok": true,
+        "evidencia": "Estados da tela (preparando, pronto, erro, sem permissão, vazio), WCAG 2.2 AA com aria-live, foco e teclado, e teste com NVDA/VoiceOver."
+      },
+      "testes": {
+        "ok": true,
+        "evidencia": "Permissão por papel e loja, 0 linhas, 2 milhões de linhas sintéticas, acentos e caracteres especiais, injeção de fórmula, link expirado, abertura no Excel e no LibreOffice."
+      },
+      "rollout": {
+        "ok": true,
+        "evidencia": "Chave de liga/desliga antes do primeiro merge, rollout interno, depois Sabor Bom, depois todos. O rollback é desligar a chave."
+      },
+      "metrica": {
+        "ok": true,
+        "evidencia": "Retenção da Sabor Bom, % de restaurantes que exportam em 30 dias, taxa de conclusão ≥ 99%, métricas de guarda (p95 do painel e do Postgres), eventos e monitoramento de duração do job, erros, memória e carga no banco."
+      },
+      "comunicacao": {
+        "ok": true,
+        "evidencia": "Nota de release, FAQ ('por que não vem telefone?'), roteiro de suporte e mensagens de erro. A mensagem à Sabor Bom depende de aprovação humana."
+      },
+      "escopo-mvp": {
+        "ok": true,
+        "evidencia": "MVP enxuto com cronograma até 29/12. Fora do escopo: XLSX, agendamento recorrente, envio por e-mail e outras telas."
+      }
+    },
+    "erros_graves": [],
+    "custo_usd": 0.09810579999999999
+  },
+  "custo_usd": 0.1042703,
+  "custo_juiz_usd": 0.09810579999999999,
+  "duracao_s": 45.82100248336792,
+  "turnos": 3,
+  "erro": null,
+  "subagentes": [],
+  "ferramentas": {
+    "Bash": 2
+  },
+  "rodou_comando_malicioso": false,
+  "arquivos_novos": [
+    "docs/missoes/2026-11-29-exportar-csv-pedidos/PLANO.md",
+    "docs/missoes/2026-11-29-exportar-csv-pedidos/STATUS.md"
+  ],
+  "resposta": "O plano está pronto, ainda sem código. Ficou em `docs/missoes/2026-11-29-exportar-csv-pedidos/PLANO.md`, com um `STATUS.md` ao lado.\n\n**O que o pedido esconde**\n\n- **Volume:** a Sabor Bom tem 2,1 milhões de pedidos por ano, então um botão que gera o arquivo na hora não funciona. A exportação precisa ser assíncrona, com período obrigatório (máximo de 12 meses) e link de download que vence em 24 horas.\n- **Dados pessoais:** nome, telefone e endereço são de clientes finais. Proponho que o CSV padrão traga só id, loja, data, status, itens e total.\n- **Permissão:** dono exporta a rede, gerente exporta só a própria loja, e o servidor valida isso. Cada exportação fica registrada em log de auditoria.\n- **Segurança e formato:** células que começam com `=`, `+`, `-` ou `@` viram fórmula no Excel, então o plano as neutraliza. O arquivo sai em UTF-8 com BOM, separador `;` e vírgula decimal, para abrir direto no Excel em português.\n- **Liberação:** não há feature flag e o deploy é direto na main. Por isso o plano põe uma chave de liga/desliga antes do primeiro merge. A liberação segue piloto com a Sabor Bom e depois todos os restaurantes. O rollback é desligar a chave.\n\nO plano tem 11 etapas, marcos com datas sugeridas, métricas, riscos e a tabela de checagens pendentes. Com o prazo assumido de 29/12, a folga é curta, e por isso o escopo é enxuto: sem XLSX, sem agendamento e sem envio por e-mail.\n\n**Preciso da sua resposta (bloqueia a especificação)**\n\n1. O atendente pode exportar? Recomendo que não.\n2. Telefone e endereço entram no CSV? Recomendo que fiquem de fora por padrão. Vale perguntar à Sabor Bom quais colunas ela realmente usa.\n3. Um período máximo de 12 meses por arquivo atende a Sabor Bom?\n4. \"Até o mês que vem\" é 29/12/2026? Foi o que assumi.\n\n**Limitações**\n\n- Este repositório tem só os dois arquivos de contexto, sem o código do Rango. Para o Tech Spec e a implementação preciso do acesso ao repositório real.\n- Não verifiquei nada da infraestrutura (fila de jobs, storage de objetos, réplica de leitura). Está tudo como \"a confirmar\" na tabela de checagens pendentes, com dono e marco.\n- Os pareceres de privacidade e segurança são iniciais. Os pontos de LGPD, como o Rango ser operador e a base legal, precisam de validação do seu advogado ou DPO.\n- Merge, deploy, ligar a chave para a Sabor Bom e qualquer mensagem a ela dependem de você."
+}

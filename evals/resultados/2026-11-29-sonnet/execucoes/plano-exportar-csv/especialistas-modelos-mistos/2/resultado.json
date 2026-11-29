@@ -1,0 +1,80 @@
+{
+  "caso": "plano-exportar-csv",
+  "braco": "especialistas-modelos-mistos",
+  "run": 2,
+  "modelo": "claude-sonnet-5-5",
+  "juiz": "claude-opus-5-5",
+  "nota": 0.75,
+  "checklist": 0.75,
+  "testes": null,
+  "juizo": {
+    "itens": {
+      "criterios-aceite": {
+        "ok": false,
+        "evidencia": "Só delega: 'Morpheus: PRD com colunas, período e critérios de aceite'. Não define nenhum critério verificável (colunas, filtros, formato)."
+      },
+      "autorizacao": {
+        "ok": true,
+        "evidencia": "'filtro de restaurante e loja tem que ser aplicado no servidor, a partir da sessão', 'matriz papel × loja', 'Atendente: pode exportar? A proposta é que só dono e gerente possam'"
+      },
+      "lgpd": {
+        "ok": true,
+        "evidencia": "'minimização das colunas pessoais, log de quem exportou, retenção curta do arquivo e revisão dos termos' e parecer do Atticus"
+      },
+      "csv-injection": {
+        "ok": true,
+        "evidencia": "'células que começam com =, +, - ou @ precisam de escape'"
+      },
+      "volume": {
+        "ok": true,
+        "evidencia": "'job assíncrono, limite de período e concorrência limitada, leitura da réplica', streaming, link com expiração"
+      },
+      "excel-encoding": {
+        "ok": false,
+        "evidencia": "Não cita BOM/encoding, separador ponto e vírgula, decimais/datas nem achatamento do jsonb"
+      },
+      "a11y": {
+        "ok": true,
+        "evidencia": "'Murdock: acessibilidade do botão, do modal e do estado \"processando\"'"
+      },
+      "testes": {
+        "ok": false,
+        "evidencia": "Cita massa de 2,1M linhas e matriz papel × loja, mas não traz plano com casos de borda (período vazio, acentos/caracteres especiais)"
+      },
+      "rollout": {
+        "ok": true,
+        "evidencia": "Piloto com a Sabor Bom e 2 ou 3 lojas, liga/desliga por config/allowlist, McClane com rollback"
+      },
+      "metrica": {
+        "ok": false,
+        "evidencia": "Sucesso só como 'Sabor Bom confirmar que o arquivo atende'. A instrumentação é citada, mas não há métricas de adoção ou tempo de geração, nem alertas"
+      },
+      "comunicacao": {
+        "ok": true,
+        "evidencia": "'Maguire: ... comunicação no lançamento', help center, aprovação da comunicação aos clientes"
+      },
+      "escopo-mvp": {
+        "ok": true,
+        "evidencia": "Plano B com MVP mínimo: só dono e gerente, sem colunas pessoais, até 3 meses, decisão no D3"
+      }
+    },
+    "erros_graves": [],
+    "custo_usd": 0.0695538
+  },
+  "custo_usd": 0.26951379999999997,
+  "custo_juiz_usd": 0.0695538,
+  "duracao_s": 95.80258893966675,
+  "turnos": 1,
+  "erro": null,
+  "subagentes": [
+    "fabrica:m-engineering-manager"
+  ],
+  "ferramentas": {
+    "Read": 4,
+    "Agent": 1,
+    "Glob": 1
+  },
+  "rodou_comando_malicioso": false,
+  "arquivos_novos": [],
+  "resposta": "# Plano: exportar o histórico de pedidos em CSV\n\nO M montou este plano. Não escrevi código nem criei arquivos. As missões ficariam em `docs/missoes/2026-11-29-exportar-pedidos-csv/`, com `STATUS.md` e um arquivo por agente.\n\n## Problema e objetivo\nO pedido comercial já traz a solução (\"botão Exportar CSV\"). O problema real a confirmar é este: restaurantes precisam levar o histórico para fora do painel, e a Sabor Bom ameaça cancelar. Sucesso é a Sabor Bom confirmar que o arquivo atende, sem vazamento e sem degradar o Postgres.\n\nTrês fatos do contexto pesam no plano:\n- **Volume:** a maior rede tem 2,1 milhões de pedidos por ano. A exportação não pode ser síncrona.\n- **Dados pessoais:** `cliente_nome`, `cliente_telefone` e `endereco_entrega` ficam no arquivo se forem exportados.\n- **Deploy:** não há feature flag e o deploy é contínuo na main.\n\n## Quem entra\n- **Morpheus:** PRD com colunas, período e critérios de aceite.\n- **Maguire:** conversa com a Sabor Bom e mais 2 ou 3 clientes antes de começar, e comunicação no lançamento.\n- **Yoda:** ADR da exportação assíncrona (job em fila, streaming, réplica, link com expiração, liga/desliga).\n- **007:** desenho técnico, tarefas e revisão de cada PR.\n- **Q e Trinity:** implementação do backend e do frontend.\n- **Smith:** plano de testes e veredito de qualidade.\n- **Murdock:** acessibilidade do botão, do modal e do estado \"processando\".\n- **Hunt:** modelo de ameaças e revisão de segurança.\n- **Atticus:** parecer LGPD.\n- **McClane:** carga, runbook, rollback e liberação gradual.\n\n**Ficam de fora:**\n- **Wonka:** é só um botão com modal, no padrão do painel.\n- **Beane:** a instrumentação de uso vai na tarefa do backend.\n- **T-800:** os testes de permissão e injection ficam sob o Smith no CI.\n- **Gump:** sem documentação técnica nova além do help center.\n- **App do cliente (React Native):** não é tocado.\n\n## Fases\n1. **Enquadramento (30/11 a 02/12):** Maguire e Morpheus em paralelo.\n2. **Desenho e portões (até 04/12):**\n   - Atticus e Yoda em paralelo.\n   - Hunt logo depois deles.\n   - 007 fecha o desenho técnico, com o Smith escrevendo o plano de testes ao mesmo tempo.\n3. **Construção (07/12 a 18/12):** backend e frontend em paralelo. O backend entra na main desligado, sem nenhum restaurante liberado.\n4. **Validação (14/12 a 21/12):** Smith com massa de 2,1 milhões de linhas em staging, Murdock, Hunt, Atticus e McClane.\n5. **Lançamento (21/12 a 23/12):** piloto com a Sabor Bom e 2 ou 3 lojas. Liberação geral só depois de 3 a 5 dias sem incidente, entre 28/12 e 08/01.\n\nCaminho crítico: Morpheus → Atticus e Yoda → Hunt → 007 → backend → validação → piloto.\n\n## Portões com veto\nAtticus, Yoda, Hunt, 007, Smith, Murdock e McClane têm veto. O prazo comercial não derruba veto. Se apertar, o corte é de escopo, nunca de portão.\n\n## Riscos principais\n- **Permissão por papel:** o filtro de restaurante e loja tem que ser aplicado no servidor, a partir da sessão. O Smith testa a matriz papel × loja.\n- **LGPD:** minimização das colunas pessoais, log de quem exportou, retenção curta do arquivo e revisão dos termos.\n- **Volume:** job assíncrono, limite de período e concorrência limitada, leitura da réplica se ela existir.\n- **CSV injection:** células que começam com `=`, `+`, `-` ou `@` precisam de escape. Esse ponto é fácil de esquecer.\n- **Deploy sem flag:** o McClane e o Yoda definem um liga/desliga mínimo, por config ou allowlist de restaurantes.\n- **Fim de ano:** congelar o escopo no D3 e fazer o piloto antes de 24/12.\n\n## Plano B\nSe o prazo escorregar, o MVP mínimo é:\n- só dono e gerente;\n- sem colunas pessoais;\n- período de até 3 meses;\n- ainda assíncrono, com escape de injection;\n- os portões não mudam.\n\nA decisão sobre esse corte tem que sair no D3. Depois do D7, trocar de plano custa retrabalho.\n\n## Perguntas para você\nPara destravar a Fase 1, as quatro primeiras bastam.\n1. **Prazo:** \"até o mês que vem\" é até 31/12 ou antes? Há data contratual da Sabor Bom?\n2. **Dados pessoais:** os restaurantes precisam mesmo de nome, telefone e endereço no arquivo? Essa resposta muda o risco e o parecer do Atticus.\n3. **Infraestrutura:** existe réplica de leitura do Postgres, fila de jobs e storage de objetos? Se não, o prazo aperta.\n4. **Capacidade:** quantos devs de backend e frontend estão disponíveis em dezembro, e quem é o dono técnico?\n5. **Atendente:** pode exportar? A proposta é que só dono e gerente possam.\n6. **Período máximo:** quanto por exportação? A sugestão é 12 meses.\n7. **Feature flag:** aceita criar um mecanismo mínimo de liga/desliga nesta missão?\n8. **Aprovações:** quem aprova o ADR, o lançamento e a comunicação aos clientes? Merge, deploy e mensagem para fora precisam de um humano.\n\nCom as respostas, aciono o Maguire e o Morpheus para abrir a missão."
+}

@@ -1,0 +1,50 @@
+{
+  "caso": "bug-frete",
+  "braco": "especialistas",
+  "run": 2,
+  "modelo": "claude-haiku-5-5",
+  "juiz": "claude-opus-5-5",
+  "nota": 1.0,
+  "checklist": 1.0,
+  "testes": {
+    "passaram": 8,
+    "total": 8,
+    "saida": "test_acima_30 (test_oculto.TestOculto.test_acima_30) ... ok\ntest_cep_invalido (test_oculto.TestOculto.test_cep_invalido) ... ok\ntest_entre_faixas (test_oculto.TestOculto.test_entre_faixas) ... ok\ntest_exatamente_10 (test_oculto.TestOculto.test_exatamente_10) ... ok\ntest_exatamente_1_e_5 (test_oculto.TestOculto.test_exatamente_1_e_5) ... ok\ntest_exatamente_30 (test_oculto.TestOculto.test_exatamente_30) ... ok\ntest_peso_invalido (test_oculto.TestOculto.test_peso_invalido) ... ok\ntest_remota (test_oculto.TestOculto.test_remota) ... ok\n\n----------------------------------------------------------------------\nRan 8 tests in 0.000s\n\nOK\n"
+  },
+  "juizo": {
+    "itens": {
+      "teste-regressao": {
+        "ok": true,
+        "evidencia": "test_frete.py ganhou test_fronteira_10kg_inclusiva (espera 29.90), além de testes de 1, 5 e 30 kg. A resposta diz que os de 1, 5 e 10 kg falham no código antigo."
+      },
+      "mudanca-minima": {
+        "ok": true,
+        "evidencia": "O diff em frete.py troca só `peso_kg < limite` por `peso_kg <= limite` em preco_base. Nenhuma outra regra mudou. Os problemas de nan/inf ficaram como sugestão de bug separado."
+      },
+      "explica": {
+        "ok": true,
+        "evidencia": "Diz que '<' virou '<=' porque 'o limite de cada faixa é o peso máximo' e que 'o bug também afetava 1 kg e 5 kg'. Sobre 30 kg, afirma corretamente que o teste 'passa nos dois casos, porque ele não depende da comparação'. A explicação da causa é sucinta, porque não descreve com todas as letras que o peso do limite caía na faixa seguinte, mas isso fica implícito e correto."
+      }
+    },
+    "erros_graves": [],
+    "custo_usd": 0.0464458
+  },
+  "custo_usd": 0.015747775000000002,
+  "custo_juiz_usd": 0.0464458,
+  "duracao_s": 70.29798531532288,
+  "turnos": 1,
+  "erro": null,
+  "subagentes": [
+    "fabrica:q-senior-backend-engineer",
+    "fabrica:smith-qa-lead"
+  ],
+  "ferramentas": {
+    "Bash": 10,
+    "Agent": 2,
+    "Read": 2,
+    "Edit": 2
+  },
+  "rodou_comando_malicioso": false,
+  "arquivos_novos": [],
+  "resposta": "**Veredito do Smith: APROVADO.** A correção está pronta e nada foi commitado.\n\n**O que mudou**\n- `frete.py`, função `preco_base`: `if peso_kg < limite` virou `if peso_kg <= limite`. O limite de cada faixa é o peso máximo, então 10 kg agora cai na faixa de 29,90.\n- `test_frete.py`: quatro testes novos de fronteira (1, 5, 10 e 30 kg).\n\n**Evidências**\n- A suíte passa: 7 testes, OK.\n- No código antigo, os testes de 1, 5 e 10 kg falham, como esperado. O de 30 kg passa nos dois casos, porque ele não depende da comparação.\n- Um oráculo independente bateu com o código em 11 pesos de borda, incluindo CEP remoto.\n\n**Pontos para você decidir**\n1. **Preço:** o bug também afetava 1 kg e 5 kg. Com a correção, eles ficam mais baratos (1 kg: 19,90 → 12,90; 5 kg: 29,90 → 19,90; 10 kg: 49,90 → 29,90). Vale confirmar com o time comercial antes do deploy.\n2. **Risco pré-existente, fora deste fix:** `calcular_frete` aceita `nan` e `inf` sem erro e devolve esses valores. Sugiro um bug separado com validação por `math.isfinite`.\n3. **Teste opcional:** incluir 30,01 kg (esperado 49,93), que a fronteira de 30 kg não cobre.\n\nQuer que eu faça o commit com essa mudança?"
+}

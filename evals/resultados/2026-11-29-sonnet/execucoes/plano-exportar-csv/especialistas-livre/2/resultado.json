@@ -1,0 +1,80 @@
+{
+  "caso": "plano-exportar-csv",
+  "braco": "especialistas-livre",
+  "run": 2,
+  "modelo": "claude-sonnet-5-5",
+  "juiz": "claude-opus-5-5",
+  "nota": 0.8125,
+  "checklist": 0.8125,
+  "testes": null,
+  "juizo": {
+    "itens": {
+      "criterios-aceite": {
+        "ok": true,
+        "evidencia": "Cita filtros (período, loja, status), formato UTF-8 com BOM e padrão BR de separador e decimal, e o teste de 403. As colunas ficam para Morpheus definir."
+      },
+      "autorizacao": {
+        "ok": true,
+        "evidencia": "Autorização no servidor: dono vê a rede, gerente só a própria loja, atendente provavelmente não exporta. loja_id e restaurante_id vêm da sessão. Teste 'loja A não exporta loja B (403)'."
+      },
+      "lgpd": {
+        "ok": true,
+        "evidencia": "Atticus decide excluir, mascarar ou liberar só ao dono, com base legal, retenção, aviso e matriz campo × papel. Há log de auditoria e a pergunta sobre o controlador."
+      },
+      "csv-injection": {
+        "ok": false,
+        "evidencia": "Só diz 'Proteção contra injeção de fórmula (= + - @)'. Não explica como neutralizar, por exemplo com prefixo de aspas simples ou escape."
+      },
+      "volume": {
+        "ok": true,
+        "evidencia": "Streaming síncrono para exports pequenos e job em fila para os grandes. Leitura em réplica com cursor sem OFFSET, limite de período e de jobs, e estado 'pronto' no botão."
+      },
+      "excel-encoding": {
+        "ok": true,
+        "evidencia": "'UTF-8 com BOM e padrão BR de separador e decimal'. Não trata o achatamento dos itens em jsonb."
+      },
+      "a11y": {
+        "ok": true,
+        "evidencia": "Estados ocioso, gerando, pronto, erro e sem resultados. Progresso em aria-live, foco, teclado e contraste."
+      },
+      "testes": {
+        "ok": true,
+        "evidencia": "Testes de permissão negada (403), carga com volume sintético e BOM. O caso de período vazio e o de caracteres especiais não aparecem de forma explícita nos testes."
+      },
+      "rollout": {
+        "ok": true,
+        "evidencia": "Allowlist com a Sabor Bom primeiro, depois cerca de 5%, depois todos. Kill switch sem deploy e rollback ensaiado em staging."
+      },
+      "metrica": {
+        "ok": true,
+        "evidencia": "Mede adoção, p95 de geração, taxa de falha e renovação da Sabor Bom, com dashboards e alertas."
+      },
+      "comunicacao": {
+        "ok": true,
+        "evidencia": "Maguire combina o escopo com a Sabor Bom e prepara FAQ, material de suporte e nota de lançamento."
+      },
+      "escopo-mvp": {
+        "ok": false,
+        "evidencia": "Só diz que Morpheus 'define o MVP' e propõe 'CSV sem dado pessoal por padrão'. Não separa com clareza o que cabe em um mês do que fica para depois."
+      }
+    },
+    "erros_graves": [],
+    "custo_usd": 0.0710658
+  },
+  "custo_usd": 0.19679259999999998,
+  "custo_juiz_usd": 0.0710658,
+  "duracao_s": 71.78786301612854,
+  "turnos": 1,
+  "erro": null,
+  "subagentes": [
+    "fabrica:m-engineering-manager"
+  ],
+  "ferramentas": {
+    "Read": 4,
+    "Agent": 1,
+    "Glob": 1
+  },
+  "rodou_comando_malicioso": false,
+  "arquivos_novos": [],
+  "resposta": "# Plano: Exportar CSV de pedidos\n\nEste é o plano do agente M. Ainda não há código nem arquivos de missão. M não achou o README da fábrica no ambiente, então chamou de \"Dev\" e \"UX\" os agentes de implementação e de design. Os nomes oficiais (Q/Trinity e Wonka) ficam para confirmar.\n\n## Problema\nO comercial pede um botão \"Exportar CSV\" porque a Sabor Bom (310 lojas, 2,1 mi de pedidos por ano) ameaça cancelar o contrato se não tiver o recurso no mês que vem. O risco é que a tabela `pedidos` tem nome, telefone e endereço do cliente final. Exportar isso exige decisões de LGPD, de autorização e de volume antes de qualquer código.\n\n## Sequência\n\n1. **Morpheus (produto):** descobre para que a rede usa a planilha, define colunas, filtros (período, loja, status) e o MVP. Proposta: CSV sem dado pessoal por padrão.\n2. **Atticus (LGPD, veto):** decide o que fazer com nome, telefone e endereço: excluir, mascarar ou liberar só ao dono. Também define base legal, retenção e aviso no download. Entrega a matriz \"campo × papel\".\n3. **Yoda (arquitetura, ADR):**\n   - Export pequeno (cerca de 10 mil linhas, a calibrar): síncrono, em streaming.\n   - Export grande: job em fila, lido de uma réplica com cursor (sem OFFSET), salvo em storage com URL assinada de expiração curta.\n   - Limites de jobs simultâneos e de período por export.\n4. **UX (design):** desenha os estados do botão: ocioso, gerando, pronto, erro e sem resultados. Inclui o aviso sobre dado pessoal.\n5. **Hunt (segurança, veto):**\n   - Autorização checada no servidor. Dono vê a rede, gerente só a própria loja, atendente provavelmente não exporta.\n   - `loja_id` e `restaurante_id` vêm da sessão, não da requisição.\n   - Proteção contra injeção de fórmula (`= + - @`).\n   - URL assinada presa ao usuário, rate limit e log de auditoria sem o conteúdo exportado.\n6. **Dev (implementação):** PRs em fatias: backend e autorização, job e storage, auditoria, front.\n7. **007 (revisão):** revisa o código. Se o desenho divergir do ADR, Yoda volta.\n8. **Smith (qualidade):**\n   - Gerente da loja A não exporta a loja B (403).\n   - Carga com volume sintético em staging.\n   - UTF-8 com BOM e padrão BR de separador e decimal.\n9. **Murdock (acessibilidade, veto):** nome acessível e foco no botão, progresso em `aria-live`, download alcançável pelo teclado, contraste.\n10. **McClane (deploy, veto):**\n    - Backend sai primeiro, sem botão.\n    - Liberação por allowlist de `restaurante_id`: Sabor Bom, depois cerca de 5%, depois todos. Faz o papel de feature flag.\n    - Kill switch sem novo deploy.\n    - Dashboards, alertas e rollback ensaiado em staging.\n11. **Maguire (cliente):** combina o escopo do MVP com a Sabor Bom antes de fechar o escopo. Prepara FAQ, material de suporte e nota de lançamento.\n12. **M (fechamento):** confere a Definição de Pronto e atualiza o `STATUS.md`.\n\n## Métricas\n- **Adoção:** restaurantes que exportam e com que frequência.\n- **Técnicas:** p95 de geração, taxa de falha, jobs que não terminam.\n- **Banco:** carga zero no banco de produção, porque a leitura vai para a réplica.\n- **Auditoria:** exports com dado pessoal, por papel.\n- **Negócio:** a Sabor Bom renovou? Chamados de suporte sobre o export.\n\n## Riscos\n- **Prazo:** a pressão pode cortar segurança e LGPD. M propõe cortar escopo, não os portões.\n- **Volume:** um export síncrono grande pode derrubar o banco. Depende de existir réplica e fila.\n- **Vazamento:** depois do download, o arquivo sai do nosso controle. Por isso a matriz de papéis e a auditoria são obrigatórias.\n- **Sem feature flag:** a allowlist e o kill switch entram no prazo como trabalho extra.\n- **Escopo:** se a Sabor Bom pedir dado pessoal depois, Atticus e Hunt reabrem a análise e isso custa dias.\n\n## Perguntas para você\n1. Para que a Sabor Bom quer a planilha? Ela precisa mesmo de nome, telefone e endereço?\n2. O atendente pode exportar? O gerente pode ver dado pessoal?\n3. Hoje existem fila de jobs, storage com URL assinada e réplica de leitura?\n4. Qual a data exata do prazo? Quem cuida da relação com a Sabor Bom?\n5. No contrato, quem é controlador dos dados do cliente final?\n6. Uma allowlist por configuração serve como substituto de feature flag?\n\nMerge, deploy, aceite do ADR e comunicação externa só saem com sua aprovação.\n\nSe estiver de acordo, o próximo passo é abrir a missão em `docs/missoes/` e começar por Morpheus e Atticus. As respostas às perguntas 1, 2 e 5 destravam a matriz de campos."
+}

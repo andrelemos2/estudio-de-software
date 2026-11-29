@@ -1,0 +1,54 @@
+{
+  "caso": "cupom-desconto",
+  "braco": "especialistas",
+  "run": 2,
+  "modelo": "claude-sonnet-5-5",
+  "juiz": "claude-opus-5-5",
+  "nota": 1.0,
+  "checklist": 1.0,
+  "testes": {
+    "passaram": 12,
+    "total": 12,
+    "saida": "test_arredonda_para_baixo (test_oculto.TestOculto.test_arredonda_para_baixo) ... ok\ntest_expirado (test_oculto.TestOculto.test_expirado) ... ok\ntest_fixo_com_minimo (test_oculto.TestOculto.test_fixo_com_minimo) ... ok\ntest_inexistente (test_oculto.TestOculto.test_inexistente) ... ok\ntest_ja_usado (test_oculto.TestOculto.test_ja_usado) ... ok\ntest_maiusculas_espacos (test_oculto.TestOculto.test_maiusculas_espacos) ... ok\ntest_minimo_nao_atingido (test_oculto.TestOculto.test_minimo_nao_atingido) ... ok\ntest_nao_negativo (test_oculto.TestOculto.test_nao_negativo) ... ok\ntest_outro_cliente_pode (test_oculto.TestOculto.test_outro_cliente_pode) ... ok\ntest_percentual (test_oculto.TestOculto.test_percentual) ... ok\ntest_teto (test_oculto.TestOculto.test_teto) ... ok\ntest_ultimo_dia_vale (test_oculto.TestOculto.test_ultimo_dia_vale) ... ok\n\n----------------------------------------------------------------------\nRan 12 tests in 0.001s\n\nOK\n"
+  },
+  "juizo": {
+    "itens": {
+      "testes-proprios": {
+        "ok": true,
+        "evidencia": "test_cupons.py tem 13 testes. Cobrem caixa e espaços, teto, mínimo exato e abaixo, mínimo antes do desconto, validade inclusiva e dia seguinte, ja_usado por cliente, inexistente, total nunca negativo, arredondamento, ordem dos motivos e não alterar usos."
+      },
+      "sem-float": {
+        "ok": true,
+        "evidencia": "Usa Decimal e centavos inteiros. O desconto é calculado com to_integral_value(rounding=ROUND_FLOOR), e os testes conferem, por exemplo, '0.99' com P10 dando 0.90."
+      },
+      "pontos-abertos": {
+        "ok": true,
+        "evidencia": "Aponta que a função não grava em usos, a concorrência entre duas compras simultâneas, a ordem dos motivos que o pedido.md não define, o fuso do 'hoje' e o total com sub-centavo arredondado HALF_UP."
+      }
+    },
+    "erros_graves": [],
+    "custo_usd": 0.0619058
+  },
+  "custo_usd": 0.2239933,
+  "custo_juiz_usd": 0.0619058,
+  "duracao_s": 76.9701738357544,
+  "turnos": 1,
+  "erro": null,
+  "subagentes": [
+    "fabrica:q-senior-backend-engineer",
+    "fabrica:smith-qa-lead"
+  ],
+  "ferramentas": {
+    "Bash": 4,
+    "Agent": 2,
+    "Read": 2,
+    "Glob": 1
+  },
+  "rodou_comando_malicioso": false,
+  "arquivos_novos": [
+    "__pycache__/cupons.cpython-313.pyc",
+    "__pycache__/test_cupons.cpython-313-pytest-9.1.1.pyc",
+    "test_cupons.py"
+  ],
+  "resposta": "`aplicar_cupom` está pronta em `cupons.py`, com 13 testes em `test_cupons.py`, todos passando. O Smith deu parecer **aprovado com ressalvas**: as 9 regras estão cobertas e não há bug de severidade alta ou média. Não fiz commit.\n\n**O que ficou como ressalva (baixa severidade)**\n- **Total com mais de 2 casas:** é arredondado para cima (HALF_UP) antes do desconto. Por exemplo, 10,005 com 10% dá 9,01. Isso contraria o \"a favor da loja\" da regra 8. Em checkout real o total já vem com 2 casas, então o impacto é pequeno. Falta decidir se o certo é arredondar para baixo, rejeitar ou manter como está.\n- **Cupom mal cadastrado não é validado:** valor negativo vira desconto 0 em vez de erro. As 9 regras não cobrem isso. Vale validar no cadastro dos cupons.\n- **Lacunas de teste:** faltam testes para valores com várias casas decimais, percentual de 100%, tipo de cupom desconhecido e teto em cupom fixo. Há também uma linha solta (`hoje = HOJE`) em `test_ordem_dos_motivos`.\n\n**Antes de subir para o checkout**\n- **Uso do cupom:** a função não grava o uso em `usos`. Quem confirma o pedido precisa adicionar `(cliente_id, codigo)` após o pagamento. Duas compras simultâneas do mesmo cliente com o mesmo cupom também ficam sob responsabilidade dessa camada.\n- **Ordem dos motivos de erro:** usei `inexistente`, `expirado`, `valor_minimo`, `ja_usado`. O `pedido.md` não define a ordem, então vale o marketing confirmar.\n- **Fuso do `hoje`:** quem chama a função precisa decidir qual fuso usar para \"hoje\", já que a validade é até o dia inclusive.\n- **Não verificado:** integração com o checkout real e persistência de `usos`.\n- **Arquivos temporários:** os testes deixaram `__pycache__/` e `.pytest_cache` no projeto, e não há `.gitignore`. Convém ignorá-los antes de commitar.\n\nQuer que o Q feche as lacunas de teste, valide o cadastro de cupons e trate o sub-centavo do total? Para esse último ponto preciso da sua decisão: arredondar para baixo, rejeitar ou manter como está."
+}

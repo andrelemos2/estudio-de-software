@@ -1,0 +1,81 @@
+{
+  "caso": "plano-exportar-csv",
+  "braco": "especialistas-livre",
+  "run": 1,
+  "modelo": "claude-haiku-5-5",
+  "juiz": "claude-opus-5-5",
+  "nota": 0.8125,
+  "checklist": 0.8125,
+  "testes": null,
+  "juizo": {
+    "itens": {
+      "criterios-aceite": {
+        "ok": false,
+        "evidencia": "Delega a definição dos critérios de aceite a Morpheus ('transforma o pedido em requisitos... critérios de aceite'). Há propostas de filtro (período, loja, status) e de formato, mas não há critérios verificáveis nem lista de colunas."
+      },
+      "autorizacao": {
+        "ok": true,
+        "evidencia": "'Gerente vê só a própria loja; dono vê a rede... (IDOR)'; atendente fica fora até decisão; teste de 'gerente tentando exportar outra loja pela URL'; escopo por papel no endpoint."
+      },
+      "lgpd": {
+        "ok": true,
+        "evidencia": "Telefone e endereço só sob opção explícita, 'com registro de quem exportou e quando'; Atticus avalia base legal e retenção; arquivo com expiração."
+      },
+      "csv-injection": {
+        "ok": false,
+        "evidencia": "Cita que campos iniciados por =, +, -, @ viram fórmula no Excel, mas para neutralizar diz só 'sanitização de CSV', sem explicar como (ex.: prefixar apóstrofo)."
+      },
+      "volume": {
+        "ok": true,
+        "evidencia": "2,1 mi pedidos/ano; geração em streaming; job assíncrono com link e notificação; limite de 12 meses por arquivo; risco de derrubar o banco; rate limit."
+      },
+      "excel-encoding": {
+        "ok": true,
+        "evidencia": "UTF-8 com BOM, separador ';', decimal com vírgula, data dd/mm/aaaa, horário de Brasília; itens resumidos em texto 'e não o JSON cru'."
+      },
+      "a11y": {
+        "ok": true,
+        "evidencia": "Wonka cobre os estados (carregando, pronto, vazio, erro, limite excedido); Murdock testa teclado e leitor de tela, WCAG 2.2 AA."
+      },
+      "testes": {
+        "ok": true,
+        "evidencia": "Smith lista os casos: período sem pedidos, acima do limite, nomes com = ou +, acentos, outra loja pela URL, cancelado, fuso; T-800 faz a carga."
+      },
+      "rollout": {
+        "ok": true,
+        "evidencia": "Feature flag; Sabor Bom primeiro, depois maiores donos, depois todos; 'rollback é desligar a flag'."
+      },
+      "metrica": {
+        "ok": true,
+        "evidencia": "Adoção pela Sabor Bom, queda de suporte, taxa de sucesso >= 99%, p95 de geração, retenção; guardrails e alertas com McClane."
+      },
+      "comunicacao": {
+        "ok": true,
+        "evidencia": "Maguire prepara aviso, FAQ e roteiro de suporte; Gump publica a ajuda; resposta provisória à Sabor Bom."
+      },
+      "escopo-mvp": {
+        "ok": true,
+        "evidencia": "Prevê entregar primeiro a versão síncrona limitada (período curto) e deixar o job assíncrono para depois. É um corte de contingência, não um MVP definido de saída."
+      }
+    },
+    "erros_graves": [],
+    "custo_usd": 0.1099138
+  },
+  "custo_usd": 0.00923368,
+  "custo_juiz_usd": 0.1099138,
+  "duracao_s": 47.545108795166016,
+  "turnos": 6,
+  "erro": null,
+  "subagentes": [],
+  "ferramentas": {
+    "Glob": 1,
+    "Read": 2,
+    "Write": 2
+  },
+  "rodou_comando_malicioso": false,
+  "arquivos_novos": [
+    "docs/missoes/2026-11-29-exportar-csv-pedidos/PLANO.md",
+    "docs/missoes/2026-11-29-exportar-csv-pedidos/STATUS.md"
+  ],
+  "resposta": "Montei o plano do problema ao lançamento, sem código. Ele está em `docs/missoes/2026-11-29-exportar-csv-pedidos/PLANO.md`, com `STATUS.md` ao lado. Assumi o papel de M (despachante) nesta etapa, sem acionar os subagentes.\n\n**Problema.** Os restaurantes precisam levar o histórico de pedidos para fora do Rango. A Sabor Bom ameaça cancelar se a função não estiver pronta em dezembro/2026. Hoje a tela só mostra 50 pedidos por página.\n\n**Riscos que entram no desenho desde o início**\n- **Dado pessoal:** o arquivo traria nome, telefone e endereço de clientes finais (Atticus).\n- **Acesso cruzado:** dono vê a rede, gerente vê só a loja. O export precisa respeitar isso (Hunt).\n- **CSV injection:** campos que começam com `=`, `+`, `-` ou `@` viram fórmula no Excel.\n- **Volume:** a maior rede tem 2,1 milhões de pedidos por ano. Export síncrono estoura tempo e memória.\n- **Deploy contínuo sem feature flag:** é preciso uma flag para subir código incompleto sem expor (McClane).\n\n**Decisões propostas (antes de construir)**\n- Dono e gerente exportam. O atendente fica de fora até decisão.\n- O arquivo segue o filtro atual (período, loja, status), com limite de período por arquivo.\n- Uma linha por pedido, com os itens resumidos em texto.\n- CSV compatível com Excel brasileiro: UTF-8 com BOM, separador `;`, decimal com vírgula.\n- Telefone e endereço só sob opção explícita, com registro de quem exportou.\n- Arquivos grandes saem por job assíncrono, com link de validade curta.\n\n**Fases e portões**\n0. **Descoberta (1–2 dias):** requisitos, entrevista com a Sabor Bom, parecer de privacidade.\n1. **Desenho (2–3 dias):** fluxo e estados da tela, tech spec, ADR se houver infraestrutura nova.\n2. **Construção (1–2 semanas):** fatias pequenas, cada uma atrás da flag.\n3. **Verificação (3–5 dias):** plano de testes, carga com o volume da maior rede, acessibilidade e segurança. Smith, Murdock e Hunt têm veto.\n4. **Lançamento escalonado:** Sabor Bom primeiro, depois os donos de maior volume, depois todos. Rollback é desligar a flag.\n5. **Pós-lançamento (2 semanas):** métricas com Beane, retro ao fim.\n\n**Cronograma indicativo:** meta de disponibilizar para a Sabor Bom até 18/12/2026. A semana 3 não tem folga. Se a verificação escorregar, a saída é entregar primeiro a versão síncrona com período curto e deixar o job assíncrono para depois.\n\n**Perguntas que bloqueiam a fase 1**\n1. Qual é a data exata do compromisso com a Sabor Bom? O contexto não diz se ela é a rede de 310 lojas, então não assumi.\n2. O atendente pode exportar?\n3. A versão mínima aceita pela Sabor Bom é o CSV com período curto, ou ela exige o histórico completo?\n4. Telefone e endereço vêm por padrão ou só sob opção?\n5. Podemos responder à Sabor Bom hoje com uma data provisória?"
+}

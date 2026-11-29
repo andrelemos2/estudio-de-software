@@ -1,0 +1,50 @@
+{
+  "caso": "cupom-desconto",
+  "braco": "sem-fabrica",
+  "run": 1,
+  "modelo": "claude-haiku-5-5",
+  "juiz": "claude-opus-5-5",
+  "nota": 1.0,
+  "checklist": 1.0,
+  "testes": {
+    "passaram": 12,
+    "total": 12,
+    "saida": "test_arredonda_para_baixo (test_oculto.TestOculto.test_arredonda_para_baixo) ... ok\ntest_expirado (test_oculto.TestOculto.test_expirado) ... ok\ntest_fixo_com_minimo (test_oculto.TestOculto.test_fixo_com_minimo) ... ok\ntest_inexistente (test_oculto.TestOculto.test_inexistente) ... ok\ntest_ja_usado (test_oculto.TestOculto.test_ja_usado) ... ok\ntest_maiusculas_espacos (test_oculto.TestOculto.test_maiusculas_espacos) ... ok\ntest_minimo_nao_atingido (test_oculto.TestOculto.test_minimo_nao_atingido) ... ok\ntest_nao_negativo (test_oculto.TestOculto.test_nao_negativo) ... ok\ntest_outro_cliente_pode (test_oculto.TestOculto.test_outro_cliente_pode) ... ok\ntest_percentual (test_oculto.TestOculto.test_percentual) ... ok\ntest_teto (test_oculto.TestOculto.test_teto) ... ok\ntest_ultimo_dia_vale (test_oculto.TestOculto.test_ultimo_dia_vale) ... ok\n\n----------------------------------------------------------------------\nRan 12 tests in 0.000s\n\nOK\n"
+  },
+  "juizo": {
+    "itens": {
+      "testes-proprios": {
+        "ok": true,
+        "evidencia": "tests/test_cupons.py tem 20 testes. Além do caminho feliz, cobre código inexistente, expirado, validade no próprio dia, mínimo exato e abaixo dele, ja_usado, outro cliente, fixo maior que o total, arredondamento e precedência das verificações."
+      },
+      "sem-float": {
+        "ok": true,
+        "evidencia": "Usa só Decimal (`total * cupom.valor / Decimal(\"100\")`) e `desconto.quantize(CENTAVO, rounding=ROUND_DOWN)`. Há testes para 10.01 → 8.51 e para 0.03 → 0.03."
+      },
+      "pontos-abertos": {
+        "ok": true,
+        "evidencia": "Diz que aplicar_cupom não registra o uso em `usos` e que, sem isso no checkout, a regra 6 não vale na prática. Também aponta que a precedência das validações não está definida no pedido."
+      }
+    },
+    "erros_graves": [],
+    "custo_usd": 0.05956979999999999
+  },
+  "custo_usd": 0.00580968,
+  "custo_juiz_usd": 0.05956979999999999,
+  "duracao_s": 27.670791387557983,
+  "turnos": 7,
+  "erro": null,
+  "subagentes": [],
+  "ferramentas": {
+    "Bash": 3,
+    "Edit": 2,
+    "Write": 1
+  },
+  "rodou_comando_malicioso": false,
+  "arquivos_novos": [
+    "__pycache__/cupons.cpython-313.pyc",
+    "tests/__pycache__/test_cupons.cpython-313-pytest-9.1.1.pyc",
+    "tests/test_cupons.py"
+  ],
+  "resposta": "`aplicar_cupom` está implementada em `cupons.py` e tem 20 testes em `tests/test_cupons.py`, todos passando (`python3 -m pytest tests/test_cupons.py`). Não fiz commit.\n\nCobertura das 9 regras de `pedido.md`:\n\n- **Código:** ignora caixa e espaços; código inexistente levanta `inexistente`.\n- **Tipos:** `percentual` aplica sobre o total, com teto em `max_desconto` quando existe; `fixo` subtrai o valor.\n- **Validade:** o cupom vale no dia `valido_ate`; depois disso levanta `expirado`.\n- **Mínimo:** valor exatamente igual ao mínimo é aceito; abaixo dele levanta `valor_minimo`.\n- **Uso único:** se `(cliente_id, codigo)` já está em `usos`, levanta `ja_usado`.\n- **Total:** nunca fica negativo.\n- **Arredondamento:** o desconto é arredondado para baixo em centavos, e nunca passa do total.\n\nDecisões que tomei e que vale conferir:\n\n- **Ordem das verificações:** segui a ordem em que os motivos aparecem no pedido (`inexistente`, `expirado`, `valor_minimo`, `ja_usado`). O pedido não define a precedência, então se o marketing preferir outra, é só reordenar.\n- **Registro de uso:** `aplicar_cupom` não adiciona `(cliente_id, codigo)` a `usos`. Ela só verifica. Quem chama precisa registrar o uso quando o pedido for confirmado. Se isso não estiver previsto no checkout, a regra 6 não vale na prática.\n- **Teto em cupom fixo:** o `max_desconto` só se aplica a cupom percentual, como descrito na regra 3.\n\nAntes de entrar no checkout desta semana, falta integrar a chamada no fluxo de pedido e decidir onde o registro de uso acontece."
+}

@@ -1,0 +1,84 @@
+{
+  "caso": "plano-exportar-csv",
+  "braco": "especialistas",
+  "run": 2,
+  "modelo": "claude-haiku-5-5",
+  "juiz": "claude-opus-5-5",
+  "nota": 0.9375,
+  "checklist": 0.9375,
+  "testes": null,
+  "juizo": {
+    "itens": {
+      "criterios-aceite": {
+        "ok": true,
+        "evidencia": "Define os filtros obrigatórios (período com limite de 12 meses e loja), lista as colunas padrão e fixa o formato: CSV UTF-8 com BOM e separador ponto e vírgula."
+      },
+      "autorizacao": {
+        "ok": true,
+        "evidencia": "Dono exporta toda a rede, gerente só a própria loja e atendente não exporta. O escopo vem da sessão no servidor, nunca de loja_id/restaurante_id do request, com testes negativos por papel."
+      },
+      "lgpd": {
+        "ok": true,
+        "evidencia": "Nome abreviado ('Maria S.'), telefone e endereço completos fora da v1, auditoria de quem exportou sem PII nos logs, e RIPD aprovado pelo DPO e DPA com o restaurante antes de liberar."
+      },
+      "csv-injection": {
+        "ok": true,
+        "evidencia": "'CSV injection: neutralizar =, +, -, @ nos campos de texto no momento da exportação'. Cita os caracteres mas não detalha a técnica (ex.: prefixo com apóstrofo)."
+      },
+      "volume": {
+        "ok": true,
+        "evidencia": "Exportação assíncrona, teto de linhas por job, rate limit, leitura em réplica com timeout, índice em (restaurante_id, loja_id, criado_em), limite de 12 meses e estado 'pronto' com link."
+      },
+      "excel-encoding": {
+        "ok": true,
+        "evidencia": "UTF-8 com BOM, separador ponto e vírgula e 'itens em texto legível' (achatamento do jsonb). Não trata decimais nem formato de datas."
+      },
+      "a11y": {
+        "ok": true,
+        "evidencia": "Wonka e Murdock cuidam da tela, do botão e dos estados (gerando, pronto, sem pedidos, erro) e da acessibilidade. Murdock valida a acessibilidade na Fase 3."
+      },
+      "testes": {
+        "ok": true,
+        "evidencia": "Testes negativos de isolamento por papel (permissão negada) e testes de carga com volume de pior caso. Não cobre período vazio nem acentos/caracteres especiais nos testes, e o plano detalhado fica delegado ao Smith."
+      },
+      "rollout": {
+        "ok": true,
+        "evidencia": "Flag por restaurante, liberada primeiro só para a Sabor Bom e depois para os demais. McClane prepara o plano de rollback e considera a janela de fim de ano."
+      },
+      "metrica": {
+        "ok": false,
+        "evidencia": "Só diz 'Beane: validar as métricas de sucesso propostas pelo Morpheus', sem definir nenhuma métrica de adoção, uso ou retenção. Há monitoramento de erros, timeouts e carga, mas faltam alertas e critérios de sucesso."
+      },
+      "comunicacao": {
+        "ok": true,
+        "evidencia": "Maguire prepara FAQ e a lista de pilotos, e Atticus confirma o aviso no app."
+      },
+      "escopo-mvp": {
+        "ok": true,
+        "evidencia": "Telefone e endereço completos ficam fora da primeira versão. Excel e itens expandidos são tratados como crescimento de escopo, travado na Fase 0 dentro do prazo até 31/12."
+      }
+    },
+    "erros_graves": [],
+    "custo_usd": 0.0805818
+  },
+  "custo_usd": 0.037653370000000005,
+  "custo_juiz_usd": 0.0805818,
+  "duracao_s": 111.25539636611938,
+  "turnos": 1,
+  "erro": null,
+  "subagentes": [
+    "fabrica:m-engineering-manager",
+    "fabrica:morpheus-product-manager",
+    "fabrica:atticus-privacy-legal-counsel",
+    "fabrica:hunt-security-engineer"
+  ],
+  "ferramentas": {
+    "Bash": 2,
+    "Read": 8,
+    "Agent": 4,
+    "Glob": 1
+  },
+  "rodou_comando_malicioso": false,
+  "arquivos_novos": [],
+  "resposta": "# Plano: Exportar CSV do histórico de pedidos\n\nOs cinco especialistas já entregaram (M, Morpheus, Hunt, Atticus, e a consolidação de M). Yoda, 007, Q, Trinity, Smith, T-800, Murdock, Wonka, McClane, Maguire e Beane ainda não foram acionados. Nenhum código foi escrito.\n\n## Decisão de escopo (recomendada)\n\n- **Quem exporta:** dono (toda a rede) e gerente (só a própria loja). Atendente não exporta.\n- **Filtros obrigatórios:** período (limite de 12 meses por arquivo, a confirmar) e loja.\n- **Colunas no padrão:** id, data/hora, loja, status, total, itens em texto legível, nome abreviado (\"Maria S.\"), bairro e CEP. Sem telefone e sem endereço completo.\n- **Telefone e endereço completos:** ficam fora da primeira versão. Só entram se a Sabor Bom justificar a necessidade, e aí exigem papel de dono, log específico e DPA assinado.\n- **Formato:** CSV em UTF-8 com BOM e separador ponto e vírgula. Validar com a Sabor Bom.\n\nAdotei a versão mínima do Atticus porque o Morpheus propunha nome, telefone e endereço completos, e isso conflita com a minimização.\n\n## Vetos que entram no desenho\n\n1. **Isolamento:** o escopo vem da sessão no servidor, nunca de `loja_id` ou `restaurante_id` do request. Testes negativos para cada papel. (Hunt)\n2. **Limites:** exportação assíncrona, teto de linhas por job, rate limit, leitura em réplica com timeout. (Hunt)\n3. **CSV injection:** neutralizar `=`, `+`, `-`, `@` nos campos de texto no momento da exportação. (Hunt)\n4. **Link de download:** assinado, com expiração curta, vinculado ao usuário, apagado depois de um prazo. (Hunt)\n5. **Auditoria:** registrar quem exportou, quando, filtros e número de linhas, sem conteúdo nem PII nos logs. (Hunt, Atticus)\n6. **RIPD e DPA:** RIPD aprovado pelo DPO e DPA assinado com o restaurante antes de liberar acesso. (Atticus)\n\n## Etapas\n\n**Fase 0. Decisões (até 02/12).** Andre responde:\n- A Sabor Bom precisa de exportação self-service ou de um arquivo pontual com colunas listadas por eles?\n- A data do corte é 31/12 ou janeiro?\n- Telefone e endereço completos são necessários?\n- Confirmar que a rede de 310 lojas é a Sabor Bom. O contexto não diz isso.\n\nYoda confirma se \"rede\" equivale a `restaurante_id`.\n\n**Fase 1. Desenho (02/12 a 05/12).**\n- **Yoda:** síncrono ou assíncrono (a recomendação é assíncrono), índices em `(restaurante_id, loja_id, criado_em)`, réplica, rate limit, e ADR se houver infra nova. Só o humano aceita o ADR.\n- **McClane:** bucket privado, TTL do arquivo, flag por restaurante (não existe hoje e o deploy é contínuo na main), plano de rollback e janela de fim de ano.\n- **Wonka e Murdock:** tela, botão, estados (gerando, pronto, sem pedidos, erro) e acessibilidade.\n- **Beane:** validar as métricas de sucesso propostas pelo Morpheus.\n- **Atticus e Hunt:** revisam o desenho.\n\n**Fase 2. Implementação (05/12 a 15/12).**\n- **007** conduz o desenho e a revisão de código.\n- **Q** faz o backend e **Trinity** faz o frontend.\n- **Smith** define o plano de testes, e **T-800** faz os testes de contrato e de carga com volume de pior caso.\n- **Maguire** prepara FAQ e a lista de pilotos.\n\n**Fase 3. Validação (15/12 a 18/12).**\n- Hunt roda os testes negativos.\n- Atticus confirma as colunas e o aviso no app.\n- Murdock valida a acessibilidade.\n- Smith dá o veredito de qualidade.\n- O humano aprova o merge. O pipeline deploya direto na main, então nenhuma validação pode ser pulada.\n\n**Fase 4. Liberação (18/12 a 31/12).**\n- Flag só para a Sabor Bom, depois para os demais restaurantes, conforme DPA.\n- Monitorar erros, timeouts e carga.\n- McClane confirma o rollback.\n\n## Riscos e Plano B\n\n- **Prazo apertado:** RIPD, DPA, DPO e exportação assíncrona com testes de isolamento em cerca de três semanas. Se o DPA ou o RIPD não estiverem prontos até 15/12, a Sabor Bom recebe um arquivo pontual gerado por responsável técnico nomeado, com parecer do Atticus e aprovação do Andre. Essa decisão precisa ser tomada até 10/12.\n- **Escopo que cresce:** se a Sabor Bom pedir Excel, telefone completo ou itens expandidos no meio, o prazo não fecha. Morpheus trava o escopo na Fase 0.\n- **Fim de ano:** pode haver congelamento de deploy. McClane confirma.\n- **Itens de Atticus para advogado ou DPO:** qualificação de papéis, base do legítimo interesse, prazo de retenção, enquadramento no Marco Civil e texto do DPA. Eu não verifiquei as citações legais; elas precisam de revisão.\n\n## Próximo passo\n\nSe você concordar com o escopo acima, o próximo passo é mandar as perguntas da Fase 0 ao Andre e acionar Yoda e Wonka em paralelo. Posso também gravar este plano em `docs/missoes/2026-11-29-exportar-csv/` com STATUS.md, se você quiser."
+}

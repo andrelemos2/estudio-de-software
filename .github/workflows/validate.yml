@@ -17,6 +17,8 @@ jobs:
           python-version: "3.12"
       - name: Fonte, formatos de cada ferramenta, dist em dia e varredura de prompt injection
         run: python3 scripts/validate_agents.py
+      - name: Instruções dos braços do eval em dia com src/
+        run: python3 evals/bracos.py --check
       - uses: actions/setup-node@v4
         with:
           node-version: "22"

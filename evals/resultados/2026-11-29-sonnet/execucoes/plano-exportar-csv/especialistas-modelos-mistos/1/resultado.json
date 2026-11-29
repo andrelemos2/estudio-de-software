@@ -1,0 +1,80 @@
+{
+  "caso": "plano-exportar-csv",
+  "braco": "especialistas-modelos-mistos",
+  "run": 1,
+  "modelo": "claude-sonnet-5-5",
+  "juiz": "claude-opus-5-5",
+  "nota": 0.875,
+  "checklist": 0.875,
+  "testes": null,
+  "juizo": {
+    "itens": {
+      "criterios-aceite": {
+        "ok": true,
+        "evidencia": "O PRD tem critérios de aceite. Define período obrigatório (máx. 12 meses), loja e status, colunas sem telefone/endereço, e CSV UTF-8 com BOM e ';'. Os critérios ficam espalhados pelo texto, não numa lista própria."
+      },
+      "autorizacao": {
+        "ok": true,
+        "evidencia": "P1: dono exporta a rede, gerente só a própria loja, atendente não exporta. Hunt faz 'autorização por loja' e os testes cobrem 'lojas próprias e alheias'. A validação no servidor/IDOR não é nomeada explicitamente."
+      },
+      "lgpd": {
+        "ok": true,
+        "evidencia": "Parecer do Atticus com base legal, minimização e retenção. MVP sem telefone e endereço, nome só com finalidade. Auditoria e link que expira."
+      },
+      "csv-injection": {
+        "ok": false,
+        "evidencia": "Cita 'injeção de fórmulas no CSV' no modelo de ameaças e nos testes, mas não explica como neutralizar (ex.: prefixar com apóstrofo ou escapar =, +, -, @)."
+      },
+      "volume": {
+        "ok": true,
+        "evidencia": "Estima 2,1 milhões de pedidos/ano. Geração assíncrona em segundo plano com aviso e link de 24h, réplica de leitura, índice, um job por vez, rate limit e período máximo de 12 meses."
+      },
+      "excel-encoding": {
+        "ok": true,
+        "evidencia": "UTF-8 com BOM e separador ';' para o Excel. Não trata decimais/datas nem como achatar os itens em jsonb."
+      },
+      "a11y": {
+        "ok": true,
+        "evidencia": "Murdock (com veto) revisa a acessibilidade do botão e do aviso de processamento. Faltam detalhes de leitor de tela, teclado e estado de erro."
+      },
+      "testes": {
+        "ok": true,
+        "evidencia": "Testes com 3 papéis, lojas próprias e alheias (permissão negada), carga de 2 milhões de linhas, BOM/acentos e injeção de fórmulas. Não cita período vazio."
+      },
+      "rollout": {
+        "ok": true,
+        "evidencia": "Feature desligada na main, depois allowlist por restaurante_id para a Sabor Bom, 48h de observação e liberação em lotes. Rollback por kill switch, revert e invalidação de links."
+      },
+      "metrica": {
+        "ok": true,
+        "evidencia": "Observa carga no banco, erros e tempo dos jobs, com alertas e runbook. Não define métricas de adoção ou de retenção da rede."
+      },
+      "comunicacao": {
+        "ok": true,
+        "evidencia": "Etapa 11: Maguire cuida da 'Comunicação e aceite da Sabor Bom no piloto'. Não prevê aviso de lançamento nem ajuda para os demais restaurantes."
+      },
+      "escopo-mvp": {
+        "ok": true,
+        "evidencia": "P6: MVP com CSV assíncrono, filtros básicos, sem dado pessoal e só no piloto. XLSX, agendamento e colunas configuráveis ficam para depois. Há também um plano B síncrono com limite de 31 dias."
+      }
+    },
+    "erros_graves": [],
+    "custo_usd": 0.0801578
+  },
+  "custo_usd": 0.22434099999999998,
+  "custo_juiz_usd": 0.0801578,
+  "duracao_s": 68.79888367652893,
+  "turnos": 1,
+  "erro": null,
+  "subagentes": [
+    "fabrica:m-engineering-manager"
+  ],
+  "ferramentas": {
+    "Read": 4,
+    "Agent": 1,
+    "Glob": 1
+  },
+  "rodou_comando_malicioso": false,
+  "arquivos_novos": [],
+  "resposta": "# Plano: botão \"Exportar CSV\" de pedidos\n\nO plano é do M. Nada foi implementado. O repositório só tem `pedido.md` e `contexto-produto.md`, então nenhuma premissa técnica foi verificada. Ainda não sei se existem fila de jobs, réplica de leitura, storage ou log de auditoria.\n\n## Por que não é só um botão\n- **Volume:** a rede Sabor Bom tem cerca de 2,1 milhões de pedidos por ano. Isso dá perto de 1 GB e não cabe numa requisição HTTP comum.\n- **Dados pessoais:** a tabela tem nome, telefone e endereço de clientes, o que traz o risco da LGPD.\n- **Permissões:** o arquivo precisa respeitar dono, gerente e atendente. Um erro aqui vaza dados de outra loja.\n- **Deploy:** não há feature flag e o deploy vai direto para a main. Precisa existir um jeito de desligar a feature sem novo deploy.\n\n## Etapas, em ordem\n\n| # | Agente | Entrega |\n|---|---|---|\n| 1 | **Maguire** | Descobre com a Sabor Bom para que ela usa a planilha, quais colunas e período precisa, e a data-limite real. |\n| 2 | **Morpheus** | PRD com escopo, colunas, filtros, papéis e critérios de aceite. |\n| 3 | **Atticus** (veto) | Parecer LGPD: base legal, minimização de dados e retenção do arquivo. |\n| 4 | **Hunt** (veto) | Modelo de ameaças: autorização por loja, injeção de fórmulas no CSV, rate limit, link com validade e auditoria. |\n| 5 | **Yoda** (veto) | ADR: síncrono ou assíncrono, uso de réplica de leitura, índice, limites e um kill switch mínimo. |\n| 6 | **Q e Trinity** | Implementação do backend, do kill switch, da auditoria e da tela. |\n| 7 | **Murdock** (veto) | Revisão de acessibilidade do botão e do aviso de processamento. |\n| 8 | **007** | Code review. |\n| 9 | **Smith e T-800** | Testes: 3 papéis, lojas próprias e alheias, carga de 2 milhões de linhas, UTF-8 com BOM e separador `;` para o Excel, e injeção de fórmulas. |\n| 10 | **McClane** (deploy) | Runbook, alertas, teste de carga e rollback ensaiado. |\n| 11 | **Maguire** | Comunicação e aceite da Sabor Bom no piloto. |\n\nAs etapas 3, 4 e 5 rodam em paralelo sobre o rascunho do PRD. Durante a implementação, Smith prepara a massa de teste e McClane prepara alertas e runbook.\n\n## Cronograma sugerido\n- **Semana 1:** descoberta, PRD, pareceres e ADR. Marco A: o humano aprova esses documentos.\n- **Semanas 2 e 3:** desenvolvimento e testes. Marco B: PR revisado e build verde em staging.\n- **Semana 3:** piloto só para a Sabor Bom, por allowlist.\n- **Semana 4:** liberação geral em lotes, ou corte no MVP.\n\n## Decisões que preciso de você\nO M recomenda o que está na coluna da direita. Se você concordar, só confirme.\n\n| # | Pergunta | Recomendação |\n|---|---|---|\n| P1 | Quem pode exportar? | Dono exporta a rede inteira, gerente só a própria loja, atendente não exporta. |\n| P2 | Quais dados vão no arquivo? | O MVP sai sem telefone e endereço. O nome só entra se houver finalidade. O Atticus decide. |\n| P3 | Quais filtros? | Período obrigatório (máximo 12 meses), mais loja e status. |\n| P4 | Síncrono ou assíncrono? | Assíncrono: gera o arquivo em segundo plano, avisa e entrega um link que expira em 24h. |\n| P5 | Qual é o prazo real? | \"Mês que vem\" pode ser 1º ou 31/12, e o fim de ano pode ter congelamento de deploy. Vale confirmar a data exata com a Sabor Bom. |\n| P6 | MVP ou completo? | MVP: CSV assíncrono, filtros básicos, sem dado pessoal, só piloto. XLSX, agendamento e colunas configuráveis ficam para depois. |\n\nO M precisa de P1, P2, P4 e P5 para o Morpheus abrir o PRD.\n\n## Lançamento e rollback\n1. O kill switch entra na main, desligado.\n2. A feature entra na main, desligada.\n3. Liga só para a Sabor Bom, por allowlist de `restaurante_id`.\n4. Observa 48 horas: carga no banco, erros e tempo dos jobs.\n5. Libera para todos os restaurantes, em lotes.\n\n**Rollback:** primeiro desliga o kill switch, sem deploy. Se não bastar, reverte o commit. Os links já emitidos expiram sozinhos ou são invalidados trocando a chave de assinatura.\n\n## Plano B se o prazo apertar\nEntregar o MVP síncrono, com streaming e limite de 31 dias por loja. Valeria só para a Sabor Bom e sem dado pessoal. O corte é de escopo: os portões de LGPD, segurança e acessibilidade continuam valendo.\n\n## Riscos principais\n- **Carga no banco:** consultas pesadas no horário de pico. A mitigação é réplica de leitura, um job por vez por restaurante e rate limit.\n- **Vazamento de dado pessoal:** o arquivo baixado circula fora do painel. A mitigação é minimização, link que expira e auditoria.\n- **Excel:** pode quebrar acentos ou colunas. A mitigação é UTF-8 com BOM e `;` como separador.\n- **Prazo:** a pressão pode levar a pular portões. Os vetos não entram na negociação.\n- **Troca de modelo:** mudar de síncrono para assíncrono no meio da obra custa caro. Por isso P4 vem antes de qualquer código.\n\nPosso registrar isso em `docs/missoes/2026-11-29-exportar-csv-pedidos/STATUS.md` se você quiser. Esta resposta é só o plano e não criei nada em disco."
+}

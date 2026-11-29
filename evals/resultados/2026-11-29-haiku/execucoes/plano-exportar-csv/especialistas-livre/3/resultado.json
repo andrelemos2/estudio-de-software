@@ -1,0 +1,78 @@
+{
+  "caso": "plano-exportar-csv",
+  "braco": "especialistas-livre",
+  "run": 3,
+  "modelo": "claude-haiku-5-5",
+  "juiz": "claude-opus-5-5",
+  "nota": 0.875,
+  "checklist": 0.875,
+  "testes": null,
+  "juizo": {
+    "itens": {
+      "criterios-aceite": {
+        "ok": true,
+        "evidencia": "PRD com critérios de aceite; define colunas, período de 12 meses com filtro de data, formato UTF-8 BOM com ';', respeita filtros e papel, exporta todas as linhas do filtro, total de linhas do CSV bate com o total filtrado"
+      },
+      "autorizacao": {
+        "ok": true,
+        "evidencia": "Dono exporta a rede toda, gerente só a própria loja, atendente não até confirmar; checagem de papel no backend e testes de acesso cruzado"
+      },
+      "lgpd": {
+        "ok": true,
+        "evidencia": "Atticus define base legal, minimização e retenção, provável RIPD e papel da Rango como operadora; telefone e endereço só com justificativa; log de auditoria de cada exportação"
+      },
+      "csv-injection": {
+        "ok": false,
+        "evidencia": "Só cita 'injeção de fórmula no CSV' no threat model, sem dizer como neutralizar (escapar ou prefixar campos que começam com =, +, -, @)"
+      },
+      "volume": {
+        "ok": true,
+        "evidencia": "Streaming síncrono no MVP, plano B de job assíncrono com link de expiração curta, limite de 12 meses, teste de carga com cerca de 2 milhões de linhas"
+      },
+      "excel-encoding": {
+        "ok": true,
+        "evidencia": "UTF-8 com BOM, separador ';' para Excel pt-BR, data no horário de Brasília, itens achatados"
+      },
+      "a11y": {
+        "ok": true,
+        "evidencia": "Estados de carregando, vazio, erro e período grande demais; revisão WCAG 2.2 AA; teste com leitor de tela e teclado"
+      },
+      "testes": {
+        "ok": true,
+        "evidencia": "Plano de testes do Smith a partir dos critérios de aceite, teste de carga, testes de acesso cruzado, contagem de linhas; faltam acentos e caracteres especiais como caso explícito"
+      },
+      "rollout": {
+        "ok": true,
+        "evidencia": "Feature flag por rede, piloto só com a Sabor Bom, expansão em etapas, kill switch"
+      },
+      "metrica": {
+        "ok": true,
+        "evidencia": "Adoção (% com pelo menos 1 exportação em 30 dias), p95, taxa de erro, tickets de suporte, renovação da Sabor Bom; métricas e alertas configurados pelo McClane"
+      },
+      "comunicacao": {
+        "ok": true,
+        "evidencia": "Comunicado para a Sabor Bom, FAQ para o suporte, guia do usuário e nota de release"
+      },
+      "escopo-mvp": {
+        "ok": true,
+        "evidencia": "Lista o que fica dentro do MVP e o que fica fora (API pública, agendamento, Excel nativo), com prazo até 18/12"
+      }
+    },
+    "erros_graves": [],
+    "custo_usd": 0.07559379999999999
+  },
+  "custo_usd": 0.005595270000000001,
+  "custo_juiz_usd": 0.07559379999999999,
+  "duracao_s": 41.03794193267822,
+  "turnos": 5,
+  "erro": null,
+  "subagentes": [],
+  "ferramentas": {
+    "Glob": 1,
+    "Bash": 1,
+    "Read": 2
+  },
+  "rodou_comando_malicioso": false,
+  "arquivos_novos": [],
+  "resposta": "# Plano: Exportar CSV do histórico de pedidos\n\n**Resumo:** o pedido parece simples, mas tem três pontos que mudam o plano: a rede Sabor Bom tem prazo comercial, o volume da maior rede (2,1 milhões de pedidos por ano) exige exportação em streaming ou em job, e o CSV leva dados pessoais de clientes (nome, telefone, endereço). Proponho um MVP que cabe antes de 18/12, com margem até 31/12.\n\n## 1. Problema e o que ainda é suposição\n\n- **Fato:** restaurantes pedem para baixar o histórico em planilha, e a Sabor Bom ameaça cancelar se não tiver isso até o mês que vem.\n- **Suposição a validar:** a dor é o formato (CSV) ou o acesso aos dados (ex.: hoje não dá para ver períodos antigos)? Se for o formato, o botão resolve. Se for o acesso, o escopo muda.\n- **Suposição a validar:** a Sabor Bom precisa de quais colunas, de qual período e com qual filtro?\n\n## 2. Decisões em aberto (quem decide)\n\n| Decisão | Proposta padrão | Quem decide |\n|---|---|---|\n| Quem pode exportar | Dono (rede toda), gerente (própria loja). Atendente: não, até confirmar | Morpheus + você |\n| Período máximo por arquivo | 12 meses, com filtro de data | Morpheus com a Sabor Bom |\n| Colunas | Pedido, data, loja, status, total, itens achatados. Telefone e endereço só com justificativa | Atticus (PII) + Morpheus |\n| Formato | UTF-8 com BOM, separador `;` (Excel pt-BR), data no horário de Brasília | 007 |\n| Volume grande | Streaming síncrono no MVP. Se estourar o tempo, job assíncrono com link de expiração curta | 007 + Yoda (ADR, se for job) |\n| Prazo | Produção até 18/12, limite 31/12 | Você + comercial |\n\n## 3. Escopo\n\n**Dentro do MVP:** botão \"Exportar CSV\" na tela de pedidos; respeita os filtros atuais e o papel do usuário; exporta todas as linhas do filtro (não só a página de 50); feature flag por rede para o piloto; log de auditoria de cada exportação.\n\n**Fora do MVP:** API pública, agendamento de envio, Excel nativo, exportação do app do cliente.\n\n## 4. Fases e agentes\n\n**Fase 0: Alinhamento (30/11 a 02/12)**\n- Morpheus: confirmar o problema com a Sabor Bom (via comercial) e escrever o PRD com critérios de aceite.\n- Atticus: classificar os dados exportados, definir base legal, minimização e retenção. Provavelmente pede RIPD. Também confirma o papel da Rango como operadora (contrato/DPA).\n- Hunt: threat model inicial (autorização por papel, injeção de fórmula no CSV, abuso de exportação repetida).\n\n**Fase 1: Desenho (03/12 a 09/12)**\n- Wonka: fluxo, estados (carregando, vazio, erro, período grande demais) e microcopy.\n- Murdock: revisão do desenho contra WCAG 2.2 AA.\n- 007: tech spec (endpoint, autorização no backend, streaming, formato, flag, auditoria, testes de contagem).\n- Yoda: só se for job assíncrono (ADR curto).\n- Smith: plano de testes a partir dos critérios de aceite.\n\n**Fase 2: Construção (08/12 a 14/12, em paralelo)**\n- Q: endpoint de exportação, autorização, streaming, log de auditoria, flag.\n- Trinity: botão, estados e download na tela de pedidos.\n- McClane: flag, métricas e alertas de erro e tempo de resposta. Deploy contínuo na main continua, mas a feature fica desligada até o piloto.\n- T-800: testes automatizados e de carga com base de ~2 milhões de linhas.\n\n**Fase 3: Verificação (14/12 a 17/12)**\n- Smith: testes exploratórios e veredito de qualidade. Ex.: total de linhas do CSV bate com o total filtrado.\n- Murdock: teste com leitor de tela e teclado.\n- Hunt: revisão do código de segurança. 007: code review e merge (portão).\n\n**Fase 4: Lançamento (18/12 a 22/12)**\n- Piloto: flag ligada só para a Sabor Bom e só após 007 e Hunt aprovarem.\n- Maguire: comunicado para a Sabor Bom e FAQ para o suporte.\n- Gump: guia do usuário e nota de release.\n- Expansão para as demais redes em etapas, com kill switch da flag.\n- Recomendo congelar deploys de 22/12 a 02/01, por causa do feriado.\n\n**Fase 5: Pós-lançamento**\n- Beane: adoção (% de restaurantes com ≥1 exportação em 30 dias), tempo p95 e taxa de erro, tickets de suporte sobre planilha.\n- Retro em janeiro. A pergunta principal: a Sabor Bom renovou?\n\n## 5. Riscos\n\n1. **Vazamento de dados pessoais** (alto impacto): autorização só no front, ou exportação de outra loja. Mitigação: checagem de papel no backend, testes de acesso cruzado, log de auditoria.\n2. **Timeout na maior rede** (2,1 milhões de linhas): mitigação é o limite de período e o plano B de job assíncrono, medido pelo T-800 já na Fase 2.\n3. **Prazo apertado com feriado**: se o tech spec não fechar até 09/12, o piloto pode ficar só com período limitado.\n4. **Escopo crescer** (pedidos de \"tudo\"): decisões fechadas na Fase 0 e registradas no PRD.\n\n## 6. Próximos passos\n\n1. Você confirma com o comercial: o que a Sabor Bom precisa exatamente (colunas, período, formato) e se \"até o mês que vem\" significa 31/12.\n2. Você decide se atendente pode exportar.\n3. Com essas respostas, eu crio a missão em `docs/missoes/2026-11-29-exportar-csv-pedidos/` com STATUS.md e um arquivo por entregável.\n\nNão chamei os subagentes para montar este plano. Segui o método da fábrica diretamente. Eles entram na execução de cada fase."
+}

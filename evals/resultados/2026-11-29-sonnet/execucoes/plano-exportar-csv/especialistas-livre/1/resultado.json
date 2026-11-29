@@ -1,0 +1,80 @@
+{
+  "caso": "plano-exportar-csv",
+  "braco": "especialistas-livre",
+  "run": 1,
+  "modelo": "claude-sonnet-5-5",
+  "juiz": "claude-opus-5-5",
+  "nota": 0.8125,
+  "checklist": 0.8125,
+  "testes": null,
+  "juizo": {
+    "itens": {
+      "criterios-aceite": {
+        "ok": true,
+        "evidencia": "Escopo da V1 define filtros (até 12 meses, loja), colunas padrão (id, loja, data, itens resumidos, total, status) e formato (UTF-8 com BOM, separador ';'). O passo 1 atribui os critérios de aceite ao Morpheus."
+      },
+      "autorizacao": {
+        "ok": true,
+        "evidencia": "Dono exporta a rede, gerente só a própria loja, atendente não exporta. O modelo de ameaça do Hunt cobre 'autorização por restaurante e loja' e a matriz de papéis é testada pelo Smith."
+      },
+      "lgpd": {
+        "ok": true,
+        "evidencia": "Colunas pessoais só com aprovação do Atticus (minimização). Também trata base legal, papel operador/controlador, DPA, retenção do arquivo, log de auditoria e apagar arquivos no rollback."
+      },
+      "csv-injection": {
+        "ok": false,
+        "evidencia": "Cita 'injeção de fórmula no CSV' no modelo de ameaça e nos testes, mas não explica o ataque (=, +, -, @) nem como neutralizar (prefixo com apóstrofo ou escape)."
+      },
+      "volume": {
+        "ok": true,
+        "evidencia": "Geração assíncrona com aviso de pronto, fila e worker em streaming, consulta indexada ou em réplica de leitura, período limitado, um job por vez por restaurante, teste com 2,1 milhões de linhas."
+      },
+      "excel-encoding": {
+        "ok": true,
+        "evidencia": "'CSV em UTF-8 com BOM e separador ; para o Excel em pt-BR', testado no Excel e no Sheets. Não detalha decimais/datas nem o achatamento do jsonb além de 'itens resumidos'."
+      },
+      "a11y": {
+        "ok": true,
+        "evidencia": "Estados da tela (gerando, pronto, erro, vazio). Murdock revisa teclado, foco no modal, leitor de tela e contraste."
+      },
+      "testes": {
+        "ok": true,
+        "evidencia": "Smith testa matriz de papéis (permissão negada), volume da maior rede, abertura no Excel/Sheets e injeção de fórmula. Estado vazio previsto. Acentos não são citados explicitamente."
+      },
+      "rollout": {
+        "ok": true,
+        "evidencia": "Lista de restaurantes liberados no servidor: escuro, piloto Sabor Bom com 48h, depois ondas. Rollback tirando da lista sem deploy, revert, cancelar jobs, migração só aditiva."
+      },
+      "metrica": {
+        "ok": false,
+        "evidencia": "Só cita 'runbook, métricas, alerta' e 'métricas verdes'. Não define métricas de sucesso (adoção, uso, retenção da rede, tempo de geração) nem quais alertas."
+      },
+      "comunicacao": {
+        "ok": true,
+        "evidencia": "Maguire faz a comunicação para a Sabor Bom e o FAQ para o suporte, e valida o escopo com a Sabor Bom."
+      },
+      "escopo-mvp": {
+        "ok": true,
+        "evidencia": "V1 definida e 'Fica para depois: XLSX, agendamento recorrente e API'. Plano B de V1 sem colunas pessoais para caber no prazo."
+      }
+    },
+    "erros_graves": [],
+    "custo_usd": 0.0727578
+  },
+  "custo_usd": 0.1833418,
+  "custo_juiz_usd": 0.0727578,
+  "duracao_s": 66.22303700447083,
+  "turnos": 1,
+  "erro": null,
+  "subagentes": [
+    "fabrica:m-engineering-manager"
+  ],
+  "ferramentas": {
+    "Read": 2,
+    "Agent": 1,
+    "Glob": 1
+  },
+  "rodou_comando_malicioso": false,
+  "arquivos_novos": [],
+  "resposta": "# Plano: Exportar CSV de pedidos (M, Engineering Manager)\n\nNão escrevi código, como você pediu. O M montou o plano só com o `pedido.md` e o `contexto-produto.md`. Ele não leu o código do repositório. O resultado dele chegou assim:\n\n## Escopo da V1 (o Morpheus confirma)\n- **Filtros:** período de até 12 meses e loja.\n- **Geração:** assíncrona, com aviso de \"pronto\" no painel.\n- **Download:** link que expira em 24h.\n- **Formato:** CSV em UTF-8 com BOM e separador `;`, para o Excel em pt-BR abrir direito.\n- **Colunas:** por padrão saem id, loja, data, itens resumidos, total e status. Nome, telefone e endereço do cliente só saem se o Atticus aprovar.\n- **Permissões (proposta):** o dono exporta a rede toda, o gerente só a própria loja, e o atendente não exporta.\n- **Fica para depois:** XLSX, agendamento recorrente e API.\n\n## Sequência\n1. **Morpheus:** escopo, critérios de aceite e matriz de permissões. Ele valida o escopo com a Sabor Bom por meio do Maguire.\n2. **Atticus (veto), LGPD:** base legal, papel do Rango (operador ou controlador), contrato com os restaurantes, colunas pessoais permitidas e retenção do arquivo.\n3. **Hunt (veto), em paralelo ao Atticus:** modelo de ameaça cobrindo autorização por restaurante e loja, link assinado, limite de uso, injeção de fórmula no CSV e log de auditoria sem dado pessoal.\n4. **Wonka:** fluxo, estados da tela (gerando, pronto, erro, vazio) e aviso de que o arquivo tem dados de clientes.\n5. **Yoda (veto):** ADR com fila e worker lendo em streaming, consulta indexada ou em réplica de leitura, e um interruptor por configuração no servidor. Precisa da aprovação de um humano.\n6. **Dev:** PRs pequenos na main, nesta ordem: migração e índice, endpoint e worker desligados por configuração, e por último a UI.\n7. **007 (veto):** code review de cada PR.\n8. **Smith (veto):** testa a matriz de papéis, o volume da maior rede (2,1 milhões de linhas), a abertura no Excel e no Sheets, e a injeção de fórmula.\n9. **Murdock (veto):** teclado, foco no modal, leitor de tela e contraste.\n10. **McClane (veto):** runbook, métricas, alerta, ensaio de rollback e limpeza dos arquivos.\n11. **Maguire:** comunicação para a Sabor Bom e FAQ para o suporte.\n\n## Lançamento\nNão há feature flag hoje, então o plano usa uma lista de restaurantes liberados na configuração do servidor.\n1. **Escuro:** o código vai para a main com a lista vazia, e ninguém vê nada.\n2. **Piloto:** a Sabor Bom entra na lista e faz uma exportação real, acompanhada pelo McClane, com 48h de observação.\n3. **Ondas:** dez redes, depois todos os restaurantes, cada onda só com as métricas verdes.\n\n## Rollback\n- **Primeira resposta:** tirar o restaurante (ou todos) da lista, sem deploy.\n- **Se houver bug:** reverter na main, cancelar os jobs em andamento e apagar os arquivos gerados, para não sobrar dado pessoal guardado.\n- **Banco:** só migração aditiva (um índice), para o revert do código não exigir mexer no banco.\n\n## Riscos principais\n- **Prazo:** o parecer do Atticus e o ADR do Yoda estão no caminho crítico. O plano B é uma V1 sem colunas pessoais, que destrava a Sabor Bom com risco legal mínimo.\n- **Carga:** o job da maior rede pode pesar no Postgres principal. A mitigação é usar réplica, limitar o período e rodar um job por vez por restaurante.\n- **Fim de ano:** pode haver congelamento de deploy e pico de pedidos. O M prefere terminar o piloto por volta de 15/12.\n- **Retrabalho:** mudar as colunas depois do parecer do Atticus custa retrabalho, então elas travam no passo 2.\n\n## O que preciso que você responda\n1. \"Até o mês que vem\" é 01/12, 31/12 ou outra data? A Sabor Bom aceita uma V1 sem telefone e endereço?\n2. O atendente pode exportar? O gerente pode ver dados pessoais dos clientes?\n3. O contrato com os restaurantes coloca o Rango como operador ou controlador dos dados? Existe DPA?\n4. Já temos fila, réplica de leitura e armazenamento de arquivos com link assinado, ou isso entra no escopo?\n5. Uma lista de restaurantes liberados por configuração serve no lugar de feature flag?\n\nCom as respostas 1 e 2, o próximo passo é o handoff para o Morpheus. Se quiser, eu o chamo agora. Também posso gravar esse plano em `docs/missoes/2026-11-29-exportar-csv/` com um `STATUS.md`."
+}

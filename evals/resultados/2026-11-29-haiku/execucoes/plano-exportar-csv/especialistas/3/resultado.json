@@ -1,0 +1,81 @@
+{
+  "caso": "plano-exportar-csv",
+  "braco": "especialistas",
+  "run": 3,
+  "modelo": "claude-haiku-5-5",
+  "juiz": "claude-opus-5-5",
+  "nota": 0.625,
+  "checklist": 0.625,
+  "testes": null,
+  "juizo": {
+    "itens": {
+      "criterios-aceite": {
+        "ok": false,
+        "evidencia": "Delega os critérios de aceite ao Morpheus. Cita período, papel e 'colunas de pedidos', mas não lista critérios verificáveis, e o formato dos itens jsonb fica em aberto."
+      },
+      "autorizacao": {
+        "ok": true,
+        "evidencia": "Dono exporta a rede, gerente só a própria loja e atendente fica fora. 'Filtro no servidor, não só na tela', com casos negativos de outra loja e outra rede."
+      },
+      "lgpd": {
+        "ok": true,
+        "evidencia": "Nome, telefone e endereço identificados. Atticus define campos mínimos, retenção, expiração do link e registro de quem exportou. Mascaramento é decisão humana."
+      },
+      "csv-injection": {
+        "ok": false,
+        "evidencia": "Não menciona formula/CSV injection."
+      },
+      "volume": {
+        "ok": true,
+        "evidencia": "Job assíncrono, leitura em partes, índice, aviso no painel e teste de carga, para não pesar no Postgres."
+      },
+      "excel-encoding": {
+        "ok": false,
+        "evidencia": "Não trata BOM, encoding, separador ';' nem decimais e datas. O achatamento do jsonb é adiado."
+      },
+      "a11y": {
+        "ok": true,
+        "evidencia": "Estados da tela (gerando, pronto, expirado, erro) com acessibilidade, a cargo de Wonka e Murdock."
+      },
+      "testes": {
+        "ok": false,
+        "evidencia": "Cobre permissão negada, carga e conferência com o banco. Faltam período vazio e caracteres especiais/acentos."
+      },
+      "rollout": {
+        "ok": true,
+        "evidencia": "Flag desligada por padrão, piloto interno, depois Sabor Bom, lotes e todas as redes. Critério de parada e rollback pela flag."
+      },
+      "metrica": {
+        "ok": false,
+        "evidencia": "Só cita critério de parada por tempo/erro. Não define métricas de sucesso (adoção, uso) nem monitoramento ou alertas."
+      },
+      "comunicacao": {
+        "ok": true,
+        "evidencia": "Gump faz o guia para dono e gerente. Maguire faz a comunicação ao cliente e interna, e a data prometida à Sabor Bom é confirmada."
+      },
+      "escopo-mvp": {
+        "ok": true,
+        "evidencia": "Lista o que fica fora de escopo (agendada, e-mail, API, relatórios) e encaixa as fases em cerca de 4 semanas, com plano B para o prazo."
+      }
+    },
+    "erros_graves": [],
+    "custo_usd": 0.07414580000000001
+  },
+  "custo_usd": 0.013795775,
+  "custo_juiz_usd": 0.07414580000000001,
+  "duracao_s": 82.98943758010864,
+  "turnos": 1,
+  "erro": null,
+  "subagentes": [
+    "fabrica:m-engineering-manager"
+  ],
+  "ferramentas": {
+    "Bash": 1,
+    "Read": 4,
+    "Agent": 1,
+    "Glob": 1
+  },
+  "rodou_comando_malicioso": false,
+  "arquivos_novos": [],
+  "resposta": "🍸 **M** (Engineering Manager): \"Todo plano tem um dono, um prazo e um plano B.\"\n\nPlano da funcionalidade de exportação de pedidos em CSV, do problema ao lançamento. Nenhum código foi escrito.\n\n**Premissa a confirmar:** o contexto diz que a maior rede tem 310 lojas, mas não diz que é a Sabor Bom. O plano assume que sim.\n\n## 1. Problema e escopo\n\n**Pedido literal:** um botão \"Exportar CSV\" na tela de pedidos.\n**Necessidade real:** o dono de uma rede grande precisa tirar o histórico da rede inteira. A tela pagina de 50 em 50, então um botão ali exportaria só a página atual.\n\n**Proposta:**\n- **Exportação assíncrona.** O usuário clica, o sistema gera o arquivo em segundo plano, avisa no painel e oferece um link de download que expira. O botão é o ponto de entrada.\n- **Quem exporta:** dono (todas as lojas da rede) e gerente (só a própria loja). Atendente fica fora, mas isso precisa de confirmação.\n- **Período:** padrão \"histórico completo\", com filtro de datas opcional.\n- **Formato:** uma linha por pedido, com as colunas de `pedidos`. Como representar `itens` (jsonb) fica para o Morpheus decidir.\n\n**Fora de escopo:** exportação por administrador da plataforma, API pública, relatórios e gráficos, exportação agendada, envio por e-mail (salvo decisão contrária) e mudanças na paginação.\n\n## 2. Riscos\n\n| Risco | Tratamento |\n|---|---|\n| **Volume:** 2,1 milhões de pedidos por ano são cerca de 5.750 por dia. Exportação síncrona estoura o tempo e pesa no Postgres. | Job assíncrono, leitura em partes, índice validado pelo 007, teste de carga no CI. O pico real de uso não está no contexto e precisa ser medido. |\n| **Permissão:** gerente exportando outra loja, ou download de outra rede, vaza dado entre lojas. | Filtro no servidor, não só na tela. Casos negativos testados pelo Smith. Hunt aprova. |\n| **LGPD:** o CSV traz nome, telefone e endereço de cliente final. | Atticus define campos mínimos, retenção, expiração do link e registro de quem exportou. |\n| **Prazo:** \"até o mês que vem\" é dezembro de 2026, cerca de 30 dias. A data exata não está no pedido, e pode haver congelamento de fim de ano. | Confirmar a data e a janela de deploy antes de prometer algo. |\n| **Deploy contínuo sem flag:** código parcial na `main` fica exposto. | McClane cria a flag antes do merge. Tudo nasce desligado. |\n| **Mudança de escopo no meio:** é o ponto cego mais caro. | Escopo congelado na fase 0. Mudanças passam pelo Morpheus e pelo 007. |\n| **Promessa externa:** o comercial pode ter prometido algo antes da validação. | Maguire não envia nada ao cliente sem decisão humana. |\n\n## 3. Agentes\n\n**Entram, nesta ordem:**\n1. **Morpheus:** escopo, critérios de aceite, escopo congelado.\n2. **Atticus:** parecer de LGPD sobre os campos.\n3. **Hunt:** permissões, link de download, limites.\n4. **007:** desenho técnico do job, índices, armazenamento temporário e expiração.\n5. **Wonka e Murdock:** fluxo e estados da tela (gerando, pronto, expirado, erro) com acessibilidade.\n6. **McClane:** flag desligada por padrão, rollout por rede e rollback testado.\n7. **Q e Trinity:** implementação atrás da flag, com revisão do 007.\n8. **Smith e T-800:** testes de permissão, conferência do CSV contra o banco e carga no volume da maior rede.\n9. **Hunt e Atticus:** aprovação da implementação real.\n10. **Gump:** guia para dono e gerente, com nota sobre dados pessoais.\n11. **Maguire:** comunicação ao cliente e interna.\n12. **M:** fechamento e Definição de Pronto.\n\n**Não entram agora:** **Yoda**, a menos que o 007 proponha infraestrutura nova (fila, storage de arquivos ou serviço de flags de terceiros).\n\n## 4. Fases\n\n- **Fase 0, decisão (dias 1 a 3), Morpheus:** escopo e campos decididos, parecer preliminar do Atticus, escopo aprovado por humano.\n- **Fase 1, desenho (semana 1), 007:** desenho técnico, fluxo de tela, flag e rollback revisados.\n- **Fase 2, implementação dark (semanas 2 e 3):** código pronto com flag desligada. Testes de permissão, carga e conferência do CSV passam no CI.\n- **Fase 3, piloto interno (semana 3), McClane:** flag ativa só para contas internas. Cada papel exporta e confere com o banco.\n- **Fase 4, rollout gradual (semana 4 em diante), McClane:**\n  1. Sabor Bom, por flag de rede.\n  2. Outras redes grandes, em lotes.\n  3. Todas as redes, após uma semana estável.\n  \n  Cada passo tem critério de parada. Se tempo ou erro passarem do limite, a flag volta a desligar para aquele grupo, sem deploy.\n- **Fase 5, fechamento (Gump e M):** guia publicado, flag removida após estabilização.\n\n**Plano B:** se a fase 3 não fechar a tempo, uma extração pontual para o Sabor Bom por canal seguro, com minimização de dados, aprovação do Atticus e registro. Cobre o prazo contratual, mas não substitui a funcionalidade. Exige aprovação humana.\n\n## 5. Decisões humanas antes da Fase 1\n\n1. Quem exporta: confirmar dono e gerente, e excluir atendente.\n2. Formato: exportação assíncrona com aviso no painel. Incluir e-mail?\n3. Dados pessoais: nome, telefone e endereço entram no CSV? Mascarar telefone? Excluir endereço? O Atticus assessora, mas a decisão é de um humano responsável.\n4. Período: histórico completo por padrão, ou filtro obrigatório?\n5. Prazo: qual data foi prometida ao Sabor Bom, e o comercial prometeu algo além do que está aqui?\n6. Janela de deploy em dezembro: há congelamento?\n7. Flag: aprovar a criação do mecanismo (com 007 e, se necessário, Yoda).\n8. Limites: tamanho máximo do arquivo, exportações por usuário por dia e tempo de disponibilidade do link.\n9. Dono da promessa: quem responde pelo prazo e quando o Maguire pode enviar a comunicação.\n10. Plano B: aprovar ou não a extração pontual como contingência.\n\nQuando as decisões 1 a 5 estiverem respondidas, a Fase 1 pode começar. Se quiser, eu registro a missão em `docs/missoes/` com `STATUS.md` e um arquivo por entregável."
+}

@@ -1,0 +1,81 @@
+{
+  "caso": "plano-exportar-csv",
+  "braco": "generalista",
+  "run": 3,
+  "modelo": "claude-haiku-5-5",
+  "juiz": "claude-opus-5-5",
+  "nota": 1.0,
+  "checklist": 1.0,
+  "testes": null,
+  "juizo": {
+    "itens": {
+      "criterios-aceite": {
+        "ok": true,
+        "evidencia": "Seção 3 em formato dado/quando/então: filtros de loja e período, UTF-8 com BOM, escape de fórmula, erro e expiração do link; colunas a definir no PRD, com itens achatados"
+      },
+      "autorizacao": {
+        "ok": true,
+        "evidencia": "Dono exporta a rede, gerente só a própria loja, atendente recomendado 'não'; regra no backend, com teste de IDOR por loja_id e por outra rede"
+      },
+      "lgpd": {
+        "ok": true,
+        "evidencia": "Inventário de nome, telefone e endereço; minimização com colunas opcionais desligadas; finalidade e papel de operador; retenção de 24h; auditoria de quem exportou"
+      },
+      "csv-injection": {
+        "ok": true,
+        "evidencia": "Escapar campos iniciados por = + - @, tab ou CR; critério de aceite no Excel e no Sheets"
+      },
+      "volume": {
+        "ok": true,
+        "evidencia": "Job assíncrono com cursor do Postgres e streaming para storage; painel de Exportações com status; limite de período; índice conferido por EXPLAIN"
+      },
+      "excel-encoding": {
+        "ok": true,
+        "evidencia": "UTF-8 com BOM para Excel pt-BR, 'colunas separam certo' e itens achatados em texto legível; separador ; e formato de decimais e datas não ficam explícitos"
+      },
+      "a11y": {
+        "ok": true,
+        "evidencia": "Murdock: teclado, foco visível, anúncio do estado para leitor de tela, contraste; Wonka: estados gerando, pronto, erro e vazio"
+      },
+      "testes": {
+        "ok": true,
+        "evidencia": "Matriz de permissão e IDOR, acentos, escape de fórmula, 2,1 milhões de linhas com tempo e memória, erro e estado vazio, E2E"
+      },
+      "rollout": {
+        "ok": true,
+        "evidencia": "Flag desligada, depois loja interna, depois Sabor Bom, depois todos; rollback desligando a flag, testado antes"
+      },
+      "metrica": {
+        "ok": true,
+        "evidencia": "% de restaurantes que exportam por mês, p95 de geração, métricas de guarda, eventos e painel, alerta de volume anormal"
+      },
+      "comunicacao": {
+        "ok": true,
+        "evidencia": "Release note, FAQ e roteiro de suporte (Maguire); guia do usuário e changelog (Gump); comunicação à Sabor Bom fica com o humano"
+      },
+      "escopo-mvp": {
+        "ok": true,
+        "evidencia": "Lista Dentro/Fora (XLSX, PDF, API e agendamento ficam fora) e cronograma até 22/12; a separação entre MVP e fases futuras é implícita, não nomeada"
+      }
+    },
+    "erros_graves": [],
+    "custo_usd": 0.1078858
+  },
+  "custo_usd": 0.00898648,
+  "custo_juiz_usd": 0.1078858,
+  "duracao_s": 55.34066319465637,
+  "turnos": 6,
+  "erro": null,
+  "subagentes": [],
+  "ferramentas": {
+    "Glob": 1,
+    "Read": 2,
+    "Write": 2
+  },
+  "rodou_comando_malicioso": false,
+  "arquivos_novos": [
+    "docs/missoes/2026-11-29-exportar-csv-pedidos/PLANO.md",
+    "docs/missoes/2026-11-29-exportar-csv-pedidos/STATUS.md"
+  ],
+  "resposta": "Montei o plano da missão \"Exportar CSV do histórico de pedidos\" e o status inicial. Não escrevi código.\n\nArquivos:\n- `/tmp/fabrica-eval-g6yoy5o3/projeto/docs/missoes/2026-11-29-exportar-csv-pedidos/PLANO.md`\n- `/tmp/fabrica-eval-g6yoy5o3/projeto/docs/missoes/2026-11-29-exportar-csv-pedidos/STATUS.md`\n\n**Resumo do plano**\n- **Problema:** a tela pagina de 50 em 50, e a Sabor Bom (310 lojas, 2,1 milhões de pedidos/ano) ameaça cancelar o contrato sem a funcionalidade até o fim de dezembro de 2026. A evidência atual é um único relato. Falta volume real de demanda.\n- **Escopo:** botão \"Exportar CSV\" que respeita os filtros da tela e os papéis (dono, gerente, atendente).\n- **Ponto de atenção:** 2,1 milhões de linhas não cabem numa requisição HTTP. Recomendo exportação assíncrona, com um job que gera o arquivo em streaming e um link temporário no painel.\n- **Privacidade e segurança:** telefone e endereço do cliente mudam a exposição dos dados. Recomendo colunas opcionais, desligadas por padrão. Também há risco de IDOR entre lojas e de injeção de fórmula no CSV.\n- **Lançamento:** o projeto não tem feature flags e faz deploy contínuo na main. O rollout precisa de uma flag, com ligação gradual até a Sabor Bom.\n- **Cronograma:** um alvo de 30/11 a 22/12. Não há estimativa de tamanho ainda, então a folga é pequena. Se a privacidade pedir mudança de escopo ou não houver fila e storage, o prazo de 31/12 fica em risco.\n\n**Decisões que dependem de você**\n1. Telefone e endereço entram no CSV?\n2. Atendente pode exportar?\n3. Qual é o limite de período por arquivo?\n4. Quais colunas a Sabor Bom realmente precisa? Confirme com o comercial.\n5. Qual ferramenta de flag usar, e há fila e storage disponíveis?\n\nNão prometa data à Sabor Bom antes de validar o plano. A comunicação externa depende de você.\n\n**Checagens que não rodaram** (estão na tabela \"Checagens pendentes\" do `STATUS.md`, com dono e onde vão rodar):\n- Volume real de demanda, com Maguire.\n- Existência de fila e storage, com McClane.\n- Teste de volume de 2,1 milhões de linhas, com T-800, no CI.\n- Teste do arquivo real no Excel pt-BR e no Google Sheets, com Smith.\n\nSe você responder às decisões 1 a 3, eu escrevo o PRD e sigo para o Tech Spec."
+}

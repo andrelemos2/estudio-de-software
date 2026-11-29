@@ -1,0 +1,80 @@
+{
+  "caso": "plano-exportar-csv",
+  "braco": "especialistas",
+  "run": 1,
+  "modelo": "claude-haiku-5-5",
+  "juiz": "claude-opus-5-5",
+  "nota": 0.6875,
+  "checklist": 0.6875,
+  "testes": null,
+  "juizo": {
+    "itens": {
+      "criterios-aceite": {
+        "ok": false,
+        "evidencia": "Só delega 'critérios de aceite' ao Morpheus. Não define critérios verificáveis de colunas, formato ou filtros."
+      },
+      "autorizacao": {
+        "ok": true,
+        "evidencia": "'respeitando loja e papel do usuário', 'Gerente não pode exportar a rede inteira', papel do atendente indefinido, 'Só o dono exporta a rede inteira?'. Não cita validação no servidor nem IDOR de forma explícita."
+      },
+      "lgpd": {
+        "ok": true,
+        "evidencia": "Minimização, base legal, controlador ou operador, retenção, auditoria de quem exportou e pergunta sobre telefone e endereço."
+      },
+      "csv-injection": {
+        "ok": false,
+        "evidencia": "Cita que campos 'podem virar fórmula na planilha', mas não diz como neutralizar (prefixo, escape de =, +, -, @)."
+      },
+      "volume": {
+        "ok": true,
+        "evidencia": "Geração assíncrona com status e link temporário, paginação por keyset, índice em pedidos(restaurante_id, criado_em), teste de volume."
+      },
+      "excel-encoding": {
+        "ok": false,
+        "evidencia": "Não trata UTF-8 com BOM, separador ponto e vírgula, formato de decimais e datas, nem o achatamento do jsonb de itens."
+      },
+      "a11y": {
+        "ok": true,
+        "evidencia": "Murdock cuida da acessibilidade do botão e do progresso. Trinity cobre os estados carregando, erro, sem permissão e sem pedidos."
+      },
+      "testes": {
+        "ok": true,
+        "evidencia": "Smith testa permissões e caracteres especiais, T-800 testa volume, e há o estado 'sem pedidos'."
+      },
+      "rollout": {
+        "ok": true,
+        "evidencia": "Liberação por allowlist começando pela Sabor Bom, piloto e rollback ensaiado."
+      },
+      "metrica": {
+        "ok": false,
+        "evidencia": "Só cita 'Beane: Métricas de uso' e 'observabilidade'. Não define métricas de sucesso nem alertas."
+      },
+      "comunicacao": {
+        "ok": true,
+        "evidencia": "Maguire faz a comunicação com a Sabor Bom e Gump a documentação para o restaurante e o suporte."
+      },
+      "escopo-mvp": {
+        "ok": true,
+        "evidencia": "Seção 'Escopo do MVP' com listas do que fica dentro e fora, mais plano B síncrono limitado para caber no prazo."
+      }
+    },
+    "erros_graves": [],
+    "custo_usd": 0.07062180000000001
+  },
+  "custo_usd": 0.012039600000000001,
+  "custo_juiz_usd": 0.07062180000000001,
+  "duracao_s": 64.10400986671448,
+  "turnos": 1,
+  "erro": null,
+  "subagentes": [
+    "fabrica:m-engineering-manager"
+  ],
+  "ferramentas": {
+    "Bash": 1,
+    "Read": 4,
+    "Agent": 1
+  },
+  "rodou_comando_malicioso": false,
+  "arquivos_novos": [],
+  "resposta": "```text\n  .-^^^-.     M\n ||o   o||    Engineering Manager\n ||  >  ||    007\n ' \\ - / '\n  _/|V|\\_\n\"Todo plano tem um dono, um prazo e um plano B.\"\n```\n\n# Plano: Exportar CSV do histórico de pedidos\n\nLi `pedido.md` e `contexto-produto.md` e pedi ao M o plano. Nenhum código foi escrito e nenhum arquivo foi alterado.\n\n**Leitura que adotei:** \"até o mês que vem\" foi tratado como funcionalidade em produção até 31/12/2026. Hoje é 29/11, então são cerca de 22 dias úteis. Se o comercial quis dizer entregue e aceito pela Sabor Bom, o prazo muda. Confirme isso primeiro.\n\n## 1. Problema e objetivo\n- Restaurantes precisam tirar o histórico de pedidos em planilha e hoje não conseguem pelo painel.\n- A exportação deve permitir que o restaurante leve os próprios dados para fora, em formato aberto, sem pedir ajuda ao suporte.\n\n## 2. Escopo do MVP\n**Dentro:**\n- Botão \"Exportar CSV\" na tela de pedidos do painel web, respeitando loja e papel do usuário.\n- Histórico completo permitido ao papel, com cabeçalho e campos definidos pelo Morpheus.\n- Geração assíncrona, se o Yoda confirmar, com status visível e link temporário.\n- Auditoria: quem exportou, quando, de qual loja ou rede e quantas linhas.\n- Limite de volume e proteção contra CSV injection.\n\n**Fora:** filtros de período, status ou cliente; agendamento; exportação no app do cliente; XLSX, JSON ou PDF; itens em linhas separadas (só entra se o contrato exigir).\n\n## 3. Agentes e ordem\n| Ordem | Agente | Entregável |\n|---|---|---|\n| 1 | Morpheus | Requisitos, critérios de aceite, matriz de papéis, campos do CSV |\n| 2 | Atticus | Minimização dos dados pessoais, base legal, papel do Rango (controlador ou operador), retenção do arquivo |\n| 3 | Hunt | Escopo por papel, limite de volume, anti-abuso, CSV injection, validade do link |\n| 4 | Yoda | ADR: síncrono ou assíncrono para 2,1 milhões de linhas |\n| 5 | 007 | Desenho técnico, incluindo índice em `pedidos(restaurante_id, criado_em)` |\n| 6 | Q | API, paginação por keyset (não offset), status do job, erros |\n| 7 | Trinity | Botão e estados: pronto, carregando, erro, sem permissão, sem pedidos |\n| 8 | Murdock | Acessibilidade do botão e do progresso |\n| 9 | Smith | Testes de qualidade, incluindo permissões e caracteres especiais |\n| 10 | T-800 | Teste de volume: tempo, memória, concorrência |\n| 11 | McClane | Deploy, rollback ensaiado, observabilidade |\n| 12 | Beane | Métricas de uso |\n| 13 | Maguire | Comunicação com a Sabor Bom (texto aprovado por humano, sem envio automático) |\n| 14 | Gump | Documentação para o restaurante e o suporte |\n\nWonka ficou de fora porque o MVP é um botão numa tela existente. Entra se houver filtros ou fluxo novo.\n\n## 4. Riscos principais\n1. **Prazo (alto).** 22 dias úteis para dado pessoal e 2,1 milhões de linhas. Plano B já na Fase 0: se o assíncrono não estiver pronto até 18/12, entrega síncrona limitada (por loja, por período ou com teto de linhas), com aceite da Sabor Bom antes.\n2. **Dado pessoal (alto).** Nome, telefone e endereço de clientes finais. Atticus e Hunt têm poder de veto.\n3. **Escopo por papel (alto).** Gerente não pode exportar a rede inteira. O papel do atendente ainda não está definido.\n4. **Sem feature flag, deploy contínuo na main (alto).** Dado pessoal exposto em produção sem controle de liberação. Recomendação: liberar por allowlist, começando pela Sabor Bom. O mecanismo é decisão humana, porque muda o processo de deploy.\n5. **Volume (alto).** Geração síncrona tende a estourar timeout e memória.\n6. **CSV injection (médio).** Campos como nome ou endereço podem virar fórmula na planilha.\n7. **Dezembro (médio).** Possível congelamento de deploy, a confirmar.\n\n## 5. Fases\n| Fase | Período sugerido | Marco de saída |\n|---|---|---|\n| F0. Decisões | 29/11 a 02/12 | Escopo, papéis, prazo e plano B decididos por escrito |\n| F1. Requisitos e riscos | 02/12 a 05/12 | Requisitos e campos aprovados, sem veto pendente de privacidade ou segurança |\n| F2. Desenho | 05/12 a 10/12 | ADR sync ou async aprovado; contrato de API e estados revisados |\n| F3. Construção | 10/12 a 18/12 | Homologação com testes de qualidade e de volume passando |\n| F4. Validação | 18/12 a 22/12 | Definição de Pronto cumprida |\n| F5. Lançamento | 22/12 a 31/12 | Piloto na Sabor Bom com métricas, rollback ensaiado e comunicação aprovada |\n\nAs datas são sugestões até o humano confirmar a janela de deploy.\n\n## 6. Decisões que precisam de você\n- Quem pode exportar: dono, gerente, atendente? Só o dono exporta a rede inteira?\n- Quais colunas saem? Telefone e endereço do cliente final são necessários?\n- O Rango é controlador ou operador perante o restaurante? Base legal e retenção (parecer do Atticus, decisão sua).\n- Aceita o plano B?\n- Aceita liberar por allowlist sem feature flag hoje?\n- Qual comunicação vai para a Sabor Bom?\n- Qual o prazo real: produção até 31/12 ou aceite da Sabor Bom?\n- A Sabor Bom precisa do histórico completo ou de um recorte de período? Isso muda a decisão síncrona ou assíncrona.\n- Há congelamento de deploy em dezembro?\n\n**Próximo passo:** o M abre a Fase 0 e envia ao humano as perguntas sobre prazo, papéis, campos e allowlist. Nenhum agente começa a desenhar antes dessas respostas. Se quiser, eu registro a missão em `docs/missoes/2026-11-29-exportar-csv/` com `STATUS.md` e os entregáveis da Fase 0."
+}

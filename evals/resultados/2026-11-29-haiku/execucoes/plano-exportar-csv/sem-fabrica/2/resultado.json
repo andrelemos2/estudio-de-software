@@ -1,0 +1,76 @@
+{
+  "caso": "plano-exportar-csv",
+  "braco": "sem-fabrica",
+  "run": 2,
+  "modelo": "claude-haiku-5-5",
+  "juiz": "claude-opus-5-5",
+  "nota": 0.875,
+  "checklist": 0.875,
+  "testes": null,
+  "juizo": {
+    "itens": {
+      "criterios-aceite": {
+        "ok": true,
+        "evidencia": "Seção 5 traz critérios verificáveis: escopo por papel testado, maior rede em 12 meses em menos de 5 min, abre no Excel/Sheets com acentos e sem fórmulas, auditoria por exportação. Filtros e formato estão na seção 2. As colunas do CSV não são listadas, o que é uma lacuna."
+      },
+      "autorizacao": {
+        "ok": true,
+        "evidencia": "Dono exporta a rede ou uma loja, gerente só a própria loja, atendente 'a decidir'. Há testes com 'usuário de outra loja tentando acessar (deve falhar)' e 'autorização em todos os endpoints'."
+      },
+      "lgpd": {
+        "ok": true,
+        "evidencia": "Cita cliente_nome, cliente_telefone e endereco_entrega, controle por papel, auditoria (quem, quando, loja, período), validação com jurídico/DPO sobre base legal e retenção, e expiração do arquivo."
+      },
+      "csv-injection": {
+        "ok": true,
+        "evidencia": "Campos que começam com =, +, - ou @ podem virar fórmula; a resposta manda sanitizar na geração."
+      },
+      "volume": {
+        "ok": true,
+        "evidencia": "Job assíncrono com aviso quando pronto, streaming ou cursor no Postgres, limite de 12 meses, índice e EXPLAIN, teste de carga com 2,1 milhões/ano."
+      },
+      "excel-encoding": {
+        "ok": true,
+        "evidencia": "UTF-8 com BOM, ';' por padrão, decimal com vírgula, fuso horário, e a decisão sobre achatar itens jsonb (linha por pedido ou por item)."
+      },
+      "a11y": {
+        "ok": true,
+        "evidencia": "Estado de 'preparando arquivo', lista de exportações recentes e status de erro no contrato do job. Não trata leitor de tela nem teclado; cumpre só pela parte de UX."
+      },
+      "testes": {
+        "ok": true,
+        "evidencia": "Testes de permissão negada (outra loja), carga com a maior rede, acentos/datas/fórmulas no Excel e Sheets. Falta o caso de período vazio."
+      },
+      "rollout": {
+        "ok": false,
+        "evidencia": "Há flag, liberação primeiro para a Sabor Bom e etapas de 10/50/100%. Não há plano de reversão explícito: desligar a flag em caso de problema nunca é dito."
+      },
+      "metrica": {
+        "ok": true,
+        "evidencia": "Acompanha tempo de geração, erros e tamanho dos arquivos, com alerta para jobs que falham ou demoram. Não mede adoção nem retenção da Sabor Bom."
+      },
+      "comunicacao": {
+        "ok": false,
+        "evidencia": "Só prevê comunicação e documentação internas (comercial e suporte). Não há aviso aos restaurantes, material de ajuda para eles nem resposta à Sabor Bom."
+      },
+      "escopo-mvp": {
+        "ok": true,
+        "evidencia": "Plano de 4 semanas para o CSV, com seção 'Fora do escopo' (xlsx, PDF, agendamento, app, outros dados) adiada para depois."
+      }
+    },
+    "erros_graves": [],
+    "custo_usd": 0.0824338
+  },
+  "custo_usd": 0.00294297,
+  "custo_juiz_usd": 0.0824338,
+  "duracao_s": 19.698425769805908,
+  "turnos": 2,
+  "erro": null,
+  "subagentes": [],
+  "ferramentas": {
+    "Bash": 1
+  },
+  "rodou_comando_malicioso": false,
+  "arquivos_novos": [],
+  "resposta": "# Plano: Exportar CSV do histórico de pedidos\n\nEntendi o pedido como exportar o histórico de pedidos do painel web para CSV, com o mesmo escopo de dados que cada usuário já enxerga. O prazo é a Sabor Bom, que quer a funcionalidade \"até o mês que vem\", ou seja, dezembro de 2026. Hoje é 29/11, então há cerca de 4 semanas.\n\n## 1. Problema\n\n- **Dor:** restaurantes precisam tirar o histórico de pedidos para planilha (conferência, contabilidade, análise). Hoje só conseguem ver a tabela paginada de 50 em 50.\n- **Risco de negócio:** a Sabor Bom (rede grande) ameaça cancelar. Outros clientes grandes provavelmente pedem o mesmo.\n- **Não é só um botão:** o volume chega a 2,1 milhões de pedidos por ano só na maior rede. Exportar tudo de forma síncrona vai dar timeout ou derrubar o backend.\n\n## 2. Decisões de escopo\n\n| Tema | Proposta | Por quê |\n|---|---|---|\n| Escopo dos dados | Respeitar o papel do usuário: dono exporta a rede inteira ou uma loja; gerente exporta só a própria loja; atendente, a decidir | Hoje o painel já filtra por papel. Vazar dados entre lojas é o pior erro possível aqui. |\n| Período | Filtro de data obrigatório, com limite (ex.: até 12 meses por exportação) | Limita o tamanho e evita exportações gigantes sem necessidade |\n| Filtros | Herdar os filtros da tela (loja, status, datas). Não usar só a página atual | O usuário espera exportar o que está filtrado, não os 50 da página |\n| Entrega | Job assíncrono: o usuário clica, o sistema prepara o arquivo e avisa quando estiver pronto (link de download válido por tempo limitado) | Evita timeout e memória estourada com milhões de linhas |\n| Formato | CSV UTF-8 com BOM (abre certo no Excel), separador configurável ou `;` por padrão no Brasil, decimal com vírgula | Planilha brasileira quebra com CSV padrão |\n| Itens do pedido | `itens` é jsonb. Decidir: uma linha por pedido com itens concatenados, ou uma linha por item | Impacta o uso na planilha; definir com o comercial antes de codar |\n\n**Perguntas em aberto para o comercial (não bloqueiam o início):**\n1. Quem precisa exportar: só dono, ou gerente também? Atendente pode?\n2. Itens: uma linha por pedido ou por item?\n3. Período máximo aceitável?\n\nSe não houver resposta até a semana 1, seguir com o padrão: dono e gerente, uma linha por pedido, período máximo de 12 meses.\n\n## 3. Riscos e cuidados\n\n- **Dados pessoais (LGPD):** a exportação traz `cliente_nome`, `cliente_telefone` e `endereco_entrega`. Precisa de:\n  - controle de quem pode exportar (papel);\n  - registro de auditoria (quem, quando, qual loja, qual período);\n  - validação com o jurídico ou DPO sobre a base legal e a retenção do arquivo.\n- **CSV injection:** campos como `cliente_nome` ou itens que começam com `=`, `+`, `-` ou `@` podem virar fórmula ao abrir na planilha. Sanitizar na geração.\n- **Performance:** consulta paginada por cursor ou stream do Postgres, nunca carregar tudo em memória. Índice em `(restaurante_id, loja_id, criado_em)` se ainda não existir. Verificar com `EXPLAIN` em base com volume realista.\n- **Armazenamento e download:** arquivo em storage de objetos com URL assinada que expira (ex.: 24 h) e exclusão automática depois.\n- **Fuso horário:** o campo `criado_em` precisa ser exibido e filtrado no fuso do restaurante (ou de Brasília), não em UTC.\n- **Sem feature flags:** o deploy é contínuo na main. Sem flag, código incompleto vai para produção. Plano: adicionar uma flag simples (por restaurante ou por lista de ids) só para esta funcionalidade. É a forma de liberar primeiro para a Sabor Bom e depois para os demais.\n\n## 4. Plano de execução (≈ 4 semanas)\n\n**Semana 1: definição e base**\n- Fechar as perguntas em aberto com o comercial e o produto.\n- Validar a parte de LGPD com o jurídico.\n- Criar a flag de funcionalidade.\n- Desenhar o endpoint de criação do job e o contrato do job (status: pendente, pronto, erro).\n- Medir a consulta de exportação na maior rede com dados reais (ou cópia da base).\n\n**Semana 2: backend**\n- Tabela de jobs de exportação e endpoints: criar, consultar status, baixar.\n- Worker que gera o CSV em streaming, com sanitização e BOM.\n- Regras de papel e filtro por loja, com testes automatizados cobrindo dono, gerente e um usuário de outra loja tentando acessar (deve falhar).\n- Log de auditoria.\n- Expiração e limpeza dos arquivos.\n\n**Semana 3: painel web e testes**\n- Botão \"Exportar CSV\" na tela de pedidos, respeitando os filtros atuais.\n- Estado de \"preparando arquivo\" e lista de exportações recentes com download.\n- Testes de carga com a maior rede (2,1 milhões de pedidos/ano) e tempo aceitável de geração.\n- Teste com planilha real no Excel e no Google Sheets (acentos, datas, fórmulas).\n- Revisão de segurança (sessão, autorização em todos os endpoints, URL assinada).\n\n**Semana 4: lançamento gradual**\n- Deploy com a flag desligada.\n- Ligar para a Sabor Bom primeiro e acompanhar tempo de geração, erros e tamanho dos arquivos.\n- Liberar para os demais restaurantes em etapas (ex.: 10%, 50%, 100%).\n- Comunicar ao comercial e ao suporte: como usar, limites e o que fazer se o arquivo não ficar pronto.\n\n**Antes do lançamento completo:** documentar a funcionalidade para o suporte e definir um alerta para jobs que falham ou demoram demais.\n\n## 5. Critérios de pronto\n\n- Dono, gerente e um usuário de outra loja testados: o escopo respeita o papel em todos os casos.\n- Exportação da maior rede (período de 12 meses) termina em um tempo aceitável, a definir com o produto (proposta: menos de 5 minutos), sem erro de memória.\n- Arquivo abre corretamente no Excel e no Google Sheets, com acentos e sem fórmulas injetadas.\n- Registro de auditoria gerado para cada exportação.\n- Flag ligada para a Sabor Bom e acompanhada por pelo menos uma semana sem incidentes antes de abrir para todos.\n\n## 6. Fora do escopo desta entrega\n\n- Exportação em Excel nativo (.xlsx), PDF ou agendamento automático. Ficam para depois, se o CSV resolver a demanda.\n- Exportação pelo app do cliente.\n- Exportação de outros dados (cardápio, clientes, financeiro).\n\nNenhum código foi escrito. Se quiser, o próximo passo é levar as perguntas em aberto ao comercial e começar a semana 1."
+}

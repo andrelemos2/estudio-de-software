@@ -1,2 +1,4 @@
 .DS_Store
 __pycache__/
+evals/resultados/**/transcricao.jsonl
+evals/resultados/**/arquivos-produzidos.txt

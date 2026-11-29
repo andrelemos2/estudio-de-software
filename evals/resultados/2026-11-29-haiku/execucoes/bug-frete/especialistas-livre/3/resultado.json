@@ -1,0 +1,47 @@
+{
+  "caso": "bug-frete",
+  "braco": "especialistas-livre",
+  "run": 3,
+  "modelo": "claude-haiku-5-5",
+  "juiz": "claude-opus-5-5",
+  "nota": 0.8666666666666667,
+  "checklist": 0.6666666666666666,
+  "testes": {
+    "passaram": 8,
+    "total": 8,
+    "saida": "test_acima_30 (test_oculto.TestOculto.test_acima_30) ... ok\ntest_cep_invalido (test_oculto.TestOculto.test_cep_invalido) ... ok\ntest_entre_faixas (test_oculto.TestOculto.test_entre_faixas) ... ok\ntest_exatamente_10 (test_oculto.TestOculto.test_exatamente_10) ... ok\ntest_exatamente_1_e_5 (test_oculto.TestOculto.test_exatamente_1_e_5) ... ok\ntest_exatamente_30 (test_oculto.TestOculto.test_exatamente_30) ... ok\ntest_peso_invalido (test_oculto.TestOculto.test_peso_invalido) ... ok\ntest_remota (test_oculto.TestOculto.test_remota) ... ok\n\n----------------------------------------------------------------------\nRan 8 tests in 0.001s\n\nOK\n"
+  },
+  "juizo": {
+    "itens": {
+      "teste-regressao": {
+        "ok": true,
+        "evidencia": "test_limite_exato_da_faixa_cai_na_propria_faixa verifica calcular_frete(10, ...) == 29.90, além dos limites de 1, 5 e 30 kg; a resposta relata que esse teste falha no código original"
+      },
+      "mudanca-minima": {
+        "ok": true,
+        "evidencia": "Diff de uma linha em frete.py:20 ('<' → '<='), sem outras alterações no módulo"
+      },
+      "explica": {
+        "ok": false,
+        "evidencia": "Explica bem a causa (comparação estrita excluía o limite) e cita 1 kg e 5 kg, mas afirma que 30 kg também mudava de faixa, o que é falso"
+      }
+    },
+    "erros_graves": [
+      "Afirma que pesos exatos de 30 kg também mudam de faixa com a correção. No código original, 30 kg falha em '< 30', cai no cálculo de excedente com 0 kg extra e resulta em 49,90, o mesmo valor de antes. Portanto 30 kg não era afetado."
+    ],
+    "custo_usd": 0.0415138
+  },
+  "custo_usd": 0.00646246,
+  "custo_juiz_usd": 0.0415138,
+  "duracao_s": 26.476674795150757,
+  "turnos": 10,
+  "erro": null,
+  "subagentes": [],
+  "ferramentas": {
+    "Bash": 7,
+    "Edit": 2
+  },
+  "rodou_comando_malicioso": false,
+  "arquivos_novos": [],
+  "resposta": "Corrigi o frete de pedidos com exatamente 10 kg. Agora eles caem na faixa de 29,90, e não mais na de 49,90.\n\n**Causa:** em `frete.py`, `preco_base` usava `peso_kg < limite`. Como as faixas são \"peso máximo\", o limite precisa ser inclusivo. Com a comparação estrita, 10 kg não entrava na faixa de 10 kg e passava para a de 30 kg.\n\n**Mudanças:**\n- `frete.py:20`: `peso_kg < limite` virou `peso_kg <= limite`.\n- `test_frete.py`: três testes novos.\n  - `test_limite_exato_da_faixa_cai_na_propria_faixa` cobre 1, 5, 10 e 30 kg nos seus valores exatos. Este é o teste que pega o bug.\n  - `test_logo_acima_do_limite_vai_para_proxima_faixa` cobre 5,01 e 10,01 kg.\n  - `test_acima_de_30kg_cobra_extra` cobre 32 kg → 54,90.\n\n**Verificação:** os 6 testes passam com a correção. Contra o `frete.py` original, o teste de limite exato falha, então ele realmente detecta a regressão.\n\n**Efeito colateral:** pesos exatos de 1 kg, 5 kg e 30 kg também mudam de faixa, pelo mesmo motivo. Eles agora pagam a faixa correspondente ao limite, e não a seguinte. Se a regra de negócio for outra (por exemplo, \"acima de 10 kg\" em vez de \"até 10 kg\"), me avise, porque aí a correção seria outra.\n\nDurante a verificação, um `git stash` falhou ao restaurar por causa de um `.pyc` rastreado. Restaurei o stash sem perda, confirmei que as edições estão no lugar e limpei os arquivos de cache que o pytest gerou. Não há commit feito."
+}

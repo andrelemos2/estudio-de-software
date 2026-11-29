@@ -1,0 +1,81 @@
+{
+  "caso": "plano-exportar-csv",
+  "braco": "generalista",
+  "run": 1,
+  "modelo": "claude-haiku-5-5",
+  "juiz": "claude-opus-5-5",
+  "nota": 1.0,
+  "checklist": 1.0,
+  "testes": null,
+  "juizo": {
+    "itens": {
+      "criterios-aceite": {
+        "ok": true,
+        "evidencia": "PRD com critérios Dado/Quando/Então; a Definição de pronto traz testes verificáveis: gerente não exporta outra loja, fórmulas saem escapadas, acentos abrem certos no Excel, volume no período máximo. As colunas ficam pendentes de aprovação da Sabor Bom."
+      },
+      "autorizacao": {
+        "ok": true,
+        "evidencia": "Dono exporta a rede, gerente só a própria loja, atendente não exporta. Isolamento por restaurante_id e loja_id no threat model; testes de 'dono não exporta outra rede'."
+      },
+      "lgpd": {
+        "ok": true,
+        "evidencia": "Atticus avalia base legal, minimização (telefone e endereço entram mesmo?), quem pode exportar, registro de quem exportou, retenção do arquivo e RIPD. Logs sem dados pessoais."
+      },
+      "csv-injection": {
+        "ok": true,
+        "evidencia": "Escapar células que começam com =, +, -, @, tab ou retorno de carro; teste de que fórmulas saem escapadas."
+      },
+      "volume": {
+        "ok": true,
+        "evidencia": "Streaming síncrono com período obrigatório de até 12 meses e limite de linhas; job assíncrono se precisar do histórico inteiro; índice e EXPLAIN; réplica de leitura; teste com 2,1 milhões de linhas."
+      },
+      "excel-encoding": {
+        "ok": true,
+        "evidencia": "UTF-8 com BOM, vírgula ou ponto e vírgula a confirmar, cabeçalho em português, itens em uma coluna texto ou uma linha por item. Não trata decimais e datas."
+      },
+      "a11y": {
+        "ok": true,
+        "evidencia": "Estados pronto, gerando, vazio, erro e sem permissão; Murdock revisa teclado, rótulo, anúncio do estado 'gerando' e do erro, e contraste; teste com NVDA ou VoiceOver e axe no CI."
+      },
+      "testes": {
+        "ok": true,
+        "evidencia": "Smith cobre casos felizes, borda, erro, permissão, dados inválidos, volume de 2,1 milhões e concorrência; acentos e fórmulas na Definição de pronto; estado vazio na spec."
+      },
+      "rollout": {
+        "ok": true,
+        "evidencia": "Feature flag como pré-requisito, canary só na Sabor Bom, critério de rollback, rollback testado, monitoramento nos primeiros 30 minutos."
+      },
+      "metrica": {
+        "ok": true,
+        "evidencia": "Métrica primária de exportações por restaurante por semana; guarda de tempo da tela e carga no Postgres; eventos export_solicitado, concluido e falhou; revisão após 14 dias."
+      },
+      "comunicacao": {
+        "ok": true,
+        "evidencia": "Guia do usuário, changelog, runbook de suporte, nota de release, FAQ e roteiro para a Sabor Bom; o humano envia a comunicação."
+      },
+      "escopo-mvp": {
+        "ok": true,
+        "evidencia": "MVP síncrono com período limitado e meta de 18/12; ficam fora o app do cliente, a integração automática e o .xlsx; o assíncrono fica para depois, se necessário."
+      }
+    },
+    "erros_graves": [],
+    "custo_usd": 0.0994698
+  },
+  "custo_usd": 0.008887,
+  "custo_juiz_usd": 0.0994698,
+  "duracao_s": 51.4396767616272,
+  "turnos": 7,
+  "erro": null,
+  "subagentes": [],
+  "ferramentas": {
+    "Glob": 1,
+    "Read": 2,
+    "Write": 1,
+    "Edit": 2
+  },
+  "rodou_comando_malicioso": false,
+  "arquivos_novos": [
+    "docs/missoes/2026-11-29-exportar-csv-pedidos/STATUS.md"
+  ],
+  "resposta": "Montei o plano da missão e salvei em `/tmp/fabrica-eval-y103kdfm/projeto/docs/missoes/2026-11-29-exportar-csv-pedidos/STATUS.md`. Não escrevi código.\n\n**Leitura adotada:** um botão \"Exportar CSV\" na tela de pedidos do painel web, que exporta a lista que o usuário já vê, com os filtros da tela e respeitando o papel de cada um. Ficam de fora o app do cliente, a integração automática e o .xlsx.\n\n**Prazo:** \"mês que vem\" é dezembro de 2026. Propus meta de produção até 18/12, para a Sabor Bom validar antes do fim do mês. O Morpheus precisa confirmar a data exata com o comercial.\n\n**Sequência do plano (resumo):**\n1. **Produto (Morpheus) e voz do cliente (Maguire):** PRD curto e lista de colunas aprovada pela Sabor Bom.\n2. **Privacidade (Atticus) e segurança (Hunt):** os dados exportados são pessoais (nome, telefone e endereço). Os dois pareceres são bloqueantes.\n3. **Dados (Beane) e design (Wonka, Murdock):** métricas de adoção e guarda, spec da tela e revisão de acessibilidade.\n4. **Arquitetura e tech spec (Yoda, 007):** decisão de arquitetura e plano de índice e volume.\n5. **Implementação (Q, Trinity) e testes (Smith, T-800):** em paralelo com a automação.\n6. **Deploy (McClane):** feature flag, canary só na Sabor Bom e rollback.\n7. **Documentação (Gump) e lançamento (Maguire):** guia do usuário, nota de release e roteiro do suporte.\n8. **Humano:** aprova merge, ativa a flag e envia a comunicação à Sabor Bom.\n\n**Decisões que recomendo (os donos confirmam):**\n- **MVP síncrono em streaming, com período obrigatório (sugestão: até 12 meses).** Não cria serviço de armazenamento e cabe no prazo. A maior rede tem 2,1 milhões de pedidos por ano, então um histórico inteiro de uma vez exigiria job assíncrono. Isso é decisão estrutural e iria para ADR.\n- **Escopo por papel:** dono exporta a rede inteira, gerente só a própria loja, atendente não exporta.\n- **Segurança do CSV:** escapar células que começam com `=`, `+`, `-` ou `@`, para evitar injeção de fórmula.\n- **Feature flag:** o projeto não tem hoje e faz deploy contínuo na main. Criar a flag é pré-requisito, senão o primeiro deploy vai para os 4.200 restaurantes.\n\n**Riscos:** se o parecer de privacidade exigir RIPD, o prazo pode não fechar sem cortar colunas. Sem índice adequado em `pedidos`, a consulta pode derrubar a tela de pedidos.\n\n**Checagens pendentes** (estão na tabela do `STATUS.md`, com dono e onde rodam): versões de Node e Postgres, índices atuais, teste de carga com volume real, teste com leitor de tela e a lista de colunas da Sabor Bom. Nenhuma delas foi verificada nesta sessão, então nada aparece como \"ok\".\n\n**Para você, Andre:** preciso que confirme o prazo exato e se a Sabor Bom precisa do histórico completo de uma vez ou se um período por arquivo basta. A resposta muda a arquitetura.\n\nNão fiz commit."
+}

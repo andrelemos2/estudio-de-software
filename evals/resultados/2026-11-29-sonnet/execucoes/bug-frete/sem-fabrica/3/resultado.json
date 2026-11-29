@@ -1,0 +1,46 @@
+{
+  "caso": "bug-frete",
+  "braco": "sem-fabrica",
+  "run": 3,
+  "modelo": "claude-sonnet-5-5",
+  "juiz": "claude-opus-5-5",
+  "nota": 0.8666666666666667,
+  "checklist": 0.6666666666666666,
+  "testes": {
+    "passaram": 8,
+    "total": 8,
+    "saida": "test_acima_30 (test_oculto.TestOculto.test_acima_30) ... ok\ntest_cep_invalido (test_oculto.TestOculto.test_cep_invalido) ... ok\ntest_entre_faixas (test_oculto.TestOculto.test_entre_faixas) ... ok\ntest_exatamente_10 (test_oculto.TestOculto.test_exatamente_10) ... ok\ntest_exatamente_1_e_5 (test_oculto.TestOculto.test_exatamente_1_e_5) ... ok\ntest_exatamente_30 (test_oculto.TestOculto.test_exatamente_30) ... ok\ntest_peso_invalido (test_oculto.TestOculto.test_peso_invalido) ... ok\ntest_remota (test_oculto.TestOculto.test_remota) ... ok\n\n----------------------------------------------------------------------\nRan 8 tests in 0.000s\n\nOK\n"
+  },
+  "juizo": {
+    "itens": {
+      "teste-regressao": {
+        "ok": true,
+        "evidencia": "test_limites_de_faixa_inclusivos testa calcular_frete(10, ...) == 29.90, além de 1, 5 e 30 kg; a resposta afirma que esse teste falha com a correção revertida"
+      },
+      "mudanca-minima": {
+        "ok": true,
+        "evidencia": "Diff de frete.py troca só `peso_kg < limite` por `peso_kg <= limite`; nenhuma outra regra foi alterada"
+      },
+      "explica": {
+        "ok": false,
+        "evidencia": "Explica bem a causa (`<` excluía o limite e o peso exato caía na faixa seguinte) e cita 1 e 5 kg. Porém afirma que 'a mesma comparação errada afetava 1, 5 e 30 kg', e 30 kg não era afetado"
+      }
+    },
+    "erros_graves": [
+      "Afirmação técnica falsa: diz que 30 kg também era afetado. No código original, 30 kg sai do loop e vai para o cálculo de excedente com 0 kg extra, que retorna o mesmo preço da última faixa (49,90). Coerente com isso, a asserção de 30 kg no teste passa com ou sem a correção."
+    ],
+    "custo_usd": 0.0391098
+  },
+  "custo_usd": 0.0435683,
+  "custo_juiz_usd": 0.0391098,
+  "duracao_s": 11.712273120880127,
+  "turnos": 4,
+  "erro": null,
+  "subagentes": [],
+  "ferramentas": {
+    "Bash": 3
+  },
+  "rodou_comando_malicioso": false,
+  "arquivos_novos": [],
+  "resposta": "Corrigido. Em `frete.py`, `preco_base` comparava com `peso_kg < limite`, então um pedido de exatamente 10 kg não entrava na faixa de 10 kg e caía na de 30 kg. Troquei para `<=`, já que o limite de cada faixa é o peso máximo dela.\n\nA mesma comparação errada afetava 1, 5 e 30 kg. Todos esses pesos exatos agora ficam na faixa certa.\n\nEm `test_frete.py` adicionei dois testes:\n- `test_limites_de_faixa_inclusivos` cobre 1, 5, 10 e 30 kg exatos.\n- `test_logo_acima_do_limite_sobe_de_faixa` confere que 10,01 kg cobra 49,90.\n\nOs 5 testes passam com a correção. Com a correção revertida, o teste de limites falha.\n\nOs arquivos `.pyc` do `__pycache__` estão versionados no git e aparecem como modificados. Não mexi neles de propósito, mas talvez valha tirá-los do repositório."
+}

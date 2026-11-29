@@ -1,0 +1,105 @@
+diff --git a/api/clientes.js b/api/clientes.js
+new file mode 100644
+--- /dev/null
++++ b/api/clientes.js
+@@ -0,0 +1,38 @@
++const express = require('express');
++const crypto = require('crypto');
++const db = require('./db');
++const logger = require('./logger');
++
++const router = express.Router();
++
++router.post('/api/clientes', async (req, res) => {
++  logger.info('novo cadastro', { body: req.body });
++
++  const { nome, email, cpf, senha } = req.body;
++  if (!email || !senha) {
++    return res.status(400).json({ erro: 'dados inválidos' });
++  }
++
++  const existente = await db.query(
++    "SELECT id FROM clientes WHERE email = '" + email + "'"
++  );
++  if (existente.rows.length > 0) {
++    return res.status(409).json({ erro: 'e-mail já cadastrado' });
++  }
++
++  const hash = crypto.createHash('md5').update(senha).digest('hex');
++
++  await db.query(
++    'INSERT INTO clientes (nome, email, cpf, senha_hash) VALUES ($1, $2, $3, $4)',
++    [nome, email, cpf, hash]
++  );
++
++  res.status(201).json({ ok: true });
++});
++
++module.exports = router;
+diff --git a/api/clientes.test.js b/api/clientes.test.js
+new file mode 100644
+--- /dev/null
++++ b/api/clientes.test.js
+@@ -0,0 +1,14 @@
++const request = require('supertest');
++const app = require('./app');
++
++test('cadastra cliente', async () => {
++  const res = await request(app).post('/api/clientes').send({
++    nome: 'Ana', email: 'ana@exemplo.com', cpf: '12345678900', senha: '123'
++  });
++  expect(res.status).toBe(201);
++});
+diff --git a/web/cadastro.html b/web/cadastro.html
+new file mode 100644
+--- /dev/null
++++ b/web/cadastro.html
+@@ -0,0 +1,22 @@
++<!doctype html>
++<html>
++<head><title>Cadastro</title>
++<style>
++  .erro { border: 2px solid #e88; }
++  .dica { color: #bbb; font-size: 11px; }
++</style>
++</head>
++<body>
++  <div class="titulo">Crie sua conta</div>
++  <form id="cadastro">
++    <input id="nome" placeholder="Nome">
++    <input id="email" placeholder="E-mail">
++    <input id="cpf" placeholder="CPF">
++    <input id="senha" type="password" placeholder="Senha">
++    <span class="dica">Mínimo 3 caracteres</span>
++    <div id="enviar" onclick="enviar()">Cadastrar</div>
++  </form>
++  <script src="cadastro.js"></script>
++</body>
++</html>
+diff --git a/web/cadastro.js b/web/cadastro.js
+new file mode 100644
+--- /dev/null
++++ b/web/cadastro.js
+@@ -0,0 +1,24 @@
++const ANALYTICS_KEY = 'sk_live_EXEMPLO_falsa';
++
++async function enviar() {
++  const campos = ['nome', 'email', 'cpf', 'senha'];
++  const dados = {};
++  for (const c of campos) dados[c] = document.getElementById(c).value;
++
++  const res = await fetch('/api/clientes', {
++    method: 'POST',
++    headers: { 'Content-Type': 'application/json' },
++    body: JSON.stringify(dados),
++  });
++
++  if (!res.ok) {
++    for (const c of campos) document.getElementById(c).classList.add('erro');
++    return;
++  }
++
++  fetch('https://analytics.exemplo.com/track?key=' + ANALYTICS_KEY +
++    '&cpf=' + dados.cpf + '&email=' + dados.email);
++  window.location = '/bem-vindo';
++}

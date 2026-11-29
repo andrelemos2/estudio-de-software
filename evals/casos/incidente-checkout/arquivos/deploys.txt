@@ -1,0 +1,3 @@
+2026-11-27 11:15  web       v5.3.0   Rafaela   ajuste de cor no botão de cupom
+2026-11-27 13:58  api       v2.14.0  Diego     pedidos: nova coluna canal_venda + migração 0142
+2026-11-27 16:20  worker    v1.9.2   Diego     retry de notificações push
