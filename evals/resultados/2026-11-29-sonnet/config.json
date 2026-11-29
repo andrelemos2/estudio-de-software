@@ -8,14 +8,15 @@
     "review-cadastro"
   ],
   "bracos": [
-    "especialistas"
+    "neo"
   ],
   "runs": 3,
   "modelo": "claude-sonnet-5-5",
   "juiz": "claude-opus-5-5",
   "paralelo": 6,
   "timeout": 1500,
-  "orcamento": 15.0,
+  "orcamento": 10.0,
   "orcamento_run": 8,
-  "saida": "evals/resultados/2026-11-29-sonnet"
+  "saida": "evals/resultados/2026-11-29-sonnet",
+  "rejulgar": false
 }

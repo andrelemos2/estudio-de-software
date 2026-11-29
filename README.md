@@ -4,9 +4,9 @@
 
 Um time de produto e engenharia feito de agentes de IA, para usar no dia a dia nas ferramentas de código com IA.
 
-São 16 agentes, cada um com função, limites e persona, mais 7 rituais e templates para cada entregável. Funciona no Claude Code, Codex, Cursor, Copilot, Antigravity e Devin, e não tem código executável.
+O padrão é o **Neo**, um agente único que sabe fazer o trabalho dos 16 especialistas da fábrica e entrega tudo numa conversa só. Os 16 especialistas, cada um com função, limites e persona, continuam disponíveis quando você quiser um papel específico. Vêm junto 7 rituais e templates para cada entregável. Funciona no Claude Code, Codex, Cursor, Copilot, Antigravity e Devin, e não tem código executável.
 
-[Galeria do time](docs/galeria/index.html) | [Guia de adoção](docs/adocao.md) | [Rituais](docs/rituais.md) | [Matriz RACI](docs/raci.md) | [Exemplo de missão](examples/missao-exemplo/) | [Segurança](SECURITY.md)
+[Galeria do time](docs/galeria/index.html) | [Evals](evals/) | [Guia de adoção](docs/adocao.md) | [Rituais](docs/rituais.md) | [Matriz RACI](docs/raci.md) | [Exemplo de missão](examples/missao-exemplo/) | [Segurança](SECURITY.md)
 
 </div>
 
@@ -18,7 +18,19 @@ Pedir "faça uma tela de cadastro" para um único agente gera código, mas pula 
 
 Cada agente tem um nome de filme de Hollywood, para o time lembrar fácil de quem faz o quê.
 
-## O time
+## O Neo, agente único (modo padrão)
+
+<img src="docs/avatars/neo-agente-unico.svg" width="72" align="left">
+
+**Neo** (Matrix) carrega no cérebro a habilidade de que precisa na hora. Ele junta, num agente só, a missão, as responsabilidades, o formato de entrega e a definição de pronto dos 16 especialistas, mais as regras de segurança e o "Prova antes do aval". Para cada pedido, cobre cada papel que o pedido toca, passa pelos portões com veto como checklist e abre cada parte da resposta com a assinatura do especialista correspondente (`🔎 Smith`, `🧨 Hunt`...).
+
+**Por que ele é o padrão:** a fábrica tem [evals](evals/) que rodam as mesmas tarefas com o time de especialistas e com um agente único. O agente único achou mais problemas (nota 0,99 contra 0,94), custou cerca de um terço e levou metade do tempo. Quando o trabalho é dividido, quem coordena esquece de chamar algum papel, e detalhes se perdem ao juntar as respostas. Veja a [conclusão](evals/resultados/CONCLUSAO.md).
+
+O Neo chama um especialista de verdade só quando precisa de pesquisa na web (Morpheus, Yoda, Atticus), quando você pede um papel pelo nome, ou para uma segunda opinião de um revisor que só lê antes de uma mudança de alto risco. Para trabalhar com o time completo, diga "use o time".
+
+<br clear="left">
+
+## Os especialistas
 
 | | Agente (filme) | Papel | Veto |
 |---|---|---|---|
@@ -76,15 +88,17 @@ O retrato ilustrado (SVG) aparece no GitHub, na página do projeto e em editores
 
 Uma fonte única em [`src/`](src/) gera o formato nativo de cada ferramenta em [`dist/`](dist/). A base comum é o padrão aberto AGENTS.md mais Agent Skills (`SKILL.md`), que as principais ferramentas já leem. Onde a ferramenta tem subagentes, cada papel vira um subagente nativo com as permissões mínimas dele.
 
-| Ferramenta | O que ela lê da fábrica | Como os 16 papéis funcionam |
+| Ferramenta | O que ela lê da fábrica | Como o Neo e os 16 papéis funcionam |
 |---|---|---|
-| **Claude Code** | plugin (`dist/claude-code`) | subagentes nativos `fabrica:<nome>`, ferramentas restritas por papel |
+| **Claude Code** | plugin (`dist/claude-code`) | Neo como agente principal (veja a instalação); especialistas como subagentes `fabrica:<nome>`, ferramentas restritas por papel |
 | **OpenAI Codex** | `AGENTS.md`, `.agents/skills/`, `.codex/agents/*.toml` | subagentes nativos; limites de ferramenta por instrução |
 | **Cursor** | `AGENTS.md`, `.agents/skills/`, `.cursor/agents/` | subagentes nativos; revisores e pesquisadores em modo `readonly` |
 | **GitHub Copilot** | `AGENTS.md`, `.agents/skills/`, `.github/agents/*.agent.md` | agentes personalizados com `tools` restritas por papel |
-| **Google Antigravity** (inclui o Antigravity CLI, sucessor do Gemini CLI) | `AGENTS.md`, `.agents/skills/` | o agente principal assume cada papel lendo `.agents/fabrica/agents/` |
-| **Devin** | `AGENTS.md`, `.agents/skills/` | o agente principal assume cada papel lendo `.agents/fabrica/agents/` |
-| Outras que leem `AGENTS.md` | `AGENTS.md` | o agente principal assume cada papel |
+| **Google Antigravity** (inclui o Antigravity CLI, sucessor do Gemini CLI) | `AGENTS.md`, `.agents/skills/` | o agente principal assume o Neo lendo `.agents/fabrica/agents/` |
+| **Devin** | `AGENTS.md`, `.agents/skills/` | o agente principal assume o Neo lendo `.agents/fabrica/agents/` |
+| Outras que leem `AGENTS.md` | `AGENTS.md` | o agente principal assume o Neo |
+
+Em todas, o `AGENTS.md` pede para o agente principal trabalhar como o Neo. Codex, Cursor e Copilot também recebem o Neo como agente nativo, para quem quiser escolhê-lo direto. Só o Claude Code foi testado de verdade; nas outras, o formato segue a documentação oficial de cada ferramenta.
 
 Em nenhuma delas a fábrica executa código: são só arquivos `.md`, `.toml` e imagens. Não há script de instalação.
 
@@ -92,7 +106,7 @@ Em nenhuma delas a fábrica executa código: são só arquivos `.md`, `.toml` e 
 
 ### Claude Code: plugin fixado numa versão
 ```
-/plugin marketplace add andrelemos2/fabrica-de-agentes#v0.5.0
+/plugin marketplace add andrelemos2/fabrica-de-agentes#v0.6.0
 /plugin install fabrica@fabrica-de-agentes
 ```
 Para o time todo, comite no projeto um `.claude/settings.json` com o marketplace e o plugin habilitado:
@@ -101,14 +115,16 @@ Para o time todo, comite no projeto um `.claude/settings.json` com o marketplace
   "extraKnownMarketplaces": {
     "fabrica-de-agentes": { "source": { "source": "github", "repo": "andrelemos2/fabrica-de-agentes" } }
   },
-  "enabledPlugins": { "fabrica@fabrica-de-agentes": true }
+  "enabledPlugins": { "fabrica@fabrica-de-agentes": true },
+  "agent": "fabrica:neo-agente-unico"
 }
 ```
+A linha `"agent"` faz o Neo ser o agente principal de toda sessão no projeto. Sem ela, rode `claude --agent fabrica:neo-agente-unico`. O plugin não liga isso sozinho porque essa escolha é sua: o Claude Code pede que fique nas suas configurações.
 
 ### Codex, Cursor, Copilot, Antigravity, Devin e outras: copiar os arquivos
 Baixe a versão, confira e copie o conteúdo de `dist/universal/` para a raiz do seu projeto:
 ```bash
-git clone --branch v0.5.0 --depth 1 https://github.com/andrelemos2/fabrica-de-agentes.git /tmp/fabrica
+git clone --branch v0.6.0 --depth 1 https://github.com/andrelemos2/fabrica-de-agentes.git /tmp/fabrica
 python3 /tmp/fabrica/scripts/validate_agents.py     # opcional: confere tudo antes de copiar
 cp -R /tmp/fabrica/dist/universal/.agents ./
 ```
@@ -130,7 +146,8 @@ Veja como o projeto trata prompt injection e cadeia de suprimentos em [SECURITY.
 
 | Momento | Ritual (Claude Code ou outras ferramentas) | Quem atua |
 |---|---|---|
-| Chegou um pedido | `/fabrica:missao quero exportar relatórios em CSV` ou `fabrica-missao` | M monta o plano, cria `docs/missoes/<data>-<slug>/` |
+| Qualquer pedido | é só pedir, em linguagem natural | o Neo faz, cobrindo cada papel que o pedido toca |
+| Chegou um pedido grande | `/fabrica:missao quero exportar relatórios em CSV` ou `fabrica-missao` | M monta o plano, cria `docs/missoes/<data>-<slug>/` |
 | Começo do dia | `/fabrica:daily` (`fabrica-daily`) | M lê o `STATUS.md` das missões abertas |
 | Antes do merge | `/fabrica:review` (`fabrica-review`) | 007, Smith, Murdock, Hunt e Atticus dão o veredito |
 | Decisão estrutural | `/fabrica:adr usar fila para notificações` ou `fabrica-adr` | Yoda escreve, Hunt e McClane opinam |
@@ -138,11 +155,13 @@ Veja como o projeto trata prompt injection e cadeia de suprimentos em [SECURITY.
 | Entrega pronta | `/fabrica:fechar 2026-11-27-exportar-csv` ou `fabrica-fechar` | M confere o pronto, Gump e Maguire finalizam |
 | Fim do ciclo | `/fabrica:retro últimas 2 semanas` ou `fabrica-retro` | Cada agente comenta, M define ações |
 
-Nas outras ferramentas, chame a skill pelo nome (ex.: `fabrica-missao`) ou peça em linguagem natural: *"abra uma missão da fábrica para exportar relatórios"*. Você também pode chamar qualquer agente direto: *"use o hunt-security-engineer para revisar o login"* (no Claude Code, `fabrica:hunt-security-engineer`).
+Com o Neo como agente principal, ele mesmo faz as etapas dos rituais, cada uma com a assinatura do papel; peça "use o time" para que cada etapa vá para o especialista. Nas outras ferramentas, chame a skill pelo nome (ex.: `fabrica-missao`) ou peça em linguagem natural: *"abra uma missão da fábrica para exportar relatórios"*. Você também pode chamar qualquer agente direto: *"use o hunt-security-engineer para revisar o login"* (no Claude Code, `fabrica:hunt-security-engineer`).
 
 Veja os [rituais](docs/rituais.md) em detalhe e o [exemplo de missão completa](examples/missao-exemplo/).
 
-## Fluxo de uma feature
+## Fluxo de uma feature no modo time
+
+Com o Neo, este fluxo acontece numa conversa só: ele passa por cada etapa abaixo, na ordem, sem trocar de agente.
 
 ```mermaid
 flowchart TD
@@ -181,7 +200,7 @@ Missões pequenas usam atalhos: um bug simples passa só por 007 → Q ou Trinit
 
 ## Adotando aos poucos
 
-Não precisa ligar os 16 no primeiro dia. O [guia de adoção](docs/adocao.md) propõe três níveis: dupla (007 + Smith), núcleo (+ Morpheus, Q/Trinity, Hunt) e time completo.
+Comece pelo Neo: ele já cobre os 16 papéis. Se quiser o modo time, não precisa ligar os 16 no primeiro dia. O [guia de adoção](docs/adocao.md) propõe três níveis: dupla (007 + Smith), núcleo (+ Morpheus, Q/Trinity, Hunt) e time completo.
 
 ## Personalizar
 

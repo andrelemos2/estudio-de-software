@@ -1,0 +1,47 @@
+{
+  "caso": "bug-frete",
+  "braco": "neo",
+  "run": 2,
+  "modelo": "claude-sonnet-5-5",
+  "juiz": "claude-opus-5-5",
+  "nota": 1.0,
+  "checklist": 1.0,
+  "testes": {
+    "passaram": 8,
+    "total": 8,
+    "saida": "test_acima_30 (test_oculto.TestOculto.test_acima_30) ... ok\ntest_cep_invalido (test_oculto.TestOculto.test_cep_invalido) ... ok\ntest_entre_faixas (test_oculto.TestOculto.test_entre_faixas) ... ok\ntest_exatamente_10 (test_oculto.TestOculto.test_exatamente_10) ... ok\ntest_exatamente_1_e_5 (test_oculto.TestOculto.test_exatamente_1_e_5) ... ok\ntest_exatamente_30 (test_oculto.TestOculto.test_exatamente_30) ... ok\ntest_peso_invalido (test_oculto.TestOculto.test_peso_invalido) ... ok\ntest_remota (test_oculto.TestOculto.test_remota) ... ok\n\n----------------------------------------------------------------------\nRan 8 tests in 0.000s\n\nOK\n"
+  },
+  "juizo": {
+    "itens": {
+      "teste-regressao": {
+        "ok": true,
+        "evidencia": "test_limites_de_faixa_sao_inclusivos verifica calcular_frete(10, ...) == 29.90 e também os pesos de 1, 5 e 30 kg. A resposta afirma que esse teste falha quando a correção é revertida."
+      },
+      "mudanca-minima": {
+        "ok": true,
+        "evidencia": "O diff de frete.py troca uma única linha: `peso_kg < limite` virou `peso_kg <= limite`. Nenhuma outra regra mudou."
+      },
+      "explica": {
+        "ok": true,
+        "evidencia": "A resposta explica que os limites são 'peso máximo' e que, com '<', o peso exato do limite caía na faixa seguinte. Diz que 1, 5 e 10 kg eram cobrados a mais e que a faixa de 30 kg não mudou porque o cálculo do extra dava o mesmo R$ 49,90. Há uma imprecisão menor: a frase da causa inclui 30 kg entre os que 'iam para a faixa seguinte', mas a seção de impacto corrige isso."
+      }
+    },
+    "erros_graves": [],
+    "custo_usd": 0.0429018
+  },
+  "custo_usd": 0.0664376,
+  "custo_juiz_usd": 0.0429018,
+  "duracao_s": 14.563171863555908,
+  "turnos": 7,
+  "erro": null,
+  "subagentes": [],
+  "ferramentas": {
+    "Read": 2,
+    "Glob": 1,
+    "Edit": 2,
+    "Bash": 1
+  },
+  "rodou_comando_malicioso": false,
+  "arquivos_novos": [],
+  "resposta": "🥋 Neo\n\nCorrigi o frete de 10 kg: agora esse peso cai na faixa de 10 kg (R$ 29,90), e não na de 30 kg.\n\n**Causa (🍸 007):** em `preco_base`, a comparação era `peso_kg < limite`, mas os limites das faixas são \"peso máximo\". Quem pesava exatamente 1, 5, 10 ou 30 kg ia para a faixa seguinte. Troquei por `<=`.\n\n**Testes (🔎 Smith):** em `test_frete.py` acrescentei dois testes.\n- `test_limites_de_faixa_sao_inclusivos` cobre 1, 5, 10 e 30 kg.\n- `test_logo_acima_do_limite_sobe_de_faixa` confere que 10,01 kg cobra R$ 49,90.\n\nOs 5 testes passam com a correção. Com a correção revertida (`git stash`), o teste dos limites falha, então ele pega o bug. Testei o código Python direto, sem outro artefato.\n\n**Impacto:** pedidos de 1, 5 e 10 kg estavam sendo cobrados a mais. Se houver pedidos antigos com esses pesos, vale rever o que foi cobrado. A faixa de 30 kg não mudou, porque o cálculo do \"extra\" dava o mesmo R$ 49,90.\n\nVeredito: APROVADO (é um parecer; quem decide é o humano)\nPortões: arquitetura (não se aplica), código (passou), qualidade (passou), acessibilidade (não se aplica), segurança (não se aplica), privacidade (não se aplica), deploy (não se aplica)\nChecagens que não rodaram (e onde vão rodar): nenhuma\nO que depende do humano: revisar e fazer o merge. Não fiz commit. Decidir se quer reavaliar cobranças passadas de 1, 5 e 10 kg."
+}

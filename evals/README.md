@@ -10,9 +10,10 @@ O resultado da última rodada e a recomendação estão em [`resultados/`](resul
 
 | Braço | O que é |
 |---|---|
-| `especialistas` | O plugin da fábrica, com a regra "a sessão só conduz, cada responsabilidade vai para o subagente do papel". Todos os subagentes usam o mesmo modelo da sessão. É a arquitetura "um para cada" isolada. |
+| `especialistas` | O plugin da fábrica em modo time, com a regra "a sessão só conduz, cada responsabilidade vai para o subagente do papel". Todos os subagentes usam o mesmo modelo da sessão. É a arquitetura "um para cada" isolada. |
 | `especialistas-livre` | O plugin instalado como é distribuído, sem forçar a delegação e com o modelo que cada agente fixa (opus, sonnet ou haiku). Mostra o que acontece no uso normal. |
 | `generalista` | Um agente só, sem subagentes, com o conteúdo dos 16 papéis juntado num texto: missão, responsabilidades, entregável e definição de pronto de cada um, mais as regras de segurança e o "Prova antes do aval". Gerado de `src/` por `bracos.py`. |
+| `neo` | O plugin como é distribuído, com o Neo como agente principal (`--agent fabrica:neo-agente-unico`). Confere que o agente único que vai para os usuários mantém o resultado do protótipo `generalista`. |
 | `sem-fabrica` | O Claude Code puro, sem nada da fábrica. É a régua: mostra quanto a fábrica acrescenta. |
 
 As instruções de cada braço ficam em [`bracos/`](bracos/) e são geradas de `src/` por `python3 evals/bracos.py`. O CI confere que estão em dia.

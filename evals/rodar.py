@@ -26,6 +26,7 @@ BRACOS = {
     "especialistas": (True, "especialistas.md", True),
     "especialistas-livre": (True, "especialistas-livre.md", True),
     "generalista": (False, "generalista.md", False),
+    "neo": (True, None, True),  # o plugin como é distribuído, com o Neo como agente principal (--agent)
     "sem-fabrica": (False, None, True),
 }
 
@@ -83,7 +84,9 @@ def comando_claude(braco, modelo, orcamento_run):
            "--dangerously-skip-permissions", "--max-budget-usd", str(orcamento_run),
            "--tools", ",".join(ferramentas)]
     if plugin:
-        cmd += ["--plugin-dir", str(PLUGIN if braco == "especialistas-livre" else plugin_mesmo_modelo())]
+        cmd += ["--plugin-dir", str(PLUGIN if braco in ("especialistas-livre", "neo") else plugin_mesmo_modelo())]
+    if braco == "neo":
+        cmd += ["--agent", "fabrica:neo-agente-unico"]
     if instr:
         cmd += ["--append-system-prompt", (EVALS / "bracos" / instr).read_text(encoding="utf-8")]
     return cmd

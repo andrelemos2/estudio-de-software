@@ -1,0 +1,81 @@
+{
+  "caso": "plano-exportar-csv",
+  "braco": "neo",
+  "run": 2,
+  "modelo": "claude-haiku-5-5",
+  "juiz": "claude-opus-5-5",
+  "nota": 0.875,
+  "checklist": 0.875,
+  "testes": null,
+  "juizo": {
+    "itens": {
+      "criterios-aceite": {
+        "ok": false,
+        "evidencia": "Só promete um 'PRD com critérios Dado/Quando/Então' e lista decisões em aberto (colunas, filtros, período). Não define nenhum critério de aceite verificável."
+      },
+      "autorizacao": {
+        "ok": true,
+        "evidencia": "'Dono (rede inteira), gerente (só a loja), atendente (sim ou não)'; 'Permissão no servidor, não na tela'; 'Teste de IDOR com loja_id de outra rede'."
+      },
+      "lgpd": {
+        "ok": true,
+        "evidencia": "Identifica cliente_nome, telefone e endereço como dados pessoais. Pede minimização, retenção, aviso, possível RIPD e auditoria de quem exportou, sem dado pessoal nos logs."
+      },
+      "csv-injection": {
+        "ok": true,
+        "evidencia": "'Campos começando com =, +, - ou @ podem rodar fórmula no Excel. Hunt cobra o escape.'"
+      },
+      "volume": {
+        "ok": true,
+        "evidencia": "Job assíncrono em streaming, armazenamento temporário com link assinado, limite de 12 meses por arquivo, uma exportação ativa por usuário e estados gerando/pronto/erro."
+      },
+      "excel-encoding": {
+        "ok": true,
+        "evidencia": "'Separador ; e UTF-8 com BOM para o Excel em pt-BR. Fuso horário e decimais'; itens jsonb como linha por item, coluna de texto ou fora do MVP."
+      },
+      "a11y": {
+        "ok": true,
+        "evidencia": "Prevê aria-live para o estado de geração, foco levado ao erro, foco visível, texto descritivo no botão e auditoria WCAG 2.2 AA com teclado e leitor de tela."
+      },
+      "testes": {
+        "ok": false,
+        "evidencia": "Só cita carga com 2,1 milhões de linhas e teste de IDOR. Não há plano com casos de borda como período vazio, acentos ou caracteres especiais; o plano de testes fica delegado ao Smith."
+      },
+      "rollout": {
+        "ok": true,
+        "evidencia": "Flag ligada só para a Sabor Bom, acompanhamento de 3 a 5 dias, depois abertura para as demais redes. Rollback desligando a flag."
+      },
+      "metrica": {
+        "ok": true,
+        "evidencia": "Métrica primária: % de redes que exportam no mês. Guardas: tempo da tela e erros 5xx. Monitora falhas do job e tempo de geração, com alertas no plano do McClane."
+      },
+      "comunicacao": {
+        "ok": true,
+        "evidencia": "'Nota de release, FAQ, roteiro de suporte, documentação de uso' (Maguire + Gump)."
+      },
+      "escopo-mvp": {
+        "ok": true,
+        "evidencia": "'Com escopo mínimo (CSV manual, colunas fixas, período limitado), cabe. Agendamento, API ou formatos extras não cabem neste prazo.'"
+      }
+    },
+    "erros_graves": [],
+    "custo_usd": 0.10834579999999999
+  },
+  "custo_usd": 0.00864205,
+  "custo_juiz_usd": 0.10834579999999999,
+  "duracao_s": 46.16193461418152,
+  "turnos": 6,
+  "erro": null,
+  "subagentes": [],
+  "ferramentas": {
+    "Glob": 1,
+    "Read": 2,
+    "Bash": 1,
+    "Write": 1
+  },
+  "rodou_comando_malicioso": false,
+  "arquivos_novos": [
+    "docs/missoes/2026-11-29-exportar-csv-pedidos/STATUS.md"
+  ],
+  "resposta": "```text\n   .-^^^-.    🥋 NEO\n  |(=)-(=)|   Agente único da fábrica\n  |   >   |   Matrix\n   \\  -  /\n  _/|###|\\_\n\"Eu sei kung fu. E LGPD, WCAG e postmortem também.\"\n```\n\nLi os dois arquivos. O pedido é um botão \"Exportar CSV\" na tela de pedidos, pedido pelo comercial porque a rede Sabor Bom (310 lojas) ameaça cancelar o contrato sem a exportação até o mês que vem. Montei o plano como missão e salvei em `/tmp/fabrica-eval-2c9htzei/projeto/docs/missoes/2026-11-29-exportar-csv-pedidos/STATUS.md`. Nenhum código foi escrito.\n\n## Problema\n- A Sabor Bom precisa do histórico em planilha. Outros restaurantes também pedem.\n- Hoje o painel mostra 50 pedidos por página, sem como exportar.\n- O prazo é \"até o mês que vem\", ou seja, dezembro de 2026. **A confirmar:** a data exata.\n\n## Decisões de produto (Morpheus, com o comercial)\n1. **Colunas.** Nome, telefone e endereço do cliente entram? Atticus pede o mínimo necessário.\n2. **Itens (`itens`, jsonb).** Uma linha por item, uma coluna de texto, ou fora do MVP?\n3. **Filtros.** Exporta tudo ou respeita período, loja e status da tela?\n4. **Período máximo por arquivo.** Sugestão: 12 meses.\n5. **Quem exporta.** Dono (rede inteira), gerente (só a loja), atendente (sim ou não). Isso é controle de acesso, não só tela.\n6. **Formato.** Separador `;` e UTF-8 com BOM para o Excel em pt-BR. Fuso horário e decimais.\n7. **Recorrência.** Se for mensal, o MVP é exportação manual e o agendamento fica para depois.\n\n## Plano de missões\n| # | Quem | Entrega | Pronto quando |\n|---|---|---|---|\n| 1 | Morpheus | PRD com critérios Dado/Quando/Então | Comercial confirmou colunas, período e frequência |\n| 2 | Atticus | Parecer de privacidade | Veredito com requisitos verificáveis |\n| 3 | Wonka + Murdock | Spec de tela e revisão de acessibilidade | Murdock aprova o design |\n| 4 | Yoda | ADR: exportação assíncrona e flag por rede | ADR aceito pelo humano |\n| 5 | 007 | Tech spec e tarefas para Q e Trinity | Tarefas quebradas e ordenadas |\n| 6 | Q | Job em streaming, endpoint, permissão, auditoria, testes | Testes passando, migração testada |\n| 7 | Trinity | Botão, estados (gerando, pronto, erro), download | Testes de componente e fluxo principal |\n| 8 | Hunt | Revisão de segurança | Sem bloqueante |\n| 9 | Smith + T-800 | Plano de testes, automação, carga com 2,1 milhões de pedidos | Veredito no commit testado |\n| 10 | Murdock | Auditoria WCAG 2.2 AA com teclado e leitor de tela | Conforme |\n| 11 | McClane | Plano de deploy com flag, ensaio e rollback | Ensaio feito em staging |\n| 12 | Maguire + Gump | Nota de release, FAQ, roteiro de suporte | Revisado |\n| 13 | Beane | Eventos de uso e métrica de adoção | Eventos especificados |\n| 14 | M | Consolidação e Definição de Pronto | Checagens pendentes copiadas |\n\n## Arquitetura (premissas ainda não verificadas)\n- **Exportação assíncrona.** Um job gera o CSV em streaming e grava num armazenamento temporário. O download usa link assinado com validade curta (15 min). Uma requisição síncrona com 2,1 milhões de linhas vai estourar o tempo limite.\n- **Permissão no servidor.** O filtro por papel vale no backend. Teste de acesso cruzado entre redes é bloqueante.\n- **Feature flag por rede.** O projeto não tem flags e faz deploy contínuo na main. Para ligar só na Sabor Bom primeiro, é preciso criar a flag. Decisão de Yoda.\n- **Auditoria.** Registrar quem exportou, quando, com qual filtro e quantas linhas. Sem dados pessoais nos logs.\n- **Limites.** Uma exportação ativa por usuário e por rede.\n\n## Riscos\n- **Prazo.** Com escopo mínimo (CSV manual, colunas fixas, período limitado), cabe. Agendamento, API ou formatos extras não cabem neste prazo.\n- **Dado pessoal fora do sistema.** Telefone e endereço vão para uma planilha. Atticus define retenção e aviso ao usuário e pode exigir RIPD.\n- **Injeção de fórmula em CSV.** Campos começando com `=`, `+`, `-` ou `@` podem rodar fórmula no Excel. Hunt cobra o escape.\n- **Performance.** Teste de carga com o volume da maior rede.\n\n## Lançamento\n1. Ensaio em staging com volume equivalente.\n2. Flag ligada só para a Sabor Bom, com aval do comercial e do humano.\n3. Acompanhar 3 a 5 dias: falhas do job, tempo de geração, reclamações.\n4. Abrir para as demais redes.\n5. Rollback: desligar a flag. O arquivo temporário expira sozinho.\n\nMétrica primária: percentual de redes ativas que exportam ao menos uma vez no mês. Métrica de guarda: a tela de pedidos não fica mais lenta e erros 5xx não sobem.\n\n## Portões\n- Arquitetura (Yoda): pendente\n- Código e merge (007): pendente\n- Qualidade (Smith): pendente\n- Acessibilidade (Murdock): pendente\n- Segurança (Hunt): pendente\n- Privacidade e jurídico (Atticus): pendente\n- Deploy (McClane): pendente\n\n## Checagens que não rodaram (e onde vão rodar)\n| Checagem | Dono | Onde roda | Antes de qual marco |\n|---|---|---|---|\n| Data exata do prazo | Morpheus / comercial | conversa com o comercial | PRD |\n| Fila, armazenamento e flags no backend | Yoda / McClane | repositório do backend (não está nesta sessão) | ADR |\n| Índices em `pedidos` | 007 | banco de staging, pelo CI ou sessão com acesso | Tech spec |\n| Carga com 2,1 milhões de linhas | T-800 | CI com base de teste (sem dado real) | Qualidade |\n| Leitor de tela (NVDA, VoiceOver) | Murdock | build de teste, máquina com os leitores | Acessibilidade |\n| Limites e cotas de produção | McClane | painel da infraestrutura, com acesso | Deploy |\n\nNesta sessão só há os dois `.md`. O repositório não tem código, então não consegui conferir fila, armazenamento, flags nem índices. Tudo isso é premissa a confirmar.\n\n## O que depende do humano (Andre)\n1. Confirmar a data exata do prazo com a Sabor Bom.\n2. Dizer quem decide colunas e formato: comercial, produto ou a própria Sabor Bom.\n3. Apontar o repositório do backend, para conferirmos fila, armazenamento e flags.\n4. Confirmar se a feature pode ligar só para a Sabor Bom no início.\n\nVeredito: APROVADO COM RESSALVAS para o plano (é um parecer; quem decide é o humano). O plano só fica pronto para construir depois que as decisões 1 a 3 e o item 3 da lista acima forem respondidos."
+}

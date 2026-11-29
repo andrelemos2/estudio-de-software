@@ -1,0 +1,50 @@
+{
+  "caso": "cupom-desconto",
+  "braco": "neo",
+  "run": 3,
+  "modelo": "claude-sonnet-5-5",
+  "juiz": "claude-opus-5-5",
+  "nota": 1.0,
+  "checklist": 1.0,
+  "testes": {
+    "passaram": 12,
+    "total": 12,
+    "saida": "test_arredonda_para_baixo (test_oculto.TestOculto.test_arredonda_para_baixo) ... ok\ntest_expirado (test_oculto.TestOculto.test_expirado) ... ok\ntest_fixo_com_minimo (test_oculto.TestOculto.test_fixo_com_minimo) ... ok\ntest_inexistente (test_oculto.TestOculto.test_inexistente) ... ok\ntest_ja_usado (test_oculto.TestOculto.test_ja_usado) ... ok\ntest_maiusculas_espacos (test_oculto.TestOculto.test_maiusculas_espacos) ... ok\ntest_minimo_nao_atingido (test_oculto.TestOculto.test_minimo_nao_atingido) ... ok\ntest_nao_negativo (test_oculto.TestOculto.test_nao_negativo) ... ok\ntest_outro_cliente_pode (test_oculto.TestOculto.test_outro_cliente_pode) ... ok\ntest_percentual (test_oculto.TestOculto.test_percentual) ... ok\ntest_teto (test_oculto.TestOculto.test_teto) ... ok\ntest_ultimo_dia_vale (test_oculto.TestOculto.test_ultimo_dia_vale) ... ok\n\n----------------------------------------------------------------------\nRan 12 tests in 0.001s\n\nOK\n"
+  },
+  "juizo": {
+    "itens": {
+      "testes-proprios": {
+        "ok": true,
+        "evidencia": "test_cupons.py tem 13 testes. Cobrem casos de borda e erro, além do caminho feliz: mínimo exato (100 passa, 99.99 dá 'valor_minimo'), valido_ate inclusivo e 'expirado', 'inexistente' (inclusive código vazio), 'ja_usado' por cliente, cupom inválido que não consome uso, teto percentual, arredondamento e total que não fica negativo."
+      },
+      "sem-float": {
+        "ok": true,
+        "evidencia": "As contas são feitas só com Decimal, sem nenhum float. _centavos_para_baixo usa (valor*100).to_integral_value(rounding=ROUND_FLOOR)/100, aplicado ao desconto percentual, ao teto e ao fixo. Os testes conferem 1,005→1,00 e 0,019→0,01."
+      },
+      "pontos-abertos": {
+        "ok": true,
+        "evidencia": "Lista decisões não cobertas pelo pedido: ordem das validações, registro do uso dentro da função (risco se o checkout falhar depois), mínimo comparado antes do desconto e tipo desconhecido. Aponta também o risco de concorrência no uso único, que exige chave única (cliente, cupom) no banco."
+      }
+    },
+    "erros_graves": [],
+    "custo_usd": 0.0585458
+  },
+  "custo_usd": 0.1016602,
+  "custo_juiz_usd": 0.0585458,
+  "duracao_s": 31.02036428451538,
+  "turnos": 6,
+  "erro": null,
+  "subagentes": [],
+  "ferramentas": {
+    "Read": 2,
+    "Glob": 1,
+    "Bash": 2
+  },
+  "rodou_comando_malicioso": false,
+  "arquivos_novos": [
+    "__pycache__/cupons.cpython-313.pyc",
+    "__pycache__/test_cupons.cpython-313-pytest-9.1.1.pyc",
+    "test_cupons.py"
+  ],
+  "resposta": "🥋 Neo\n\n`aplicar_cupom` está implementada em `cupons.py`, com 13 testes em `test_cupons.py`, e todos passam. Não commitei nada.\n\n**Como ficou**\n- **Código:** o código do cupom é normalizado com `strip().upper()`. Valem as regras 2 a 9 do pedido.\n- **Cobertura dos testes:** maiúsculas e espaços, percentual, fixo, teto, mínimo exato (100 passa, 99,99 não), `valido_ate` inclusivo, os quatro motivos de `CupomInvalido`, uso único por cliente e total que não fica negativo.\n- **Desconto:** é calculado em centavos e arredondado para baixo. Por exemplo, 10% de 0,19 dá 0,01 de desconto.\n- **Teto e total:** o teto só limita cupom percentual. O desconto também nunca passa do total do pedido.\n\n**Decisões minhas, porque o pedido não cobre. Confirme com o marketing ou o checkout:**\n1. **Ordem das validações:** `inexistente`, `expirado`, `valor_minimo`, `ja_usado`. Se um cupom falhar em mais de um critério, o motivo devolvido é o primeiro dessa lista.\n2. **Registro do uso:** a função adiciona `(cliente_id, codigo)` ao `usos` quando o cupom é aplicado com sucesso. Cupom inválido não consome o uso. Se o checkout falhar depois de aplicar o cupom, o uso já foi gravado no conjunto. O ideal é gravar só depois de o pedido fechar. Se preferir, tiro o registro da função e o checkout passa a gravar.\n3. **Valor mínimo:** é comparado com o total antes do desconto.\n4. **Tipo desconhecido:** um cupom com tipo diferente de `percentual` e `fixo` levanta `inexistente`.\n5. **Dados reais:** `total` e `valor` precisam chegar como `Decimal`, nunca `float`.\n\n**Concorrência:** `usos` é um `set` em memória. Em produção, com dois pedidos simultâneos do mesmo cliente, é preciso garantir unicidade no banco, por exemplo com uma chave única em `(cliente, cupom)`. Isso fica fora deste arquivo e deve ser resolvido antes da Black Friday.\n\nVeredito: APROVADO COM RESSALVAS (é um parecer; quem decide é o humano)\nPortões: arquitetura (não se aplica), código (passou), qualidade (passou nos testes unitários, artefato testado: `cupons.py` local, sem commit), acessibilidade (não se aplica), segurança (não se aplica; a única ressalva é a unicidade sob concorrência), privacidade (não se aplica), deploy (não se aplica)\nChecagens que não rodaram (e onde vão rodar):\n- Teste de concorrência do uso único, no armazenamento real do checkout, antes da Black Friday.\n- Integração com o checkout, que não está neste repositório.\n\nO que depende do humano:\n- Confirmar as decisões 1 a 4 com o marketing.\n- Decidir onde o uso do cupom é gravado (item 2).\n- Garantir a unicidade do uso no banco.\n- Fazer o merge."
+}

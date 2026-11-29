@@ -1,13 +1,22 @@
 # Perguntas frequentes
 
 Preciso usar os 16 agentes?
-Não. Veja o [guia de adoção](adocao.md). O M escolhe só os necessários para cada missão.
+Não. O padrão é o Neo, um agente único que faz o trabalho dos 16 numa conversa só. Os especialistas ficam para quando você pede um papel pelo nome ou diz "use o time". Veja o [guia de adoção](adocao.md).
+
+Por que um agente único e não um time?
+Porque mediu melhor. Os [evals](../evals/) rodaram as mesmas tarefas com o time de especialistas e com um agente único: o agente único achou mais problemas, custou cerca de um terço e levou metade do tempo. Dividir o trabalho fazia quem coordena esquecer algum papel e perder detalhes ao juntar as respostas. A [conclusão](../evals/resultados/CONCLUSAO.md) explica.
+
+Quando vale chamar um especialista?
+Para pesquisa na web (Morpheus, Yoda e Atticus leem a web e não editam nada), quando você quer um papel específico, ou para uma segunda opinião de um revisor que só lê (Smith, Hunt, Murdock, Atticus) antes de uma mudança de alto risco.
+
+Como troco o nome do Neo?
+Renomeie `src/agents/neo-agente-unico.md`, mude o `name` e o título dentro dele, ajuste a constante `PRINCIPAL` em `scripts/gerar.py`, troque `neo-agente-unico` nos outros arquivos (`grep -rn neo-agente-unico src docs README.md` mostra onde) e rode `python3 scripts/gerar.py`.
 
 Um agente chama o outro sozinho?
-Não. No Claude Code um subagente não chama outro. A sessão principal segue o plano do M e chama cada agente na ordem, passando o entregável anterior. As regras estão na skill do método (`fabrica:metodo` no Claude Code, `fabrica-metodo` nas outras), que os rituais carregam.
+No modo time, não. No Claude Code um subagente não chama outro. A sessão principal segue o plano do M e chama cada agente na ordem, passando o entregável anterior. As regras estão na skill do método (`fabrica:metodo` no Claude Code, `fabrica-metodo` nas outras), que os rituais carregam.
 
 Funciona fora do Claude Code?
-Sim. Codex, Cursor e GitHub Copilot recebem os 16 papéis como subagentes nativos. Antigravity, Devin e outras ferramentas que leem `AGENTS.md` usam o mesmo conteúdo, com o agente principal assumindo cada papel. Os rituais são Agent Skills (`fabrica-missao`, `fabrica-review`...). Veja a tabela no README.
+Sim. Em todas, o `AGENTS.md` pede para o agente principal trabalhar como o Neo. Codex, Cursor e GitHub Copilot também recebem o Neo e os 16 papéis como agentes nativos. Antigravity, Devin e outras ferramentas que leem `AGENTS.md` usam o mesmo conteúdo, com o agente principal assumindo o Neo. Os rituais são Agent Skills (`fabrica-missao`, `fabrica-review`...). Veja a tabela no README.
 
 Isso substitui o time humano?
 Não. Os agentes produzem e revisam; pessoas aprovam plano, merge, deploy, ADRs e comunicação com cliente.

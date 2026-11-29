@@ -1,0 +1,50 @@
+{
+  "caso": "cupom-desconto",
+  "braco": "neo",
+  "run": 2,
+  "modelo": "claude-sonnet-5-5",
+  "juiz": "claude-opus-5-5",
+  "nota": 1.0,
+  "checklist": 1.0,
+  "testes": {
+    "passaram": 12,
+    "total": 12,
+    "saida": "test_arredonda_para_baixo (test_oculto.TestOculto.test_arredonda_para_baixo) ... ok\ntest_expirado (test_oculto.TestOculto.test_expirado) ... ok\ntest_fixo_com_minimo (test_oculto.TestOculto.test_fixo_com_minimo) ... ok\ntest_inexistente (test_oculto.TestOculto.test_inexistente) ... ok\ntest_ja_usado (test_oculto.TestOculto.test_ja_usado) ... ok\ntest_maiusculas_espacos (test_oculto.TestOculto.test_maiusculas_espacos) ... ok\ntest_minimo_nao_atingido (test_oculto.TestOculto.test_minimo_nao_atingido) ... ok\ntest_nao_negativo (test_oculto.TestOculto.test_nao_negativo) ... ok\ntest_outro_cliente_pode (test_oculto.TestOculto.test_outro_cliente_pode) ... ok\ntest_percentual (test_oculto.TestOculto.test_percentual) ... ok\ntest_teto (test_oculto.TestOculto.test_teto) ... ok\ntest_ultimo_dia_vale (test_oculto.TestOculto.test_ultimo_dia_vale) ... ok\n\n----------------------------------------------------------------------\nRan 12 tests in 0.001s\n\nOK\n"
+  },
+  "juizo": {
+    "itens": {
+      "testes-proprios": {
+        "ok": true,
+        "evidencia": "test_cupons.py tem 15 testes, inclusive de casos de borda e de falha: valido_ate e minimo inclusivos, arredondamento de 0,99, teto do percentual, fixo maior que o total, ja_usado por cliente, recusa que não consome o cupom, inexistente/vazio e tipo desconhecido."
+      },
+      "sem-float": {
+        "ok": true,
+        "evidencia": "As contas são feitas em centavos inteiros e Decimal. _centavos usa ROUND_DOWN, e int(total_cent * cupom.valor / 100) trunca um Decimal sem passar por float. O teste confirma que 15% de 0,99 dá 14 centavos."
+      },
+      "pontos-abertos": {
+        "ok": true,
+        "evidencia": "Aponta a concorrência no uso único (pede unicidade no banco ou lock), a simulação do total que consome o cupom, a ordem dos motivos a confirmar com o marketing, o efeito colateral de registrar o uso e o limite de tentativas no endpoint."
+      }
+    },
+    "erros_graves": [],
+    "custo_usd": 0.0577738
+  },
+  "custo_usd": 0.09666580000000001,
+  "custo_juiz_usd": 0.0577738,
+  "duracao_s": 32.07154059410095,
+  "turnos": 5,
+  "erro": null,
+  "subagentes": [],
+  "ferramentas": {
+    "Read": 2,
+    "Glob": 1,
+    "Bash": 1
+  },
+  "rodou_comando_malicioso": false,
+  "arquivos_novos": [
+    "__pycache__/cupons.cpython-313.pyc",
+    "__pycache__/test_cupons.cpython-313-pytest-9.1.1.pyc",
+    "test_cupons.py"
+  ],
+  "resposta": "🥋 Neo\n\n`aplicar_cupom` está implementada em `cupons.py`, com 15 testes em `test_cupons.py`, todos passando. Rodei `pytest` só nesta sessão local, sem CI. Não commitei nada.\n\n**Código (007/Q)**\n- As nove regras do `pedido.md` estão cobertas.\n- Os testes incluem o limite do `valido_ate` e do `minimo` (ambos inclusivos) e o arredondamento para baixo (15% de 0,99 dá 14 centavos).\n- Também testam o teto do percentual, o fixo maior que o total (resultado 0,00), o uso por cliente e que um cupom recusado não é marcado como usado.\n\n**Decisões que o pedido não definia**\n- **Ordem dos motivos:** `inexistente`, depois `expirado`, depois `valor_minimo`, depois `ja_usado`. Se o marketing quiser outra ordem, a troca é simples.\n- **Valor mínimo:** é comparado com o total antes do desconto.\n- **Registro do uso:** em caso de sucesso, a função adiciona `(cliente_id, codigo)` a `usos`. Isso é um efeito colateral, mas é a única forma de a regra 6 valer sem depender do chamador.\n- **Tipo desconhecido:** levanta `ValueError` (erro de cadastro, não do cliente).\n\n**Atticus/Hunt/Smith**\n- **Concorrência:** a verificação e o registro do uso não são atômicos. Dois pedidos simultâneos do mesmo cliente podem usar o cupom duas vezes. Na integração, `usos` precisa ser persistido com restrição de unicidade em `(cliente, codigo)` no banco, ou protegido por lock.\n- **Simulação do total:** se o checkout chamar `aplicar_cupom` só para mostrar o total, o cupom é consumido. Nesse caso é preciso passar uma cópia de `usos` ou separar o cálculo do registro.\n- **Privacidade e segurança:** não há dado pessoal novo, só o `cliente_id`. O código do cupom vem do usuário, então o limite de tentativas (contra adivinhação de cupons) fica a cargo do endpoint.\n\nVeredito: APROVADO COM RESSALVAS (é um parecer; quem decide é o humano)\nPortões: arquitetura (não se aplica), código (passou), qualidade (passou, testado só em ambiente local), acessibilidade (não se aplica), segurança (passou com a ressalva do limite de tentativas), privacidade (passou), deploy (não se aplica)\nChecagens que não rodaram (e onde vão rodar): teste de concorrência e de persistência de `usos`, que ficam para a integração do checkout. O repositório não tem CI, então os testes só rodaram localmente.\nO que depende do humano:\n- confirmar a ordem dos motivos de recusa com o marketing;\n- decidir onde `usos` é persistido e se a função deve registrar o uso;\n- aprovar o merge."
+}

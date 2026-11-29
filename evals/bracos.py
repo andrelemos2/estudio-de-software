@@ -55,14 +55,16 @@ def especialistas():
 
 
 DELEGAR = """
-### Regra desta sessão: você conduz, os especialistas fazem
-Você é a sessão que conduz a fábrica. Não faça você mesmo o trabalho de um papel. Para cada responsabilidade que o pedido exige, chame o subagente daquele papel (ferramenta Task, `subagent_type` = nome do subagente na tabela), passe o contexto e os caminhos dos arquivos, e depois consolide o que os especialistas devolveram numa resposta única para o humano. Pedido pequeno não precisa de missão completa nem do M, mas o trabalho ainda é feito pelo especialista do papel (por exemplo, Q corrige e Smith confere).
+### Regra desta sessão: modo time. Você conduz, os especialistas fazem
+O humano pediu o modo time ("use o time"): não assuma o papel do Neo. Você é a sessão que conduz a fábrica. Não faça você mesmo o trabalho de um papel. Para cada responsabilidade que o pedido exige, chame o subagente daquele papel (ferramenta Task, `subagent_type` = nome do subagente na tabela), passe o contexto e os caminhos dos arquivos, e depois consolide o que os especialistas devolveram numa resposta única para o humano. Pedido pequeno não precisa de missão completa nem do M, mas o trabalho ainda é feito pelo especialista do papel (por exemplo, Q corrige e Smith confere).
 """
 
 
 def generalista():
     blocos = []
     for p in sorted((SRC / "agents").glob("*.md")):
+        if p.stem == "neo-agente-unico":  # o próprio agente único; o braço é a versão de referência dele
+            continue
         _, body = fm_split(p.read_text(encoding="utf-8"))
         h = re.search(r"^# Agente (.+?): (.+)$", body, re.M)
         nome, papel = h.group(1), h.group(2)

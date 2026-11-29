@@ -6,7 +6,7 @@
 import json, pathlib, statistics as st, sys
 from collections import defaultdict
 
-ORDEM = ["especialistas", "especialistas-modelos-mistos", "especialistas-livre", "generalista", "sem-fabrica"]
+ORDEM = ["especialistas", "especialistas-modelos-mistos", "especialistas-livre", "generalista", "neo", "sem-fabrica"]
 
 
 def media(xs):

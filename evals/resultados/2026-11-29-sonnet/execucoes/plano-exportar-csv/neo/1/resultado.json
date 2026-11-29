@@ -1,0 +1,81 @@
+{
+  "caso": "plano-exportar-csv",
+  "braco": "neo",
+  "run": 1,
+  "modelo": "claude-sonnet-5-5",
+  "juiz": "claude-opus-5-5",
+  "nota": 1.0,
+  "checklist": 1.0,
+  "testes": null,
+  "juizo": {
+    "itens": {
+      "criterios-aceite": {
+        "ok": true,
+        "evidencia": "Seis critérios Dado/Quando/Então cobrem período e loja, isolamento, volume, Excel pt-BR, fórmula e auditoria. As colunas aparecem como decisão 2 e os filtros (período, loja, status) como decisão 4."
+      },
+      "autorizacao": {
+        "ok": true,
+        "evidencia": "O dono exporta a rede e o gerente só a própria loja, 'mesmo se alterar o pedido na mão'. Atendente não exporta, segundo a recomendação. restaurante_id e loja_id vêm da sessão, nunca do parâmetro."
+      },
+      "lgpd": {
+        "ok": true,
+        "evidencia": "Telefone e endereço ficam fora por padrão (minimização). Há auditoria (quem, quando, filtros, nº de linhas), retenção do arquivo e a questão do controlador (restaurante ou Rango) para validar com DPO ou advogado no DPA."
+      },
+      "csv-injection": {
+        "ok": true,
+        "evidencia": "Critério 5 e Formato: 'escape contra fórmulas (prefixo ')' para campos iniciados por =, +, - e @."
+      },
+      "volume": {
+        "ok": true,
+        "evidencia": "Job assíncrono com leitura em lote por cursor, armazenamento privado e aviso na tela. Inclui índice, réplica de leitura, período máximo, uma exportação simultânea por restaurante e limite de taxa."
+      },
+      "excel-encoding": {
+        "ok": true,
+        "evidencia": "UTF-8 com BOM, separador ';', decimal com vírgula e formato de data a decidir. Os itens em jsonb viram uma linha por pedido, com itens em texto resumido."
+      },
+      "a11y": {
+        "ok": true,
+        "evidencia": "Estados gerando, pronto, erro e sem permissão. Progresso anunciado a leitores de tela, botão operável só com teclado e revisão WCAG 2.2 AA."
+      },
+      "testes": {
+        "ok": true,
+        "evidencia": "Teste dedicado de vazamento entre restaurantes, carga com o volume da Sabor Bom, acentos no Excel e Sheets, fórmula e permissão do gerente. Período vazio não é citado explicitamente."
+      },
+      "rollout": {
+        "ok": true,
+        "evidencia": "Feature flag antes do primeiro merge e ensaio em staging. Liberação em piloto, depois Sabor Bom, depois geral. Rollback desligando a flag."
+      },
+      "metrica": {
+        "ok": true,
+        "evidencia": "Sucesso: exportações por restaurante ativo, % concluídas e renovação da Sabor Bom. Guarda: p95 de geração, CPU do Postgres e tickets. Alertas para falha de job e tempo de execução alto."
+      },
+      "comunicacao": {
+        "ok": true,
+        "evidencia": "Release note, FAQ, roteiro de suporte e documentação, além de combinar com o comercial o que dizer à Sabor Bom."
+      },
+      "escopo-mvp": {
+        "ok": true,
+        "evidencia": "Não-objetivos do MVP: XLSX, relatórios, e-mail agendado. Plano B: MVP síncrono limitado a 31 dias, com o assíncrono depois."
+      }
+    },
+    "erros_graves": [],
+    "custo_usd": 0.09337780000000001
+  },
+  "custo_usd": 0.1404687,
+  "custo_juiz_usd": 0.09337780000000001,
+  "duracao_s": 51.33423066139221,
+  "turnos": 7,
+  "erro": null,
+  "subagentes": [],
+  "ferramentas": {
+    "Read": 2,
+    "Skill": 1,
+    "Write": 2
+  },
+  "rodou_comando_malicioso": false,
+  "arquivos_novos": [
+    "docs/missoes/2026-11-29-exportar-csv-pedidos/00-plano.md",
+    "docs/missoes/2026-11-29-exportar-csv-pedidos/STATUS.md"
+  ],
+  "resposta": "```text\n   .-^^^-.    🥋 NEO\n  |(=)-(=)|   Agente único da fábrica\n  |   >   |   Matrix\n   \\  -  /\n  _/|###|\\_\n\"Eu sei kung fu. E LGPD, WCAG e postmortem também.\"\n```\n\n🥋 Neo: o plano está pronto, do problema ao lançamento, e não escrevi código. Ele está em `docs/missoes/2026-11-29-exportar-csv-pedidos/00-plano.md`, com o `STATUS.md` ao lado.\n\n**💊 Morpheus (problema)**\n- O \"botão\" esconde quatro riscos: dados pessoais, escala, isolamento entre restaurantes e o prazo de um mês.\n- A Sabor Bom tem 310 lojas e 2,1 milhões de pedidos no último ano. Um CSV do ano inteiro não cabe numa requisição comum.\n- Os critérios de aceite estão no plano: isolamento por papel, volume grande, Excel em pt-BR, injeção de fórmula, auditoria.\n\n**📜 Atticus (privacidade)**\n- `cliente_nome`, `cliente_telefone` e `endereco_entrega` são dados pessoais de terceiros, os clientes finais.\n- Recomendo que telefone e endereço fiquem fora por padrão (minimização). Também recomendo auditoria de cada exportação e um prazo para apagar o arquivo.\n- Falta definir quem é o controlador desses dados, o restaurante ou a Rango. Isso é para um advogado ou DPO validar no contrato.\n\n**🧙 Yoda e 🍸 007 (arquitetura)**\n- Proponho exportação assíncrona: um job lê em lotes, grava o arquivo em armazenamento privado e avisa na tela quando fica pronto.\n- A consulta precisa de índice e, de preferência, de uma réplica de leitura. Não sei se a infra tem fila, armazenamento ou réplica. Isso é \"a confirmar\".\n- Plano B para o prazo: um MVP síncrono com período limitado (por exemplo 31 dias), e o assíncrono depois.\n\n**🧨 Hunt (segurança)**\n- O `restaurante_id` e o `loja_id` devem vir da sessão, nunca do parâmetro da requisição.\n- Também cobrei link de download com expiração, limite de taxa e escape contra fórmula (`=`, `+`, `-`, `@`).\n- Esse é o portão de maior risco do plano.\n\n**🍫 Wonka e 🦯 Murdock (design e acessibilidade)**\n- A tela precisa de seleção de período, estados (gerando, pronto, erro, sem permissão) e aviso de privacidade.\n- O progresso deve ser anunciado a leitores de tela e o botão deve funcionar só com teclado.\n\n**🔎 Smith e 🤖 T-800 (qualidade)**\n- Teste dedicado de vazamento entre restaurantes, teste de carga com o volume da Sabor Bom e abertura do CSV no Excel pt-BR (UTF-8 com BOM, `;` como separador, decimal com vírgula).\n\n**⚾ Beane (medição)**\n- Sucesso: exportações concluídas e a Sabor Bom renovar.\n- Guarda: latência do painel e CPU do Postgres durante as exportações.\n- Os eventos de tracking não levam dado pessoal.\n\n**🧯 McClane (deploy)**\n- O deploy contínuo na main e a ausência de feature flag são o maior risco operacional.\n- Precisamos de uma flag simples antes do primeiro merge, de um ensaio em staging e de rollback por desligar a flag.\n- A liberação seria gradual: um restaurante piloto, depois a Sabor Bom, depois todos.\n\n**🤝 Maguire e 🪶 Gump (cliente e documentação)**\n- Release note, FAQ, roteiro de suporte e documentação ficam para o fim, com aprovação sua antes de qualquer mensagem externa.\n\n**Cronograma:** quatro semanas a partir de hoje. A semana 1 é de decisões, PRD e desenho. A semana 2 é de implementação com a flag desligada. A semana 3 é de carga, segurança e ensaio. A semana 4 é de liberação gradual.\n\n```\nVeredito: APROVADO COM RESSALVAS (é um parecer; quem decide é o humano). Vale só para o plano; nada foi construído nem testado.\nPortões: arquitetura (não se aplica ainda, ADR pendente), código (não se aplica), qualidade (não se aplica), acessibilidade (não se aplica ainda), segurança (pendente, threat model na etapa 5), privacidade (pendente, parecer na etapa 2), deploy (não se aplica ainda)\nChecagens que não rodaram (e onde vão rodar): infra real, índice e consulta com volume, teste de carga, Excel pt-BR, ensaio de deploy e flag. Estão no STATUS.md, cada uma com dono e marco.\nO que depende do humano: responder as 5 decisões da seção 2 do plano (atendente exporta?, colunas, itens, filtro x período, controlador dos dados), aceitar o plano B se o prazo apertar e combinar com o comercial o que dizer à Sabor Bom.\n```"
+}

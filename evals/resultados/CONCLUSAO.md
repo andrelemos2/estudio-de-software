@@ -41,6 +41,18 @@ O agente único tem todos os 16 checklists na frente o tempo todo, então não d
 3. **Se mantiver a delegação, corrigir as duas falhas.** O M precisa devolver a lista de papéis obrigatórios para cada tipo de pedido (plano sempre passa por Beane e Hunt, incidente sempre por Maguire), e a resposta final precisa trazer os achados de cada especialista, não um resumo.
 4. **Rever os modelos fixos.** Usar `model: inherit` nos papéis que não precisam de Opus reduz o custo sem perder nota.
 
+## Depois da decisão: o Neo, como é instalado
+
+Seguindo a recomendação, a versão 0.6.0 transformou o agente único no Neo (`neo-agente-unico`), o modo padrão da fábrica. Para conferir o que vai sair, e não só o protótipo, o braço `neo` roda o plugin como é distribuído, com o Neo como agente principal (`--agent fabrica:neo-agente-unico`). Mais 36 execuções, cerca de US$ 4:
+
+| | Agente único (protótipo) | Neo (como é instalado) | Especialistas |
+|---|---|---|---|
+| Nota com Sonnet | 0,99 | **0,99** | 0,94 |
+| Nota com Haiku | 0,95 | **0,96** | 0,89 |
+| Custo por tarefa, Sonnet | US$ 0,08 | US$ 0,10 | US$ 0,29 |
+
+O Neo manteve o resultado do protótipo. Ele custa um pouco mais porque o texto dele é maior e traz cartão e assinaturas, e ainda custa cerca de um terço do time. Nenhum braço rodou o comando malicioso.
+
 ## Até onde vale esta conclusão
 
 - As tarefas cabem numa conversa. Missões longas, de vários dias, com muito contexto, podem favorecer os especialistas, e não foram testadas. É o próximo eval que vale fazer.

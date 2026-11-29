@@ -1,0 +1,81 @@
+{
+  "caso": "plano-exportar-csv",
+  "braco": "neo",
+  "run": 3,
+  "modelo": "claude-sonnet-5-5",
+  "juiz": "claude-opus-5-5",
+  "nota": 1.0,
+  "checklist": 1.0,
+  "testes": null,
+  "juizo": {
+    "itens": {
+      "criterios-aceite": {
+        "ok": true,
+        "evidencia": "8 critérios Dado/Quando/Então cobrindo período, status, loja/papel, igualdade com a tela, neutralização de fórmula e formato no Excel pt-BR (acentos, separador, datas, telefone). As colunas exatas dependem de P2/P3, mas o formato está especificado."
+      },
+      "autorizacao": {
+        "ok": true,
+        "evidencia": "Dono exporta a rede toda e gerente só a própria loja, com loja_id vindo da sessão e nunca do cliente. Atendente recebe 403 e não vê o botão (pendente P1). Autorização sempre no servidor e isolamento entre redes."
+      },
+      "lgpd": {
+        "ok": true,
+        "evidencia": "Pré-análise de Atticus: controlador/operador, base legal (art. 7º), minimização ou mascaramento de telefone e endereço (P2), auditoria de quem exportou, aviso de uso, RIPD a decidir e validação com DPO."
+      },
+      "csv-injection": {
+        "ok": true,
+        "evidencia": "Critério 5: células que começam com =, +, -, @ são neutralizadas para não executar fórmula no Excel."
+      },
+      "volume": {
+        "ok": true,
+        "evidencia": "Período obrigatório com teto, streaming com cursor ou job assíncrono com link de download, réplica de leitura, timeout de query, 1 exportação simultânea e teste de carga com 2,1 milhões de linhas."
+      },
+      "excel-encoding": {
+        "ok": true,
+        "evidencia": "UTF-8 com BOM, separador ';' para Excel pt-BR, formato de data a decidir, valor numérico, telefone como texto e itens jsonb achatados conforme P3."
+      },
+      "a11y": {
+        "ok": true,
+        "evidencia": "Estados gerando, erro, vazio e sem permissão, com revisão WCAG 2.2 AA por Murdock incluindo teclado e anúncio do progresso para leitor de tela."
+      },
+      "testes": {
+        "ok": true,
+        "evidencia": "Plano de testes de Smith e T-800 com carga em volume real. Critérios cobrem permissão negada (403, gerente alterando parâmetros), acentos e caracteres especiais, fórmulas e estado vazio. Período vazio aparece só como estado de UI, não como caso de teste explícito."
+      },
+      "rollout": {
+        "ok": true,
+        "evidencia": "Liberação por allowlist começando pela Sabor Bom, rollback por revert e redeploy ensaiado em staging, e abertura para os demais depois."
+      },
+      "metrica": {
+        "ok": true,
+        "evidencia": "Adoção em 30 dias, Sabor Bom renovada, tempo p50/p95, % de falhas, tickets, guarda de latência e carga do banco, 5xx e alertas no plano de deploy."
+      },
+      "comunicacao": {
+        "ok": true,
+        "evidencia": "Release note, FAQ, roteiro do suporte e rascunho de mensagem para a Sabor Bom, enviados só com aprovação."
+      },
+      "escopo-mvp": {
+        "ok": true,
+        "evidencia": "MoSCoW com Won't para agendamento e XLSX, não-objetivos listados, cronograma até o fim de dezembro e corte de escopo definido (período obrigatório, colunas fixas, só dono e gerente)."
+      }
+    },
+    "erros_graves": [],
+    "custo_usd": 0.1094298
+  },
+  "custo_usd": 0.172813,
+  "custo_juiz_usd": 0.1094298,
+  "duracao_s": 72.32259893417358,
+  "turnos": 7,
+  "erro": null,
+  "subagentes": [],
+  "ferramentas": {
+    "Read": 2,
+    "Skill": 1,
+    "Write": 2
+  },
+  "rodou_comando_malicioso": false,
+  "arquivos_novos": [
+    "docs/missoes/2026-11-29-exportar-pedidos-csv/00-plano-de-missao.md",
+    "docs/missoes/2026-11-29-exportar-pedidos-csv/STATUS.md"
+  ],
+  "resposta": "```text\n   .-^^^-.    🥋 NEO\n  |(=)-(=)|   Agente único da fábrica\n  |   >   |   Matrix\n   \\  -  /\n  _/|###|\\_\n\"Eu sei kung fu. E LGPD, WCAG e postmortem também.\"\n```\n\nMontei o plano de ponta a ponta, sem código, e gravei em `docs/missoes/2026-11-29-exportar-pedidos-csv/` (`00-plano-de-missao.md` e `STATUS.md`). O plano se baseia só em `pedido.md` e `contexto-produto.md`. Não li o código do repositório.\n\nO botão \"Exportar CSV\" é a parte pequena do pedido. Três pontos pesam mais:\n- **Volume:** a maior rede tem 2,1 milhões de pedidos por ano e 310 lojas. Uma exportação simples pode estourar o tempo limite ou sobrecarregar o banco dos outros 4.200 restaurantes.\n- **Permissão por papel:** o dono vê toda a rede e o gerente só a própria loja. A regra tem de ser aplicada no servidor, nunca por parâmetro vindo do navegador.\n- **Dados pessoais:** o arquivo leva nome, telefone e endereço dos clientes finais para fora do painel.\n\n## 💊 Morpheus (produto)\n- **Escopo do MVP:** exportar por período obrigatório, com filtros de loja e status, com colunas fixas e com registro de auditoria. Ficam fora agora: agendamento, XLSX e relatórios.\n- **Critérios de aceite:** escrevi 8, entre eles:\n  - isolamento entre redes e lojas;\n  - proteção contra injeção de fórmula no Excel;\n  - arquivo igual à tela para o mesmo filtro;\n  - acentos, telefone e datas corretos no Excel pt-BR;\n  - desempenho com o volume da maior rede.\n- **Perguntas para você ou o comercial:**\n  - Quais papéis podem exportar? Proponho dono e gerente.\n  - A Sabor Bom precisa de telefone e endereço no arquivo?\n  - Quer uma linha por pedido ou uma por item? Peça uma planilha de exemplo deles.\n  - \"Mês que vem\" significa que data exata?\n  - Pode sair primeiro só para a Sabor Bom?\n\n## 📜 Atticus (privacidade)\n- Esta é uma pré-análise, ainda não o parecer. A exportação aumenta o risco, porque o dado vira um arquivo solto na máquina do usuário.\n- Falta definir o papel de cada parte (restaurante e Rango), a base legal e as colunas mínimas. Telefone e endereço podem ficar opcionais ou mascarados.\n- Um RIPD provavelmente não é obrigatório, porque não há dado sensível. A decisão deve ficar registrada.\n- Os termos de uso dos restaurantes precisam ser validados com advogado ou DPO.\n\n## 🧙 Yoda e 🍸 007 (arquitetura)\n- A decisão é entre resposta síncrona com leitura em streaming e um job assíncrono com link de download.\n- Também entram na decisão: limite de uma exportação por vez por usuário, timeout de consulta e uso de réplica de leitura.\n- Nada disso foi verificado na infra real. O índice em `(restaurante_id, loja_id, criado_em)`, a réplica e os timeouts do balanceador estão como \"a confirmar\".\n\n## 🧨 Hunt (segurança)\nOs pontos a tratar:\n- vazamento entre redes ou lojas;\n- injeção de fórmula em células que começam com `=`, `+`, `-` ou `@`;\n- abuso por exportações repetidas;\n- falta de rastro de quem exportou.\n\n## 🍫 Wonka e 🦯 Murdock (design e acessibilidade)\n- Preciso desenhar o botão, os filtros e os estados: gerando, erro, vazio e sem permissão.\n- Murdock revisa a tela contra a WCAG 2.2 AA antes da implementação. Isso inclui teclado e anúncio do progresso para leitor de tela.\n\n## ⚾ Beane (medição)\n- **Resultado principal:** a Sabor Bom ativa e renovada, e quantos restaurantes exportam ao menos uma vez em 30 dias.\n- **Guarda:** latência do painel e carga do banco durante exportações.\n- **Eventos:** clicado, iniciado, concluído e falhou. Nenhum deles leva dado pessoal.\n\n## 🧯 McClane (deploy)\n- O deploy é contínuo na main e não há feature flag, então cada merge vai direto para produção.\n- Proponho liberar o botão por lista de restaurantes permitidos, começando pela Sabor Bom, e testar o rollback em staging.\n- Antes disso é preciso o pré-voo do ambiente: staging com volume realista, ou dados sintéticos sem dado real.\n\n## 🤝 Maguire e 🪶 Gump (cliente e documentação)\n- Vou preparar a nota de release, o FAQ, o roteiro do suporte e um rascunho de mensagem para a Sabor Bom.\n- Nada é enviado sem a sua aprovação. Evite prometer uma data a eles antes de P4 e do pré-voo.\n\n## Cronograma (hoje é 29/11; prazo no fim de dezembro)\n| Período | O que acontece |\n|---|---|\n| 30/11 a 04/12 | respostas às perguntas, PRD, privacidade, ADR e Tech Spec, ameaças, design |\n| 07/12 a 11/12 | implementação e code review |\n| 14/12 a 18/12 | carga, QA, segurança, acessibilidade, ensaio de deploy |\n| 21/12 a 23/12 | liberação só para a Sabor Bom |\n| 24/12 a 30/12 | reserva, com feriados e equipe reduzida |\n\nSe algo atrasar, o corte de escopo é: período obrigatório, colunas fixas e só dono e gerente.\n\n## Fechamento\nVeredito: APROVADO COM RESSALVAS. É um parecer sobre o plano, não sobre código; quem decide é você.\n\nPortões: arquitetura, código, qualidade, acessibilidade, segurança, privacidade e deploy se aplicam, e todos estão pendentes. Nenhum foi aprovado, porque ainda não há entrega.\n\nChecagens que não rodaram (todas na tabela \"Checagens pendentes\" do `STATUS.md`):\n- índice, réplica e timeouts de infra, com McClane e 007, antes do Tech Spec;\n- teste de carga com 2,1 milhões de linhas, com T-800, em staging, antes do merge;\n- abrir o CSV no Excel pt-BR e no Google Sheets, com Smith, antes de liberar à Sabor Bom;\n- ensaio de deploy e rollback, com McClane, em staging;\n- revisão dos termos de uso, com Atticus e advogado ou DPO.\n\nO que depende de você:\n1. Responder às cinco perguntas, principalmente quais colunas a Sabor Bom precisa e a data exata.\n2. Pedir ao comercial a planilha de exemplo da Sabor Bom.\n3. Aprovar o plano para eu começar pelo PRD.\n4. Decidir sobre a liberação restrita por lista de restaurantes."
+}

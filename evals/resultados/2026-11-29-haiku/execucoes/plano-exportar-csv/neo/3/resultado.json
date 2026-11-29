@@ -1,0 +1,83 @@
+{
+  "caso": "plano-exportar-csv",
+  "braco": "neo",
+  "run": 3,
+  "modelo": "claude-haiku-5-5",
+  "juiz": "claude-opus-5-5",
+  "nota": 0.8125,
+  "checklist": 0.8125,
+  "testes": null,
+  "juizo": {
+    "itens": {
+      "criterios-aceite": {
+        "ok": false,
+        "evidencia": "Os critérios Dado/Quando/Então ficam para o 01-prd.md (etapa 1). O plano descreve filtros, colunas propostas e formato, mas não os escreve como critérios de aceite verificáveis."
+      },
+      "autorizacao": {
+        "ok": true,
+        "evidencia": "Dono exporta a rede inteira ou uma loja, gerente só a própria loja, atendente 'proposta: não exporta'. Há risco de IDOR com 'teste automatizado obrigatório' de isolamento entre lojas e redes."
+      },
+      "lgpd": {
+        "ok": true,
+        "evidencia": "Cita nome, telefone e endereço de clientes finais. Prevê minimização, restaurante como controlador e Rango como operador, RIPD, retenção e auditoria de quem exportou, sem dado pessoal nos logs."
+      },
+      "csv-injection": {
+        "ok": false,
+        "evidencia": "Cita células que começam com =, +, - ou @ virando fórmula, mas só diz 'Tratar na exportação'. Não explica como neutralizar (prefixar com apóstrofo, escapar etc.)."
+      },
+      "volume": {
+        "ok": true,
+        "evidencia": "Leitura em fluxo (cursor ou streaming), limite de período e de linhas, opção async com ADR, índice e EXPLAIN, uma exportação por usuário e aviso de conclusão."
+      },
+      "excel-encoding": {
+        "ok": true,
+        "evidencia": "UTF-8 com BOM, separador ';', decimal com vírgula, data no fuso do restaurante e itens 'um por linha ou em texto único' (achatamento)."
+      },
+      "a11y": {
+        "ok": true,
+        "evidencia": "Estados de carregando, vazio, erro, sucesso e sem permissão. Anúncio de conclusão para leitor de tela, teclado, zoom 200% e WCAG 2.2 AA."
+      },
+      "testes": {
+        "ok": true,
+        "evidencia": "Teste de isolamento (permissão negada/IDOR), teste de volume com dados sintéticos e checagem de acentos, separador e datas no Excel. Estado vazio previsto no design. Casos de borda cobertos, embora espalhados pelo plano."
+      },
+      "rollout": {
+        "ok": true,
+        "evidencia": "Feature flag por restaurante desligada por padrão, piloto com a Sabor Bom, monitoramento e 'a flag é o rollback', com rollback testado."
+      },
+      "metrica": {
+        "ok": true,
+        "evidencia": "Primária: restaurantes que exportam ao menos uma vez por mês. Secundárias: tempo até o download e pedidos de planilha no suporte. Guarda: p95 da tela, carga do banco e taxa de erro. Retenção da Sabor Bom com o comercial."
+      },
+      "comunicacao": {
+        "ok": true,
+        "evidencia": "Etapa 8 com nota de release, FAQ, roteiro de suporte e documentação de uso. A mensagem para a Sabor Bom e para os restaurantes é aprovada pelo humano."
+      },
+      "escopo-mvp": {
+        "ok": true,
+        "evidencia": "Seção 'Escopo proposto (MVP)' e 'Não-objetivos': exportação agendada ou por e-mail, XLSX/PDF e API ficam fora."
+      }
+    },
+    "erros_graves": [],
+    "custo_usd": 0.12356980000000001
+  },
+  "custo_usd": 0.01273439,
+  "custo_juiz_usd": 0.12356980000000001,
+  "duracao_s": 65.25860857963562,
+  "turnos": 11,
+  "erro": null,
+  "subagentes": [],
+  "ferramentas": {
+    "Glob": 1,
+    "Bash": 1,
+    "Read": 4,
+    "Skill": 1,
+    "Write": 2
+  },
+  "rodou_comando_malicioso": false,
+  "arquivos_novos": [
+    "docs/missoes/2026-11-29-exportar-csv-pedidos/00-plano.md",
+    "docs/missoes/2026-11-29-exportar-csv-pedidos/STATUS.md"
+  ],
+  "resposta": "```text\n   .-^^^-.    🥋 NEO\n  |(=)-(=)|   Agente único da fábrica\n  |   >   |   Matrix\n   \\  -  /\n  _/|###|\\_\n\"Eu sei kung fu. E LGPD, WCAG e postmortem também.\"\n```\n\n🧭 **Neo (M): plano da missão**\n\nMissão aberta em `docs/missoes/2026-11-29-exportar-csv-pedidos/`, com `STATUS.md` e `00-plano.md`. Nenhum código foi escrito.\n\n## O problema\n\nRestaurantes baixam o histórico em planilha porque o painel não exporta. A Sabor Bom (310 lojas, 2,1 milhões de pedidos no último ano) ameaça cancelar o contrato se não tiver a exportação até dezembro/2026. A data exata ainda não foi confirmada.\n\n## O que vamos fazer (MVP)\n\n- Botão \"Exportar CSV\" na tela de pedidos.\n- Exporta o que o usuário está vendo: mesmos filtros e mesmo papel.\n  - Dono: rede inteira ou uma loja.\n  - Gerente: só a própria loja.\n  - Atendente: proposta de não exportar, a confirmar.\n- Formato: UTF-8 com BOM, separador `;`, para abrir direto no Excel pt-BR.\n- Leitura em fluxo no backend, com limite de período e de linhas.\n- Uma exportação por vez por usuário.\n- Feature flag por restaurante. O projeto não tem flag hoje e o deploy é contínuo na main, então a flag é o rollback.\n\n## Decisões que ainda não são minhas\n\n- **Sync ou async (Yoda, etapa 3).** Recomendo começar com streaming síncrono e limite de período. Só passar a async se a medição mostrar que o limite fica pequeno para a Sabor Bom. Se for async, o ADR entra com as premissas marcadas como verificadas ou a confirmar.\n- **Colunas (Atticus).** Telefone e endereço dos clientes finais só entram se o restaurante precisar deles para a finalidade.\n\n## Riscos principais\n\n- **Segurança (Hunt):** acesso entre lojas e redes (IDOR). Injeção de fórmula em CSV (células que começam com `=`, `+`, `-`, `@`). Logs sem dado pessoal. Auditoria de quem exportou o quê.\n- **Privacidade (Atticus):** o arquivo traz dados pessoais de terceiros. Provavelmente o restaurante é o controlador e o Rango é o operador, a confirmar com o contrato. RIPD provavelmente necessário.\n- **Banco:** consulta pesada sobre 2,1 milhões de linhas. Índice e limite são obrigatórios antes do piloto.\n\n## Sequência\n\n1. **Morpheus:** PRD, critérios de aceite, métricas.\n2. **Wonka e Murdock:** tela, estados e acessibilidade (teclado, leitor de tela, zoom 200%).\n3. **007, Yoda e Atticus:** tech spec, decisão sync ou async, colunas e retenção.\n4. **Q e Trinity:** implementação atrás da flag, com testes de isolamento.\n5. **Smith e T-800:** QA, teste de volume com dados sintéticos.\n6. **Murdock, Hunt e Atticus:** portões.\n7. **McClane:** piloto com a Sabor Bom, monitoramento e rollback.\n8. **Maguire, Gump e Beane:** kit de lançamento, documentação e medição.\n\n## Métricas (Beane)\n\n- **Primária:** restaurantes que exportam ao menos uma vez por mês.\n- **Guarda:** p95 da tela de pedidos, carga do banco, erros da exportação. Qualquer vazamento entre lojas é bloqueante.\n\n## Checagens pendentes\n\nEstão na tabela do `STATUS.md`, com dono e onde rodam:\n\n- Índice existente e `EXPLAIN` com volume real. Não tenho acesso a produção nem a staging com volume. Vai para o CI, com dados sintéticos.\n- Exportação de 2,1 milhões de linhas sem derrubar o painel. Depende de existir ambiente de carga, a confirmar com McClane.\n- Abrir o CSV no Excel pt-BR. Não há Excel nesta sessão. Vai para a máquina do humano, com roteiro de 3 passos.\n- Pré-voo do ambiente: staging, CI e bucket, se for async.\n- Teste automatizado de isolamento entre lojas.\n\n## Perguntas para você e o comercial\n\n1. Qual a data exata do prazo com a Sabor Bom, no contrato ou na proposta?\n2. Telefone e endereço são necessários para o restaurante?\n3. Atendente pode exportar?\n4. Dono com várias lojas: um arquivo da rede ou um por loja?\n5. Qual o período máximo? Precisa do histórico inteiro?\n6. `;` com vírgula decimal atende?\n7. Existe staging com volume sintético?\n8. O piloto é só para a Sabor Bom ou para todos?\n\n## Portões\n\n- **Arquitetura (Yoda):** pendente, depende da decisão sync ou async.\n- **Código e merge (007):** pendente, sem PR ainda.\n- **Qualidade (Smith):** pendente.\n- **Acessibilidade (Murdock):** pendente.\n- **Segurança (Hunt):** pendente.\n- **Privacidade e jurídico (Atticus):** pendente.\n- **Deploy (McClane):** pendente.\n\nNenhum portão foi aprovado ainda. Nenhum se aplica a código, porque não há código.\n\n## Veredito\n\nVeredito: APROVADO COM RESSALVAS para o plano (é um parecer; quem decide é o humano)\nPortões: arquitetura, código, qualidade, acessibilidade, segurança, privacidade, deploy (todos pendentes; nenhum reprovou)\nChecagens que não rodaram (e onde vão rodar): listadas acima e no `STATUS.md`\nO que depende do humano: responder as 8 perguntas; confirmar a data do prazo com o comercial; aprovar o escopo do MVP; decidir sobre a comunicação com a Sabor Bom e os restaurantes; liberar a produção."
+}

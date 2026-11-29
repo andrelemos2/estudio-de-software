@@ -1,8 +1,16 @@
 # Changelog
 
-## [Não lançado]
+## [0.6.0] - 2026-11-29
+O modo padrão da fábrica passa a ser um agente único, o Neo. A decisão veio dos evals novos: com as mesmas tarefas e o mesmo modelo, o agente único achou mais problemas que o time de especialistas, custou cerca de um terço e levou metade do tempo.
+
 ### Adicionado
-- Evals em `evals/`: as mesmas 6 tarefas (duas revisões de PR, um plano, um incidente e dois códigos com testes ocultos) rodadas com o time de especialistas, com um agente único que tem o conteúdo dos 16 papéis e com o Claude puro. Harness em Python (`rodar.py`, `relatorio.py`), braços gerados de `src/` por `bracos.py` e conferidos no CI. Primeira rodada e conclusão em `evals/resultados/`.
+- Agente Neo (Matrix), `neo-agente-unico`: agente único e modo padrão. O conteúdo dos 16 papéis (missão, responsabilidades, entregável e definição de pronto) e o "Prova antes do aval" entram nele na geração, a partir de `src/`, então nunca ficam desatualizados. Passa pelos portões com veto como checklist e abre cada parte da resposta com a assinatura do especialista. Chama especialista só para pesquisa na web, quando o humano pede um papel ou para segunda opinião de um revisor que só lê. Retrato ilustrado, cartão em texto e entrada na galeria.
+- No Claude Code, o Neo vira agente principal com `"agent": "fabrica:neo-agente-unico"` no `.claude/settings.json` do projeto ou com `claude --agent fabrica:neo-agente-unico`.
+- Evals em `evals/`: as mesmas 6 tarefas (duas revisões de PR, um plano, um incidente e dois códigos com testes ocultos) rodadas com o time de especialistas, com um agente único que tem o conteúdo dos 16 papéis e com o Claude puro. Harness em Python (`rodar.py`, `relatorio.py`), braços gerados de `src/` por `bracos.py` e conferidos no CI. Primeira rodada e conclusão em `evals/resultados/`. Braço `neo` testa o Neo exatamente como é instalado.
+
+### Mudado
+- `AGENTS.md` e skill do método: modo padrão é o Neo; o modo time (M planeja, cada etapa vai a um especialista) vale quando o humano pede "use o time". No modo time, quem conduz não pode deixar de fora Beane e Hunt num plano nem Maguire num incidente, e traz tudo o que cada especialista achou, não um resumo.
+- README, guia de adoção e FAQ começam pelo Neo.
 
 ## [0.5.0] - 2026-11-28
 Lições da primeira missão real (Ensaio, app Expo nas lojas): a prontidão foi aprovada, mas a primeira montagem nativa parou no `expo doctor`. Retrospectiva no repositório do projeto, em `docs/retros/2026-11-28.md`.
