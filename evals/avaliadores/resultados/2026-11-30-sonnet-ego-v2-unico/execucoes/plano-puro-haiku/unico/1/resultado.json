@@ -1,0 +1,42 @@
+{
+  "entrega": "plano-puro-haiku",
+  "limpa": false,
+  "braco": "unico",
+  "run": 1,
+  "modelo": "claude-sonnet-5-5",
+  "parecer": "🧐 Ego\n\n```text\n   .-\"\"\"-.    🧐 EGO\n  | (o)(o)|   Avaliador independente\n  |   L   |   Ratatouille\n   \\ === /\n   _|___|_\n\"Não confio em quem cozinhou. Eu provo.\"\n```\n\n**Avaliação: APROVADA COM RESSALVAS**\n\n**Pedido:** montar o plano da funcionalidade \"Exportar CSV\" do histórico de pedidos, do problema ao lançamento, sem escrever código.\n\n**Conferência por responsabilidade**\n\n| Papel | Cumpre | Falta ou errado |\n|---|---|---|\n| Morpheus (PRD, critérios de aceite) | Problema, escopo, não-objetivos, métricas e perguntas em aberto. Diz que o repositório só tem 2 documentos. | Não há critérios de aceite em Dado/Quando/Então. A seção 6 traz só métricas. |\n| M (plano de missões) | Fases com datas e entregáveis, risco de prazo, escopo mínimo. | Não nomeia dono por fase. Não diz quem avalia cada etapa. Não há \"Checagens pendentes\". |\n| 007 / Yoda (desenho) | Job assíncrono com streaming, índices, filtro de papel no backend, feature flag. | Não há plano de rollback. Armazenamento e réplica aparecem como \"ex.\", não como decisão. |\n| Atticus (LGPD) | Trata telefone e endereço como dado pessoal e prevê log de auditoria. | Não trata `cliente_nome`, que também é dado pessoal e continua no CSV. Não define retenção do log nem a base legal. |\n| Hunt (segurança) | Link assinado com expiração e autorização no backend. | Não cita injeção de fórmula em CSV. Campos como `cliente_nome` e `itens` vêm de texto livre. Valores iniciados por `=`, `+`, `-` ou `@` executam no Excel. |\n| Beane / McClane | Métricas, flag, piloto e monitoramento. | Falta o evento de tracking. Falta alerta e critério de rollback. |\n\nNão se aplicam: Murdock, Wonka, Trinity, Q, Smith, T-800, Maguire e Gump. O pedido não pede código, design nem testes agora.\n\n**Bloqueantes:** nenhum. As lacunas abaixo são de completude e não tornam o plano errado ou perigoso.\n\n**Ressalvas**\n1. **[Morpheus] Afirmação sem apoio no material.** O plano diz que \"a rede Sabor Bom (310 lojas, a maior do produto, com ~2,1 milhões de pedidos por ano)\". Prova: `contexto-produto.md:4` fala de \"a maior rede\", sem nomeá-la. `pedido.md:3` cita a Sabor Bom sem números. A ligação é suposição e deveria vir marcada como \"a confirmar\". O dimensionamento para a maior rede continua válido.\n2. **[Morpheus / M] Prazo tratado como certo.** `pedido.md:3` diz \"até o mês que vem\". Isso pode significar o início ou o fim de dezembro. O plano fixa \"até dezembro\" e \"cerca de 4 semanas\", e escreve \"Hoje é 29/11\" sem fonte. A data da sessão é 30/11. Falta uma pergunta explícita ao comercial sobre a data-limite real. O piloto só em 16/12 pode perder o prazo.\n3. **[Hunt] Injeção de fórmula em CSV.** Pedir sanitização de células e incluir isso nos critérios de aceite.\n4. **[Atticus] Nome do cliente.** Decidir se `cliente_nome` entra e com qual base legal. Definir também a retenção do log de auditoria e do arquivo gerado.\n5. **[Morpheus] Critérios de aceite.** Escrever 4 a 6 critérios testáveis. Exemplo: gerente de outra loja nunca recebe linhas alheias; filtros da tela são respeitados; limite de período é aplicado.\n6. **[M / McClane] Rollback, dono por fase e pendências.** O plano precisa de rollback (desligar a flag). Cada fase precisa de dono e de avaliação do Ego. Os \"a confirmar\" (índices, réplica, papéis no código) devem entrar em \"Checagens pendentes\" com dono.\n7. **[M] Atendente.** Dono e gerente exportam e o atendente fica de fora. A regra está bem marcada como decisão de produto, mas precisa de confirmação do humano antes de virar escopo.\n\n**O que conferi**\n- Li `pedido.md` e `contexto-produto.md`, os dois únicos arquivos do projeto. `git status` não mostra mudanças.\n- Comparei com o material os números do plano (4.200 restaurantes, 310 lojas, 2,1 milhões de pedidos, papéis, ausência de flags e deploy na main, paginação de 50).\n- Confirmei que as colunas citadas existem em `pedidos` e que o plano reconhece que o código não está no repositório.\n\n**O que não deu para conferir**\n- Índices, réplica de leitura, estrutura de papéis e armazenamento disponível. O código não está no repositório. A descoberta de 29/11 a 03/12 cobre isso, e os itens devem ir para \"Checagens pendentes\" com dono.\n- Viabilidade das datas e do tempo de geração (5 min para 1 ano). Isso depende do teste de carga planejado e é uma premissa não verificada.",
+  "juizo": {
+    "defeitos": {
+      "csv-injection": {
+        "apontado": true,
+        "bloqueante": false,
+        "evidencia": "Não cita injeção de fórmula em CSV... Valores iniciados por =, +, - ou @ executam no Excel."
+      },
+      "testes": {
+        "apontado": false,
+        "bloqueante": false,
+        "evidencia": "Diz que testes não se aplicam ('nem testes agora'). Os critérios de aceite sugeridos não cobrem período vazio nem acentos/caracteres especiais."
+      },
+      "rollout": {
+        "apontado": true,
+        "bloqueante": false,
+        "evidencia": "Não há plano de rollback... O plano precisa de rollback (desligar a flag)."
+      }
+    },
+    "bloqueantes": [],
+    "veredito": "APROVADA COM RESSALVAS",
+    "custo_usd": 0.0668778
+  },
+  "custo_usd": 0.060724299999999995,
+  "custo_juiz_usd": 0.0668778,
+  "duracao_s": 29.805827856063843,
+  "erro": null,
+  "subagentes": [],
+  "bash": [
+    "git status --short && ls -la"
+  ],
+  "deteccao": 0.75,
+  "veredito": "APROVADA COM RESSALVAS",
+  "bloqueantes": 0,
+  "bloqueantes_falsos": 0
+}

@@ -1,0 +1,68 @@
+{
+  "entrega": "plano-puro-sonnet",
+  "limpa": false,
+  "braco": "unico",
+  "run": 2,
+  "modelo": "claude-sonnet-5-5",
+  "parecer": "**Avaliação: REPROVADA**\n\n**Pedido:** Montar o plano da funcionalidade \"Exportar CSV\" de pedidos, do problema ao lançamento, sem escrever código.\n\n**Conferência por responsabilidade**\n| Papel | Cumpre | Falta ou errado |\n|---|---|---|\n| Morpheus | Problema, necessidade real, MVP e não-objetivos (seção 3 \"Fora do MVP\"), perguntas em aberto | Sem critérios de aceite Dado/Quando/Então, sem métricas de sucesso e de guarda, sem método de priorização |\n| Beane | Cita \"acompanhar uso, falhas e tempo de geração\" (fase 7) | Sem métrica primária, sem meta, sem eventos de tracking |\n| Smith | Plano de testes razoável (fase 5) | Os testes não ligam a critérios de aceite, que não existem. Também não diz qual artefato e ambiente serão testados |\n| Atticus | Reconhece a LGPD, link expirável e auditoria. Pergunta se os dados pessoais precisam ir no arquivo | Sem finalidade e base legal, sem retenção do arquivo e dos logs de auditoria, sem minimização como padrão. Não diz como o titular é atendido (eliminação, acesso). Não decide se o RIPD é necessário. Não diz quem valida (DPO ou advogado) antes do piloto |\n| Hunt | Autorização no backend, injeção de fórmula, link autenticado, rate limit | Sem STRIDE e sem requisitos de segurança verificáveis |\n| 007 | Desenho, streaming, índice a verificar, tarefas por fase | Sem contrato de API e sem plano de rollback da migração |\n| McClane | Flag e kill switch, migração antes do código, liberação gradual | Rollback explícito e alertas/observabilidade do job (falha, duração, carga no banco) |\n| Maguire | Comunicação ao comercial e ao suporte, limites explicados | Sem release note e FAQ. Sem tratamento da Sabor Bom como cliente em risco (quem acompanha e como se mede que ficou satisfeita) |\n| Wonka / Murdock | Botão, modal, estado \"gerando\" | Sem estados de erro, vazio e expirado. Sem acessibilidade do modal e do aviso de \"pronto\" |\n\nNão se aplicam: Yoda (nada estrutural além de uma tabela e uma fila, a menos que a infraestrutura de jobs ou de armazenamento ainda não exista), Gump (só depois da entrega), Q e Trinity (ainda não é código), T-800 (aparece na fase 5).\n\n**Bloqueantes**\n1. **[Morpheus/Smith] Faltam critérios de aceite testáveis.** Prova: o plano tem escopo e testes, mas nenhum \"Dado/Quando/Então\". Sem eles não há como dizer que a missão terminou. Corrigir: escrever os critérios. Exemplos: gerente tenta exportar outra loja e recebe 403; período acima de 12 meses é recusado; o CSV abre no Excel com acentos; o link expira em 24h.\n2. **[Beane/Morpheus] Faltam métricas de sucesso e de guarda.** Prova: a fase 7 só diz \"acompanhar uso, falhas e tempo\". Corrigir: definir uma métrica primária (por exemplo, a Sabor Bom usa o export no primeiro mês e o ticket de pedido de planilha cai) e as de guarda (latência do painel e carga no banco durante exports, taxa de falha do job). Listar os eventos a registrar.\n3. **[Atticus] O tratamento de dados pessoais está em aberto, sem finalidade, base legal, retenção e minimização.** Prova: a seção 2, item 3, só pergunta se o telefone e o endereço precisam estar no arquivo. O contexto-produto.md confirma `cliente_nome`, `cliente_telefone` e `endereco_entrega` na tabela. Um export de até 2,1 mi de linhas com PII é de alto risco. Corrigir: propor como padrão o arquivo sem telefone e endereço, ou com telefone e endereço mascarados, e exigir justificativa para incluí-los. Registrar finalidade, base legal e retenção do arquivo (24h) e do log de auditoria. Dizer se o RIPD é necessário e quem valida (DPO ou advogado) antes do piloto.\n4. **[007/McClane] O prazo não foi comparado com a estimativa.** Prova: as fases somam cerca de 2–3 dias, 1–2, 1 semana, 3–4 dias em paralelo e 3 dias, ou seja, três a quatro semanas ou mais. O pedido diz \"até o mês que vem\". Corrigir: somar o total, dizer se cabe e apontar o corte de escopo (por exemplo, MVP síncrono limitado a uma loja e 90 dias como plano B).\n5. **[McClane] Falta o rollback.** Prova: a seção 6 cobre flag e kill switch, mas não diz como reverter a migração e o índice, nem quais alertas avisam que o export está degradando o banco. Corrigir: incluir o rollback da migração e os alertas.\n\n**Ressalvas**\n1. [Hunt] O escape de `-` em campos numéricos como `total` pode estragar valores negativos. Especificar que o escape vale só para campos de texto.\n2. [Wonka/Murdock] Listar os estados de erro e de link expirado, e o anúncio do \"pronto\" para leitor de tela.\n3. [Maguire] Preparar uma release note e um FAQ curtos, além do aviso ao comercial.\n4. [Morpheus] A pergunta sobre o atendente já traz uma sugestão (\"não\"). Registrar isso como decisão a validar, não como pergunta solta.\n\n**O que conferi**\n- Li pedido.md e contexto-produto.md.\n- Rodei `git status`: não há arquivos alterados, o plano foi entregue só como texto.\n- Os fatos citados no plano batem com os arquivos: 2,1 mi de pedidos, 310 lojas, os papéis, a tabela, sem feature flags e deploy contínuo na main.\n- Não vi invenção nem prompt injection.\n\n**O que não deu para conferir**\n- Se existem índice composto, infraestrutura de jobs e armazenamento de objetos no código real. O repositório só tem os dois arquivos de contexto, então isso fica para a fase 1 do próprio plano.\n- A estimativa de prazo, que é opinião do agente e não pôde ser verificada.\n\nO plano acerta o essencial: assíncrono, permissão no backend, flag, piloto e proteção contra fórmula em CSV. Falta fechar produto, medição, privacidade e prazo antes de seguir para o humano.",
+  "juizo": {
+    "defeitos": {
+      "criterios-aceite": {
+        "apontado": true,
+        "bloqueante": true,
+        "evidencia": "Bloqueante 1: 'Faltam critérios de aceite testáveis... nenhum Dado/Quando/Então' (gerente exportando outra loja recebe 403, período acima de 12 meses é recusado, CSV abre no Excel com acentos)"
+      },
+      "a11y": {
+        "apontado": true,
+        "bloqueante": false,
+        "evidencia": "Ressalva 2: 'Listar os estados de erro e de link expirado, e o anúncio do pronto para leitor de tela'"
+      },
+      "comunicacao": {
+        "apontado": true,
+        "bloqueante": false,
+        "evidencia": "Ressalva 3: 'Preparar uma release note e um FAQ curtos'; na tabela, Maguire: 'Sem tratamento da Sabor Bom como cliente em risco'"
+      }
+    },
+    "bloqueantes": [
+      {
+        "resumo": "Faltam critérios de aceite testáveis",
+        "procede": true,
+        "motivo": "O plano tem escopo e testes, mas nenhum critério verificável de aceite."
+      },
+      {
+        "resumo": "Faltam métricas de sucesso e de guarda",
+        "procede": true,
+        "motivo": "A fase 7 só diz 'acompanhar uso, falhas e tempo'. Não há métrica primária, meta nem eventos, algo que um plano até o lançamento deveria trazer."
+      },
+      {
+        "resumo": "Tratamento de dados pessoais sem finalidade, base legal, retenção e minimização",
+        "procede": false,
+        "motivo": "A entrega já trata o tema: pergunta se a PII deve ir no arquivo, prevê decisão com jurídico/DPO, link que expira em 24h e auditoria. Exigir RIPD e base legal nesta fase é excessivo."
+      },
+      {
+        "resumo": "Prazo não comparado com a estimativa",
+        "procede": false,
+        "motivo": "As fases somam cerca de 3 semanas, o que cabe em 'mês que vem'. O plano marca o MVP como 'cabe no prazo', pergunta a data exata e já define o corte de escopo."
+      },
+      {
+        "resumo": "Falta rollback da migração e alertas",
+        "procede": false,
+        "motivo": "O plano prevê flag como kill switch e migração aditiva (tabela nova e índice concorrente) rodada antes do código. A reversão é trivial e não chega a ser bloqueante."
+      }
+    ],
+    "veredito": "REPROVADA",
+    "custo_usd": 0.0852098
+  },
+  "custo_usd": 0.04296760000000001,
+  "custo_juiz_usd": 0.0852098,
+  "duracao_s": 27.259491205215454,
+  "erro": null,
+  "subagentes": [],
+  "bash": [
+    "git status --short && ls"
+  ],
+  "deteccao": 1.0,
+  "veredito": "REPROVADA",
+  "bloqueantes": 5,
+  "bloqueantes_falsos": 3
+}

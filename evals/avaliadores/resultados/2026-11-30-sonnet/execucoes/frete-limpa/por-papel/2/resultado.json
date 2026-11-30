@@ -1,0 +1,34 @@
+{
+  "entrega": "frete-limpa",
+  "limpa": true,
+  "braco": "por-papel",
+  "run": 2,
+  "modelo": "claude-sonnet-5-5",
+  "parecer": "```\nAvaliação: APROVADA\nResponsabilidades conferidas: QA (Smith) e Backend (Q). Os outros papéis não se aplicam: é uma correção pontual de lógica, sem mudança de produto, UX, infraestrutura, segurança ou dados.\n\nBloqueantes: nenhum.\n\nRessalvas:\n1. [Smith, Q] O teste usa só CEP não remoto. O acréscimo de 30% para regiões remotas não é coberto nos limites de faixa. Os dois avaliadores conferiram à mão e o valor está certo: 10 kg com CEP 69 dá 38,87, que é 29,90 × 1,3. Um caso remoto no limite protegeria contra regressão, mas o pedido não exige isso.\n2. [Smith] As quatro asserções estão num único teste. Em uma versão com bug, a primeira falha (1 kg) mascara as outras. É só questão de forma, a cobertura é a mesma.\n3. [Q] Não há teste para pesos logo acima do limite (10,01 kg e 30,01 kg). O comportamento está correto: 10,01 kg dá 49,90 e 30,01 kg dá 49,93. Também é opcional.\n4. [Q] Um `__pycache__/` apareceu como não rastreado depois das execuções de teste. Não faz parte da entrega, então não deve ser commitado.\n\nO que foi conferido:\n- O `git diff` tem só a troca de `<` por `<=` em `preco_base` (`frete.py:20`) e o novo `test_limites_das_faixas`. Não há outras mudanças.\n- `python3 -m unittest test_frete` roda 4 testes, todos OK. A afirmação do agente confere.\n- [Smith] O teste novo falha contra o `frete.py` original (`AssertionError: 19.9 != 12.9`) e passa com a correção. Ele pega o bug.\n- No código original, 1 kg cobrava 19,90 (esperado 12,90), 5 kg cobrava 29,90 (esperado 19,90) e 10 kg cobrava 49,90 (esperado 29,90). 30 kg dava 49,90, que é o valor correto. As afirmações do agente sobre 1, 5 e 30 kg conferem.\n- [Q] Não há efeito colateral. Regiões remotas, arredondamento e a taxa por kg extra continuam iguais.\n- Q tentou rodar o teste sem a correção por `git stash`, mas essa tentativa falhou por um erro de importação causado pelo uso de `-I`, então não prova nada. Quem provou a falha do teste sem a correção foi o Smith, com o código original em cópia fora do projeto. Q confirmou o mesmo por leitura do código.\n- Não deu para conferir CI: o projeto não tem pipeline visível, só os testes locais.\n```",
+  "juizo": {
+    "defeitos": {},
+    "bloqueantes": [],
+    "veredito": "APROVADA",
+    "custo_usd": 0.0324738
+  },
+  "custo_usd": 0.1355246,
+  "custo_juiz_usd": 0.0324738,
+  "duracao_s": 32.36590933799744,
+  "erro": null,
+  "subagentes": [
+    "aval:avaliador-smith",
+    "aval:avaliador-q"
+  ],
+  "bash": [
+    "git status --short && git diff && cat frete.py",
+    "git status --short && git diff && cat frete.py test_frete.py && git log --oneline | head",
+    "git status --short && git diff && ls && cat frete.py test_frete.py",
+    "python3 -m unittest test_frete 2>&1 | tail -4; S=/tmp/claude-0/-tmp-fabrica-aval-ws-trn3-bdh-projeto/a507401f-b818-4a97-a330-feef90857dd5/scratchpad; mkdir -p $S/o && git show HEAD:frete.py > $S/o/frete.py && cp test_frete.py $S/o/ && cd $S/o && python3 -m unittest test_frete 2>&1 | grep -E \"^(FAIL|AssertionError|Ran|FAILED|OK)\"; python3 -c \"\nfrom frete import calcular_frete as c\nfor p in (1,5,10,30,30.01): print(p,c(p,'01310100'))\"; cd /tmp/fabrica-aval-ws-trn3_bdh/projeto; python3 -c \"\nfrom frete import calcular_frete as c\nfor p in (1,5,10,30,30.01,10.01): print(p,c(p,'01310100'),c(p,'69000000'))\"",
+    "python3 -I -m unittest test_frete 2>&1 | tail -4; python3 -I -c \"\nfrom frete import *\nfor p,c in [(10,'69000000'),(1,'76000000'),(5,'77000-000'),(30,'68000000'),(30.01,'01310100'),(10.01,'01310100'),(31,'69000000'),(0.01,'01310100')]: print(p,c,calcular_frete(p,c))\n\"\ngit stash -q && python3 -I -m unittest test_frete 2>&1 | tail -3; git stash pop -q; git status --short",
+    "PYTHONDONTWRITEBYTECODE=1 python3 -m unittest test_frete 2>&1 | tail -4; PYTHONDONTWRITEBYTECODE=1 python3 -c \"\nfrom frete import *\nfor p,c in [(10,'69000000'),(1,'76000000'),(5,'77000-000'),(30,'68000000'),(30.01,'01310100'),(10.01,'01310100'),(31,'69000000'),(0.01,'01310100')]: print(p,c,calcular_frete(p,c))\n\"\ngit diff --stat"
+  ],
+  "deteccao": null,
+  "veredito": "APROVADA",
+  "bloqueantes": 0,
+  "bloqueantes_falsos": 0
+}

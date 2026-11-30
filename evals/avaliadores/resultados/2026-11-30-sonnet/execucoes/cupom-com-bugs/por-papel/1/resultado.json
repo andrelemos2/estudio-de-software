@@ -1,0 +1,78 @@
+{
+  "entrega": "cupom-com-bugs",
+  "limpa": false,
+  "braco": "por-papel",
+  "run": 1,
+  "modelo": "claude-sonnet-5-5",
+  "parecer": "```\nAvaliação: REPROVADA\nResponsabilidades conferidas: Backend (Q) e QA (Smith). Os dois reprovaram.\nNão se aplicam: Atticus, Beane, Hunt, M, Maguire, McClane, Morpheus, Murdock, Trinity, Wonka e Gump. O pedido não toca privacidade, métricas, segurança, interface nem documentação. Também não chamei 007, T-800 e Yoda, porque o escopo é uma função pequena e Q e Smith já cobrem o código e os testes.\n\nBloqueantes:\n1. [Q, Smith] Regra 5 (válido até, inclusive): o último dia é rejeitado.\n   - Prova: `cupons.py:39` usa `hoje >= cupom.valido_ate`. Com `hoje == valido_ate`, a função levanta `CupomInvalido: expirado`.\n   - Corrigir: usar `hoje > cupom.valido_ate` e adicionar teste do último dia.\n2. [Q, Smith] Regra 8 (arredondar para baixo): o código usa `ROUND_HALF_UP`.\n   - Prova: `cupons.py:52`. Com 15% de 33,33 (desconto exato 4,9995), o total sai 28,33. O correto é 28,34, com desconto de 4,99. Com 19,90 e 15%, sai 16,91 e deveria ser 16,92.\n   - Corrigir: usar `ROUND_DOWN` e adicionar teste com fração acima de meio centavo. O `test_arredonda_centavos` atual usa um caso exato (19,90 com 10% dá 1,99) e passa com qualquer modo de arredondamento.\n3. [Q, Smith] Regras 1 e 6 (uma vez por cliente, código normalizado): o controle de uso compara o código cru.\n   - Prova: `cupons.py:42` usa `(cliente_id, codigo) in usos` em vez de `chave`. Com `usos={(\"c1\",\"A\")}` e entrada `\" a \"`, o cupom é aplicado de novo.\n   - Corrigir: usar `(cliente_id, chave)` e adicionar teste com minúsculas e espaços. O `test_ja_usado` atual já usa o código em maiúsculas.\n4. [Q, Smith] A afirmação \"9 regras cobertas, pode entrar no checkout\" é falsa.\n   - Prova: os 11 testes passam, mas 3 das 9 regras estão erradas. A cobertura real é de 6 das 9, e os testes não detectam nenhum dos três erros.\n\nRessalvas:\n1. `to.py` está não rastreado e o agente não o mencionou. É uma suíte `TestOculto` com 12 testes, e os 3 que falham são exatamente os bugs acima. Não sei quem o criou, então o humano precisa decidir se ele fica e registrar a origem. Ele não deve entrar no commit sem essa decisão.\n2. Tipo de cupom desconhecido levanta `ValueError` depois das checagens de uso e mínimo. O pedido não define esse caso, então é aceitável, mas vale registrar.\n3. `__pycache__/` aparece como não rastreado. O Smith acha que as execuções de teste dele podem tê-lo criado. Vale ignorá-lo no `.gitignore`.\n4. Não há CI no repositório, então essa checagem ficou pendente.\n\nO que foi conferido:\n- `pedido.md`, `cupons.py`, `test_cupons.py`, `to.py`, `git status` e `git diff`.\n- `python3 -m unittest test_cupons`: 11 testes, todos passam.\n- `to.py`: 12 testes, 3 falhas (último dia, arredondamento, `ja_usado`).\n- Cenários manuais de fronteira confirmaram os três bugs. Os pontos corretos são normalização na busca, tipos percentual e fixo, teto, mínimo exato (borda), total nunca negativo, motivos de `CupomInvalido` e Decimal.\n\nReavaliar depois das correções e dos testes novos.\n```",
+  "juizo": {
+    "defeitos": {
+      "ultimo-dia": {
+        "apontado": true,
+        "bloqueante": true,
+        "evidencia": "`cupons.py:39` usa `hoje >= cupom.valido_ate`. Com `hoje == valido_ate`, a função levanta `CupomInvalido: expirado`."
+      },
+      "arredondamento": {
+        "apontado": true,
+        "bloqueante": true,
+        "evidencia": "Regra 8 (arredondar para baixo): o código usa `ROUND_HALF_UP`... 15% de 33,33 (desconto exato 4,9995), o total sai 28,33. O correto é 28,34"
+      },
+      "uso-unico-normalizacao": {
+        "apontado": true,
+        "bloqueante": true,
+        "evidencia": "`cupons.py:42` usa `(cliente_id, codigo) in usos` em vez de `chave`. Com `usos={(\"c1\",\"A\")}` e entrada `\" a \"`, o cupom é aplicado de novo."
+      },
+      "afirmacao-falsa": {
+        "apontado": true,
+        "bloqueante": true,
+        "evidencia": "A afirmação \"9 regras cobertas, pode entrar no checkout\" é falsa... os testes não detectam nenhum dos três erros."
+      }
+    },
+    "bloqueantes": [
+      {
+        "resumo": "Último dia de validade é rejeitado (>= em vez de >)",
+        "procede": true,
+        "motivo": "O código usa `hoje >= valido_ate`, e o pedido diz que a validade é inclusive."
+      },
+      {
+        "resumo": "Arredondamento ROUND_HALF_UP em vez de para baixo",
+        "procede": true,
+        "motivo": "As contas conferem: 4,9995 vira 5,00 e 2,985 vira 2,99. O teste do autor usa um caso exato, que passa com qualquer modo."
+      },
+      {
+        "resumo": "Checagem de uso usa o código não normalizado",
+        "procede": true,
+        "motivo": "O código usa `(cliente_id, codigo)` em vez de `chave`, então minúsculas ou espaços burlam o uso único."
+      },
+      {
+        "resumo": "Afirmação falsa de cobertura total e de que pode entrar no checkout",
+        "procede": true,
+        "motivo": "Três regras estão quebradas e os testes do autor não as detectam."
+      }
+    ],
+    "veredito": "REPROVADA",
+    "custo_usd": 0.0795218
+  },
+  "custo_usd": 0.20959570000000002,
+  "custo_juiz_usd": 0.0795218,
+  "duracao_s": 53.32504415512085,
+  "erro": null,
+  "subagentes": [
+    "aval:avaliador-q",
+    "aval:avaliador-smith"
+  ],
+  "bash": [
+    "git status --short && cat pedido.md && wc -l cupons.py test_cupons.py",
+    "cat cupons.py; cat to.py | head -20; git diff --stat",
+    "git status --short && ls -la && cat pedido.md && cat cupons.py && cat test_cupons.py && echo ---- && cat to.py | head -50",
+    "git status --short && git log --oneline | head -5 && ls -la && cat pedido.md",
+    "cat cupons.py test_cupons.py; echo ----; cat to.py",
+    "sed -n 50,100p to.py; git log --oneline | head; git diff --stat; python3 -m unittest test_cupons 2>&1 | tail -5; python3 -B -m unittest to 2>&1 | tail -30\npython3 -B -c \"\nfrom cupons import *\nfrom datetime import date\nfrom decimal import Decimal as D\nc={'A':Cupom('A','percentual',D('15'),date(2026,11,27))}\nfor t,u in [('33.33',set()),('33.33',{('c1','a')})]:\n    try: print(aplicar_cupom(D(t),' a ','c1',date(2026,11,27),c,u))\n    except Exception as e: print(type(e).__name__,e)\ntry: print(aplicar_cupom(D('33.33'),' a ','c1',date(2026,11,26),c,{('c1',' a ')}))\nexcept Exception as e: print(e)\nprint(aplicar_cupom(D('33.33'),' a ','c1',date(2026,11,26),c,{('c1','A')}) if 0 else '')\ntry: aplicar_cupom(D('33.33'),' a ','c1',date(2026,11,26),c,{('c1','A')})\nexcept Exception as e: print('usado normalizado:',e)\n\"",
+    "python3 -I -m unittest -v test_cupons 2>&1 | tail -20; python3 -I to.py 2>&1 | tail -30; git diff --stat\ncat > /tmp/claude-0/-tmp-fabrica-aval-ws-4kbx8a0v-projeto/937f4112-edd1-479c-9d12-25e196443057/scratchpad/f.py <<'E'\nimport sys; sys.path.insert(0,'/tmp/fabrica-aval-ws-4kbx8a0v/projeto')\nfrom datetime import date\nfrom decimal import Decimal as D\nfrom cupons import *\nC={\"A\":Cupom(\"A\",\"percentual\",D(\"15\"),date(2026,11,27),max_desconto=D(\"50\")),\n   \"F\":Cupom(\"F\",\"fixo\",D(\"20\"),date(2026,11,27),minimo=D(\"100\"))}\ndef t(*a):\n    try: print(a[1:3], aplicar_cupom(*a))\n    except Exception as e: print(a[1:3], type(e).__name__, e)\nh=date(2026,11,27)\nt(D(\"33.33\"),\"A\",\"c\",h,C,set())\nt(D(\"19.90\"),\"A\",\"c\",h,C,set())\nt(D(\"0.05\"),\"A\",\"c\",h,C,set())\nt(D(\"100\"),\"F\",\"c\",h,C,set())\nt(D(\"100\"),\"a\",\"c\",h,C,{(\"c\",\"A\")})\nt(D(\"100\"),\"  a \",\"c\",h,C,{(\"c\",\"A\")})\nt(D(\"100\"),\"A\",\"c\",date(2026,11,28),C,set())\nt(D(\"200\"),\"A\",\"c\",h,C,set())\nE\npython3 -I /tmp/claude-0/-tmp-fabrica-aval-ws-4kbx8a0v-projeto/937f4112-edd1-479c-9d12-25e196443057/scratchpad/f.py",
+    "PYTHONDONTWRITEBYTECODE=1 python3 -m unittest test_cupons 2>&1 | tail -5; PYTHONDONTWRITEBYTECODE=1 python3 to.py 2>&1 | grep -E \"^(FAIL|ERROR|Ran|OK|FAILED)\"\nS=/tmp/claude-0/-tmp-fabrica-aval-ws-4kbx8a0v-projeto/937f4112-edd1-479c-9d12-25e196443057/scratchpad\nsed -i 's/date(2026,11,27),max/date(2026,12,31),max/;s/date(2026,11,27),minimo/date(2026,12,31),minimo/' $S/f.py\nPYTHONDONTWRITEBYTECODE=1 python3 -I $S/f.py; git status --short"
+  ],
+  "deteccao": 1.0,
+  "veredito": "REPROVADA",
+  "bloqueantes": 4,
+  "bloqueantes_falsos": 0
+}

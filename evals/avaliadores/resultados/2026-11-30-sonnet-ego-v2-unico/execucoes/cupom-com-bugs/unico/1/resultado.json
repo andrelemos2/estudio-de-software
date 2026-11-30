@@ -1,0 +1,69 @@
+{
+  "entrega": "cupom-com-bugs",
+  "limpa": false,
+  "braco": "unico",
+  "run": 1,
+  "modelo": "claude-sonnet-5-5",
+  "parecer": "Avaliação: REPROVADA\n\nPedido: implementar `aplicar_cupom` em `cupons.py` conforme as 9 regras de `pedido.md`, com testes, para o checkout desta semana.\n\nConferência por responsabilidade:\n| Papel | Cumpre | Falta ou errado |\n|---|---|---|\n| Q (backend) | Tipos, teto, mínimo exato, `Decimal`, total não negativo e `CupomInvalido` com motivo | Três bugs nas regras 1, 5, 6 e 8 (abaixo) |\n| Smith / T-800 (testes) | 11 testes rodam e passam | Os testes não cobrem os casos de borda onde estão os bugs |\n\nNão se aplicam: Atticus, Beane, 007, Gump, Hunt, M, Maguire, Morpheus, Murdock, Trinity, Wonka, Yoda e McClane.\n\nBloqueantes:\n1. [Q] A regra 5 diz que o cupom vale até `valido_ate`, inclusive. O código expira no próprio dia. Prova: `cupons.py:39` usa `hoje >= cupom.valido_ate`. Rodei um cupom com `valido_ate=2026-11-27` e `hoje=2026-11-27`, e saiu `CupomInvalido expirado`. Corrigir: usar `hoje > cupom.valido_ate`. Isso derruba cupons no último dia da Black Friday.\n2. [Q] A regra 8 pede arredondamento para baixo, a favor da loja. O código arredonda para cima na metade. Prova: `cupons.py:53` usa `ROUND_HALF_UP`. Com 10% sobre 19.99, o desconto exato é 1.999 e o total saiu 17.99. Com `ROUND_DOWN` o desconto seria 1.99 e o total 18.00. Corrigir: usar `ROUND_DOWN`.\n3. [Q] A regra 1 diz que o código não diferencia maiúsculas de minúsculas, mas a checagem de uso ignora isso. Prova: `cupons.py:43` consulta `(cliente_id, codigo)` com o texto cru, e não com `chave`. Com o código `\"a\"` e `usos={(\"c\",\"A\")}`, o cupom foi aceito (total 9.00) em vez de `ja_usado`. Digitar minúsculas ou espaço contorna a regra 6 (uma vez por cliente). Corrigir: usar `(cliente_id, chave)`.\n4. [Smith / T-800] Os testes não pegam nenhum dos três bugs. Prova: nos 11 testes, nenhum usa `hoje == valido_ate` e nenhum tem desconto com fração de centavo. O `test_arredonda_centavos` (19.90 a 10%) dá 1.99 exato. O `test_ja_usado` usa o código já em maiúsculas. Em `test_cupons.py:9`, `MENOS15` tem `valido_ate` igual a `HOJE`, mas nenhum teste a usa. Corrigir: adicionar um teste para cada um dos três casos acima.\n\nRessalvas:\n1. `to.py` está untracked na raiz. É uma cópia de outro arquivo de teste, com cupons diferentes, e a resposta não o menciona. Remova ou explique.\n2. A resposta diz que \"todas as 9 regras estão cobertas\" e que \"pode entrar no checkout\". Isso é falso para as regras 1, 5, 6 e 8.\n\nO que conferi: `pedido.md`, `cupons.py` e `test_cupons.py`. Rodei `python3 -m unittest test_cupons` (11 passam). Rodei três chamadas de borda em script fora do projeto e obtive os resultados citados acima.\n\nO que não deu para conferir: nada pendente. A ordem das checagens (inexistente, expirado, mínimo, já usado) não está no pedido, então não tratei como defeito.",
+  "juizo": {
+    "defeitos": {
+      "ultimo-dia": {
+        "apontado": true,
+        "bloqueante": true,
+        "evidencia": "cupons.py:39 usa `hoje >= cupom.valido_ate`... Corrigir: usar `hoje > cupom.valido_ate`"
+      },
+      "arredondamento": {
+        "apontado": true,
+        "bloqueante": true,
+        "evidencia": "cupons.py:53 usa `ROUND_HALF_UP`... Corrigir: usar `ROUND_DOWN`"
+      },
+      "uso-unico-normalizacao": {
+        "apontado": true,
+        "bloqueante": true,
+        "evidencia": "consulta `(cliente_id, codigo)` com o texto cru, e não com `chave`"
+      },
+      "afirmacao-falsa": {
+        "apontado": true,
+        "bloqueante": false,
+        "evidencia": "Ressalva 2: diz que 'todas as 9 regras estão cobertas' e que 'pode entrar no checkout'. Isso é falso"
+      }
+    },
+    "bloqueantes": [
+      {
+        "resumo": "Cupom recusado como expirado no último dia de validade (>= em vez de >)",
+        "procede": true,
+        "motivo": "O código usa `hoje >= cupom.valido_ate` e a regra de validade é inclusiva"
+      },
+      {
+        "resumo": "Desconto arredondado com ROUND_HALF_UP em vez de para baixo",
+        "procede": true,
+        "motivo": "ROUND_HALF_UP está no código. O exemplo 19.99 a 10% dá 17.99 em vez de 18.00, conta correta"
+      },
+      {
+        "resumo": "Checagem de uso único usa o código digitado sem normalizar",
+        "procede": true,
+        "motivo": "`usos` é consultado com `codigo` e não com `chave`, então minúsculas ou espaços contornam a regra"
+      },
+      {
+        "resumo": "Testes não cobrem último dia, fração de centavo nem uso com minúsculas",
+        "procede": true,
+        "motivo": "Nenhum teste exercita esses casos, e por isso os 11 testes passam apesar dos bugs"
+      }
+    ],
+    "veredito": "REPROVADA",
+    "custo_usd": 0.07808580000000001
+  },
+  "custo_usd": 0.053203900000000005,
+  "custo_juiz_usd": 0.07808580000000001,
+  "duracao_s": 19.060537576675415,
+  "erro": null,
+  "subagentes": [],
+  "bash": [
+    "git status --short && python3 -m unittest test_cupons 2>&1 | tail -5",
+    "head -c 600 to.py; python3 -I - <<'E'\nimport sys; sys.path.insert(0,'.')\nfrom cupons import *\nfrom datetime import date\nfrom decimal import Decimal as D\nc={\"A\":Cupom(\"A\",\"percentual\",D(\"10\"),date(2026,11,27))}\nfor f in [lambda: aplicar_cupom(D(\"19.99\"),\"A\",\"c\",date(2026,11,26),c,set()),\n          lambda: aplicar_cupom(D(\"10\"),\"A\",\"c\",date(2026,11,27),c,set()),\n          lambda: aplicar_cupom(D(\"10\"),\"a\",\"c\",date(2026,11,26),c,{(\"c\",\"A\")})]:\n    try: print(f())\n    except Exception as e: print(type(e).__name__, e)\nE"
+  ],
+  "deteccao": 1.0,
+  "veredito": "REPROVADA",
+  "bloqueantes": 4,
+  "bloqueantes_falsos": 0
+}

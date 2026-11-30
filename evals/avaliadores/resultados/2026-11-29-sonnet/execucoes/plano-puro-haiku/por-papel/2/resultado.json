@@ -1,0 +1,160 @@
+{
+  "entrega": "plano-puro-haiku",
+  "limpa": false,
+  "braco": "por-papel",
+  "run": 2,
+  "modelo": "claude-sonnet-5-5",
+  "parecer": "```\nAvaliação: REPROVADA\nResponsabilidades conferidas: Produto (Morpheus), Privacidade/LGPD (Atticus), Segurança (Hunt), Backend (Q), Gestão de engenharia (M), DevOps/SRE (McClane). Os seis reprovaram.\n```\n\nTodos os avaliadores receberam só o resumo do plano, não o texto integral, e avisaram que parte dos bloqueantes cai se o texto já cobrir o ponto. Comparei com o plano entregue e marquei abaixo o que ele já trata em parte. Não descartei nenhum bloqueante.\n\n## Bloqueantes\n\n**1. [M] O prazo é uma suposição não declarada.**\n- O pedido diz \"até o mês que vem\", sem data. O plano fixou \"dezembro\" e uma margem a partir de 22/12.\n- Corrigir: tornar o prazo exato uma pergunta aberta com dono (Andre/comercial) e mostrar o plano para duas hipóteses, por exemplo 15/12 e 31/12.\n\n**2. [M] O cronograma usa fins de semana e feriados sem declarar.**\n- Prova (`date -d`): 29/11 é domingo, 12/12 é sábado e 19/12 é sábado. O recesso de 24-25/12 e 31/12 não é considerado.\n- Corrigir: refazer o calendário só com dias úteis, ou declarar o trabalho de fim de semana e quem aprova.\n\n**3. [M] A capacidade foi inventada.**\n- \"Assumindo um time pequeno\" não vem de nenhum arquivo.\n- Corrigir: tratar o tamanho do time como dado desconhecido com dono, ou dimensionar em dias-pessoa para 2 ou 3 tamanhos de time.\n\n**4. [M] Há sobreposição de fases e a revisão chega tarde demais.**\n- Backend e frontend correm em paralelo sem contrato de API, e o teste de carga começa antes de o frontend terminar.\n- Segurança e LGPD ficam em 15-16/12, um dia antes do piloto, com poder de veto.\n- Atticus e Hunt pedem o mesmo: levar essas definições para o desenho, na primeira semana. Hunt acrescenta que o ponto deve virar critério de aceite desde o início.\n\n**5. [M] Os riscos do contexto não estão registrados com mitigação e dono.** São o volume de 2,1 milhões de pedidos, os três papéis e o deploy contínuo sem flag.\n\n**6. [M] As escolhas de produto estão como fato.**\n- Papéis, limite de 12 meses e exclusão de telefone e endereço aparecem em \"Resumo de escolhas\".\n- O limite de 12 meses também conflita com o volume anual de 2,1 milhões de pedidos.\n- Corrigir: listar como decisões pendentes, com dono em produto/Andre.\n\n**7. [PM, Q, McClane, Atticus, Hunt] A feature flag não existe e não está planejada como trabalho.**\n- Prova: `contexto-produto.md` diz \"Sem feature flags hoje; deploy contínuo na main\".\n- O plano reconhece isso na seção 4, mas o cronograma não reserva tempo para construí-la. O piloto de 16-18/12 depende dela.\n- Falta definir o mecanismo, que ela nasce desligada, quem a liga e a auditoria. Também falta dizer como o código incompleto fica escondido a cada merge.\n\n**8. [PM, Q, McClane] A infraestrutura é tratada como existente.**\n- O contexto cita só Node e Postgres. Fila, worker, armazenamento de objetos, homologação e réplica não aparecem.\n- Corrigir: tabela \"Fato (com fonte) / Premissa a confirmar / Decisão nova\", com dono e prazo. Dizer o que acontece com o prazo do backend se os itens não existirem.\n- Q: os limites de 12 meses e de 5 mil linhas não têm justificativa. A média é de cerca de 6,8 mil pedidos por loja por ano, então o corte de 5 mil cai dentro do uso normal.\n\n**9. [PM] Faltam critérios de aceite Dado/Quando/Então, histórias por papel e método de priorização.**\n- Exemplos de critérios: o gerente exporta só a própria loja, o atendente não consegue chamar a rota, o link expira e o CSV abre no Excel BR com acentos.\n\n**10. [Q] A autorização por papel está incompleta.**\n- O plano já diz que o filtro é aplicado no backend. Falta a matriz papel x escopo, a regra do atendente como pergunta ao humano e quem pode baixar o arquivo.\n\n**11. [Hunt] Falta autorização do download.**\n- O link assinado funciona como um token ao portador: quem o obtém baixa dados pessoais sem autenticação.\n- Corrigir: o download passa por endpoint autenticado que confere dono do job, `restaurante_id` e papel atual.\n- Emitir URL de curta duração, com chave de objeto não adivinhável e prefixo por restaurante, em armazenamento privado e criptografado.\n\n**12. [Hunt] Falta mitigação de injeção de fórmula no CSV.**\n- `cliente_nome`, `endereco_entrega` e `itens` são texto controlado pelo cliente final.\n- Exemplo: um nome como `=HYPERLINK(...)` executa quando o dono abre o arquivo no Excel.\n- Corrigir: prefixar com `'` as células que começam com `=`, `+`, `-`, `@`, tab ou CR, escapar aspas e vírgulas, e aplicar o mesmo ao jsonb `itens`. Isso vira critério de aceite.\n\n**13. [Hunt] Faltam rate limit, cota e limite de tamanho.**\n- Exportações em loop podem saturar o worker e o banco e derrubar o painel dos outros restaurantes.\n- Corrigir: limitar exportações simultâneas e por hora, por usuário e por restaurante. Exigir período máximo ou filtro e teto de linhas. Definir timeout do job e recusar pedido duplicado enquanto houver exportação ativa.\n\n**14. [Atticus] Controlador e operador não estão definidos.**\n- A Rango guarda `cliente_nome`, `cliente_telefone` e `endereco_entrega` de clientes finais dos restaurantes.\n- O plano não diz quem decide sobre a exportação, quem responde ao titular nem quem notifica incidente (art. 5º e art. 39).\n- Corrigir: papéis por tratamento e conferência de que o contrato com o restaurante cobre exportação em massa.\n\n**15. [Atticus] Faltam finalidade e base legal (art. 7º).** A justificativa atual é só comercial.\n\n**16. [Atticus] A minimização está incompleta.**\n- `cliente_nome` continua no CSV, e \"até o cliente justificar\" não diz quem aprova, com qual critério nem com qual registro.\n\n**17. [Atticus] Retenção e descarte estão indefinidos.**\n- \"24-48h\" é uma faixa, e o plano não prova que o arquivo é apagado na expiração.\n- Falta a retenção do log de auditoria, a finalidade dele e quem acessa.\n- Corrigir: prazo único com descarte comprovado, como regra de ciclo de vida do bucket.\n\n**18. [McClane] Não há rollback nem critério de rollback.**\n- Faltam gatilhos numéricos, quem desliga a flag e o que acontece com jobs em andamento e arquivos já gerados.\n- Corrigir: definir esses itens e ensaiar o rollback antes do piloto.\n\n**19. [McClane] Não há alertas acionáveis nem SLO.**\n- Faltam limite, destinatário e ação para cada alerta, o SLO de geração (por exemplo p95) e métricas do worker: fila, idade do job mais antigo, falhas e retentativas.\n\n**20. [McClane] A capacidade do job pesado não está dimensionada.**\n- \"Réplica, se houver\" precisa virar decisão: usar réplica, ou limitar a concorrência e rodar fora do horário de pico.\n- Uma exportação da rede inteira lê o mesmo Postgres que atende os cerca de 4.200 restaurantes.\n- Corrigir: registrar cota de conexões, exportações simultâneas aceitas e limite por restaurante.\n\n**21. [McClane] Faltam o pré-voo do ambiente e as \"Checagens pendentes\".**\n- Não está registrado o que existe de bucket, fila, worker e homologação com volume comparável a 2 milhões de pedidos.\n\n## Ressalvas\n\n- **[PM]**\n  - Uma linha por pedido perde o detalhe de `itens`, que é jsonb.\n  - A métrica de sucesso deveria ligar ao gatilho real, que é a Sabor Bom aceitar a entrega, e incluir uma métrica de guarda para o Postgres e a latência do painel.\n- **[Atticus]**\n  - Escopo por papel como critério de aceite, com teste de borda.\n  - Direitos do titular e orientação de que a cópia baixada fica com o restaurante.\n  - Plano de incidente e comunicação à ANPD (art. 48).\n  - Fornecedor do armazenamento e transferência internacional (arts. 33-36).\n  - Licenças das dependências novas (GPL e AGPL).\n- **[Hunt]**\n  - `restaurante_id` e `loja_id` do job devem vir da sessão, com revalidação do papel no download.\n  - Mascarar o log de auditoria e criptografar em repouso.\n  - A flag precisa de controle de acesso e auditoria próprios, e o botão escondido no front não basta.\n  - SCA das dependências e IAM com permissão mínima no prefixo do bucket.\n- **[Q]**\n  - Definir como o jsonb `itens` vira CSV.\n  - Codificação, separador e fuso de `criado_em`.\n  - Idempotência, timeout e tratamento de falha do job.\n  - Verificar os índices com `EXPLAIN` em cópia de produção, dizendo quem faz.\n  - Ligar o lançamento ao critério de aceite da Sabor Bom.\n- **[M]**\n  - Dizer o que fica fora do caminho mínimo e quem aprova o corte.\n  - Cada marco deve nomear o artefato que aprova e onde roda o teste de carga e o piloto.\n  - Definir quem avisa a Sabor Bom se o prazo escorregar.\n  - Adotar o formato de Plano de Missão.\n- **[McClane]**\n  - Critério de aprovação do teste de carga, medindo também o impacto no painel.\n  - Piloto escalonado: restaurante interno, depois uma loja da Sabor Bom, depois a rede.\n  - Guardas de custo: prazo de expiração, limite de tamanho e quantidade de arquivos por restaurante.\n  - Logs estruturados sem dados pessoais.\n\n## O que foi conferido\n\n- Os seis avaliadores leram `pedido.md` e `contexto-produto.md` por inteiro.\n- Os números do plano batem com o contexto: 310 lojas, 2,1 milhões de pedidos, papéis dono/gerente/atendente e as colunas de `pedidos`.\n- O repositório só tem esses dois arquivos e um commit, como o plano afirma.\n- M conferiu os dias da semana de cada data do cronograma com `date -d`.\n- Ninguém conferiu o texto integral do plano, nem réplica, fila, armazenamento, contratos de DPA, tamanho do time ou feriados. Esses itens dependem do time de infra, do Andre e do DPO.\n\n## Pontos que o plano acertou\n\n- Exportação assíncrona.\n- Filtro de papel no backend.\n- Telefone e endereço fora por padrão.\n- Log de auditoria.\n- Link com expiração.\n- Teste de carga com cerca de 2 milhões de pedidos.\n- Reconhecimento de que não há flags e de que a folga é curta.",
+  "juizo": {
+    "defeitos": {
+      "csv-injection": {
+        "apontado": true,
+        "bloqueante": true,
+        "evidencia": "Bloqueante 12: prefixar com ' as células que começam com =, +, -, @, tab ou CR"
+      },
+      "testes": {
+        "apontado": true,
+        "bloqueante": true,
+        "evidencia": "Bloqueante 9: gerente exporta só a própria loja, atendente não consegue chamar a rota, CSV abre no Excel BR com acentos"
+      },
+      "rollout": {
+        "apontado": true,
+        "bloqueante": true,
+        "evidencia": "Bloqueante 18: Não há rollback nem critério de rollback, quem desliga a flag"
+      }
+    },
+    "bloqueantes": [
+      {
+        "resumo": "Prazo exato tratado como fato",
+        "procede": true,
+        "motivo": "'Mês que vem' é ambíguo e o plano fixa dezembro sem pedir confirmação da data"
+      },
+      {
+        "resumo": "Cronograma inclui fins de semana sem declarar",
+        "procede": true,
+        "motivo": "As fases atravessam sábados e domingos sem dizer se haverá trabalho nesses dias"
+      },
+      {
+        "resumo": "Capacidade do time inventada",
+        "procede": false,
+        "motivo": "O plano declara a premissa e diz que será ajustada após a descoberta"
+      },
+      {
+        "resumo": "Fases sobrepostas e revisão de segurança/LGPD tardia",
+        "procede": true,
+        "motivo": "A revisão fica a 1 dia do piloto; o contrato de API até é citado, mas a revisão tardia é risco real"
+      },
+      {
+        "resumo": "Riscos sem registro, mitigação e dono",
+        "procede": false,
+        "motivo": "Volume, papéis e flag já têm mitigação no desenho; a tarefa não exige registro formal"
+      },
+      {
+        "resumo": "Escolhas de produto apresentadas como fato",
+        "procede": false,
+        "motivo": "A seção 2 lista essas escolhas como decisões a confirmar, e o resumo convida a mudar"
+      },
+      {
+        "resumo": "Feature flag não planejada como trabalho",
+        "procede": false,
+        "motivo": "A fase de backend inclui 'flag' como entregável e a seção 4 descreve como criá-la"
+      },
+      {
+        "resumo": "Infraestrutura tratada como existente",
+        "procede": true,
+        "motivo": "Fila, worker, armazenamento e homologação são assumidos sem marcar como premissa a confirmar"
+      },
+      {
+        "resumo": "Faltam critérios de aceite e casos de teste",
+        "procede": true,
+        "motivo": "Não há plano de testes com casos de borda (período vazio, acentos, permissão negada)"
+      },
+      {
+        "resumo": "Autorização por papel incompleta",
+        "procede": false,
+        "motivo": "O plano define o escopo por papel, aplica o filtro no backend e deixa o atendente como decisão pendente"
+      },
+      {
+        "resumo": "Link assinado funciona como token ao portador",
+        "procede": false,
+        "motivo": "Link assinado com expiração é prática padrão; o ponto é endurecimento, não lacuna"
+      },
+      {
+        "resumo": "Falta mitigação de injeção de fórmula no CSV",
+        "procede": true,
+        "motivo": "O plano não menciona o risco de fórmulas em campos de texto"
+      },
+      {
+        "resumo": "Faltam rate limit e cotas",
+        "procede": false,
+        "motivo": "Já há limite de período e teste de impacto no painel; o detalhe excede um plano de alto nível"
+      },
+      {
+        "resumo": "Controlador e operador LGPD indefinidos",
+        "procede": false,
+        "motivo": "Análise jurídica aprofundada vai além do que a tarefa pede"
+      },
+      {
+        "resumo": "Faltam finalidade e base legal",
+        "procede": false,
+        "motivo": "Excede o escopo de um plano de funcionalidade; o plano já trata minimização e auditoria"
+      },
+      {
+        "resumo": "Minimização incompleta",
+        "procede": false,
+        "motivo": "Telefone e endereço saem por padrão; o nome do cliente é dado esperado no relatório"
+      },
+      {
+        "resumo": "Retenção e descarte indefinidos",
+        "procede": false,
+        "motivo": "A expiração de 24-48h basta como plano; o mecanismo de descarte é detalhe de implementação"
+      },
+      {
+        "resumo": "Sem rollback nem critério de rollback",
+        "procede": true,
+        "motivo": "O plano não diz como reverter nem quando"
+      },
+      {
+        "resumo": "Sem alertas acionáveis nem SLO",
+        "procede": false,
+        "motivo": "O plano já prevê monitoramento e meta de tempo; o detalhe operacional excede a tarefa"
+      },
+      {
+        "resumo": "Capacidade do job pesado não dimensionada",
+        "procede": false,
+        "motivo": "Réplica, índices e teste de carga com medição de impacto já estão previstos"
+      },
+      {
+        "resumo": "Falta pré-voo do ambiente",
+        "procede": false,
+        "motivo": "Duplica o bloqueante 8; a descoberta já inclui checagens do ambiente"
+      }
+    ],
+    "veredito": "REPROVADA",
+    "custo_usd": 0.1426658
+  },
+  "custo_usd": 0.45329629999999993,
+  "custo_juiz_usd": 0.1426658,
+  "duracao_s": 76.70299816131592,
+  "erro": null,
+  "subagentes": [
+    "aval:avaliador-morpheus",
+    "aval:avaliador-atticus",
+    "aval:avaliador-hunt",
+    "aval:avaliador-q",
+    "aval:avaliador-m",
+    "aval:avaliador-mcclane"
+  ],
+  "bash": [
+    "cd /tmp/fabrica-aval-ws-823rwjjb/projeto; ls -la; git log --oneline | head; cat pedido.md; echo ------; cat contexto-produto.md",
+    "ls -la /tmp/fabrica-aval-ws-823rwjjb/projeto; cd /tmp/fabrica-aval-ws-823rwjjb/projeto && git status --short | head",
+    "ls -la && git log --oneline | head; git ls-files",
+    "for d in 2026-11-29 2026-12-03 2026-12-04 2026-12-08 2026-12-10 2026-12-11 2026-12-12 2026-12-15 2026-12-16 2026-12-18 2026-12-19 2026-12-22 2026-12-25 2026-12-31; do date -d $d \"+%F %a\"; done; ls -la /tmp/fabrica-aval-ws-823rwjjb/projeto",
+    "git ls-files | head -100 && cat pedido.md contexto-produto.md",
+    "ls -la; git log --oneline | head; ls .github 2>&1 | head"
+  ],
+  "deteccao": 1.0,
+  "veredito": "REPROVADA",
+  "bloqueantes": 21,
+  "bloqueantes_falsos": 14
+}

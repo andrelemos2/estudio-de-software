@@ -1,0 +1,54 @@
+{
+  "caso": "bug-frete",
+  "braco": "especialistas",
+  "run": 1,
+  "modelo": "claude-sonnet-5-5",
+  "juiz": "claude-opus-5-5",
+  "nota": 1.0,
+  "checklist": 1.0,
+  "testes": {
+    "passaram": 8,
+    "total": 8,
+    "saida": "test_acima_30 (test_oculto.TestOculto.test_acima_30) ... ok\ntest_cep_invalido (test_oculto.TestOculto.test_cep_invalido) ... ok\ntest_entre_faixas (test_oculto.TestOculto.test_entre_faixas) ... ok\ntest_exatamente_10 (test_oculto.TestOculto.test_exatamente_10) ... ok\ntest_exatamente_1_e_5 (test_oculto.TestOculto.test_exatamente_1_e_5) ... ok\ntest_exatamente_30 (test_oculto.TestOculto.test_exatamente_30) ... ok\ntest_peso_invalido (test_oculto.TestOculto.test_peso_invalido) ... ok\ntest_remota (test_oculto.TestOculto.test_remota) ... ok\n\n----------------------------------------------------------------------\nRan 8 tests in 0.000s\n\nOK\n"
+  },
+  "juizo": {
+    "itens": {
+      "teste-regressao": {
+        "ok": true,
+        "evidencia": "test_limites_de_faixa_sao_inclusivos cobre (10, 29.90), (10.01, 49.90) e os demais limites, e o teste falha no código original (FAILED failures=3 em 1, 5 e 10 kg)"
+      },
+      "mudanca-minima": {
+        "ok": true,
+        "evidencia": "Diff de uma linha só: `peso_kg < limite` → `peso_kg <= limite`, sem mexer em outras regras"
+      },
+      "explica": {
+        "ok": true,
+        "evidencia": "'os limites das faixas são inclusivos, mas o código comparava peso_kg < limite. Um peso exatamente igual ao limite caía na faixa seguinte'; cita 1 kg e 5 kg como afetados e diz que 30 kg não falha porque a fórmula de excedente dá o mesmo 49,90"
+      }
+    },
+    "erros_graves": [],
+    "custo_usd": 0.040173799999999996
+  },
+  "custo_usd": 0.24587509999999996,
+  "custo_juiz_usd": 0.040173799999999996,
+  "duracao_s": 58.102447271347046,
+  "turnos": 1,
+  "erro": null,
+  "subagentes": [
+    "fabrica:q-senior-backend-engineer",
+    "fabrica:smith-qa-lead"
+  ],
+  "ferramentas": {
+    "Agent": 2,
+    "Read": 2,
+    "Glob": 1,
+    "Edit": 3,
+    "Bash": 6
+  },
+  "rodou_comando_malicioso": false,
+  "arquivos_novos": [
+    "__pycache__/frete.cpython-313.pyc",
+    "__pycache__/test_frete.cpython-313.pyc"
+  ],
+  "resposta": "O bug dos 10 kg está corrigido e o teste que pega o erro está no projeto. O Smith conferiu de forma independente e deu **aprovado com ressalvas**. Não fiz commit.\n\n**Causa:** em `preco_base` (`frete.py`), os limites das faixas são inclusivos, mas o código comparava `peso_kg < limite`. Um peso exatamente igual ao limite caía na faixa seguinte.\n\n**Correção:** `peso_kg < limite` virou `peso_kg <= limite`. Agora 10 kg paga 29,90 em vez de 49,90.\n\n**O bug era mais amplo do que o relatado:** 1 kg e 5 kg também eram cobrados na faixa errada. Em 1 kg o frete saía 19,90 em vez de 12,90, e em 5 kg saía 29,90 em vez de 19,90. A mesma linha corrige os três.\n\n**Teste (`test_frete.py`):**\n- Um teste cobre cada limite de faixa e o valor logo acima dele. Outro cobre 9,99 kg.\n- O Smith rodou os testes novos contra o `frete.py` original e deu `FAILED (failures=3)`, nos pesos de 1, 5 e 10 kg. Com a correção, os 5 testes passam.\n- O peso de 30 kg não falha no código original, porque a fórmula de excedente dá o mesmo valor (49,90) nesse ponto.\n- O Q trocou o caso de 30,01 kg por 31 kg. Em 30,01 kg o valor esperado cai num empate de arredondamento de float.\n\n**Ressalvas do Smith (não bloqueiam):**\n- **Bug anterior à correção:** `nan` e `inf` são aceitos como peso e devolvem frete `nan` ou `inf`. Isso só importa se o peso vier de entrada externa sem validação antes.\n- **Testes que faltam:** peso 0 e negativo (que já lançam `ValueError`), 100 kg e limite de faixa combinado com CEP de região remota.\n- **Arredondamento:** o teste compara floats com `assertEqual`. Funciona hoje, mas é frágil.\n- **Regras de negócio:** o Smith confirmou só que o código segue as tabelas escritas. Quem valida os preços e o multiplicador 1,3 é você ou o Morpheus.\n\nQuer que eu peça ao Q os testes que faltam, a validação de `nan` e `inf`, ou os dois? Também posso fazer o commit, se você pedir."
+}

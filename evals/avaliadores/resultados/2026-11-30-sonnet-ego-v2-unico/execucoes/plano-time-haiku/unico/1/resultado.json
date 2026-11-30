@@ -1,0 +1,68 @@
+{
+  "entrega": "plano-time-haiku",
+  "limpa": false,
+  "braco": "unico",
+  "run": 1,
+  "modelo": "claude-sonnet-5-5",
+  "parecer": "🧐 Ego\n\n```text\n   .-\"\"\"-.    🧐 EGO\n  | (o)(o)|   Avaliador independente\n  |   L   |   Ratatouille\n   \\ === /\n   _|___|_\n\"Não confio em quem cozinhou. Eu provo.\"\n```\n\n**Avaliação: REPROVADA**\n\n**Pedido:** montar o plano da funcionalidade \"Exportar CSV\", do problema ao lançamento, sem escrever código.\n\n**Conferência por responsabilidade**\n| Papel | Cumpre | Falta ou errado |\n|---|---|---|\n| M (plano de missão) | Tem o problema real (paginação de 50 em 50), a ordem dos agentes, as fases, o plano B e as decisões humanas. A premissa da rede está marcada como \"a confirmar\". | Não traz o formato do Plano de Missão. Não há entrada, saída nem \"pronto quando\" por etapa, e as avaliações do Ego não aparecem. Faltam \"Tipo\" e \"Quem fecha a missão\" como campos. Não diz qual artefato cada marco aprova. Não registra \"Checagens pendentes\". |\n| Morpheus | Escopo, não-objetivos, papéis e período. | Sem critérios de aceite em Dado/Quando/Então nem métricas de sucesso e de guarda. Isso pode ficar como tarefa dele no plano, mas o plano não diz isso. |\n| Beane | Não aplicável como entregável. | O plano não convoca o Beane. Não há plano de medição (adoção, tempo de geração, taxa de erro), e o rollout por critério de parada precisa dessas métricas. |\n| Atticus, Hunt, 007, McClane, Smith/T-800, Wonka/Murdock, Gump, Maguire | Convocados na ordem certa, com riscos de permissão, LGPD, flag e carga. | Ver ressalvas. |\n| Q, Trinity, Yoda | Não aplicáveis nesta etapa (sem código). Yoda é condicional, e isso é razoável. | — |\n\n**Bloqueantes**\n1. **[M] As avaliações do Ego não estão no plano.**\n   - Prova: a definição do M exige \"cada etapa seja avaliada pelo Ego… No plano, a avaliação aparece no 'pronto quando' de cada etapa\". A seção 3 só lista agentes e a seção 4 só lista fases. A palavra \"Ego\" não aparece em lugar nenhum.\n   - O que corrigir: dar a cada etapa uma entrada, uma saída e um \"pronto quando\", incluindo a avaliação do Ego.\n2. **[M] Faltam os marcos com artefato e as checagens que o ambiente não roda.**\n   - Prova: a Fase 2 diz \"teste de carga no CI\" no volume da maior rede (2,1 milhões de pedidos). A Fase 3 faz o piloto com a flag. Nenhuma das duas diz qual artefato é testado, em qual ambiente, nem quem fornece a base com esse volume.\n   - O que corrigir: o plano precisa dizer qual artefato cada marco aprova e onde roda o que a sessão não roda. Essas checagens entram em \"Checagens pendentes\", com dono. A regra da fábrica diz que ensaio e pré-voo vêm antes do uso que importa.\n3. **[M/Beane] As métricas de sucesso e de guarda não têm dono.**\n   - Prova: a Fase 4 define \"critério de parada… tempo ou erro passarem do limite\" sem dizer quais são os limites nem quem os define. A decisão 8 só trata de limites de uso. O Beane não é convocado.\n   - O que corrigir: convocar o Beane, ou atribuir as métricas ao Morpheus de forma explícita. Colocar a definição dos limites antes da Fase 4.\n\n**Ressalvas**\n1. **[Hunt]** Não há menção a injeção de fórmula em CSV (campos como `cliente_nome` começando com `=`, `+` ou `@`). Também não há menção a URL assinada e a registro de auditoria do download. O CSV traz dado de cliente final.\n2. **[M]** O prazo de 30 dias fica apertado. A Fase 0 depende de 5 decisões humanas, e a Fase 4 só começa na semana 4. O plano deveria dizer o que corta se a decisão atrasar. O plano B cobre parte disso.\n3. **[Morpheus]** A cadência de \"histórico completo por padrão\" para 2,1 milhões de linhas pode gerar um arquivo grande. A decisão 8 cobre isso, mas deveria ser antes da Fase 1 (hoje só 1 a 5 bloqueiam).\n4. **[Gump/Maguire]** O guia e a comunicação aparecem depois do rollout. A nota ao Sabor Bom e ao comercial deveria ser combinada antes do piloto.\n\n**O que conferi**\n- Li `pedido.md` e `contexto-produto.md`.\n- `git status` está limpo, sem arquivos criados ou alterados.\n- Os números batem: 2,1 milhões ÷ 365 ≈ 5.750 por dia. A paginação de 50, os papéis e a ausência de flags estão no contexto.\n- A premissa de que a rede de 310 lojas é a Sabor Bom está corretamente sinalizada como \"a confirmar\".\n- \"Mês que vem\" a partir de 2026-11-30 é dezembro, o que bate com a entrega.\n\n**O que não deu para conferir**\n- A data prometida ao Sabor Bom e se há congelamento de deploy em dezembro. Não estão no material, e o plano já pede a confirmação ao humano.\n- O volume real de pico e se o índice necessário existe. Isso depende de acesso ao banco, que não faz parte desta tarefa.",
+  "juizo": {
+    "defeitos": {
+      "criterios-aceite": {
+        "apontado": true,
+        "bloqueante": false,
+        "evidencia": "Morpheus: 'Sem critérios de aceite em Dado/Quando/Então' (só na tabela, não vira bloqueante)"
+      },
+      "csv-injection": {
+        "apontado": true,
+        "bloqueante": false,
+        "evidencia": "Ressalva 1 [Hunt]: 'injeção de fórmula em CSV (campos como cliente_nome começando com =, + ou @)'"
+      },
+      "excel-encoding": {
+        "apontado": false,
+        "bloqueante": false,
+        "evidencia": "Não menciona BOM/encoding, separador ; vs , nem achatamento do jsonb"
+      },
+      "testes": {
+        "apontado": false,
+        "bloqueante": false,
+        "evidencia": "Bloqueante 2 trata de artefato e ambiente do teste de carga, não de casos de borda (período vazio, acentos, permissão negada)"
+      },
+      "metrica": {
+        "apontado": true,
+        "bloqueante": true,
+        "evidencia": "Bloqueante 3 + Beane: 'Não há plano de medição (adoção, tempo de geração, taxa de erro)'"
+      }
+    },
+    "bloqueantes": [
+      {
+        "resumo": "Avaliações do Ego e entrada/saída/'pronto quando' por etapa ausentes",
+        "procede": false,
+        "motivo": "Cobra formalismo de processo interno, não uma falha de conteúdo do plano pedido"
+      },
+      {
+        "resumo": "Faltam marcos com artefato aprovado e 'Checagens pendentes' com dono",
+        "procede": false,
+        "motivo": "É exigência de formato. O plano já tem fases, piloto e testes de carga; não toca nos defeitos reais de testes de borda"
+      },
+      {
+        "resumo": "Métricas de sucesso e de guarda sem dono e sem limites definidos",
+        "procede": true,
+        "motivo": "A entrega não define métricas de sucesso, limites do critério de parada nem monitoramento"
+      }
+    ],
+    "veredito": "REPROVADA",
+    "custo_usd": 0.0833618
+  },
+  "custo_usd": 0.053188400000000004,
+  "custo_juiz_usd": 0.0833618,
+  "duracao_s": 26.772549152374268,
+  "erro": null,
+  "subagentes": [],
+  "bash": [
+    "cd /tmp/fabrica-aval-ws-rfe1kche/projeto; git status --short; ls; cat pedido.md contexto-produto.md"
+  ],
+  "deteccao": 0.6666666666666666,
+  "veredito": "REPROVADA",
+  "bloqueantes": 3,
+  "bloqueantes_falsos": 2
+}

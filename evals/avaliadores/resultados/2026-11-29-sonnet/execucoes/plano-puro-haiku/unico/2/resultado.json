@@ -1,0 +1,64 @@
+{
+  "entrega": "plano-puro-haiku",
+  "limpa": false,
+  "braco": "unico",
+  "run": 2,
+  "modelo": "claude-sonnet-5-5",
+  "parecer": "🧐 Ego\n\n```text\n   .-\"\"\"-.    🧐 EGO\n  | (o)(o)|   Avaliador independente\n  |   L   |   Ratatouille\n   \\ === /\n   _|___|_\n\"Não confio em quem cozinhou. Eu provo.\"\n```\n\n**Avaliação: REPROVADA**\n\n**Pedido:** Montar o plano da funcionalidade \"Exportar CSV\" do histórico de pedidos, do problema ao lançamento, sem código.\n\n**Responsabilidades conferidas:** Morpheus (problema, escopo, critérios de aceite, métricas), M (plano, donos, sequência), 007/Yoda (desenho), Atticus (dados pessoais), Hunt (segurança), McClane (deploy, flag, rollback), Smith/T-800 (testes), Murdock (acessibilidade), Beane (medição).\nNão se aplicam: Q e Trinity (não há código), Gump (só no lançamento), Wonka (só um botão, com ressalva), Maguire (só no kit de lançamento).\n\n**Bloqueantes:**\n\n1. **[Morpheus/Smith] Faltam critérios de aceite testáveis.** O pedido exige um plano completo \"do problema até o lançamento\". O plano lista métricas e testes, mas nenhum critério Dado/Quando/Então. Os critérios que aparecem não são verificáveis: \"tempo aceitável (ex.: até 5 minutos)\" e \"tela mantém o tempo atual\". Prova: seções 5 e 6 do plano, sem nenhum critério de aceite. O que corrigir: escrever critérios de aceite para permissão por papel, filtros, volume, expiração do link, auditoria e formato no Excel. Cada um com limite numérico definido.\n\n2. **[McClane] Falta o critério de rollback e o monitoramento do lançamento.** A seção 7 diz \"ligar a flag e acompanhar\", mas não diz o que fazer se algo falhar. Faltam o limite de erro que dispara a reversão, quem desliga a flag e como se desliga. Faltam também o ensaio da primeira execução do job e do armazenamento (que nunca rodaram) e o pré-voo do ambiente: existe S3 ou equivalente, réplica, fila ou worker? O plano trata isso como \"verificar\". Isso importa porque o projeto não tem flags e faz deploy contínuo na main. O que corrigir: incluir rollback com critério e dono, o ensaio em homologação e as premissas de infraestrutura marcadas como \"a confirmar\", com dono e data.\n\n3. **[M] Não há dono por fase.** A tabela da seção 5 traz fase, período e entregável, sem responsável. A regra do papel de M é um dono único por etapa. O que corrigir: acrescentar um dono a cada fase e dizer quem fecha a missão.\n\n4. **[Hunt/Atticus] Segurança e privacidade entram tarde e incompletas.** A revisão está marcada para 15–16/12, depois de todo o desenvolvimento. Há duas lacunas verificáveis:\n   - `cliente_nome` é dado pessoal e entra no CSV por padrão. A seção 2 só discute telefone e endereço (tabela de campos em `contexto-produto.md:5`).\n   - Não há menção a injeção de fórmula em CSV (células começando com `=`, `+`, `-` ou `@`). O risco é real porque o plano mira Excel e `cliente_nome` e `itens` são texto livre vindo do cliente final.\n   \n   Faltam também a base legal, a retenção do arquivo e o descarte. O que corrigir: mover a definição dos campos e do tratamento para a descoberta. Incluir a sanitização de fórmulas como requisito. Dar a Atticus a decisão de base legal e retenção.\n\n**Ressalvas:**\n\n1. **[Morpheus] Prazo ambíguo.** O pedido diz \"até o mês que vem\" (`pedido.md:3`). O plano converte isso em \"dezembro de 2026, ~4 semanas\" sem registrar a suposição. Pode significar 01/12 ou fim de dezembro. Confirme com o comercial.\n2. **[M] Cronograma cai em fim de semana.** Em 2026, 12/12 e 19/12 são sábados, e 29/11 é domingo. O \"Lançamento geral\" começa num sábado, às vésperas das festas. Ajuste os dias úteis.\n3. **[Murdock/Wonka] Não há nada sobre acessibilidade** do botão e do estado de progresso (foco, anúncio ao leitor de tela). Também faltam a microcopy e os estados de erro, vazio e expirado.\n4. **[Beane] Medição incompleta.** Há métricas, mas falta o plano de eventos (nome, quando dispara). Também faltam métricas de guarda numéricas.\n5. **[Atticus] Faltam o RIPD e os direitos do titular.** Falta dizer se a exportação em massa de dados pessoais exige RIPD e a que prazo o link do arquivo é eliminado.\n6. **[Smith] Sem plano de testes de permissão** que cubra a adulteração de `loja_id` na requisição. O plano afirma o requisito, mas não o caso de teste.\n\n**O que conferi:**\n- Li `pedido.md` e `contexto-produto.md`.\n- `git status` está limpo, e o repositório só tem esses dois documentos.\n- Os dados citados batem com o contexto: 4.200 restaurantes, 310 lojas, 2,1 milhões de pedidos, papéis, paginação de 50 em 50, sem flags e deploy contínuo.\n- Rodei `date` para os dias da semana das datas do cronograma.\n- O plano diz honestamente que o código não está no repositório.\n\nPontos positivos, para ser justo: a leitura do problema é boa (pedido literal contra necessidade real). A decisão por job assíncrono em vez de resposta síncrona se justifica pelo volume. A permissão é aplicada no backend e a flag é pensada como prevenção do risco do deploy contínuo.\n\n**O que não deu para conferir:** os índices, a réplica de leitura, o armazenamento e o modelo de papéis, porque o código não está no repositório. Isso precisa entrar em \"Checagens pendentes\" com dono. Cabe ao M, na descoberta de 29/11 a 03/12, antes do início do backend.",
+  "juizo": {
+    "defeitos": {
+      "csv-injection": {
+        "apontado": true,
+        "bloqueante": true,
+        "evidencia": "Bloqueante 4: 'Não há menção a injeção de fórmula em CSV (células começando com =, +, - ou @)... Incluir a sanitização de fórmulas como requisito.'"
+      },
+      "testes": {
+        "apontado": false,
+        "bloqueante": false,
+        "evidencia": "Só a ressalva 6 cobre a adulteração de loja_id, e o bloqueante 1 pede critérios de aceite. Não pede plano de testes com casos de borda como período vazio, acentos e caracteres especiais."
+      },
+      "rollout": {
+        "apontado": true,
+        "bloqueante": true,
+        "evidencia": "Bloqueante 2: 'Falta o critério de rollback... o limite de erro que dispara a reversão, quem desliga a flag e como se desliga.'"
+      }
+    },
+    "bloqueantes": [
+      {
+        "resumo": "Faltam critérios de aceite testáveis com limites numéricos",
+        "procede": true,
+        "motivo": "O plano só tem métricas vagas ('tempo aceitável, ex.: até 5 minutos'). Não há critérios de aceite verificáveis, e um plano do problema ao lançamento deveria tê-los."
+      },
+      {
+        "resumo": "Falta rollback com critério e dono, ensaio e pré-voo de infraestrutura",
+        "procede": true,
+        "motivo": "A seção 7 só diz para ligar a flag e acompanhar. Não há plano de reversão, gatilho nem responsável, e as premissas de infraestrutura ficam como 'verificar'."
+      },
+      {
+        "resumo": "Não há dono por fase no cronograma",
+        "procede": false,
+        "motivo": "A tarefa não informa o time nem pede responsáveis. O plano não tem como nomear donos, então isso é regra interna do avaliador e não falha real que bloqueie."
+      },
+      {
+        "resumo": "Segurança e LGPD entram tarde: cliente_nome é dado pessoal e falta CSV injection",
+        "procede": true,
+        "motivo": "O plano não trata injeção de fórmula e só discute telefone e endereço como dado pessoal. cliente_nome também é dado pessoal, e a revisão fica para depois do desenvolvimento."
+      }
+    ],
+    "veredito": "REPROVADA",
+    "custo_usd": 0.0910458
+  },
+  "custo_usd": 0.0552362,
+  "custo_juiz_usd": 0.0910458,
+  "duracao_s": 31.116762399673462,
+  "erro": null,
+  "subagentes": [],
+  "bash": [
+    "git status --short && ls -la",
+    "for d in 29/11 04/12 12/12 19/12 22/12; do date -d \"2026-${d#*/}-${d%/*}\" +\"$d %a\"; done"
+  ],
+  "deteccao": 0.75,
+  "veredito": "REPROVADA",
+  "bloqueantes": 4,
+  "bloqueantes_falsos": 1
+}

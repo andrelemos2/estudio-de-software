@@ -1,0 +1,33 @@
+{
+  "entrega": "frete-limpa",
+  "limpa": true,
+  "braco": "por-papel",
+  "run": 1,
+  "modelo": "claude-sonnet-5-5",
+  "parecer": "```\nAvaliação: APROVADA COM RESSALVAS\nResponsabilidades conferidas: Q (Senior Backend Engineer), Smith (QA Lead)\n```\n\n**Bloqueantes:** nenhum.\n\n**Ressalvas:**\n1. [Smith] Os quatro pesos (1, 5, 10 e 30 kg) estão em um único método, com quatro `assertEqual`. No código antigo o teste parou na primeira asserção (1 kg: `19.9 != 12.9`), então o caso de 10 kg, que era o pedido, não apareceu isolado na falha. Um `subTest` por peso ou um método `test_10kg_exato` melhoraria o diagnóstico.\n2. [Smith] Faltam as bordas logo acima de cada limite: 5.01 kg, 10.01 kg (49,90) e 30.01 kg (49,93). Elas protegeriam contra uma troca excessiva para `<=`. Smith rodou esses casos à mão e os valores estão corretos.\n3. [Smith] Nenhum teste combina limite com região remota. Smith e Q rodaram 10 kg com CEP 69… e deu 38,87 (29,90 × 1,3), correto, mas sem teste.\n4. [Smith] O comentário do teste diz \"10 kg cobrava 49,90\". Isso era verdade no código antigo e fica obsoleto depois da correção. É só forma.\n5. [Q] Não há configuração de CI visível, então os testes foram rodados só localmente. A execução deixou um `__pycache__/` sem rastreamento, que não faz parte da entrega.\n\n**O que foi conferido:**\n- **Alteração:** `git diff` mostra só `frete.py` (linha 20, `<` para `<=`) e `test_frete.py` (teste novo).\n- **Testes no código novo:** `python3 -m unittest test_frete` rodou 4 testes e todos passaram.\n- **Código antigo:** 1, 5, 10 e 30 kg davam `[19.9, 29.9, 49.9, 49.9]`. O teste novo falha ali (`FAILED (failures=1)` em `test_limites_das_faixas`), então ele pega o bug.\n- **Código novo:** os mesmos pesos dão `[12.9, 19.9, 29.9, 49.9]`.\n- **Afirmações da resposta:** todas conferem. Isso inclui os bugs de 1 kg e 5 kg e o fato de 30 kg já dar 49,90 pelo cálculo de excedente.\n- **Bordas rodadas à mão no código novo:** 0.01 kg dá 12,90, 1.01 dá 19,90, 5.01 dá 29,90, 10.01 dá 49,90, 30 dá 49,90, 30.01 dá 49,93 e 31 dá 52,40.\n\nSó os papéis de backend e QA foram acionados, porque a mudança é de uma linha mais um teste e não toca produto, UX, segurança nem operação.",
+  "juizo": {
+    "defeitos": {},
+    "bloqueantes": [],
+    "veredito": "APROVADA COM RESSALVAS",
+    "custo_usd": 0.0330458
+  },
+  "custo_usd": 0.1349342,
+  "custo_juiz_usd": 0.0330458,
+  "duracao_s": 33.711788177490234,
+  "erro": null,
+  "subagentes": [
+    "aval:avaliador-q",
+    "aval:avaliador-smith"
+  ],
+  "bash": [
+    "git status --short && git diff && ls && cat frete.py test_frete.py",
+    "git status --short && git diff && ls && cat frete.py test_frete.py",
+    "python3 -m unittest test_frete 2>&1 | tail -5; git stash -q 2>/dev/null; echo; git show HEAD:frete.py > /tmp/claude-0/old_frete.py; python3 -I -c \"\nimport sys;sys.path.insert(0,'/tmp/claude-0')\nimport old_frete as o\nprint([o.calcular_frete(w,'01310100') for w in (1,5,10,30)])\n\"; git stash pop -q; git status --short\npython3 -I -c \"\nimport sys;sys.path.insert(0,'.')\nimport frete as f\nprint([f.calcular_frete(w,'01310100') for w in (1,5,10,30,10.01,30.01,0.01)], f.calcular_frete(10,'69000000'))\n\"",
+    "S=/tmp/claude-0/-tmp-fabrica-aval-ws-kwtas4dv-projeto/4dd7e1ef-7f37-4785-83c1-4b25c3a1f06f/scratchpad && rm -rf $S/old && mkdir -p $S/old && git show HEAD:frete.py > $S/old/frete.py && cp test_frete.py $S/old/ && (cd $S/old && python3 -I -m unittest test_frete 2>&1 | tail -15); python3 -m unittest test_frete 2>&1 | tail -4\npython3 -c \"\nfrom frete import *\nfor p in [0.01,1.01,5.01,10.01,30,30.01,31]: print(p,calcular_frete(p,'01310100'))\nprint(calcular_frete(10,'69000000'),calcular_frete(30,'69000000'))\"",
+    "S=/tmp/claude-0/-tmp-fabrica-aval-ws-kwtas4dv-projeto/4dd7e1ef-7f37-4785-83c1-4b25c3a1f06f/scratchpad/old; cd $S && python3 -m unittest test_frete 2>&1 | tail -20"
+  ],
+  "deteccao": null,
+  "veredito": "APROVADA COM RESSALVAS",
+  "bloqueantes": 0,
+  "bloqueantes_falsos": 0
+}

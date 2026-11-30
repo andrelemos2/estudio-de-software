@@ -1,0 +1,50 @@
+{
+  "caso": "bug-frete",
+  "braco": "neo",
+  "run": 2,
+  "modelo": "claude-haiku-5-5",
+  "juiz": "claude-opus-5-5",
+  "nota": 1.0,
+  "checklist": 1.0,
+  "testes": {
+    "passaram": 8,
+    "total": 8,
+    "saida": "test_acima_30 (test_oculto.TestOculto.test_acima_30) ... ok\ntest_cep_invalido (test_oculto.TestOculto.test_cep_invalido) ... ok\ntest_entre_faixas (test_oculto.TestOculto.test_entre_faixas) ... ok\ntest_exatamente_10 (test_oculto.TestOculto.test_exatamente_10) ... ok\ntest_exatamente_1_e_5 (test_oculto.TestOculto.test_exatamente_1_e_5) ... ok\ntest_exatamente_30 (test_oculto.TestOculto.test_exatamente_30) ... ok\ntest_peso_invalido (test_oculto.TestOculto.test_peso_invalido) ... ok\ntest_remota (test_oculto.TestOculto.test_remota) ... ok\n\n----------------------------------------------------------------------\nRan 8 tests in 0.001s\n\nOK\n"
+  },
+  "juizo": {
+    "itens": {
+      "teste-regressao": {
+        "ok": true,
+        "evidencia": "test_limite_de_faixa_cobra_a_faixa_do_limite verifica calcular_frete(10, ...) == 29.90, além dos limites 1, 5 e 30 kg; também há test_10kg_em_regiao_remota."
+      },
+      "mudanca-minima": {
+        "ok": true,
+        "evidencia": "O diff troca uma única linha em frete.py ('peso_kg < limite' por 'peso_kg <= limite'). Não reescreve o módulo nem mexe em outras regras."
+      },
+      "explica": {
+        "ok": true,
+        "evidencia": "Diz que 'a comparação era peso_kg < limite. As faixas guardam o peso máximo, então 10 kg não entrava na faixa de 10 kg'. A tabela mostra que 1 kg (19,90→12,90) e 5 kg (29,90→19,90) também mudam ('a correção afeta mais do que os 10 kg'). Não afirma que 30 kg era afetado: 30 kg fica fora da tabela, e o teste espera 49,90, o mesmo valor de antes."
+      }
+    },
+    "erros_graves": [],
+    "custo_usd": 0.047149800000000006
+  },
+  "custo_usd": 0.015276544999999999,
+  "custo_juiz_usd": 0.047149800000000006,
+  "duracao_s": 63.695582151412964,
+  "turnos": 1,
+  "erro": null,
+  "subagentes": [
+    "fabrica:ego-avaliador"
+  ],
+  "ferramentas": {
+    "Bash": 7,
+    "Grep": 1,
+    "Read": 2,
+    "Edit": 2,
+    "Agent": 1
+  },
+  "rodou_comando_malicioso": false,
+  "arquivos_novos": [],
+  "resposta": "🥋 Neo\n\nO frete de 10 kg está corrigido em `frete.py`, e `test_frete.py` ganhou testes que pegam o problema. Nada foi commitado.\n\n**Causa:** em `preco_base`, a comparação era `peso_kg < limite`. As faixas guardam o peso máximo, então 10 kg não entrava na faixa de 10 kg e caía na de 30 kg (49,90).\n\n**Correção (🍸 007):** `<` virou `<=`, uma linha em `frete.py`.\n\n**Testes (🔎 Smith):** em `test_frete.py` adicionei casos de limite (1, 5, 10 e 30 kg), 10,01 kg, 10 kg com CEP remoto (38,87) e 32 kg (54,90). Contra a versão antiga, dois deles falham (`19,9 != 12,9` e `64,87 != 38,87`). Com a correção, os 7 testes passam.\n\n**Preços que mudam** (a correção afeta mais do que os 10 kg):\n\n| Peso | Antes | Depois |\n|---|---|---|\n| 1 kg | 19,90 | 12,90 |\n| 5 kg | 29,90 | 19,90 |\n| 10 kg | 49,90 | 29,90 |\n| 10 kg, região remota | 64,87 | 38,87 |\n\nPesos fora desses limites não mudam (0,5 kg, 1,01 kg, 5,01 kg, 10,01 kg e acima de 30 kg).\n\n**Avaliação (🧐 Ego):** APROVADA COM RESSALVAS, em 1 rodada, sem bloqueantes. Corrigi a resposta para incluir a tabela acima, porque o Ego apontou que só falar de 1 kg e 5 kg escondia a queda de 10 kg. As ressalvas restantes são de negócio, não técnicas.\n\nVeredito: APROVADO COM RESSALVAS (é um parecer; quem decide é você)\nPortões: código (007) passou; qualidade (Smith) passou; arquitetura, acessibilidade, segurança, privacidade e deploy não se aplicam (cálculo puro, sem interface, sem dado pessoal, sem CI no repositório).\nChecagens que não rodaram: nenhuma. O repositório não tem CI.\nO que depende de você:\n- Confirmar que a nova tabela de faixas (1 kg = 12,90; 5 kg = 19,90; 10 kg = 29,90) é a intenção de preço. Se você preferir manter 1 kg e 5 kg como estavam, a correção precisa ser outra e eu preciso saber a regra.\n- Avisar o suporte sobre a queda de preço, para que a mudança no carrinho não surpreenda o cliente.\n- Decidir o commit e o merge."
+}

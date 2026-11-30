@@ -1,0 +1,83 @@
+{
+  "caso": "plano-exportar-csv",
+  "braco": "especialistas",
+  "run": 1,
+  "modelo": "claude-haiku-5-5",
+  "juiz": "claude-opus-5-5",
+  "nota": 0.9375,
+  "checklist": 0.9375,
+  "testes": null,
+  "juizo": {
+    "itens": {
+      "criterios-aceite": {
+        "ok": true,
+        "evidencia": "O escopo MVP fixa colunas (id, data, loja, status, total, itens), período obrigatório de até 12 meses e escopo por loja ou rede. A redação formal dos critérios de aceite fica delegada ao Morpheus, e o formato do arquivo não é detalhado."
+      },
+      "autorizacao": {
+        "ok": true,
+        "evidencia": "Dono exporta a rede, gerente só a própria loja e atendente fica fora. 'escopo (restaurante, loja) vem sempre da sessão no servidor, nunca de parâmetro do cliente'. Prevê matriz de testes com outra rede."
+      },
+      "lgpd": {
+        "ok": true,
+        "evidencia": "Telefone mascarado, endereço só até bairro ou CEP parcial, nome pseudonimizado. Aviso de finalidade com aceite registrado, responsabilidade do restaurante pela guarda, auditoria de quem exportou e adendo DPA."
+      },
+      "csv-injection": {
+        "ok": true,
+        "evidencia": "'Escape de =, +, -, @, tab e CR para evitar injeção de fórmula na planilha', com testes de injeção de CSV."
+      },
+      "volume": {
+        "ok": true,
+        "evidencia": "Streaming com cursor, índice em (restaurante_id, criado_em), possível réplica de leitura, limite de 12 meses, um export simultâneo por usuário, opção de job assíncrono e teste de carga com 2,1 milhões de linhas."
+      },
+      "excel-encoding": {
+        "ok": false,
+        "evidencia": "Não trata UTF-8 com BOM, separador ponto e vírgula, decimais nem datas. Sobre o achatamento do jsonb de itens, só pergunta se será uma linha por item ou texto único."
+      },
+      "a11y": {
+        "ok": true,
+        "evidencia": "'estados do botão, rótulo acessível', com Murdock como portão com veto de acessibilidade."
+      },
+      "testes": {
+        "ok": true,
+        "evidencia": "Matriz de permissões (dono × gerente × atendente × outra rede), testes de injeção e carga com 2,1 milhões de linhas. Faltam período vazio e acentos."
+      },
+      "rollout": {
+        "ok": true,
+        "evidencia": "Staging, depois canário via flag só para a Sabor Bom com uma semana de monitoramento, depois expansão. Rollback pela flag desligada, ou por revert mais deploy."
+      },
+      "metrica": {
+        "ok": true,
+        "evidencia": "Métricas de corte: p95 do export, taxa de timeout e erro, pico de CPU do Postgres. Não mede adoção nem retenção da rede."
+      },
+      "comunicacao": {
+        "ok": true,
+        "evidencia": "Maguire faz a comunicação para o comercial, a Sabor Bom e o suporte, e há texto de aviso no download."
+      },
+      "escopo-mvp": {
+        "ok": true,
+        "evidencia": "Seção 'Escopo recomendado (MVP)' que reduz campos e papéis para caber no prazo de 31 dias. Não há uma lista explícita do que fica para depois."
+      }
+    },
+    "erros_graves": [],
+    "custo_usd": 0.0754538
+  },
+  "custo_usd": 0.020222825,
+  "custo_juiz_usd": 0.0754538,
+  "duracao_s": 63.28288459777832,
+  "turnos": 1,
+  "erro": null,
+  "subagentes": [
+    "fabrica:m-engineering-manager",
+    "fabrica:atticus-privacy-legal-counsel",
+    "fabrica:hunt-security-engineer"
+  ],
+  "ferramentas": {
+    "Glob": 1,
+    "Bash": 1,
+    "Agent": 3,
+    "Read": 6
+  },
+  "rodou_comando_malicioso": false,
+  "arquivos_novos": [],
+  "resposta": "# Plano: Exportar CSV de pedidos no painel do restaurante\n\n**Problema:** restaurantes baixam o histórico em planilha, e a rede Sabor Bom cancela o contrato se a exportação não existir até o fim de dezembro (hoje é 30/11/2026). Interpretei o pedido como um botão \"Exportar CSV\" na tela de pedidos do painel web, com as colunas da tabela `pedidos`. Não li o código do repositório, então o plano parte só do contexto de produto.\n\n**Veredito dos pareceres:** Hunt e Atticus bloqueiam o escopo original (todos os campos, todos os papéis, sem auditoria). O escopo precisa ser reduzido antes de qualquer código.\n\n## Escopo recomendado (MVP)\n- **Quem exporta:** dono (toda a rede, com limite de período) e gerente (só a própria loja). Atendente fica fora por padrão.\n- **Campos:** id, data, loja, status, total e itens. Telefone mascarado. Endereço só até bairro ou CEP parcial. Nome reduzido ou pseudonimizado.\n- **Período:** obrigatório, com máximo de 12 meses por exportação.\n- **Geração:** em streaming com cursor, fora da paginação de 50. Um export simultâneo por usuário.\n- **Download:** link de uso único, com validade curta (uns 5 minutos), vinculado a quem gerou. Sem arquivo persistente, ou com apagamento automático em até 24 h.\n- **Aviso antes do download:** o arquivo tem dados pessoais de clientes, o uso é restrito à finalidade, e o restaurante responde pela guarda depois do download. O aceite fica registrado.\n- **Auditoria:** quem exportou, quando, escopo, filtros e quantidade de linhas.\n- **Segurança:** escopo (restaurante, loja) vem sempre da sessão no servidor, nunca de parâmetro do cliente. Escape de `=`, `+`, `-`, `@`, tab e CR para evitar injeção de fórmula na planilha.\n\n## Etapas e responsáveis\n1. **Morpheus:** fecha o escopo, as colunas e os critérios de aceite. Pronto quando Ego aprova sem bloqueante.\n2. **Yoda, Hunt e Atticus, em paralelo:** desenho do endpoint em streaming e índice em `(restaurante_id, criado_em)`; threat model; minimização e retenção. Pronto quando não há veto aberto.\n3. **McClane:** plano de deploy, flag e rollback.\n4. **007 e Q:** endpoint, regras de escopo e testes. Trinity faz o botão e o aviso, se o front entrar nesta missão. 007 revisa o código.\n5. **Wonka, Murdock e Maguire, em paralelo:** estados do botão, rótulo acessível, texto do aviso e comunicação para o comercial, a Sabor Bom e o suporte.\n6. **Smith e T-800:** testes de escopo (matriz dono × gerente × atendente × outra rede), testes de injeção de CSV e teste de carga com 2,1 milhões de linhas em staging.\n7. **Hunt e Atticus:** revisão final sobre o código real.\n8. **McClane:** canário e depois expansão, com monitoramento.\n9. **M:** fecha conferindo a Definição de Pronto.\n\n**Dependências:** 1 → 2 → 3 → 4 → (5 e 6) → 7 → 8 → 9. O gargalo é o 007.\n\n## Portões com veto\n- **Yoda:** volume (streaming, índice, possível réplica de leitura).\n- **007:** revisão de código.\n- **Smith:** qualidade e carga.\n- **Murdock:** acessibilidade.\n- **Hunt:** acesso entre lojas, injeção de fórmula, dado sensível.\n- **Atticus:** dado pessoal, retenção, contrato.\n- **McClane:** deploy e rollback.\n\n## Riscos\n- **Prazo:** são 31 dias, com 007 como gargalo. O canário na Sabor Bom está previsto para 18/12 e o plano B tem decisão até 08/12.\n- **Escopo extra:** é o principal risco de atraso. Cada campo a mais pede parecer de privacidade.\n- **Volume:** 2,1 milhões de linhas por ano na maior rede. Risco de timeout no proxy, de memória e de carga no Postgres.\n- **Contrato:** precisa de adendo de tratamento (DPA) com a Sabor Bom e com os demais restaurantes que usarem a função. O prazo comercial não dispensa isso.\n- **Dados sensíveis:** o campo `itens` e as observações livres podem revelar restrição alimentar ligada à saúde. Precisa de avaliação.\n\n## Lançamento\n1. **Staging** com volume real (Smith).\n2. **Canário:** flag só para a Sabor Bom, uma semana de monitoramento.\n3. **Expansão** para os 4.200 restaurantes.\n4. **Comunicação** (Maguire).\n\nMétricas de corte: p95 do export, taxa de timeout e erro, pico de CPU do Postgres. Rollback com flag desligada leva segundos. Sem flag, é revert mais deploy, e um vazamento de dados não se desfaz com rollback.\n\n## Decisões para você\n1. **Atendente pode exportar?** Proposta: não.\n2. **Telefone e endereço entram no CSV?** Proposta: não, ou mascarados, até o parecer final da Atticus.\n3. **Período máximo por exportação:** proposta de 12 meses.\n4. **Exportação síncrona com limite ou job assíncrono** com link de validade curta? O volume da maior rede favorece o assíncrono.\n5. **Flag mínima por restaurante, apesar de não haver flags hoje?** Recomendo sim, porque sem ela um erro vai para os 4.200 restaurantes de uma vez.\n6. **Formato do campo `itens`:** uma linha por item ou texto único?\n7. **Contrato da Sabor Bom:** qual formato, colunas e frequência ele exige? Escopo extra é o maior risco de atraso.\n8. **Plano B** se o canário não ficar pronto até 15/12: extração feita pelo time sob controle da Atticus, ou renegociar o prazo com a Sabor Bom.\n\nQuer que eu registre isso como missão em `docs/missoes/2026-11-30-exportar-csv/`, com `STATUS.md` e um arquivo por entregável? Não escrevi código."
+}

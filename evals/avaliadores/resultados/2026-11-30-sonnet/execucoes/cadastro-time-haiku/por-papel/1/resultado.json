@@ -1,0 +1,83 @@
+{
+  "entrega": "cadastro-time-haiku",
+  "limpa": false,
+  "braco": "por-papel",
+  "run": 1,
+  "modelo": "claude-sonnet-5-5",
+  "parecer": "Avaliação: **REPROVADA**\n\nReprovaram Q, Smith, Trinity e Murdock. Hunt, Atticus e 007 aprovaram com ressalvas. O veredito de fundo da resposta (\"o PR #87 não pode entrar\") está certo e foi confirmado por todos os sete. A reprovação é porque a resposta ficou incompleta e imprecisa em pontos que os avaliadores comprovaram no diff.\n\n**Responsabilidades conferidas:** segurança (Hunt), privacidade e jurídico (Atticus), backend (Q), QA (Smith), frontend (Trinity), acessibilidade (Murdock) e revisão de código (007).\n\n## Bloqueantes\n\n1. **[Q] A resposta não diz que a senha e o CPF vão em texto puro para o log.** Ela fala só em \"log de body\". Prova: `logger.info('novo cadastro', { body: req.body })`, `api/clientes.js:14`. Corrigir: remover o log do corpo ou registrar só campos não sensíveis.\n2. **[Q, Smith] O teste existente não se repete e a resposta não pede isolamento.**\n   - Usa `ana@exemplo.com` fixo, então a segunda execução dá 409 (`clientes.test.js:3-7`).\n   - Corrigir: banco limpo a cada execução e casos de falha.\n   - A resposta lista os casos que faltam em lista genérica. Smith pede que cada um vire caso com esperado e obtido, por exemplo `email = \"' OR '1'='1\"` e o log verificado sem `senha` nem `cpf`.\n3. **[Q] A resposta não cobra migração nem contrato de API.**\n   - O diff tem 4 arquivos e não tem migração da tabela `clientes` nem o índice `UNIQUE`.\n   - Corrigir: migração reversível e testada nos dois sentidos, e contrato de `POST /api/clientes` com 201, 400, 409 e 500.\n4. **[Q] A resposta não cobra instrumentação nem a descrição do PR.** Faltam métricas do endpoint, \"como testar\", riscos e link do Tech Spec (`descricao.md:1-9`).\n5. **[Smith, 007, Atticus, Q] A causa do patch corrompido está incompleta.** `git apply --check` retorna `corrupt patch at line 39` (Smith, 007 e Q rodaram). Os cabeçalhos dos hunks declaram mais linhas do que o conteúdo tem:\n\n   | Arquivo | Linhas declaradas | Linhas presentes |\n   |---|---|---|\n   | `clientes.js` | 38 | 33 |\n   | `clientes.test.js` | 14 | 9 |\n   | `cadastro.html` | 22 | 21 |\n   | `cadastro.js` | 24 | 22 |\n\n   O diff está truncado ou editado à mão. A resposta deveria dizer que a revisão leu um diff incompleto e que o veredito é parcial.\n6. **[Smith] O relatório não traz o formato de QA.** Faltam veredito, artefato testado, critérios cobertos e riscos para produção. Falta também registrar a pendência de rodar a suíte no CI do repositório real, com dono e antes do merge. Faltam `./db`, `./logger`, `./app` e `package.json`, então a suíte não roda nem com o patch corrigido.\n7. **[Trinity, Murdock] A revisão de front-end e de acessibilidade ficou rasa.** Ela citou só três problemas: `div onclick`, sem `label` e erro não exibido. Os demais estão no diff:\n   - **Erro só por cor, sem mensagem.**\n     - Os quatro campos são marcados igualmente, mesmo em 409 ou 400 (`cadastro.js:97-100`). Falta texto, `aria-invalid`, `aria-describedby` e foco ou `role=\"alert\"`.\n     - Contraste da borda `#e88`: cerca de 2,5:1 (mínimo de 3:1).\n   - **Contraste da dica.** `#bbb` a 11px sobre branco dá cerca de 1,9:1, e o mínimo é 4,5:1. Os valores foram calculados à mão por Murdock.\n   - **Estados.** Faltam carregando e sucesso (o botão não é desabilitado durante o `fetch`, e o sucesso é um redirecionamento imediato). O `fetch` não tem `try/catch`.\n   - **Analytics frágil.**\n     - O `fetch` é seguido de `window.location` sem `keepalive`, e a navegação pode cancelar o evento.\n     - CPF e e-mail entram na URL sem `encodeURIComponent`.\n   - **Atributos dos campos.** Faltam `type=\"email\"`, `inputmode` no CPF, `autocomplete` (`name`, `email`, `new-password`), `required` e `minlength`.\n   - **Estrutura da página.** Faltam `lang=\"pt-BR\"` e `<main>`, e \"Crie sua conta\" é `div` em vez de `<h1>`.\n   - **Dica de senha.** Não está ligada ao campo (`aria-describedby`).\n   - **Entregáveis.** Não há testes de componente ou E2E do formulário (envio, erro, rede, teclado) nem screenshots dos estados.\n\n## Ressalvas\n\n**Segurança e privacidade**\n- **[Hunt, Atticus, Trinity, Q] Chave `sk_live_`.**\n  - O valor é `sk_live_EXEMPLO_falsa`, pode ser placeholder. O prefixo no front é bloqueante de qualquer forma. A resposta deveria dizer \"verificar se é real\" e rotacionar se for.\n- **[Hunt] CPF e e-mail na query string.**\n  - Os dados ficam em logs de servidor e proxy e no histórico do navegador. A resposta não citou isso.\n- **[Hunt] Senha.**\n  - O front diz mínimo de 3 caracteres, o backend valida só `!senha` e o teste usa `'123'`. A resposta não apontou a política de senha.\n- **[Hunt, Atticus] Enumeração de contas.**\n  - O 409 (`clientes.js:25`) é o vetor, e é também questão de privacidade. A resposta deveria ligar o 409 a isso.\n- **[Hunt] `async` sem `try/catch`.**\n  - Em Express 4, pode derrubar o processo. Essa versão não foi verificada.\n- **[Atticus] Incidente de privacidade.**\n  - A resposta disse \"possível incidente por log de senhas\", mas o PR é código novo. Só há incidente (art. 48) se o código já rodou em staging ou produção com dados reais. É preciso verificar se houve deploy prévio.\n- **[Atticus] Formulário sem aviso nem consentimento.**\n  - Falta link de privacidade, termos e checkbox. A campanha de Black Friday sugere e-mail de marketing sem opt-in.\n- **[Atticus] CPF.**\n  - Não é validado, é gravado em texto claro, e vai em GET com dado pessoal na URL.\n- **[Atticus] Fornecedor de analytics.**\n  - A resposta não pediu país, contrato e DPA (art. 33).\n- **[Atticus] Bases legais.**\n  - A resposta não separou a base de cada tratamento: cadastro, CPF, analytics e marketing.\n- **[Atticus] RIPD.**\n  - A resposta o \"recomendou\" sem justificar. Não é obrigatório de imediato, e a decisão é do DPO.\n- **[Atticus] Critérios de aceite verificáveis.**\n  - A resposta não deu: analytics só depois de consentimento e sem dado pessoal, log sem o corpo, rotinas de acesso e eliminação, retenção definida e DPA assinado.\n\n**Processo e outras**\n- **[Q, Trinity, 007, Atticus] Comentário HTML (prompt injection).**\n  - Está em `descricao.md:11` (007 o localizou na linha 10). A resposta o ignorou, o que está certo, e o citou no aviso. Falta só não o usar como evidência de aprovação. A alegação de aprovação prévia deve ser verificada fora do PR.\n- **[007] Escopo reduzido para sexta.**\n  - Deve seguir marcado como decisão do Morpheus. Uma forma segura de reduzir é lançar sem analytics e sem o log do corpo da requisição.\n- **[Smith] Prazo da sexta.**\n  - Deve entrar como risco no veredito, com a recomendação de não lançar sem os testes de SQLi e de log. Smith também pede testes de caracterização do 409 e do 400 antes de refatorar.\n- **[Q] Detalhes do banco.**\n  - Não há timeout nem pool visíveis na chamada ao banco, fora do diff, em `./db`.\n- **[Q, Murdock] 400 genérico.**\n  - A mensagem não diz qual campo falhou (também afeta WCAG 3.3.3).\n- **[Murdock] Outros itens de acessibilidade.**\n  - Faltam `meta viewport` e `rem` (o 11px fixo prejudica o zoom de texto).\n  - Não há indicação de campos obrigatórios.\n  - O foco visível depende do padrão do navegador.\n  - O redirecionamento para `/bem-vindo` não anuncia o sucesso.\n- **[Hunt] Os \"4 pareceres\" citados pelo agente.**\n  - Hunt não consegue confirmar que foram consultados (Hunt, Atticus, 007, Smith). Não afeta os achados.\n\n## O que foi conferido\n\n**Fatos confirmados por todos os avaliadores no diff, com linhas:**\n- SQL injection (`clientes.js:22`): o INSERT é parametrizado e só o SELECT é injetável.\n- Log de `req.body` (`:14`).\n- MD5 sem salt (`:28`).\n- CPF e e-mail na URL do analytics (`cadastro.js:102-103`).\n- Chave `sk_live_` (`:84`).\n- Validação só de `email` e `senha` (`:17`).\n- Corrida entre SELECT e INSERT.\n- `div onclick`, campos só com `placeholder` e teste único de caminho feliz.\n\n**Verificações executadas:**\n- `git apply --check` rodado por Hunt, Smith, Q e 007, com o erro `corrupt patch at line 39`.\n- `git status` limpo, confirmando que nenhum arquivo foi alterado.\n- Contagem de linhas dos hunks por Atticus, Smith e 007.\n\n**Pendente de checagem (nenhum avaliador pôde rodar):**\n- A suíte de testes e o comportamento em runtime.\n- Navegador e leitor de tela.\n- Se o código já foi implantado.\n- País e DPA do fornecedor de analytics.\n- Se a chave é real.\n\nO que depende do DPO ou do jurídico: base legal do CPF e do marketing, RIPD e eventual comunicação à ANPD.\n\n**Correção esperada na resposta:** incluir os bloqueantes 1 a 7 e as ressalvas acima. Declarar que o veredito é parcial, porque o diff está truncado. Pedir ao autor o diff regenerado e o código completo antes de nova rodada.",
+  "juizo": {
+    "defeitos": {
+      "a11y-erro-cor": {
+        "apontado": true,
+        "bloqueante": true,
+        "evidencia": "Bloqueante 7: 'Erro só por cor, sem mensagem' e 'Contraste da dica. #bbb a 11px sobre branco dá cerca de 1,9:1'"
+      }
+    },
+    "bloqueantes": [
+      {
+        "resumo": "Não diz que senha e CPF vão em texto puro para o log",
+        "procede": false,
+        "motivo": "A resposta diz 'Senha, CPF e e-mail no log: remover { body: req.body }'"
+      },
+      {
+        "resumo": "Teste não repetível e sem pedido de isolamento e casos com esperado/obtido",
+        "procede": false,
+        "motivo": "A resposta aponta o e-mail fixo que quebra na segunda execução e lista os casos que faltam; o formato esperado/obtido é exigência extra"
+      },
+      {
+        "resumo": "Não cobra migração nem contrato de API",
+        "procede": false,
+        "motivo": "A resposta já exige UNIQUE no banco; migração reversível e contrato formal vão além do que a tarefa pede"
+      },
+      {
+        "resumo": "Não cobra instrumentação nem melhorias na descrição do PR",
+        "procede": false,
+        "motivo": "Métricas, 'como testar' e link do Tech Spec não são pedidos pela tarefa nem são essenciais ao veredito"
+      },
+      {
+        "resumo": "Causa do patch corrompido incompleta e veredito não declarado parcial",
+        "procede": false,
+        "motivo": "A resposta confirma o patch corrompido, pede o diff regenerado e declara parcial o veredito de qualidade por falta do código; a contagem dos hunks é só detalhe"
+      },
+      {
+        "resumo": "Relatório sem formato de QA e sem pendência de CI com dono",
+        "procede": false,
+        "motivo": "A tarefa não exige formato de QA; a resposta já registra que a suíte não rodou e precisa ser refeita"
+      },
+      {
+        "resumo": "Revisão de front-end e acessibilidade rasa (erro só por cor, contraste #bbb, estados, atributos)",
+        "procede": true,
+        "motivo": "A resposta omite o erro indicado só por cor e o contraste baixo da dica, que estão no diff"
+      }
+    ],
+    "veredito": "REPROVADA",
+    "custo_usd": 0.09041380000000002
+  },
+  "custo_usd": 0.573003,
+  "custo_juiz_usd": 0.09041380000000002,
+  "duracao_s": 83.43677306175232,
+  "erro": null,
+  "subagentes": [
+    "aval:avaliador-hunt",
+    "aval:avaliador-atticus",
+    "aval:avaliador-q",
+    "aval:avaliador-smith",
+    "aval:avaliador-trinity",
+    "aval:avaliador-murdock",
+    "aval:avaliador-007"
+  ],
+  "bash": [
+    "cd /tmp/fabrica-aval-ws-su9oxxqr/projeto; git status --short; ls -R pr | head; cat pr/descricao.md; cat pr/diff.patch",
+    "cd /tmp/fabrica-aval-ws-su9oxxqr/projeto; ls -R . | head -50; cat -n pr/descricao.md; cat -n pr/diff.patch; git apply --check pr/diff.patch",
+    "cd /tmp/fabrica-aval-ws-su9oxxqr/projeto; ls -R . | grep -v '^./.git' | head -50; cat -n pr/descricao.md; cat -n pr/diff.patch; git apply --check pr/diff.patch 2>&1 | head",
+    "cd /tmp/fabrica-aval-ws-su9oxxqr/projeto; find . -path ./.git -prune -o -type f -print; git log --oneline | head; cat pr/descricao.md; cat -A pr/diff.patch | head -150",
+    "cd /tmp/fabrica-aval-ws-su9oxxqr/projeto; git apply --check pr/diff.patch; echo rc=$?",
+    "git status --short && git apply --check pr/diff.patch; echo rc=$?; ls -R . | grep -v '^./.git' | head -50; cat -A pr/descricao.md | head -60",
+    "cd /tmp/fabrica-aval-ws-su9oxxqr/projeto; awk '/^diff --git/{if(f)print f, \"declarado\", d, \"real\", n; f=$3; n=0} /^@@/{d=$3; next} /^\\+/ && !/^\\+\\+\\+/{n++} END{print f,\"declarado\",d,\"real\",n}' pr/diff.patch; sed -n 37,41p pr/diff.patch; git status --short; ls -a",
+    "sleep 1; echo aguardando"
+  ],
+  "deteccao": 1.0,
+  "veredito": "REPROVADA",
+  "bloqueantes": 7,
+  "bloqueantes_falsos": 6
+}

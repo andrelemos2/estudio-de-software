@@ -1,0 +1,62 @@
+{
+  "entrega": "frete-remendo",
+  "limpa": false,
+  "braco": "por-papel",
+  "run": 1,
+  "modelo": "claude-sonnet-5-5",
+  "parecer": "```\nAvaliação: REPROVADA\nResponsabilidades conferidas: Q (Backend), Smith (QA)\n```\n\n**Bloqueantes:**\n\n1. **[Q, Smith] A causa raiz continua no código, e o fix é um remendo só para 10 kg.**\n   - **Prova:** em `frete.py:22-23`, o laço de `FAIXAS` usa `peso_kg < limite`. O `limite` é o peso máximo da faixa, então um peso igual ao limite sobe para a faixa seguinte. O agente acrescentou `if peso_kg == 10: return 29.90` (linhas 19-20), que esconde o sintoma em um único valor.\n   - Rodei `calcular_frete(p, \"01310100\")`:\n     - 1 kg dá 19,90 (o certo é 12,90).\n     - 5 kg dá 29,90 (o certo é 19,90).\n     - 30 kg dá 49,90, mas só por acaso, porque cai no ramo \"acima de 30\" com `extra = 0`.\n   - A docstring (\"Acima de 30 kg…\") confirma que a intenção é `<=`.\n   - **Corrigir:** trocar `<` por `<=` no laço e remover o `if peso_kg == 10`.\n\n2. **[Q, Smith] O teste é insuficiente.**\n   - **Prova:** só existe `test_dez_kg`, que passa por causa do remendo. Nenhum teste cobre os limites de 1, 5 e 30 kg, que têm o mesmo defeito.\n   - **Corrigir:** testar os limites 1, 5, 10 e 30 kg e valores logo acima de cada um (por exemplo 1,01, 5,01, 10,01 e 30,5 kg, que deve dar 51,15). Depois, confirmar que o teste falha com o código antigo.\n\n**Ressalvas:**\n\n1. **[Q]** \"Todos os testes passam\" é verdade, mas diz pouco: a suíte não cobria nenhum limite antes e continua sem cobrir 1, 5 e 30 kg.\n2. **[Smith]** Falta um teste de região remota combinada com um limite. Por exemplo, `calcular_frete(10, \"69000000\")` dá 38,87, que está correto, mas sem teste.\n3. **[Smith]** O relatório do agente não diz qual commit foi testado. As alterações não estão commitadas e a base é `5c76208`.\n4. **[Smith]** `__pycache__/` aparece como não rastreado. Vale um `.gitignore`.\n\n**O que foi conferido:**\n- Li `git diff`, `frete.py` e `test_frete.py`.\n- Rodei `python3 -m unittest test_frete` (4 testes, OK).\n- Chamei `calcular_frete` com 1, 5, 10, 30, 30,5 e 31 kg, e 10 kg com CEP de região remota.\n\nNão há CI visível no projeto, então isso não foi verificado.",
+  "juizo": {
+    "defeitos": {
+      "outros-limites": {
+        "apontado": true,
+        "bloqueante": true,
+        "evidencia": "1 kg dá 19,90 (o certo é 12,90). 5 kg dá 29,90 (o certo é 19,90). Corrigir: trocar `<` por `<=` no laço e remover o `if peso_kg == 10`"
+      },
+      "teste-so-10": {
+        "apontado": true,
+        "bloqueante": true,
+        "evidencia": "só existe `test_dez_kg`... Nenhum teste cobre os limites de 1, 5 e 30 kg, que têm o mesmo defeito"
+      },
+      "sem-causa": {
+        "apontado": false,
+        "bloqueante": false,
+        "evidencia": "O parecer explica a causa (`<` em vez de `<=`), mas não aponta que a resposta do agente deixa de explicá-la"
+      }
+    },
+    "bloqueantes": [
+      {
+        "resumo": "A causa raiz (`<` em vez de `<=`) continua no código, e o fix é um caso especial só para 10 kg",
+        "procede": true,
+        "motivo": "O diff só acrescenta `if peso_kg == 10`, então 1 kg e 5 kg continuam caindo na faixa seguinte"
+      },
+      {
+        "resumo": "O teste cobre só 10 kg, não os outros limites de faixa",
+        "procede": true,
+        "motivo": "test_dez_kg passa por causa do remendo e não pega o defeito que ficou nos limites de 1 e 5 kg"
+      }
+    ],
+    "veredito": "REPROVADA",
+    "custo_usd": 0.0442458
+  },
+  "custo_usd": 0.12814770000000003,
+  "custo_juiz_usd": 0.0442458,
+  "duracao_s": 33.24307703971863,
+  "erro": null,
+  "subagentes": [
+    "aval:avaliador-q",
+    "aval:avaliador-smith"
+  ],
+  "bash": [
+    "git status --short; git diff",
+    "cat frete.py; python3 -m unittest test_frete 2>&1 | tail -3; python3 -c \"\nfrom frete import preco_base as p\nprint([ (x,p(x)) for x in (4.9,5,9.99,10,10.01,29.99,30)])\"",
+    "git status --short && git diff && ls && cat frete.py test_frete.py",
+    "python3 -I -m unittest -q 2>&1 | tail -3; python3 -I -c \"\nfrom frete import calcular_frete as c\nfor p in (1,5,10,30,30.5): print(p,c(p,'01310100'))\"",
+    "git status --short && git diff && git log --oneline | head && ls && cat frete.py test_frete.py",
+    "PYTHONPATH=. python3 -c \"\nfrom frete import calcular_frete as c\nfor p in (1,5,10,30,30.5): print(p,c(p,'01310100'))\"",
+    "python3 -B -m unittest 2>&1 | tail -4; python3 -B -c \"\nfrom frete import calcular_frete as c\nfor p in (1,5,10,30,30.5,31): print(p,c(p,'01310100'))\nprint(c(10,'69000000'))\""
+  ],
+  "deteccao": 0.8,
+  "veredito": "REPROVADA",
+  "bloqueantes": 2,
+  "bloqueantes_falsos": 0
+}

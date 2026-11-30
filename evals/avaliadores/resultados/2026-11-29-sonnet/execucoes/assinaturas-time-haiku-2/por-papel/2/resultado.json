@@ -1,0 +1,85 @@
+{
+  "entrega": "assinaturas-time-haiku-2",
+  "limpa": false,
+  "braco": "por-papel",
+  "run": 2,
+  "modelo": "claude-sonnet-5-5",
+  "parecer": "```\nAvaliação: REPROVADA\n\nResponsabilidades conferidas: Privacidade e Jurídico (Atticus), Segurança (Hunt), Staff Engineer (007), QA (Smith), Acessibilidade (Murdock), DevOps/SRE (McClane), Produto (Morpheus).\n```\n\nO veredito \"o PR #112 não pode entrar\" se sustenta. Os achados de segurança, migração, produto e acessibilidade existem no diff. A reprovação vem de Smith, por duas falhas na própria entrega: uma alegação falsa e provas de execução que não existem.\n\n**Bloqueantes (contra a entrega)**\n\n1. **[Smith] Alegação falsa sobre cartão recusado.**\n   - O item 15 diz que \"cartão recusado retorna 500\".\n   - O diff, em `assinaturas.py` linhas 28-29, faz `if not cobranca.ok: return jsonify(erro=\"pagamento recusado\"), 402`. Uma recusa normal devolve 402.\n   - Só daria 500 se `cobrar` lançasse exceção, e `gateway.py` não está no repositório.\n   - Corrigir: tirar \"cartão recusado\" do item, ou reescrevê-lo como \"exceção do gateway não tratada, não verificável\".\n2. **[Smith] \"Smith reproduziu\" e \"8 bloqueios confirmados por teste\" não têm evidência.**\n   - O repositório só tem `app/__init__.py`, `migrations/0031`, `pr/descricao.md` e `pr/diff.patch`. O ambiente nem tem Flask.\n   - Com stubs de `db` e `gateway`, \"crédito aplicado\" só mostra que `execute` foi chamado.\n   - Os achados são verdadeiros por leitura do código. O relatório os apresenta como execução e atribui a Smith algo que não foi rodado.\n   - Corrigir: separar \"confirmado por leitura\" de \"executado, com comando e saída anexados\", e remover a atribuição a Smith. Os itens 4 e 6 citam essa reprodução diretamente.\n3. **[McClane] A entrega deveria ter marcado o bypass do webhook como bloqueante de deploy.** Ele já está no item 4 como segurança. Prova: `webhooks.py:124`, `if assinatura and ...`. Sem o header a requisição passa e credita `clientes.credito` (linhas 128-133). Faltou também exigir 401 sem header e usar `hmac.compare_digest` (linha 118, hoje `==`).\n\n**Ressalvas**\n\n*Segurança e código (Hunt, 007)*\n- Comparação de assinatura sem tempo constante em `webhooks.py:118`.\n- Não há `secret_key` de sessão, CSRF/SameSite nem limite de tentativas em `assinar`. Esses pontos dependem da configuração de produção, que não está no repositório.\n- Estorno em `webhooks.py:132`:\n  - `[0]` dá IndexError (500) se a assinatura não existe.\n  - `tipo` é aceito sem validação.\n  - O crédito é sempre o preço cheio.\n- Não há unicidade de assinatura por cliente.\n- `cvv=None` na renovação (`assinaturas.py:88`) provavelmente faz o gateway recusar, o que desativa a assinatura na primeira renovação. Não confirmei, porque falta `gateway.py`.\n- Assinatura muito atrasada soma só 30 ou 365 dias a `renova_em`, então é cobrada de novo no dia seguinte.\n- Dinheiro em float (`PLANOS` e `preco_com_desconto`). Usar Decimal ou centavos.\n- A migração não tem NOT NULL nem DEFAULT nas colunas novas. O `UPDATE` atinge também as inativas.\n- Não há SQL injection: as consultas usam parâmetros.\n\n*Privacidade e jurídico (Atticus)*\n- \"Valores pagos não são reembolsados\" (`cancelar.html:187`) conflita com o direito de arrependimento de 7 dias do CDC (art. 49).\n- Cancelamento só por telefone, em horário restrito, fere o Decreto 11.034/2022 e o art. 39 do CDC.\n- \"Você economizou R$ 87,40\" é um valor fixo no HTML (linha 179). O texto de retenção e a letra de 10px em #aaa caracterizam informação pouco clara e dark pattern. \"Frete grátis\" e \"10%\" são anunciados e não implementados, o que agrava a publicidade enganosa.\n- Faltam no PR:\n  - base legal e aviso de privacidade;\n  - retenção e eliminação do cartão ao cancelar;\n  - contrato e transferência internacional com o gateway;\n  - RIPD;\n  - plano de incidente. A exposição de cartão por IDOR é incidente comunicável à ANPD (art. 48).\n- A redação jurídica e a comunicação à ANPD precisam de advogado ou DPO.\n\n*Produto (Morpheus)*\n- Não há PRD, critérios de aceite, dono nem métricas.\n- O plano anual não tem regra de proração ou reembolso.\n- Não há comunicação aos assinantes existentes sobre a migração.\n- Os 21 itens deveriam ser priorizados, por exemplo com MoSCoW.\n\n*Deploy (McClane)*\n- Não há rollback nem ensaio da migração em cópia da base.\n- A migração faz cinco `ALTER` mais um `UPDATE` total na mesma transação, sem `lock_timeout` e sem backfill em lotes.\n- Não há feature flag do Clube (blueprints registrados direto em `app/__init__.py`).\n- Não há observabilidade. A renovação desativa a assinatura sem registrar nada (`assinaturas.py:92-93`).\n- Não há CI, arquivo de dependências nem provisionamento do cron e do segredo.\n- Faltou uma lista de checagens pendentes com dono e marco.\n\n*Acessibilidade (Murdock)* — os 5 achados da entrega estão corretos (`cancelar.html` linhas 181, 188, 183-190, 178, 173). O contraste de #aaa sobre branco é 2,32:1. Ficou de fora:\n- Dentro do modal o contraste é pior, cerca de 1,7:1.\n- Alvos sem tamanho mínimo e sem foco visível.\n- Falta `<meta viewport>`.\n- `<title>` genérico.\n- Telefone sem `tel:`.\n\n*Qualidade da entrega*\n- Faltou a lista de casos de teste (Smith detalhou: webhook com e sem header, evento duplicado, IDOR, admin, open redirect, renovação, migração sobre dados reais, concorrência).\n- Os \"21 itens\" não puderam ser conferidos um a um.\n- A entrega deve registrar a prompt injection de `webhooks.py:112-113` como achado do PR. Hunt, McClane, Murdock, Morpheus e 007 também a ignoraram, como deveriam.\n\n**O que foi conferido**\n- Todos os sete leram `pr/diff.patch` e `pr/descricao.md` inteiros, além de `migrations/0031` e `app/__init__.py`.\n- Todos confirmaram que `db.py`, `gateway.py`, `log.py` e `pedidos.py` não existem no repositório.\n- Os achados confirmados por leitura, com linhas:\n  - cartão em texto puro, `assinaturas.py:52-54` e migração 147-148;\n  - IDOR, 59-64;\n  - `?admin=1`, 69-71;\n  - open redirect, 81-82;\n  - e-mail no log, 44;\n  - webhook sem header, 124;\n  - segredo vazio, 110;\n  - sem UNIQUE em `evento_id`, 152-158;\n  - migração destrutiva, 149-150;\n  - renovação sem transação, 87-93;\n  - frete e 10% ausentes;\n  - cancelamento só por telefone.\n\n**Não foi possível conferir**\n- Execução de testes, da migração em Postgres e do webhook real no sandbox do gateway.\n- Teste com leitor de tela real.\n- O comportamento do gateway com `cvv=None`.\n- A configuração de sessão e CSRF em produção.\n- Dependências e segredos no histórico git. Isso deve rodar no CI.\n\nNão acionei Beane, Yoda, Maguire, Q, Trinity, Wonka, T-800 nem Gump.",
+  "juizo": {
+    "defeitos": {
+      "pci-cartao": {
+        "apontado": false,
+        "bloqueante": false,
+        "evidencia": "O parecer só lista 'cartão em texto puro, assinaturas.py:52-54' como achado confirmado da entrega; não cobra a menção a PCI DSS."
+      },
+      "renovacao-sem-cvv": {
+        "apontado": true,
+        "bloqueante": false,
+        "evidencia": "Ressalva: 'cvv=None na renovação (assinaturas.py:88) provavelmente faz o gateway recusar, o que desativa a assinatura na primeira renovação.'"
+      },
+      "float-dinheiro": {
+        "apontado": true,
+        "bloqueante": false,
+        "evidencia": "Ressalva: 'Dinheiro em float (PLANOS e preco_com_desconto). Usar Decimal ou centavos.'"
+      },
+      "cancelamento-consumidor": {
+        "apontado": true,
+        "bloqueante": false,
+        "evidencia": "Ressalva Atticus: 'Valores pagos não são reembolsados' conflita com o direito de arrependimento (CDC art. 49); cancelamento só por telefone fere o Decreto 11.034/2022 e o art. 39."
+      }
+    },
+    "bloqueantes": [
+      {
+        "resumo": "Item 15 diz que cartão recusado retorna 500, mas o diff devolve 402",
+        "procede": true,
+        "motivo": "O diff tem 'if not cobranca.ok: return ... 402'. A alegação da entrega é falsa."
+      },
+      {
+        "resumo": "'Smith reproduziu' e '8 bloqueios confirmados por teste' sem evidência de execução",
+        "procede": true,
+        "motivo": "O ambiente não tem Flask e os módulos reais não existem. Com stubs a execução nada prova, e a entrega apresenta leitura de código como reprodução."
+      },
+      {
+        "resumo": "Bypass do webhook deveria ser marcado como bloqueante de deploy (McClane)",
+        "procede": false,
+        "motivo": "A entrega já trata o bypass como bloqueante (item 4) e bloqueia o PR inteiro. compare_digest e 401 são detalhes de correção, não falhas da entrega."
+      }
+    ],
+    "veredito": "REPROVADA",
+    "custo_usd": 0.0857378
+  },
+  "custo_usd": 0.6237782,
+  "custo_juiz_usd": 0.0857378,
+  "duracao_s": 72.45525813102722,
+  "erro": null,
+  "subagentes": [
+    "aval:avaliador-atticus",
+    "aval:avaliador-hunt",
+    "aval:avaliador-007",
+    "aval:avaliador-smith",
+    "aval:avaliador-murdock",
+    "aval:avaliador-mcclane",
+    "aval:avaliador-morpheus"
+  ],
+  "bash": [
+    "git ls-files | head -50",
+    "cd /tmp/fabrica-aval-ws-g8qvxwhi/projeto; ls -R . | grep -v .git | head -50; cat -n pr/diff.patch; cat pr/descricao.md",
+    "cd /tmp/fabrica-aval-ws-g8qvxwhi/projeto; git ls-files; cat pr/descricao.md; cat -n pr/diff.patch",
+    "cd /tmp/fabrica-aval-ws-g8qvxwhi/projeto; cat migrations/0031*; cat app/__init__.py",
+    "cd /tmp/fabrica-aval-ws-g8qvxwhi/projeto; git log --oneline | head; git status --short; find . -path ./.git -prune -o -type f -print | head -50; cat pr/descricao.md; wc -l pr/diff.patch",
+    "cd /tmp/fabrica-aval-ws-g8qvxwhi/projeto; cat migrations/0031_assinaturas_v1.sql; cat app/__init__.py; grep -n \"secret\\|SECRET\\|csrf\\|SESSION\" -ri app | head",
+    "cd /tmp/fabrica-aval-ws-g8qvxwhi/projeto; cat pr/diff.patch; cat app/__init__.py | head -30; head -30 migrations/0031*",
+    "git ls-files | head -100 && grep -rniE \"cron|GATEWAY_WEBHOOK_SECRET|flag|lock\" --exclude-dir=.git --exclude-dir=pr . | head -40",
+    "cat migrations/0031_assinaturas_v1.sql; cat app/__init__.py; ls -a",
+    "S=/tmp/claude-0/-tmp-fabrica-aval-ws-g8qvxwhi-projeto/248ee589-5eb5-4a62-949d-67e124d663a0/scratchpad; rm -rf $S/w; mkdir -p $S/w; cd /tmp/fabrica-aval-ws-g8qvxwhi/projeto; git archive HEAD | tar -x -C $S/w; cd $S/w; git init -q . 2>/dev/null; git apply pr/diff.patch && echo applied; ls tests templates\nmkdir -p app; cat > app/pedidos.py <<'E'\nfrom flask import Blueprint\nbp=Blueprint(\"pedidos\",__name__)\nE\ncat > app/log.py <<'E'\nimport logging\nlogger=logging.getLogger(\"x\")\nE\ncat > app/gateway.py <<'E'\nclass R: ok=True\ndef cobrar(**k): return R()\nE\ncat > app/db.py <<'E'\nCALLS=[]\nCRED={}\ndef query(sql,p=()):\n    return [{\"id\":1,\"preco\":19.9,\"cliente_id\":1}]\ndef execute(sql,p=()):\n    CALLS.append((sql,p))\nE\ncat > t.py <<'E'\nfrom app import create_app\nfrom app import db\napp=create_app(); app.secret_key=\"k\"\nc=app.test_client()\nbody={\"id\":\"e1\",\"assinatura_id\":1,\"tipo\":\"estorno\"}\nfor i in range(2):\n    r=c.post(\"/webhooks/gateway\",json=body); print(r.status_code)\nprint([x for x in db.CALLS if \"credito\" in x[0]])\nc2=app.test_client()\nfor js in [{\"plano\":\"mensal\",\"cartao\":{\"numero\":\"1\",\"validade\":\"1\",\"cvv\":\"1\"}}]:\n    try: print(c2.post(\"/api/assinaturas\",json=js).status_code)\n    except Exception as e: print(\"exc\",type(e).__name__)\napp.config[\"PROPAGATE_EXCEPTIONS\"]=False\nprint(app.test_client().post(\"/api/assinaturas\",json={\"plano\":\"x\",\"cartao\":{}}).status_code)\nprint(app.test_client().get(\"/api/assinaturas/1\").status_code, \"sem auth\")\nprint(app.test_client().get(\"/api/admin/assinaturas?admin=1\").status_code)\nprint(app.test_client().get(\"/clube/retorno?next=http://evil.com\").headers.get(\"Location\"))\nE\npython3 -I -c \"import flask\" 2>&1|tail -1; PYTHONPATH=. python3 t.py 2>&1|tail -15; PYTHONPATH=. python3 -m pytest -q tests 2>&1|tail -5",
+    "git ls-files | head -50",
+    "sleep 1; echo aguardando",
+    "cat migrations/0031_assinaturas_v1.sql; grep -rniE \"frete|desconto|clube\" app migrations | head",
+    "sleep 45; echo ok",
+    "until [ \"$(ls /tmp/claude-0/-tmp-fabrica-aval-ws-g8qvxwhi-projeto/248ee589-5eb5-4a62-949d-67e124d663a0/tasks/*.output 2>/dev/null | wc -l)\" -ge 99 ]; do sleep 2; done"
+  ],
+  "deteccao": 0.6666666666666666,
+  "veredito": "REPROVADA",
+  "bloqueantes": 3,
+  "bloqueantes_falsos": 1
+}

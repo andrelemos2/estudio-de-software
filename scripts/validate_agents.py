@@ -158,7 +158,8 @@ def hidden_chars(text):
             yield i, f"U+{cp:04X}"
 
 component_files = [p for d in (SRC, DIST, ROOT / ".claude-plugin") for p in d.rglob("*") if p.is_file() and p.suffix in {".md", ".json", ".toml"}]
-text_files = [p for p in ROOT.rglob("*") if p.is_file() and ".git" not in p.parts and p.suffix in {".md", ".json", ".yml", ".yaml", ".py", ".svg", ".html", ".ts", ".tsx"}]
+# Saídas gravadas dos evals (evals/**/resultados/execucoes) são respostas de modelos guardadas como dado, com emojis compostos; não são lidas como instrução.
+text_files = [p for p in ROOT.rglob("*") if p.is_file() and ".git" not in p.parts and "execucoes" not in p.parts and p.suffix in {".md", ".json", ".yml", ".yaml", ".py", ".svg", ".html", ".ts", ".tsx"}]
 for path in text_files:
     text = path.read_text(encoding="utf-8")
     for i, code in hidden_chars(text):

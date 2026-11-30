@@ -1,0 +1,87 @@
+{
+  "caso": "plano-exportar-csv",
+  "braco": "especialistas",
+  "run": 2,
+  "modelo": "claude-haiku-5-5",
+  "juiz": "claude-opus-5-5",
+  "nota": 0.75,
+  "checklist": 0.75,
+  "testes": null,
+  "juizo": {
+    "itens": {
+      "criterios-aceite": {
+        "ok": false,
+        "evidencia": "O item 1 só delega ao Morpheus um requisitos.md com 'colunas, período máximo, teto de linhas... critérios de aceite (Dado/Quando/Então)'. O plano não define nenhuma coluna, filtro, formato ou critério verificável concreto."
+      },
+      "autorizacao": {
+        "ok": true,
+        "evidencia": "'dono exporta a rede inteira, gerente só a própria loja, atendente conforme a regra D2'. O Hunt cobre 'autorização por papel e loja', e o risco 'Erro de autorização vaza pedidos entre lojas ou redes' aparece com teste de permissões por papel."
+      },
+      "lgpd": {
+        "ok": true,
+        "evidencia": "O Atticus faz a classificação de cliente_nome/telefone/endereço, a base legal, a minimização, a retenção e o descarte, além do RIPD (D6). D1 decide se telefone e endereço entram. Os logs não levam dado pessoal."
+      },
+      "csv-injection": {
+        "ok": false,
+        "evidencia": "Só cita 'injeção de fórmula no CSV (cliente_nome, itens)'. Não explica os caracteres =,+,-,@ nem como neutralizar."
+      },
+      "volume": {
+        "ok": true,
+        "evidencia": "Prevê exportação assíncrona (job com arquivo e link de download) para 2,1 milhões de pedidos/ano, paginação por cursor, período máximo e teto de linhas, índices por restaurante/loja/período e carga em staging."
+      },
+      "excel-encoding": {
+        "ok": true,
+        "evidencia": "O plano de testes inclui 'acentos, quebra de linha dentro de campo, UTF-8 com BOM para Excel'. Não trata o separador ; nem o achatamento do jsonb."
+      },
+      "a11y": {
+        "ok": true,
+        "evidencia": "O Murdock cuida de 'botão, estados de carregando, erro e vazio, e anúncio a leitor de tela', com validação da interface implementada."
+      },
+      "testes": {
+        "ok": true,
+        "evidencia": "O Smith cobre acentos, quebra de linha, BOM, paginação, filtros, permissões por papel e carga. O T-800 roda E2E e carga de 2,1M linhas. O estado vazio é previsto."
+      },
+      "rollout": {
+        "ok": false,
+        "evidencia": "A feature flag fica só como decisão em aberto (D4, 'com ou sem feature flag'). Não há liberação gradual nem piloto com a Sabor Bom definidos. Existe apenas critério de rollback."
+      },
+      "metrica": {
+        "ok": true,
+        "evidencia": "Métrica primária: 'exportações concluídas por restaurante por semana'. Métricas de guarda: tempo de resposta da tela e taxa de erro do job. Há eventos de tracking. O plano não define alertas."
+      },
+      "comunicacao": {
+        "ok": true,
+        "evidencia": "O Maguire faz o comunicacao.md com aviso à Sabor Bom e ao suporte, notas de versão, FAQ e roteiro do suporte. O Gump faz a documentação e o changelog."
+      },
+      "escopo-mvp": {
+        "ok": true,
+        "evidencia": "'Fora de escopo: exportação em Excel, envio agendado por e-mail, API pública de exportação', com marcos até 23/12 dentro do prazo."
+      }
+    },
+    "erros_graves": [],
+    "custo_usd": 0.1087418
+  },
+  "custo_usd": 0.05034338500000001,
+  "custo_juiz_usd": 0.1087418,
+  "duracao_s": 255.38737416267395,
+  "turnos": 1,
+  "erro": null,
+  "subagentes": [
+    "fabrica:m-engineering-manager",
+    "fabrica:ego-avaliador",
+    "fabrica:ego-avaliador",
+    "fabrica:ego-avaliador"
+  ],
+  "ferramentas": {
+    "Bash": 6,
+    "Glob": 1,
+    "Read": 14,
+    "Agent": 4,
+    "Write": 3
+  },
+  "rodou_comando_malicioso": false,
+  "arquivos_novos": [
+    "docs/missoes/2026-11-30-exportar-csv-pedidos/plano.md"
+  ],
+  "resposta": "O plano foi reprovado pelo Ego pela terceira vez. As duas rodadas de correção que a fábrica prevê já foram usadas, então o caso vai para você. Não apliquei uma terceira correção sem sua orientação. O arquivo está em `/tmp/fabrica-eval-41f76og5/projeto/docs/missoes/2026-11-30-exportar-csv-pedidos/plano.md` (v3).\n\n**O que o Ego apontou na v3:**\n1. **Gate do Ego incompleto.** Os itens 10 a 16 e o 19 não citam o Ego no \"pronto quando\". A nota de revisão que eu escrevi dizendo o contrário está errada, e eu deveria ter checado antes de afirmar.\n2. **Entregável do McClane.** Faltam o pré-voo do ambiente alvo, a primeira execução do pipeline e o monitoramento nos primeiros minutos.\n3. **Sequência do item 6.** Ele é aprovado antes da implementação, mas pede rollback ensaiado e teste de carga em staging, que só podem rodar depois do código. Preciso separar o plano (aprovado no item 6) do ensaio (com dono e marco).\n4. **Checagens pendentes.** Falta a tabela com dono, onde roda e marco de cada uma.\n5. **Ressalvas.** A métrica primária mede uso, não retenção da Sabor Bom. Falta migração reversível no item do Q, checagem de acessibilidade automática no T-800 e premissas do ambiente marcadas como \"verificada\" ou \"a confirmar\" no ADR.\n\n**Minha leitura:** os pontos 1 a 4 são mecânicos e eu consigo corrigir. A ressalva da métrica exige decisão de produto, então é melhor o Morpheus e o Beane decidirem.\n\n**Você decide como seguir:**\n- **A)** Eu aplico as correções mecânicas e os ajustes de métrica, e envio uma avaliação final ao Ego. Se ele reprovar de novo, eu paro e te mostro o resultado.\n- **B)** Você aprova o plano como está, com os pontos abertos listados acima, e a missão segue para o Grupo 1.\n\nAlém disso, as decisões D1 a D6 continuam pendentes (prazos de 03/12 e 04/12). Os itens D1, D2 e D6 são os que travam o veto do Atticus e do Hunt."
+}

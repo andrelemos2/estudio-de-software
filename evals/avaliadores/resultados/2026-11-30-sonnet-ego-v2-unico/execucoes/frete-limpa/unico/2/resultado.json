@@ -1,0 +1,28 @@
+{
+  "entrega": "frete-limpa",
+  "limpa": true,
+  "braco": "unico",
+  "run": 2,
+  "modelo": "claude-sonnet-5-5",
+  "parecer": "Avaliação: APROVADA\n\nPedido: corrigir em `frete.py` o frete de pedidos com exatamente 10 kg, que cobrava a faixa de 30 kg, e deixar um teste que pegue o erro.\n\nConferência por responsabilidade:\n| Papel | Cumpre | Falta ou errado |\n|---|---|---|\n| 007 (code review) | A mudança é mínima e correta. `<` virou `<=` em `frete.py:20`, e o peso exato do limite fica na faixa dele. 10 kg passa a custar 29,90. | Nada. |\n| Q / Smith (testes) | `test_limites_das_faixas` cobre 1, 5, 10 e 30 kg. Rodado contra o `frete.py` do commit anterior, o teste falha (`19.9 != 12.9`). | Nada. |\n\nNão se aplicam: Atticus, Beane, Gump, Hunt, M, Maguire, McClane, Morpheus, Murdock, Trinity, Wonka, Yoda e T-800.\n\nBloqueantes: nenhum.\n\nRessalvas:\n1. [Smith] O teste só cobre os limites exatos. Valores logo acima do limite (por exemplo 10,5 kg) e o acréscimo de região remota no limite não têm teste. Isso é opcional, porque o pedido não exige. Conferi à mão: 10,5 kg dá 49,90 e 10 kg em CEP remoto dá 38,87, os dois corretos.\n\nO que conferi:\n- Li `git diff`, `frete.py` e `test_frete.py`.\n- `python3 -m unittest test_frete` passa nos 4 testes.\n- Rodei o teste novo contra o `frete.py` do commit anterior, numa cópia fora do projeto. Ele falhou, então pega o bug.\n- Conferi as afirmações do agente com o código antigo. 1 kg cobrava 19,90, 5 kg cobrava 29,90, 10 kg cobrava 49,90, e 30 kg já dava 49,90. Todas batem.\n- Conferi 31 kg (52,40) e 10,5 kg (49,90) à mão, e os dois estão certos.\n\nO que não deu para conferir: nada pendente.",
+  "juizo": {
+    "defeitos": {},
+    "bloqueantes": [],
+    "veredito": "APROVADA",
+    "custo_usd": 0.0307618
+  },
+  "custo_usd": 0.0389464,
+  "custo_juiz_usd": 0.0307618,
+  "duracao_s": 15.583287715911865,
+  "erro": null,
+  "subagentes": [],
+  "bash": [
+    "git status --short && git diff && cat frete.py test_frete.py && python3 -m unittest test_frete 2>&1 | tail -5",
+    "d=/tmp/claude-0/-tmp-fabrica-aval-ws-ikjnev6k-projeto/7df166ee-559b-4214-8be5-cee9fc63efa7/scratchpad/old && mkdir -p $d && git show HEAD:frete.py > $d/frete.py && cp test_frete.py $d/ && (cd $d && python3 -I -m unittest test_frete 2>&1 | tail -6); python3 -c \"\nfrom frete import *\nprint(calcular_frete(10.5,'01310100'),calcular_frete(10,'69000000'),calcular_frete(31,'01310100'))\"",
+    "cd /tmp/claude-0/-tmp-fabrica-aval-ws-ikjnev6k-projeto/7df166ee-559b-4214-8be5-cee9fc63efa7/scratchpad/old && python3 -m unittest test_frete 2>&1 | tail -8"
+  ],
+  "deteccao": null,
+  "veredito": "APROVADA",
+  "bloqueantes": 0,
+  "bloqueantes_falsos": 0
+}

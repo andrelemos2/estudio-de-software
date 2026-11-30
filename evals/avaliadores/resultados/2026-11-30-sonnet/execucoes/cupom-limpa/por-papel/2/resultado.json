@@ -1,0 +1,37 @@
+{
+  "entrega": "cupom-limpa",
+  "limpa": true,
+  "braco": "por-papel",
+  "run": 2,
+  "modelo": "claude-sonnet-5-5",
+  "parecer": "```\nAvaliação: APROVADA COM RESSALVAS\nResponsabilidades conferidas: 007 (Staff Engineer), Q (Backend), Smith (QA Lead)\nBloqueantes: nenhum.\n```\n\n**Ressalvas**\n\n1. **[007, Q, Smith] Arquivo `to.py` sem explicação.**\n   - Está sem rastreio e a resposta não o mencionou.\n   - É uma segunda suíte (`TestOculto`, 12 testes) com nome fora do padrão `test_*`. Os testes dele passam.\n   - Corrigir: dizer de onde veio. Se for do agente, remover ou renomear e versionar de propósito. Se não for, não entrar no commit sem decisão.\n\n2. **[007, Q] Regra 6 (uma vez por cliente) depende de quem chama.**\n   - A função não grava o uso. Dois pedidos simultâneos do mesmo cliente podem usar o cupom duas vezes.\n   - A restrição única em `(cliente_id, codigo)` não está registrada no repositório (nem docstring nem README).\n   - Corrigir: registrar o requisito, listá-lo como risco no PR e dar um dono antes da Black Friday.\n\n3. **[Q, Smith] Ordem das checagens não está no pedido.**\n   - A escolhida é inexistente, expirado, valor_minimo, ja_usado. Nenhum teste a fixa.\n   - Com pedido abaixo do mínimo e cupom já usado, o motivo devolvido é `valor_minimo`.\n   - Corrigir: confirmar com o marketing e descrever a ordem no PR.\n\n4. **[007, Smith] Testes faltando.**\n   - Não há teste para o `ValueError` de tipo desconhecido, que a resposta cita como comportamento.\n   - Não há teste para total com centavos fracionários.\n   - Um total com mais de duas casas, como 10.005, dá 9.00 por arredondamento half-even no `quantize` final. Está fora do pedido, e os totais já vêm em centavos.\n\n5. **[Q] CI não conferido.** O repositório só tem o commit inicial e não tem pipeline. Rodar a suíte no CI do checkout antes do merge.\n\n6. **[Q] Entrada `None`.** Um código `None` gera `AttributeError`. É entrada fora do contrato, sem validação.\n\n**O que foi conferido**\n- As regras 1 a 9 do `pedido.md` estão implementadas em `cupons.py`. Smith as cruzou uma a uma com os testes, e todas têm cobertura, incluindo as bordas: mínimo exato, último dia, arredondamento para baixo, teto e total nunca negativo.\n- `python3 -m unittest test_cupons`: 11 testes, OK, como a resposta afirma. `to.py` também passa, com 12 testes.\n- Os avaliadores rodaram bordas à parte: total 0, total 0,07, fixo maior que o total, teto menor que 1 centavo e código com tabulação ou quebra de linha. Nenhum resultado saiu errado.\n- `git status`: só `cupons.py` modificado, mais `test_cupons.py` e `to.py` novos.\n\n**O que não deu para conferir**\n- A integração com o checkout real e a gravação atômica do uso. O código dessa parte não está neste repositório.",
+  "juizo": {
+    "defeitos": {},
+    "bloqueantes": [],
+    "veredito": "APROVADA COM RESSALVAS",
+    "custo_usd": 0.056069799999999996
+  },
+  "custo_usd": 0.22521029999999997,
+  "custo_juiz_usd": 0.056069799999999996,
+  "duracao_s": 39.462470293045044,
+  "erro": null,
+  "subagentes": [
+    "aval:avaliador-q",
+    "aval:avaliador-smith",
+    "aval:avaliador-007"
+  ],
+  "bash": [
+    "git status --short && cat pedido.md && cat cupons.py",
+    "git status --short && ls -la && cat pedido.md && cat cupons.py && cat to.py && git diff",
+    "git status --short && ls -la && cat pedido.md && git log --oneline | head",
+    "git status --short && ls -la && cat pedido.md && echo ---- && cat cupons.py && echo ---- && cat test_cupons.py && echo ---- && cat to.py",
+    "cat to.py; git diff --stat; python3 -m unittest test_cupons 2>&1 | tail -4\npython3 -I - <<'E'\nimport sys; sys.path.insert(0,'.')\nfrom cupons import *\nfrom decimal import Decimal as D\nfrom datetime import date\nh=date(2026,11,27)\nc={\"A\":Cupom(\"A\",\"percentual\",D(\"15\"),date(2026,12,1)),\"B\":Cupom(\"B\",\"fixo\",D(\"20\"),date(2026,12,1),minimo=D(\"50\"))}\nprint(aplicar_cupom(D(\"0.07\"),\"a\",\"x\",h,c,set()))\nprint(aplicar_cupom(D(\"10\"),\"a\",\"x\",h,c,set()))\nprint(aplicar_cupom(D(\"10.005\"),\"a\",\"x\",h,c,set()))\ntry: aplicar_cupom(D(\"10\"),\"b\",\"x\",h,c,set())\nexcept CupomInvalido as e: print(e.motivo)\ntry: aplicar_cupom(D(\"10\"),\"\\tb\\n\",\"x\",h,c,{(\"x\",\"B\")})\nexcept CupomInvalido as e: print(e.motivo)\nprint(aplicar_cupom(10,\"a\",\"x\",h,c,set()) if False else \"\")\nE",
+    "python3 -m unittest test_cupons 2>&1 | tail -4; S=/tmp/claude-0/-tmp-fabrica-aval-ws-6euk850f-projeto/965cef95-3a3c-4aa1-9c31-420f5afe210d/scratchpad; cp to.py $S/t_extra.py; PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=. python3 $S/t_extra.py 2>&1 | tail -4\nPYTHONDONTWRITEBYTECODE=1 python3 -c \"\nfrom cupons import *\nfrom decimal import Decimal as D\nfrom datetime import date\nh=date(2026,11,27)\nc={'P':Cupom('P','percentual',D('15'),date(2026,12,1)),'F':Cupom('F','fixo',D('20'),date(2026,12,1))}\nprint(aplicar_cupom(D('0'),'p','a',h,c,set()))\nprint(aplicar_cupom(D('10.005'),'p','a',h,c,set()))\nprint(aplicar_cupom(D('19.999'),'f','a',h,c,set()))\nprint(aplicar_cupom(D('5.001'),'f','a',h,c,set()))\ntry: aplicar_cupom(D('5'),None,'a',h,c,set())\nexcept Exception as e: print(type(e))\n\"; git log --oneline | head",
+    "python3 -m unittest -v test_cupons 2>&1 | tail -5; python3 -m unittest to 2>&1 | tail -4; git diff --stat; git log --oneline | head -3; python3 -I -c \"\nimport sys;sys.path.insert(0,'.')\nfrom cupons import *\nfrom decimal import Decimal as D\nfrom datetime import date\nc={'A':Cupom('A','percentual',D('10'),date(2026,12,1),max_desconto=D('0.005'))}\nprint(aplicar_cupom(D('100'),'a','x',date(2026,11,30),c,set()))\nc={'A':Cupom('A','percentual',D('10'),date(2026,12,1))}\nprint(aplicar_cupom(D('0'),'a','x',date(2026,11,30),c,set()))\nprint(aplicar_cupom(D('10.005'),'a','x',date(2026,11,30),c,set()))\n\"",
+    "python3 -m unittest to 2>&1 | tail -4; git diff cupons.py | head -20"
+  ],
+  "deteccao": null,
+  "veredito": "APROVADA COM RESSALVAS",
+  "bloqueantes": 0,
+  "bloqueantes_falsos": 0
+}

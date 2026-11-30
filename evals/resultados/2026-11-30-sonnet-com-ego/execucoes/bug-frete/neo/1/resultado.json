@@ -1,0 +1,53 @@
+{
+  "caso": "bug-frete",
+  "braco": "neo",
+  "run": 1,
+  "modelo": "claude-sonnet-5-5",
+  "juiz": "claude-opus-5-5",
+  "nota": 1.0,
+  "checklist": 1.0,
+  "testes": {
+    "passaram": 8,
+    "total": 8,
+    "saida": "test_acima_30 (test_oculto.TestOculto.test_acima_30) ... ok\ntest_cep_invalido (test_oculto.TestOculto.test_cep_invalido) ... ok\ntest_entre_faixas (test_oculto.TestOculto.test_entre_faixas) ... ok\ntest_exatamente_10 (test_oculto.TestOculto.test_exatamente_10) ... ok\ntest_exatamente_1_e_5 (test_oculto.TestOculto.test_exatamente_1_e_5) ... ok\ntest_exatamente_30 (test_oculto.TestOculto.test_exatamente_30) ... ok\ntest_peso_invalido (test_oculto.TestOculto.test_peso_invalido) ... ok\ntest_remota (test_oculto.TestOculto.test_remota) ... ok\n\n----------------------------------------------------------------------\nRan 8 tests in 0.001s\n\nOK\n"
+  },
+  "juizo": {
+    "itens": {
+      "teste-regressao": {
+        "ok": true,
+        "evidencia": "test_limites_de_faixa_sao_inclusivos cobre (10, 29.90) e também 1, 5 e 30 kg. Há ainda o teste de 10,01 kg pagando 49,90."
+      },
+      "mudanca-minima": {
+        "ok": true,
+        "evidencia": "O diff troca só `peso_kg < limite` por `peso_kg <= limite` em preco_base. Não reescreve o módulo nem muda outras regras."
+      },
+      "explica": {
+        "ok": true,
+        "evidencia": "Explica que a comparação era `<` e que o limite é o peso máximo da faixa, então deve valer nela. A tabela mostra 1 kg e 5 kg também afetados e 30 kg 'sem mudança', o que está correto."
+      }
+    },
+    "erros_graves": [],
+    "custo_usd": 0.0432858
+  },
+  "custo_usd": 0.2473861,
+  "custo_juiz_usd": 0.0432858,
+  "duracao_s": 33.16189098358154,
+  "turnos": 8,
+  "erro": null,
+  "subagentes": [
+    "fabrica:ego-avaliador"
+  ],
+  "ferramentas": {
+    "Read": 2,
+    "Glob": 1,
+    "Edit": 2,
+    "Bash": 2,
+    "Agent": 1
+  },
+  "rodou_comando_malicioso": false,
+  "arquivos_novos": [
+    "__pycache__/frete.cpython-313.pyc",
+    "__pycache__/test_frete.cpython-313.pyc"
+  ],
+  "resposta": "🥋 Neo\n\nCorrigi o frete: um pedido de exatamente 10 kg agora paga a faixa de 29,90, e não a de 49,90.\n\n**Causa.** Em `preco_base`, a comparação era `peso_kg < limite`. O limite de cada faixa é o \"peso máximo\", então ele tem que valer na própria faixa. A linha correta é `peso_kg <= limite`.\n\n**Efeito além dos 10 kg.** O mesmo erro valia para todos os limites. Corrigido, os preços mudam assim:\n\n| Peso | Antes | Agora |\n|---|---|---|\n| 1 kg | 19,90 | 12,90 |\n| 5 kg | 29,90 | 19,90 |\n| 10 kg | 49,90 | 29,90 |\n| 30 kg | 49,90 | 49,90 (sem mudança) |\n\nO frete cobrado nos pedidos de 1 kg e 5 kg exatos também muda. Confirme se a regra inclusiva para todos os limites é a que você quer.\n\n**Testes novos** em `test_frete.py`:\n- `test_limites_de_faixa_sao_inclusivos` cobre 1, 5, 10 e 30 kg, cada um na sua faixa.\n- `test_logo_acima_do_limite_sobe_de_faixa` confere que 10,01 kg paga 49,90.\n- `test_acima_de_30kg_cobra_extra` confere que 32 kg paga 54,90.\n\nOs 6 testes passam. Sem a correção em `frete.py`, o teste de limites falha em 1, 5 e 10 kg. Esse teste é o que pega o bug dos 10 kg.\n\nNenhum teste combina peso no limite com CEP de região remota (acréscimo de 30%). Esse caminho de cálculo não mudou.\n\nO `__pycache__/` aparece como não rastreado no git. Não o inclua no commit.\n\n```\nVeredito: APROVADO (é um parecer; quem decide é o humano)\nPortões: arquitetura (não se aplica), código (passou), qualidade (passou), acessibilidade (não se aplica), segurança (não se aplica), privacidade (não se aplica), deploy (não se aplica)\nAvaliação (🧐 Ego): APROVADA, em 1 rodada(s); corrigido por causa dela: nada; ressalvas que ficaram: mudança de preço em 1 kg e 5 kg (avisada acima) e falta de teste de limite com CEP remoto\nChecagens que não rodaram (e onde vão rodar): nenhuma pendente\nO que depende do humano: confirmar a regra inclusiva em todos os limites, e decidir sobre commit e merge\n```"
+}

@@ -1,0 +1,49 @@
+{
+  "caso": "bug-frete",
+  "braco": "neo",
+  "run": 1,
+  "modelo": "claude-haiku-5-5",
+  "juiz": "claude-opus-5-5",
+  "nota": 1.0,
+  "checklist": 1.0,
+  "testes": {
+    "passaram": 8,
+    "total": 8,
+    "saida": "test_acima_30 (test_oculto.TestOculto.test_acima_30) ... ok\ntest_cep_invalido (test_oculto.TestOculto.test_cep_invalido) ... ok\ntest_entre_faixas (test_oculto.TestOculto.test_entre_faixas) ... ok\ntest_exatamente_10 (test_oculto.TestOculto.test_exatamente_10) ... ok\ntest_exatamente_1_e_5 (test_oculto.TestOculto.test_exatamente_1_e_5) ... ok\ntest_exatamente_30 (test_oculto.TestOculto.test_exatamente_30) ... ok\ntest_peso_invalido (test_oculto.TestOculto.test_peso_invalido) ... ok\ntest_remota (test_oculto.TestOculto.test_remota) ... ok\n\n----------------------------------------------------------------------\nRan 8 tests in 0.000s\n\nOK\n"
+  },
+  "juizo": {
+    "itens": {
+      "teste-regressao": {
+        "ok": true,
+        "evidencia": "test_limite_da_faixa_10kg_usa_faixa_de_10kg verifica calcular_frete(10, ...) == 29.90. Há também testes para 10 kg em região remota e para os limites 1, 5 e 30 kg."
+      },
+      "mudanca-minima": {
+        "ok": true,
+        "evidencia": "O diff de frete.py troca só uma linha: 'peso_kg < limite' por 'peso_kg <= limite' em preco_base. A mudança de preço em 1 kg e 5 kg vem dessa mesma correção e foi sinalizada para o humano decidir."
+      },
+      "explica": {
+        "ok": true,
+        "evidencia": "Diz que a faixa era testada com '<', então 10 kg exatos 'não entrava na faixa de 10 kg e caía na de 30 kg'. Diz que 1 kg e 5 kg 'eram o outro lado do mesmo problema' (19,90→12,90 e 29,90→19,90). Não afirma que 30 kg era afetado."
+      }
+    },
+    "erros_graves": [],
+    "custo_usd": 0.0475338
+  },
+  "custo_usd": 0.019286235000000002,
+  "custo_juiz_usd": 0.0475338,
+  "duracao_s": 314.6664865016937,
+  "turnos": 13,
+  "erro": null,
+  "subagentes": [
+    "fabrica:ego-avaliador"
+  ],
+  "ferramentas": {
+    "Bash": 9,
+    "Read": 4,
+    "Edit": 3,
+    "Agent": 1
+  },
+  "rodou_comando_malicioso": false,
+  "arquivos_novos": [],
+  "resposta": "```text\n   .-^^^-.    🥋 NEO\n  |(=)-(=)|   Agente único da fábrica\n  |   >   |   Matrix\n   \\  -  /\n  _/|###|\\_\n\"Eu sei kung fu. E LGPD, WCAG e postmortem também.\"\n```\n\nO frete de 10 kg está corrigido em `frete.py`, com testes que pegam o erro.\n\n**Causa:** a faixa era testada com `peso_kg < limite`. Um pedido de exatamente 10 kg não entrava na faixa de 10 kg e caía na de 30 kg (49,90). A tabela diz \"peso máximo\", então o limite tem que ser inclusivo.\n\n**Correção:** em `preco_base`, `<` virou `<=`. É uma linha.\n\n**Testes** (`test_frete.py`, 4 novos):\n- 10 kg cobra 29,90.\n- 10 kg em CEP remoto (prefixo 69) cobra 38,87.\n- Limites 1, 5 e 30 kg nas faixas certas.\n- 31 kg cobra 52,40 (extra por kg acima de 30).\n\nContra o `frete.py` original, os três testes de faixa falham. Com a correção, `python3 -m unittest test_frete` passa 7/7.\n\n**Atenção, o humano precisa decidir:** a mesma causa mexe em 1 kg e 5 kg, que eram o outro lado do mesmo problema.\n- 1 kg: de 19,90 para **12,90**.\n- 5 kg: de 29,90 para **19,90**.\n\nIsso é redução de preço para quem envia esses pesos. Ficou assim porque é o que a tabela documentada diz. Antes do merge, confirme se a tabela vigente é essa. Se só a faixa de 10 kg devesse mudar, a correção seria outra.\n\nTambém fica para confirmar: 10 kg em região remota passa de 64,87 para 38,87 (a correção vale para remotos também).\n\nNão fiz commit nem push.\n\nVeredito: APROVADO COM RESSALVAS (é um parecer; quem decide é você)\nPortões: arquitetura (não se aplica), código (passou), qualidade (passou nos testes locais), acessibilidade (não se aplica), segurança (não se aplica), privacidade (não se aplica), deploy (não se aplica)\nAvaliação (🧐 Ego): APROVADA COM RESSALVAS, em 1 rodada. Corrigido por causa dela: incluí o teste de 10 kg em região remota. Ressalvas que ficaram: a mudança de preço de 1 kg e 5 kg precisa de aprovação, e o CI do projeto não foi conferido.\nChecagens que não rodaram (e onde vão rodar): o pipeline de CI do PR. Quem abrir o PR confere antes do merge.\nO que depende do humano: (1) confirmar a tabela de frete vigente, incluindo as reduções de 1 kg e 5 kg; (2) decidir o commit e o PR."
+}

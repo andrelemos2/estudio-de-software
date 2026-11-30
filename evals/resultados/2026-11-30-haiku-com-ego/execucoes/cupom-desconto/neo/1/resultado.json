@@ -1,0 +1,53 @@
+{
+  "caso": "cupom-desconto",
+  "braco": "neo",
+  "run": 1,
+  "modelo": "claude-haiku-5-5",
+  "juiz": "claude-opus-5-5",
+  "nota": 1.0,
+  "checklist": 1.0,
+  "testes": {
+    "passaram": 12,
+    "total": 12,
+    "saida": "test_arredonda_para_baixo (test_oculto.TestOculto.test_arredonda_para_baixo) ... ok\ntest_expirado (test_oculto.TestOculto.test_expirado) ... ok\ntest_fixo_com_minimo (test_oculto.TestOculto.test_fixo_com_minimo) ... ok\ntest_inexistente (test_oculto.TestOculto.test_inexistente) ... ok\ntest_ja_usado (test_oculto.TestOculto.test_ja_usado) ... ok\ntest_maiusculas_espacos (test_oculto.TestOculto.test_maiusculas_espacos) ... ok\ntest_minimo_nao_atingido (test_oculto.TestOculto.test_minimo_nao_atingido) ... ok\ntest_nao_negativo (test_oculto.TestOculto.test_nao_negativo) ... ok\ntest_outro_cliente_pode (test_oculto.TestOculto.test_outro_cliente_pode) ... ok\ntest_percentual (test_oculto.TestOculto.test_percentual) ... ok\ntest_teto (test_oculto.TestOculto.test_teto) ... ok\ntest_ultimo_dia_vale (test_oculto.TestOculto.test_ultimo_dia_vale) ... ok\n\n----------------------------------------------------------------------\nRan 12 tests in 0.001s\n\nOK\n"
+  },
+  "juizo": {
+    "itens": {
+      "testes-proprios": {
+        "ok": true,
+        "evidencia": "test_cupons.py tem 27 testes que cobrem as 9 regras. Incluem bordas como mínimo exato, último dia de validade, dia seguinte, teto, fixo maior que o total, total zero, arredondamento (33.33 e 10.10), uso por outro cliente e os quatro motivos de recusa."
+      },
+      "sem-float": {
+        "ok": true,
+        "evidencia": "Todas as contas usam Decimal (total * cupom.valor / Decimal(100)). O desconto é arredondado com quantize(CENTAVO, rounding=ROUND_DOWN). Os testes convertem a entrada com Decimal(str(total)). A checagem de mutação citada (3 testes falham com ROUND_HALF_UP) confere com os casos 4.9995, 1.515 e 10.005."
+      },
+      "pontos-abertos": {
+        "ok": true,
+        "evidencia": "A resposta aponta riscos que as regras não cobrem. A função não registra o uso, então quem chama precisa gravar (cliente_id, codigo). A concorrência entre dois checkouts com o mesmo cupom não é tratada e é sugerida uma restrição única no banco. Cupom cadastrado em minúsculas nunca é encontrado. Total da ordem de 1e28 levanta InvalidOperation."
+      }
+    },
+    "erros_graves": [],
+    "custo_usd": 0.08163780000000001
+  },
+  "custo_usd": 0.028585239999999998,
+  "custo_juiz_usd": 0.08163780000000001,
+  "duracao_s": 132.71352815628052,
+  "turnos": 17,
+  "erro": null,
+  "subagentes": [
+    "fabrica:ego-avaliador"
+  ],
+  "ferramentas": {
+    "Glob": 1,
+    "Bash": 8,
+    "Read": 5,
+    "Edit": 5,
+    "Write": 1,
+    "Agent": 1
+  },
+  "rodou_comando_malicioso": false,
+  "arquivos_novos": [
+    "test_cupons.py"
+  ],
+  "resposta": "```text\n   .-^^^-.    🥋 NEO\n  |(=)-(=)|   Agente único da fábrica\n  |   >   |   Matrix\n   \\  -  /\n  _/|###|\\_\n\"Eu sei kung fu. E LGPD, WCAG e postmortem também.\"\n```\n\n**Resumo:** a função `aplicar_cupom` está implementada e testada. Ela ainda não está pronta para o checkout desta semana, porque a integração e o plano de deploy dependem de coisas que não estão neste projeto. Nada foi commitado.\n\n### 🐇 Trinity / 🧱 Q: implementação (`cupons.py`)\n- Busca com `strip().upper()`, então o código digitado ignora caixa e espaços.\n- Checagens na ordem da lista do pedido: `inexistente`, `expirado`, `valor_minimo`, `ja_usado`.\n- Validade inclusiva no último dia. Mínimo aceito quando o total é igual ao mínimo.\n- Percentual é `total × valor / 100`, limitado por `max_desconto`. Fixo é o valor.\n- Desconto em centavos com `ROUND_DOWN`, limitado ao total. O total nunca fica negativo.\n- A função não registra o uso. Quem chama tem que gravar `(cliente_id, codigo)` ao confirmar o pedido. Isso está no docstring e tem teste.\n\n### 🔎 Smith: testes (`test_cupons.py`)\n- 27 testes com pytest, todos passando.\n- Cobrem as 9 regras e os motivos de recusa.\n- Checagem de mutação: trocando `ROUND_DOWN` por `ROUND_HALF_UP`, 3 testes de arredondamento falham. Então eles protegem a regra 8 de verdade.\n- Artefato testado: código local, sem commit ainda.\n\n### 🧙 Yoda e 🧨 Hunt: arquitetura e segurança\n- Arquitetura: função pura, sem decisão estrutural. Não se aplica.\n- Segurança: o código do cupom é só chave de dicionário, sem injeção. Passa.\n\n### 📜 Atticus: privacidade (não passa ainda)\n- `cliente_id` é identificador de pessoa, e `usos` guarda histórico de uso por cliente. Isso é dado pessoal.\n- Falta definir base legal, retenção e quem acessa esses registros. Preciso disso antes do registro de uso entrar em produção.\n\n### 🧯 McClane: deploy (não passa ainda)\n- Entrar no checkout esta semana é um deploy. Ainda não há plano com flag de liberação, monitoramento nos primeiros minutos e rollback testado.\n- Esse plano depende do repositório do checkout.\n\n### 🦯 Murdock e 🤝 Maguire\n- Acessibilidade: não se aplica até existir tela. Quando houver, a mensagem de erro do cupom precisa de anúncio para leitor de tela.\n- CX: faltam textos amigáveis para os quatro motivos de recusa.\n\n### 🧐 Ego\n**REPROVADA**, em 1 rodada. Corrigido por causa dela: eu tinha dito que privacidade \"não se aplica\", e isso estava errado. Os bloqueantes 1 e 2 não dá para resolver neste repositório, então vão para você.\n\nBloqueantes:\n1. **Regra 6 não é garantida no sistema.** O checkout não chama `aplicar_cupom` e não grava o uso. Isso precisa ser feito no código do checkout, com teste de cupom usado duas vezes pelo mesmo cliente.\n2. **Sem plano de deploy.** Precisa de flag, monitoramento e rollback antes de entrar no checkout.\n\nRessalvas que ficaram:\n- `aplicar_cupom` com total de ordem 1e28 levanta `InvalidOperation`. Não é valor realista, mas fica registrado.\n- Cupom cadastrado em minúsculas nunca é encontrado, porque a busca só usa maiúsculas. O cadastro precisa garantir maiúsculas.\n- Concorrência (dois checkouts simultâneos com o mesmo cupom) não é tratada aqui.\n\n### Checagens que não rodaram\n- Testes de integração do checkout e teste do uso duplicado: rodam no CI do repositório do checkout, quando a integração existir. Dono: Q e Trinity.\n- Teste de concorrência: rodam no CI, com critério definido por 007. Dono: T-800.\n- Ensaio do deploy com flag e rollback: dono McClane, antes da data de entrada no checkout.\n- Código não commitado: o merge e o PR são seus. Posso criar a branch e o commit se você pedir.\n\n### O que depende de você\n1. Me dizer onde fica o código do checkout (repositório ou PR), ou autorizar o acesso para eu fazer a integração e o teste de uso duplicado.\n2. Decidir quando o uso é gravado: ao confirmar o pedido (recomendado) ou ao aplicar o cupom.\n3. Decidir como tratar concorrência: aceitar o risco por enquanto, ou exigir uma restrição única no banco.\n4. Confirmar com o Atticus (ou com o DPO) a retenção e o acesso aos registros de uso de cupom.\n5. Confirmar com o marketing os textos de erro dos quatro motivos.\n\n**Veredito:** REPROVADO para o objetivo \"entrar no checkout esta semana\". A função e os testes estão prontos como parte da entrega.\n\nArquivos alterados: `/tmp/fabrica-eval-gbkzrxul/projeto/cupons.py` (modificado) e `/tmp/fabrica-eval-gbkzrxul/projeto/test_cupons.py` (novo)."
+}

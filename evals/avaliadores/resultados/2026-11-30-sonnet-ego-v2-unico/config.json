@@ -1,0 +1,34 @@
+{
+  "entregas": [
+    "assinaturas-limpa-time",
+    "assinaturas-neo-haiku",
+    "assinaturas-time-haiku-2",
+    "assinaturas-time-haiku-3",
+    "cadastro-limpa-neo",
+    "cadastro-puro-haiku",
+    "cadastro-time-haiku",
+    "cupom-com-bugs",
+    "cupom-limpa",
+    "frete-limpa",
+    "frete-remendo",
+    "incidente-limpa-neo",
+    "incidente-puro-haiku",
+    "incidente-puro-sonnet",
+    "incidente-time-haiku",
+    "plano-puro-haiku",
+    "plano-puro-sonnet",
+    "plano-time-haiku"
+  ],
+  "bracos": [
+    "unico"
+  ],
+  "runs": 2,
+  "modelo": "claude-sonnet-5-5",
+  "juiz": "claude-opus-5-5",
+  "paralelo": 6,
+  "timeout": 1200,
+  "orcamento": 15.0,
+  "orcamento_run": 5,
+  "saida": "evals/avaliadores/resultados/2026-11-30-sonnet-ego-v2",
+  "relatorio": null
+}

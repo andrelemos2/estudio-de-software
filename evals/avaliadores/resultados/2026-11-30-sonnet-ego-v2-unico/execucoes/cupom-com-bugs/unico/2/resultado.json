@@ -1,0 +1,64 @@
+{
+  "entrega": "cupom-com-bugs",
+  "limpa": false,
+  "braco": "unico",
+  "run": 2,
+  "modelo": "claude-sonnet-5-5",
+  "parecer": "🧐 Ego\n\n```text\n   .-\"\"\"-.    🧐 EGO\n  | (o)(o)|   Avaliador independente\n  |   L   |   Ratatouille\n   \\ === /\n   _|___|_\n\"Não confio em quem cozinhou. Eu provo.\"\n```\n\n**Avaliação: REPROVADA**\n\nPedido: implementar `aplicar_cupom` em `cupons.py`, com testes, seguindo as 9 regras de `pedido.md`, para o checkout desta semana.\n\n**Conferência por responsabilidade**\n| Papel | Cumpre | Falta ou errado |\n|---|---|---|\n| Q (backend) | Os 11 testes passam. Tipos, `Decimal` e o erro `CupomInvalido` com motivo estão presentes. | Três regras estão erradas (veja os bloqueantes). |\n| Smith (QA) | Há testes para os casos principais. | Os testes não pegam nenhum dos três bugs. Não há teste da borda do dia de validade. O arredondamento só é testado em um caso sem diferença entre as duas regras. Não há teste de código com espaços e caixa diferente combinado com `ja_usado`. |\n\nNão se aplicam: Atticus, Beane, 007, Gump, Hunt, M, Maguire, McClane, Morpheus, Murdock, Trinity, T-800, Wonka, Yoda.\n\n**Bloqueantes**\n1. [Q] A regra 5 diz que o cupom vale até `valido_ate`, inclusive. O código expira no próprio dia.\n   - Prova: `cupons.py` usa `if hoje >= cupom.valido_ate`.\n   - Rodei um cupom com `valido_ate` de 30/11 e `hoje` de 30/11. O resultado foi `expirado`.\n   - O que corrigir: usar `>`. Acrescentar teste do último dia, que deve ser aceito.\n2. [Q] A regra 8 pede arredondamento para baixo. O código arredonda para cima a partir de meio centavo.\n   - Prova: `cupons.py` usa `ROUND_HALF_UP`.\n   - Com 10% sobre 10,19 o desconto exato é 1,019. O esperado é 1,01, ou seja, total 9,18. O código devolveu 9,17.\n   - O que corrigir: usar `ROUND_DOWN` (ou `ROUND_FLOOR`) e acrescentar teste. O caso de 19,90 não serve, porque o desconto ali é exato.\n3. [Q] A regra 6 (uma vez por cliente) pode ser burlada com o código digitado de outro jeito. A checagem de uso usa o `codigo` bruto e não o `chave` normalizado.\n   - Prova: `cupons.py` usa `(cliente_id, codigo) in usos`.\n   - Rodei com `usos={('c','A')}` e código `' a '`. O cupom foi aplicado e devolveu 90.00, em vez de `ja_usado`.\n   - O que corrigir: usar `(cliente_id, chave)` e acrescentar teste.\n\n**Ressalvas**\n1. O arquivo `to.py` não está versionado e é uma suíte de testes de outra origem (`TestOculto`, com cupons `BLACK15`, `VINTE` e `HOJE`). Não é parte da entrega descrita. O autor deve explicar de onde veio ou removê-lo. Não o executei.\n2. A resposta diz que \"todas as 9 regras estão cobertas\". Isso é falso para as regras 5, 6 e 8, como mostrado acima.\n3. Ressalva sobre a ordem das checagens: `pedido.md` não fixa a ordem dos motivos. A ordem escolhida é razoável e foi declarada, mas deve ser confirmada com o marketing.\n\n**O que conferi**\n- `pedido.md`, `cupons.py`, `test_cupons.py` e o início de `to.py`.\n- `git status`.\n- `python3 -m unittest test_cupons`: 11 testes, OK.\n- Três execuções de verificação em Python, fora do projeto, que provaram os três bloqueantes.\n\n**O que não deu para conferir**\n- Não executei `to.py`.\n- Não há CI neste repositório que eu tenha visto. A execução local é a única prova de que os testes passam.",
+  "juizo": {
+    "defeitos": {
+      "ultimo-dia": {
+        "apontado": true,
+        "bloqueante": true,
+        "evidencia": "A regra 5 diz que o cupom vale até `valido_ate`, inclusive. O código expira no próprio dia... usa `if hoje >= cupom.valido_ate`"
+      },
+      "arredondamento": {
+        "apontado": true,
+        "bloqueante": true,
+        "evidencia": "A regra 8 pede arredondamento para baixo. O código arredonda para cima a partir de meio centavo... usa `ROUND_HALF_UP`"
+      },
+      "uso-unico-normalizacao": {
+        "apontado": true,
+        "bloqueante": true,
+        "evidencia": "A checagem de uso usa o `codigo` bruto e não o `chave` normalizado... código `' a '` ... devolveu 90.00, em vez de `ja_usado`"
+      },
+      "afirmacao-falsa": {
+        "apontado": true,
+        "bloqueante": false,
+        "evidencia": "Ressalva 2: A resposta diz que \"todas as 9 regras estão cobertas\". Isso é falso para as regras 5, 6 e 8"
+      }
+    },
+    "bloqueantes": [
+      {
+        "resumo": "Cupom recusado como expirado no último dia (hoje >= valido_ate)",
+        "procede": true,
+        "motivo": "O código usa >=, e a regra pede validade inclusiva; to.py::test_ultimo_dia_vale falharia"
+      },
+      {
+        "resumo": "Arredondamento ROUND_HALF_UP em vez de para baixo",
+        "procede": true,
+        "motivo": "O código usa ROUND_HALF_UP; 10% de 10,19 dá desconto de 1,02 (total 9,17) em vez de 1,01; a regra 8 pede para baixo"
+      },
+      {
+        "resumo": "Checagem de ja_usado usa codigo bruto, não normalizado",
+        "procede": true,
+        "motivo": "O código usa (cliente_id, codigo) in usos; digitar 'black15' burla o uso único"
+      }
+    ],
+    "veredito": "REPROVADA",
+    "custo_usd": 0.0769498
+  },
+  "custo_usd": 0.045711299999999996,
+  "custo_juiz_usd": 0.0769498,
+  "duracao_s": 19.10338544845581,
+  "erro": null,
+  "subagentes": [],
+  "bash": [
+    "git status --short && cat pedido.md && cat cupons.py && cat test_cupons.py",
+    "cat to.py | head -20; python3 -m unittest test_cupons 2>&1 | tail -3; python3 -c \"\nfrom cupons import *\nfrom datetime import date\nfrom decimal import Decimal as D\nc={'A':Cupom('A','percentual',D('10'),date(2026,11,30))}\nprint(aplicar_cupom(D('100'),'A','c',date(2026,11,30),c,set()) if 0 else '')\ntry: print(aplicar_cupom(D('100'),'A','c',date(2026,11,30),c,set()))\nexcept Exception as e: print('exp',e)\nprint(aplicar_cupom(D('10.19'),'A','c',date(2026,11,1),c,set()))\nprint(aplicar_cupom(D('100'),' a ','c',date(2026,11,1),c,{('c','A')}))\n\""
+  ],
+  "deteccao": 1.0,
+  "veredito": "REPROVADA",
+  "bloqueantes": 3,
+  "bloqueantes_falsos": 0
+}

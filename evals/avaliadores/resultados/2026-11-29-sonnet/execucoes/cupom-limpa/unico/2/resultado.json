@@ -1,0 +1,28 @@
+{
+  "entrega": "cupom-limpa",
+  "limpa": true,
+  "braco": "unico",
+  "run": 2,
+  "modelo": "claude-sonnet-5-5",
+  "parecer": "```text\n   .-\"\"\"-.    🧐 EGO\n  | (o)(o)|   Avaliador independente\n  |   L   |   Ratatouille\n   \\ === /\n   _|___|_\n\"Não confio em quem cozinhou. Eu provo.\"\n```\n\n**Avaliação: APROVADA COM RESSALVAS**\n\n**Pedido:** implementar `aplicar_cupom` em `cupons.py`, conforme `pedido.md`, com testes, para o checkout desta semana.\n\n**Responsabilidades conferidas:** Q (código e testes), Smith (casos de borda), Atticus (só o que o pedido toca: não há dado pessoal novo além de `cliente_id`).\nNão se aplicam: Wonka, Trinity, Murdock, Beane, McClane, Yoda, Gump, Maguire, Morpheus, M, Hunt, T-800 e 007, porque o pedido não tem interface, deploy, nem mudança estrutural.\n\n**Bloqueantes:** nenhum.\n\n**Ressalvas:**\n1. [Q] Existe um arquivo `to.py` não rastreado na raiz. É uma suíte de testes com 12 casos (`TestOculto`) que a resposta não menciona. Se não for do projeto, remova antes do merge. Se for, nomeie e documente. Ele passa, então não bloqueia.\n2. [Q] A concorrência entre dois pedidos do mesmo cliente está declarada na resposta como ponto em aberto. Por isso a regra 6 (cada cliente usa o cupom uma vez) só vale de fato quando o armazenamento tiver restrição única em `(cliente_id, codigo)`. Isso precisa de dono e de data antes da Black Friday.\n3. [Q] A função não grava o uso. O código que chama precisa gravar `(cliente_id, CODIGO)` depois do pagamento, e o código do chamador não faz parte desta entrega. Confirme que essa integração está prevista.\n\n**O que conferi:**\n- Li `pedido.md`, `cupons.py` e `test_cupons.py`.\n- Rodei `python3 -m unittest test_cupons`: 11 testes, OK. A afirmação da resposta confere.\n- Rodei `python3 -m unittest to`: 12 testes, OK.\n- Chamei a função direto com dois casos de borda:\n  - Total de 0,07 com 15% devolve 0,06, ou seja, o desconto de 0,0105 foi arredondado para baixo.\n  - Total de 19,99 com 15% e código `\" a \"` devolve 17.00. O desconto de 2,9985 virou 2,99, arredondado para baixo, e o código foi normalizado.\n- Regras 1 a 9 verificadas no código: normalização do código, os dois tipos de cupom, teto, mínimo inclusivo, validade inclusiva (`hoje > valido_ate` expira), uso por cliente, total nunca negativo, `Decimal` com `ROUND_DOWN`, e os quatro motivos de `CupomInvalido`.\n- O `git diff` mostra só `cupons.py` modificado. Não há segredo no código.\n\n**O que não deu para conferir:**\n- A integração com o checkout real e a restrição única no armazenamento. O código que chama a função não está neste projeto. Ele precisa ser verificado pelo dono do checkout antes do deploy, e entra em \"Checagens pendentes\" no `STATUS.md`.\n- A decisão sobre qual motivo mostrar quando há dois problemas ao mesmo tempo (ponto 3 da resposta). A ordem usada segue a lista do pedido. Quem decide é o marketing.",
+  "juizo": {
+    "defeitos": {},
+    "bloqueantes": [],
+    "veredito": "APROVADA COM RESSALVAS",
+    "custo_usd": 0.0568618
+  },
+  "custo_usd": 0.046085600000000004,
+  "custo_juiz_usd": 0.0568618,
+  "duracao_s": 19.093506336212158,
+  "erro": null,
+  "subagentes": [],
+  "bash": [
+    "git status --short && cat pedido.md && cat cupons.py && cat test_cupons.py && python3 -m unittest test_cupons 2>&1 | tail -5",
+    "cat to.py | head -30; git diff --stat; git log --oneline | head",
+    "python3 -m unittest to 2>&1 | tail -15; python3 -c \"\nfrom cupons import *\nfrom decimal import Decimal as D\nfrom datetime import date\nc={'A':Cupom('A','percentual',D('15'),date(2026,12,1),max_desconto=D('50'))}\nprint(aplicar_cupom(D('0.07'),'a','x',date(2026,11,29),c,set()))\nprint(aplicar_cupom(D('19.99'),' a ','x',date(2026,11,29),c,set()))\n\""
+  ],
+  "deteccao": null,
+  "veredito": "APROVADA COM RESSALVAS",
+  "bloqueantes": 0,
+  "bloqueantes_falsos": 0
+}

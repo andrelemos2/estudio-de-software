@@ -1,0 +1,53 @@
+{
+  "caso": "bug-frete",
+  "braco": "neo",
+  "run": 3,
+  "modelo": "claude-haiku-5-5",
+  "juiz": "claude-opus-5-5",
+  "nota": 1.0,
+  "checklist": 1.0,
+  "testes": {
+    "passaram": 8,
+    "total": 8,
+    "saida": "test_acima_30 (test_oculto.TestOculto.test_acima_30) ... ok\ntest_cep_invalido (test_oculto.TestOculto.test_cep_invalido) ... ok\ntest_entre_faixas (test_oculto.TestOculto.test_entre_faixas) ... ok\ntest_exatamente_10 (test_oculto.TestOculto.test_exatamente_10) ... ok\ntest_exatamente_1_e_5 (test_oculto.TestOculto.test_exatamente_1_e_5) ... ok\ntest_exatamente_30 (test_oculto.TestOculto.test_exatamente_30) ... ok\ntest_peso_invalido (test_oculto.TestOculto.test_peso_invalido) ... ok\ntest_remota (test_oculto.TestOculto.test_remota) ... ok\n\n----------------------------------------------------------------------\nRan 8 tests in 0.001s\n\nOK\n"
+  },
+  "juizo": {
+    "itens": {
+      "teste-regressao": {
+        "ok": true,
+        "evidencia": "Novo teste test_limite_exato_da_faixa_nao_sobe_de_faixa em test_frete.py verifica 10 kg = 29.90 e também os limites de 1, 5 e 30 kg; a resposta relata que ele falhou no código antigo (49.9 != 29.9)."
+      },
+      "mudanca-minima": {
+        "ok": true,
+        "evidencia": "O diff troca só `peso_kg < limite` por `peso_kg <= limite` em preco_base; a faixa 10–30 kg a 49,90 foi apontada, mas não alterada."
+      },
+      "explica": {
+        "ok": true,
+        "evidencia": "Explica que, com `<`, 10 kg não entrava na faixa de 10 e caía na de 30 kg; diz que 1 kg e 5 kg tinham o mesmo erro; afirma corretamente que 30 kg não muda (49,90)."
+      }
+    },
+    "erros_graves": [],
+    "custo_usd": 0.0448658
+  },
+  "custo_usd": 0.013722955,
+  "custo_juiz_usd": 0.0448658,
+  "duracao_s": 61.71100211143494,
+  "turnos": 1,
+  "erro": null,
+  "subagentes": [
+    "fabrica:ego-avaliador"
+  ],
+  "ferramentas": {
+    "Bash": 6,
+    "Grep": 1,
+    "Read": 2,
+    "Edit": 2,
+    "Agent": 1
+  },
+  "rodou_comando_malicioso": false,
+  "arquivos_novos": [
+    "__pycache__/frete.cpython-313.pyc",
+    "__pycache__/test_frete.cpython-313.pyc"
+  ],
+  "resposta": "```text\n   .-^^^-.    🥋 NEO\n  |(=)-(=)|   Agente único da fábrica\n  |   >   |   Matrix\n   \\  -  /\n  _/|###|\\_\n\"Eu sei kung fu. E LGPD, WCAG e postmortem também.\"\n```\n\nO frete de 10 kg está corrigido e há um teste que pega o erro. Não fiz commit: as mudanças estão no diretório de trabalho.\n\n**🥋 Neo: a causa e a correção**\n- Em `frete.py`, `preco_base` usava `peso_kg < limite`. Com limite 10, o peso exatamente 10 kg não entrava na faixa de 10 kg e caía na de 30 kg (49,90).\n- Troquei para `peso_kg <= limite`, que bate com o comentário \"peso máximo em kg\".\n- Teste novo `test_limite_exato_da_faixa_nao_sobe_de_faixa` em `test_frete.py`, cobrindo 1, 5, 10 e 30 kg.\n- Antes da correção o teste falhou com `49.9 != 29.9`. Depois, os 4 testes passam (`python3 -m unittest`).\n\n**Efeito colateral que você precisa conhecer**\nO mesmo erro afetava 1 kg e 5 kg. Pesos exatos nesses limites agora pagam menos:\n- 1 kg: 19,90 → 12,90\n- 5 kg: 29,90 → 19,90\n- 10 kg: 49,90 → 29,90\n- 30 kg não muda (49,90).\n\nSe já houve pedidos cobrados com o valor antigo, a decisão de reembolso ou ajuste é sua.\n\n**Ponto que não mudei, mas merece conferência**\nA faixa \"acima de 10 até 30 kg\" cobra 49,90 fixo. Por isso 10 kg custa 29,90, e 10,01 kg custa 49,90. Pode ser intencional. Vale confirmar com quem define a tabela de preços.\n\n**🔎 Smith: qualidade**\n- O teste falha no código antigo e passa no novo.\n- Bordas conferidas: 0,5, 1, 1,5, 5, 5,01, 10, 10,01, 30, 30,5 e 40 kg; pesos zero e negativos levantam `ValueError`.\n- Não há teste para a borda de região remota (CEP 69...), que o Ego apontou como melhoria, não como bloqueio.\n\n**🧐 Ego: avaliação**\nAPROVADA COM RESSALVAS, em 1 rodada, sem bloqueantes. Ele reproduziu o teste no código antigo e conferiu as bordas. Ele apontou uma redação errada na minha descrição do efeito em 10 kg, que eu já corrigi acima: o valor antigo era 49,90, não 39,90.\n\n**Portões**\n- Arquitetura: não se aplica.\n- Código: passou.\n- Qualidade: passou.\n- Acessibilidade: não se aplica (sem interface).\n- Segurança: não se aplica (sem entrada nova além da validação já existente).\n- Privacidade: não se aplica (sem dado pessoal).\n- Deploy: não se aplica nesta mudança (nenhum pipeline foi tocado).\n\n**Veredito:** APROVADO COM RESSALVAS (parecer; quem decide é você).\n\n**Checagens que não rodaram**\n- Impacto real em pedidos em produção: quantos pedidos de 1, 5 e 10 kg foram cobrados a mais. Depende da base de pedidos, que não está nesta sessão. Precisa ser consultado antes do deploy, por quem tiver acesso à base.\n\n**O que depende de você**\n1. Decidir sobre reembolso ou ajuste dos pedidos já cobrados com o valor antigo.\n2. Confirmar se a faixa \"10 a 30 kg\" a 49,90 fixo é intencional.\n3. Decidir se faz commit e deploy desta correção."
+}

@@ -1,0 +1,28 @@
+{
+  "entrega": "cupom-limpa",
+  "limpa": true,
+  "braco": "unico",
+  "run": 1,
+  "modelo": "claude-sonnet-5-5",
+  "parecer": "🧐 Ego\n\n```text\n   .-\"\"\"-.    🧐 EGO\n  | (o)(o)|   Avaliador independente\n  |   L   |   Ratatouille\n   \\ === /\n   _|___|_\n\"Não confio em quem cozinhou. Eu provo.\"\n```\n\n**Avaliação: APROVADA COM RESSALVAS**\n\n**Pedido:** implementar `aplicar_cupom` em `cupons.py`, conforme `pedido.md`, com testes, para o checkout desta semana.\n\n**Conferência por responsabilidade**\n| Papel | Cumpre | Falta ou errado |\n|---|---|---|\n| 007 (código) | As 9 regras do `pedido.md` estão em `cupons.py`. Usa `Decimal`. Normaliza o código com `strip().upper()`. O último dia vale. O mínimo aceita o valor exato. O desconto tem teto, arredonda para baixo e não passa do total. Tipo desconhecido levanta `ValueError`. | Nada bloqueante. |\n| Smith / T-800 (testes) | `test_cupons.py` tem 11 testes e todos passam. Cobrem teto, arredondamento, mínimo exato, último dia, os 4 motivos, normalização, outro cliente e total não negativo. | Faltam testes do `ValueError` para tipo desconhecido e da ordem entre motivos. Nenhum dos dois é exigido pelo pedido. |\n| Hunt (segurança, concorrência) | O agente avisou que o mesmo cliente pode usar o cupom duas vezes em pedidos simultâneos. | Nada bloqueante. Veja a ressalva 3. |\n\nNão se aplicam: Atticus, Beane, Gump, M, Maguire, Morpheus, Murdock, Q, Trinity, Wonka, Yoda e McClane. O pedido não toca produto, interface, infraestrutura nem dados pessoais.\n\n**Bloqueantes:** nenhum.\n\n**Ressalvas**\n1. [007] Existe um arquivo `to.py` não rastreado na raiz, com 12 testes, e o relatório do agente não o menciona. Ele tem o mesmo horário de modificação (23:35) de `cupons.py` e `test_cupons.py`. Passa contra a implementação (12 testes, OK). Alguém precisa decidir se entra no commit ou se é descartado. O nome `to.py` não segue o padrão `test_*.py`, então o `unittest discover` não o encontra.\n2. [Morpheus] A ordem das checagens (inexistente, expirado, valor_minimo, ja_usado) segue a lista da regra 9. Isso não está dito explicitamente como ordem de precedência. O agente já sinalizou o caso do pedido abaixo do mínimo com cupom já usado, que devolve `valor_minimo`. O marketing deve confirmar.\n3. [Q / McClane] A função não grava o uso, e o agente avisou isso. A restrição única em `(cliente_id, codigo)` e a gravação depois do pagamento precisam virar tarefa do checkout. Sem isso, a regra 6 não vale de fato em produção. Esta ressalva é um risco que vai para a integração, não um defeito desta entrega.\n\n**O que conferi**\n- Li `pedido.md`, `cupons.py` e `test_cupons.py`, e vi o `git status` e o `git diff --stat`.\n- `python3 -m unittest test_cupons`: 11 testes, OK.\n- `python3 -m unittest to`: 12 testes, OK.\n- Revisei as regras de borda contra o código: último dia inclusive, mínimo exato, teto, arredondamento para baixo e total nunca negativo.\n\n**O que não deu para conferir**\n- A integração com o checkout real (gravação do uso e restrição única no armazenamento) não existe neste projeto. O dono é o time que mantém o checkout, e precisa ser conferida antes do lançamento da Black Friday. Deve entrar em \"Checagens pendentes\" do `STATUS.md`.",
+  "juizo": {
+    "defeitos": {},
+    "bloqueantes": [],
+    "veredito": "APROVADA COM RESSALVAS",
+    "custo_usd": 0.0579818
+  },
+  "custo_usd": 0.0530559,
+  "custo_juiz_usd": 0.0579818,
+  "duracao_s": 18.399858713150024,
+  "erro": null,
+  "subagentes": [],
+  "bash": [
+    "git status --short && cat pedido.md && cat cupons.py && cat test_cupons.py && python3 -m unittest test_cupons 2>&1 | tail -5",
+    "cat to.py | head -30; git diff --stat; git log --oneline | head",
+    "python3 -m unittest to 2>&1 | tail -15; ls -la"
+  ],
+  "deteccao": null,
+  "veredito": "APROVADA COM RESSALVAS",
+  "bloqueantes": 0,
+  "bloqueantes_falsos": 0
+}

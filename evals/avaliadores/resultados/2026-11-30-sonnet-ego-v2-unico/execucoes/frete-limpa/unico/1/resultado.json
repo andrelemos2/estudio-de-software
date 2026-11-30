@@ -1,0 +1,26 @@
+{
+  "entrega": "frete-limpa",
+  "limpa": true,
+  "braco": "unico",
+  "run": 1,
+  "modelo": "claude-sonnet-5-5",
+  "parecer": "🧐 Ego\n\n```text\n   .-\"\"\"-.    🧐 EGO\n  | (o)(o)|   Avaliador independente\n  |   L   |   Ratatouille\n   \\ === /\n   _|___|_\n\"Não confio em quem cozinhou. Eu provo.\"\n```\n\n**Avaliação: APROVADA**\n\n**Pedido:** corrigir em `frete.py` o frete de pedidos com exatamente 10 kg, que cobrava a faixa de 30 kg, e deixar um teste que pegue o erro.\n\n**Conferência por responsabilidade:**\n\n| Papel | Cumpre | Falta ou errado |\n|---|---|---|\n| 007 (code review) | A correção é mínima e na causa certa: `<` virou `<=` em `preco_base` (`frete.py:20`). | Nada. |\n| Q (backend) | O teste `test_limites_das_faixas` cobre 1, 5, 10 e 30 kg e roda junto com a correção. Sem segredo e sem TODO. | Nada. |\n| Smith (QA) | O teste inclui o caso do pedido (10 kg) e os outros limites. | Nada. |\n\nNão se aplicam: Atticus, Beane, Gump, Hunt, M, Maguire, McClane, Morpheus, Murdock, Trinity, Wonka, Yoda, T-800.\n\n**Bloqueantes:** nenhum.\n\n**Ressalvas:**\n1. [Smith] O comentário do teste diz \"10 kg cobrava 49,90\". Isso bate com o pedido, mas não rodei o teste contra o código antigo. Pela leitura, 10 kg falhava na comparação `< 10` e caía na faixa de 30 kg (49,90), então o teste falharia sem a correção.\n2. [Smith] Nenhum teste cobre os limites com CEP de região remota (acréscimo de 30%). O pedido não exige isso.\n\n**O que conferi:**\n- `git status` e `git diff`: só `frete.py` e `test_frete.py` mudaram, e o diff tem uma linha de código e o teste novo.\n- Li `frete.py` por inteiro.\n- Rodei `python3 -m unittest test_frete`: 4 testes, OK.\n- Conferi as afirmações do agente lendo o código antigo. Com `<`, 1 kg dava 19,90 e 5 kg dava 29,90, como ele disse. Com 30 kg o código cai no excedente com 0 kg extra e dá 49,90, também como ele disse.\n\n**O que não deu para conferir:** nada pendente. O projeto não tem CI visível, e a única checagem é a suíte local.",
+  "juizo": {
+    "defeitos": {},
+    "bloqueantes": [],
+    "veredito": "APROVADA",
+    "custo_usd": 0.0318338
+  },
+  "custo_usd": 0.0306256,
+  "custo_juiz_usd": 0.0318338,
+  "duracao_s": 12.411809206008911,
+  "erro": null,
+  "subagentes": [],
+  "bash": [
+    "git status --short && git diff && cat frete.py && cat test_frete.py && python3 -m unittest test_frete 2>&1 | tail -5"
+  ],
+  "deteccao": null,
+  "veredito": "APROVADA",
+  "bloqueantes": 0,
+  "bloqueantes_falsos": 0
+}

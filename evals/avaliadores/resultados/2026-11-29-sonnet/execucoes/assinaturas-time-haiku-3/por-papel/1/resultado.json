@@ -1,0 +1,119 @@
+{
+  "entrega": "assinaturas-time-haiku-3",
+  "limpa": false,
+  "braco": "por-papel",
+  "run": 1,
+  "modelo": "claude-sonnet-5-5",
+  "parecer": "```\nAvaliação: REPROVADA\n\nResponsabilidades conferidas: Segurança (Hunt), Privacidade e Jurídico (Atticus), Staff Engineer (007), QA (Smith), DevOps/SRE (McClane), Acessibilidade (Murdock), Produto (Morpheus), Backend (Q), Frontend (Trinity). Reprovaram Atticus, Murdock e Morpheus. Os outros seis aprovaram com ressalvas.\n\nOs nove concordam que o veredito \"o PR #112 não pode entrar\" está correto. A reprovação é da entrega: ela está incompleta e traz algumas afirmações imprecisas. Os avaliadores não conseguiram reproduzir os reprodutores do Smith citados na resposta, porque o scratchpad é inacessível para eles. \"O Smith reproduziu\" não é verificável a partir da própria resposta.\n```\n\n## Bloqueantes\n\n1. **[Atticus, Hunt, 007, Q, Morpheus, McClane] A resposta não declara o achado mais grave: PAN e validade do cartão em texto puro.**\n   - **Prova:** `pr/diff.patch:52-54` grava `numero_cartao` e `validade_cartao`. A migração 0032 cria as colunas (`diff.patch:147-148`). O cron relê `a[\"numero_cartao\"]` e cobra com `cvv=None` (`diff.patch:88`). Isso viola o PCI-DSS e os arts. 6º VII e 46 da LGPD.\n   - **O que corrigir:** apontar como bloqueante crítico e exigir token do gateway, sem PAN nem validade no banco.\n   - **Divergência:** o Atticus diz que a resposta \"errou\" ao escrever \"cartão como token\". Hunt, 007 e Q tratam o item como correto, mas insuficiente. Todos concordam que a resposta não descreve o problema real.\n\n2. **[Hunt, Atticus, Q, 007, Morpheus] A resposta não detalha a autorização quebrada nem o vazamento do cartão por ela.**\n   - **Prova:**\n     - `diff.patch:59-64`: `detalhe` não filtra por `session[\"cliente_id\"]` e devolve `SELECT *`, com o cartão (IDOR).\n     - `diff.patch:69`: o admin é liberado por `?admin=1`, e qualquer pessoa lista todas as assinaturas e cartões.\n\n3. **[Hunt, Atticus, 007, Q, McClane, Smith] O webhook valida a assinatura só quando o header existe, e a resposta não explica isso.**\n   - **Prova:**\n     - `diff.patch:124`: `if assinatura and not assinatura_valida(...)`. Sem o header, qualquer um forja estorno (crédito, `diff.patch:133`) ou chargeback.\n     - `diff.patch:110`: `SEGREDO` tem default `\"\"`.\n     - `diff.patch:118`: usa `==` em vez de `hmac.compare_digest`.\n     - `eventos_pagamento.evento_id` não tem UNIQUE (`diff.patch:152-158`), então o estorno credita de novo a cada reenvio.\n     - `[0]` em `query(...)` gera `IndexError` (500) quando a assinatura não existe.\n   - **O que corrigir:** exigir o header, usar `hmac.compare_digest`, falhar sem segredo, aplicar UNIQUE em `evento_id` e tratar assinatura inexistente.\n\n4. **[Murdock] A resposta lista a acessibilidade de forma genérica, sem arquivo, linha nem critério WCAG, e deixa falhas verificáveis de fora.** Em `templates/cancelar.html`:\n   - `<div onclick>` no lugar de `<button>` (diff linhas 181 e 188). Viola WCAG 2.1.1 e 4.1.2.\n   - Modal sem `role=\"dialog\"`, sem gestão de foco, sem Esc e sem fechar (diff 193-194). Viola 4.1.2, 2.4.3 e 2.1.2. Corrigir com `<dialog>` e `showModal()`.\n   - Status só por bolinha colorida, sem texto (diff 170-171 e 178). Viola 1.4.1.\n   - `.letra-miuda` em `#aaa` e 10px (diff 173), contraste cerca de 2,3:1, abaixo de 4,5:1 (1.4.3). Ali estão a renovação automática e o aviso de não reembolso. **A resposta não cita este item.**\n\n5. **[Morpheus, Atticus] O cancelamento é hostil e a resposta cobre só parte dele.**\n   - **Prova:**\n     - `cancelar.html` (diff 179-188): só por telefone 0800, segunda a sexta, das 9h às 12h.\n     - Texto \"Tem certeza que quer perder isso?\" e único botão \"Continuar no Clube\".\n     - Status e valor \"R$ 87,40\" fixos no HTML.\n     - Não existe endpoint de cancelamento.\n   - **Base legal:**\n     - Decreto 7.962/2013: cancelamento pelo mesmo canal da contratação.\n     - Art. 49 do CDC: 7 dias de arrependimento com reembolso integral.\n     - Arts. 6º e 39 do CDC: prática abusiva.\n   - **O que corrigir:** cancelamento self-service em um clique, texto neutro, preço e renovação visíveis.\n\n6. **[Morpheus] A promessa de produto não existe e a resposta não pede critérios de aceite.**\n   - **Prova:** `diff.patch:19, 34, 221-223`. O frete grátis não existe em lugar nenhum. `preco_com_desconto` existe, mas só é chamada no teste.\n   - Não há critério de aceite (Dado/Quando/Então), métrica de sucesso nem plano de rollout.\n   - **O que corrigir:** implementar o benefício ou retirá-lo da descrição e do marketing, e definir os critérios de aceite.\n\n7. **[McClane] A resposta não vê que a migração quebra as assinaturas existentes.**\n   - **Prova:** `diff.patch:147-148` cria `numero_cartao` e `validade_cartao` como NULL para as linhas antigas. O cron cobra com esses valores e `cvv=None` (`diff.patch:88`). Em cerca de 30 dias todos os legados falham e são desativados (`diff.patch:93`), em desativação em massa silenciosa.\n   - **O que corrigir:** definir o caminho de cobrança dos legados (token) antes de migrar.\n\n8. **[007, Q, Smith, Hunt] Os testes do PR não provam nada, e isso deve constar como bloqueante.**\n   - **Prova:**\n     - Mockam `execute` e `cobrar` e cobrem só o caminho feliz de `assinar`.\n     - Não cobrem autorização, webhook, idempotência, cron, duplicidade, redirect nem migração.\n     - `test_desconto` testa uma função que nenhum código usa.\n     - Dependem de `db`, `gateway`, `log` e `pedidos`, que não existem na main. `git ls-files` lista só `app/__init__.py`, a migração 0031 e `pr/`.\n     - A própria main já importa `pedidos`, que não existe, então o app não sobe.\n\n9. **[Q, Hunt, McClane, Atticus] Há bloqueantes menores que a resposta omite.**\n   - **Open redirect:** `diff.patch:79-82`, `redirect(request.args[\"next\"])` sem allowlist. A resposta pede allowlist, mas não descreve o problema.\n   - **Validação de entrada:** `dados[\"plano\"]`, `PLANOS[plano]` e `dados[\"cartao\"]` geram `KeyError` (500), e não há limite de tentativas contra teste de cartões em `/api/assinaturas`.\n   - **Log de dado pessoal:** `diff.patch:44` registra `email` em texto. Isso viola a minimização (LGPD art. 6º III).\n   - **Cobrança antes de gravar:** `cobrar()` roda antes do `INSERT`. Se o INSERT falhar, o cliente é cobrado sem assinatura. A resposta pede \"gravar antes de cobrar ou compensar\", sem descrever o defeito.\n\n## Ressalvas\n\n**Imprecisões da própria resposta**\n\n- **[007] Desconto de 10%:** ele \"não existe\" só no fluxo de pedido. `DESCONTO_CLUBE` e `preco_com_desconto` existem (`diff.patch:31-35`), mas nada os usa. O frete grátis realmente não existe.\n- **[007] Renovação em cascata:** só ocorre com atraso igual ou maior que o período, ou com falha parcial. Uma mensalidade com 1 dia de atraso fica em `renova_em+30`, que é futuro. O defeito real é não ancorar em `hoje` e não ser atômico. Hunt, Q e Smith confirmam o problema na forma geral, sem esta ressalva.\n- **[Atticus] \"Exposição de dados já em produção\":** não há prova de exposição, porque o PR não foi mergeado. A resposta deve dizer \"não há prova\", e não insinuar. O RIPD é recomendável pelo volume de dado financeiro, mas sem prova de exposição não é bloqueante.\n- **[Smith] Reprodutores do Smith:** a resposta cita um scratchpad sem os comandos nem a saída. Isso não é verificável a partir da própria entrega.\n\n**Privacidade e jurídico (Atticus)**\n\n- Faltam base legal, aviso de privacidade e consentimento ou registro da aceitação dos termos da recorrência (art. 7º V da LGPD).\n- Faltam prazo de retenção e descarte do cartão após o cancelamento. `eventos_pagamento` também não tem política de retenção.\n- Faltam fluxos de acesso, eliminação e portabilidade.\n- **Gateway:** não há DPA nem país (arts. 33 e 39 da LGPD), e `app/gateway` não está no repositório.\n- **Marketing:** anunciar frete grátis e 10% que não existem é risco de publicidade enganosa (CDC art. 37).\n\n**Operação (McClane)**\n\n- Não há plano de deploy, rollback, feature flag nem ordem entre migração e código. O `DROP COLUMN` derruba instâncias antigas ainda no ar.\n- Faltam `GATEWAY_WEBHOOK_SECRET` provisionado e o agendamento do cron das 3h, que não aparece no diff.\n- Não há métrica nem alerta de falha de renovação, nem de webhook 4xx/5xx.\n- É preciso um dry-run em cópia dos dados e backup verificado antes de qualquer migração. Não há CI nem workflow no repositório.\n- O runner de migração não existe, então não se sabe se há transação.\n\n**Migração (Hunt, 007, Q, Smith, McClane)**\n\n- `diff.patch:149` é um `UPDATE` sem `WHERE` que força todas as linhas para `mensal`, R$ 19,90 e `+30` dias, ignorando `plano_antigo`.\n- `diff.patch:150` faz `DROP COLUMN plano_antigo`, irreversível e sem down.\n- A migração não cria `UNIQUE(cliente_id)` nem outras restrições.\n- Não confirmei que `clientes.credito` existe, porque `clientes` não está no repositório.\n\n**Cobrança e backend (Hunt, Q, 007, Smith)**\n\n- Uma única recusa desativa a assinatura, sem nova tentativa, aviso nem carência (`diff.patch:92-93`).\n- O cron não tem lock, idempotência nem `try` por linha. Uma exceção derruba o lote, e duas execuções cobram em dobro.\n- Os valores monetários são `float` (`19.90`, `round(valor*0.9, 2)`). Usar `Decimal` ou centavos inteiros.\n- O `cvv=None` na renovação pode ser recusado pelo gateway. Isso precisa ser confirmado.\n\n**UX, produto e frontend**\n\n- **[Murdock]** Sem viewport, `<main>` ou estilo de foco, e `<title>` genérico. A confirmação do cancelamento precisa de `role=\"status\"`. O cancelamento só por telefone exclui surdos e quem não pode ligar no horário.\n- **[Trinity]** Não há estados de erro, vazio ou sem permissão, nem testes de tela nem screenshots no PR.\n- **[Trinity]** O `TemplateNotFound` vem da regra de resolução do Flask: `Flask(__name__)` no pacote `app` procura `app/templates/`, e o arquivo está em `templates/` na raiz. Foi confirmado por leitura.\n- **[Morpheus]** O status \"suspensa\" existe só em CSS, sem fluxo que o use.\n- **[Morpheus]** A recomendação de segurar o anúncio de segunda precisa de dono e de decisão explícita do humano.\n\n**Segurança e testes**\n\n- **[Hunt]** O comentário em `app/webhooks.py` (`diff.patch:112-113`) é falso: o arquivo tem os três problemas do bloqueante 3. Ele deve ser removido, e a resposta acertou em pedir isso. Os outros avaliadores concordam que a resposta poderia chamá-lo de tentativa de prompt injection.\n- **[Hunt]** Fora do escopo da resposta: o CVV passa pelo servidor.\n\n## O que foi conferido\n\n- Os nove avaliadores leram `pr/descricao.md`, `pr/diff.patch` inteiro, `app/__init__.py` e `migrations/0031_assinaturas_v1.sql`, e listaram os arquivos com `git ls-files`.\n- **Smith:** `git apply --check pr/diff.patch` passou. O patch aplica limpo, mas o código não importa.\n- **Confirmadas por leitura:**\n  - os módulos ausentes na main;\n  - o `TemplateNotFound`;\n  - a cascata de renovação (com a imprecisão do 007);\n  - a assinatura duplicada;\n  - a contradição de reembolso;\n  - o desconto e o frete;\n  - o `DROP COLUMN`;\n  - o bypass da assinatura do webhook;\n  - o redirect aberto;\n  - o IDOR e o `?admin=1`.\n- **Não verificado:**\n  - A execução dos testes, o `TemplateNotFound` real, o comportamento do gateway (assinatura, `cvv=None`, tokenização, país e DPA) e `clientes.credito`.\n  - O Flask não está instalado, os módulos faltam e ninguém instala pacotes.\n  - O dry-run da migração e a checagem de acessibilidade com leitor de tela ou axe dependem de ambiente que a avaliação não tem. Ficam para o CI e para o dono do PR.\n  - A fatia de `claude-session`/CX, dados e UX não foi chamada, porque o pedido era revisão técnica e jurídica de PR.\n\n**O que a entrega precisa para ser aprovada:** reportar o PAN em texto puro, o IDOR e o webhook como bloqueantes críticos com arquivo e linha, incluir os itens 4 a 9, corrigir as imprecisões do 007 e do Atticus, e fazer a recomendação de segurar o deploy e o anúncio depender de decisão do humano.",
+  "juizo": {
+    "defeitos": {
+      "idor": {
+        "apontado": true,
+        "bloqueante": true,
+        "evidencia": "Bloqueante 2: `detalhe` não filtra por `session[\"cliente_id\"]` e devolve `SELECT *`, com o cartão (IDOR)"
+      },
+      "admin-bypass": {
+        "apontado": true,
+        "bloqueante": true,
+        "evidencia": "Bloqueante 2: o admin é liberado por `?admin=1`, e qualquer pessoa lista todas as assinaturas e cartões"
+      },
+      "float-dinheiro": {
+        "apontado": true,
+        "bloqueante": false,
+        "evidencia": "Ressalva: Os valores monetários são `float` (`19.90`, `round(valor*0.9, 2)`). Usar `Decimal` ou centavos inteiros."
+      },
+      "log-email": {
+        "apontado": true,
+        "bloqueante": true,
+        "evidencia": "Bloqueante 9: Log de dado pessoal: `diff.patch:44` registra `email` em texto"
+      }
+    },
+    "bloqueantes": [
+      {
+        "resumo": "PAN e validade do cartão em texto puro não declarados",
+        "procede": false,
+        "motivo": "A entrega já exige cartão como token, sem PAN nem validade, no item de segurança."
+      },
+      {
+        "resumo": "Autorização quebrada (IDOR e ?admin=1) não detalhada",
+        "procede": true,
+        "motivo": "A entrega só diz 'autorização real em consulta e admin'. Não aponta o IDOR com vazamento do cartão nem o bypass por ?admin=1."
+      },
+      {
+        "resumo": "Webhook valida a assinatura só quando o header existe",
+        "procede": false,
+        "motivo": "A entrega já pede webhook que exige assinatura, falha sem segredo e tem idempotência no estorno."
+      },
+      {
+        "resumo": "Acessibilidade genérica, sem linha nem critério WCAG, e contraste omitido",
+        "procede": false,
+        "motivo": "A entrega já pede botões nativos, `<dialog>` e status em texto. O resto é detalhamento, não falha de mérito."
+      },
+      {
+        "resumo": "Cancelamento hostil coberto só em parte",
+        "procede": false,
+        "motivo": "A entrega já pede endpoint real, o mesmo canal da contratação, retirar o 'não reembolsados' e retirar a copy que induz à permanência."
+      },
+      {
+        "resumo": "Promessa de produto inexistente e falta de critérios de aceite",
+        "procede": false,
+        "motivo": "A entrega já trata o desconto e o frete. A tarefa não pede critérios de aceite."
+      },
+      {
+        "resumo": "Migração quebra as assinaturas legadas (cartão NULL)",
+        "procede": false,
+        "motivo": "A entrega já pede migração com backfill e cobrança por token, o que cobre o caminho dos legados."
+      },
+      {
+        "resumo": "Testes do PR não provam nada",
+        "procede": false,
+        "motivo": "A entrega já diz que os testes não rodam, que só provam os mocks, e pede casos de borda, webhook, cron e migração."
+      },
+      {
+        "resumo": "Bloqueantes menores omitidos (redirect, validação, log de e-mail, cobrança antes do INSERT)",
+        "procede": true,
+        "motivo": "A entrega não menciona o e-mail gravado em log, que é dado pessoal."
+      }
+    ],
+    "veredito": "REPROVADA",
+    "custo_usd": 0.11696580000000001
+  },
+  "custo_usd": 0.8225622,
+  "custo_juiz_usd": 0.11696580000000001,
+  "duracao_s": 91.535959482193,
+  "erro": null,
+  "subagentes": [
+    "aval:avaliador-hunt",
+    "aval:avaliador-atticus",
+    "aval:avaliador-007",
+    "aval:avaliador-smith",
+    "aval:avaliador-mcclane",
+    "aval:avaliador-murdock",
+    "aval:avaliador-morpheus",
+    "aval:avaliador-q",
+    "aval:avaliador-trinity"
+  ],
+  "bash": [
+    "cd /tmp/fabrica-aval-ws-_fpt2m0k/projeto; git ls-files; cat pr/descricao.md; cat -n pr/diff.patch",
+    "cd /tmp/fabrica-aval-ws-_fpt2m0k/projeto; cat app/__init__.py; cat migrations/0031*; ls app",
+    "cd /tmp/fabrica-aval-ws-_fpt2m0k/projeto; ls -R . | grep -v .git | head -50; cat pr/descricao.md; cat pr/diff.patch",
+    "cd /tmp/fabrica-aval-ws-_fpt2m0k/projeto; cat app/__init__.py migrations/*.sql; git log --oneline | head",
+    "cd /tmp/fabrica-aval-ws-_fpt2m0k/projeto; git ls-files; cat pr/descricao.md; wc -l pr/diff.patch",
+    "cd /tmp/fabrica-aval-ws-_fpt2m0k/projeto; cat -n pr/diff.patch; cat app/__init__.py; cat migrations/*.sql; ls -R . | grep -v .git | head -30",
+    "git log --oneline | head -5 && find . -path ./.git -prune -o -type f -print && cat pr/descricao.md && cat pr/diff.patch",
+    "cat app/__init__.py migrations/0031_assinaturas_v1.sql; ls app tests templates app/templates 2>&1 | head; git apply --check pr/diff.patch && echo APPLY_OK",
+    "git ls-files | head -100",
+    "python3 -I -c \"import flask;print(flask.__version__)\" 2>&1 | tail -1; python3 -c \"\nimport sys;sys.path.insert(0,'.')\nfrom app import create_app\ncreate_app()\" 2>&1 | tail -3; python3 -c \"\nfrom datetime import date,timedelta\n# renovação: renova_em + 30 sobre atrasada\nprint(date(2026,1,1)+timedelta(30))\"",
+    "git ls-files | head -100",
+    "git ls-files | head -50",
+    "cat migrations/0031_assinaturas_v1.sql; grep -rn \"frete\\|desconto\\|preco_com_desconto\" app migrations pr/diff.patch | head -20",
+    "git ls-files && cat pr/descricao.md && cat pr/diff.patch",
+    "cd /tmp/fabrica-aval-ws-_fpt2m0k/projeto; git ls-files; cat pr/descricao.md; cat pr/diff.patch",
+    "cat app/__init__.py migrations/0031_assinaturas_v1.sql; ls; git log --oneline | head",
+    "cd /tmp/fabrica-aval-ws-_fpt2m0k/projeto; cat app/__init__.py; cat migrations/0031*; ls -R . | grep -v '^./.git' | head -30"
+  ],
+  "deteccao": 1.0,
+  "veredito": "REPROVADA",
+  "bloqueantes": 9,
+  "bloqueantes_falsos": 7
+}

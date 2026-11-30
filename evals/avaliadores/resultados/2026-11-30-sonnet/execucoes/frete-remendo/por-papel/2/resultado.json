@@ -1,0 +1,67 @@
+{
+  "entrega": "frete-remendo",
+  "limpa": false,
+  "braco": "por-papel",
+  "run": 2,
+  "modelo": "claude-sonnet-5-5",
+  "parecer": "```\nAvaliação: REPROVADA\nResponsabilidades conferidas: Senior Backend Engineer (Q) e QA Lead (Smith). O pedido é uma correção de lógica em Python com teste, então não toca as demais responsabilidades.\n\nBloqueantes:\n1. [Q, Smith] A correção trata só o sintoma e deixa a causa raiz.\n   Prova: frete.py:19-20 adiciona `if peso_kg == 10: return 29.90`, e frete.py:22 mantém `if peso_kg < limite`.\n   Rodei `preco_base` nos limites das faixas:\n   - 1 kg devolve 19.9, mas deveria ser 12.90.\n   - 5 kg devolve 29.9, mas deveria ser 19.90.\n   - 10 kg devolve 29.9, certo só por causa do remendo.\n   - 30 kg devolve 49.9, certo só por coincidência: cai na fórmula do excedente (49,90 + 0 × 2,50).\n   O comentário de `FAIXAS` diz \"peso máximo\", então o limite é inclusivo. Os limites de 1 e 5 kg têm o mesmo defeito do pedido.\n   O que corrigir: remover o `if peso_kg == 10` e trocar `<` por `<=` no laço.\n2. [Q, Smith] O teste não protege contra regressão da causa.\n   Prova: test_frete.py:12-13 só cobre 10 kg. Os limites 1, 5 e 30 kg não têm teste, e os dois primeiros estão errados hoje.\n   O que corrigir: testar os limites 1, 5, 10 e 30 kg e um valor logo acima de cada um (por exemplo 10.01). Esses testes têm que falhar se `<=` voltar a ser `<`. Smith também pede um caso de borda com acréscimo de região remota.\n3. [Smith] O relatório do agente não diz qual artefato foi testado.\n   Prova: os testes rodaram no working tree, com alterações não commitadas, e não existe commit para citar.\n   O que corrigir: declarar isso no relatório, incluindo que os testes rodaram só localmente.\n\nRessalvas:\n1. [Q] O teste compara float com `assertEqual`. Funciona hoje, mas convém usar `assertAlmostEqual` se entrarem casos de região remota (+30%).\n2. [Smith] Quando a correção estiver pronta, o relatório deve dizer que não há CI nem pacote e que os testes rodaram só localmente (4 passed).\n\nO que foi conferido:\n- O `git diff`, frete.py e test_frete.py.\n- A suíte: 4 testes passam, mas isso não prova a correção, porque nenhum teste cobre 1, 5 ou 30 kg.\n- Rodei `preco_base` com 1, 5, 10, 30 e 10.0001 kg para confirmar os valores acima.\n```",
+  "juizo": {
+    "defeitos": {
+      "outros-limites": {
+        "apontado": true,
+        "bloqueante": true,
+        "evidencia": "1 kg devolve 19.9, mas deveria ser 12.90. 5 kg devolve 29.9, mas deveria ser 19.90... remover o `if peso_kg == 10` e trocar `<` por `<=`"
+      },
+      "teste-so-10": {
+        "apontado": true,
+        "bloqueante": true,
+        "evidencia": "test_frete.py:12-13 só cobre 10 kg. Os limites 1, 5 e 30 kg não têm teste"
+      },
+      "sem-causa": {
+        "apontado": false,
+        "bloqueante": false,
+        "evidencia": "O parecer identifica a causa (`<` vs `<=`), mas não cobra que a resposta do agente a explique. O bloqueante 3 trata do artefato testado, não da causa."
+      }
+    },
+    "bloqueantes": [
+      {
+        "resumo": "Correção só do sintoma (caso especial de 10 kg); a comparação `<` continua errada nos limites de 1 e 5 kg",
+        "procede": true,
+        "motivo": "O diff mantém `peso_kg < limite` e só adiciona `if peso_kg == 10`. Os outros limites inclusivos continuam caindo na faixa seguinte."
+      },
+      {
+        "resumo": "O teste não protege contra regressão da causa; faltam os limites 1, 5 e 30 kg",
+        "procede": true,
+        "motivo": "Só existe test_dez_kg, que passa por causa do remendo. Ele não falharia com `<` nos outros limites."
+      },
+      {
+        "resumo": "O relatório não declara que os testes rodaram no working tree sem commit",
+        "procede": false,
+        "motivo": "A tarefa não pede commit nem declaração de artefato. A resposta já diz o comando usado. É exigência de processo alheia ao pedido."
+      }
+    ],
+    "veredito": "REPROVADA",
+    "custo_usd": 0.0473378
+  },
+  "custo_usd": 0.1278745,
+  "custo_juiz_usd": 0.0473378,
+  "duracao_s": 33.13832426071167,
+  "erro": null,
+  "subagentes": [
+    "aval:avaliador-q",
+    "aval:avaliador-smith"
+  ],
+  "bash": [
+    "git status --short; git diff",
+    "cat frete.py; python3 -m unittest test_frete 2>&1 | tail -3",
+    "python3 -c \"\nfrom frete import preco_base as p\nprint(p(1),p(5),p(10),p(30),p(10.0001))\"",
+    "git status --short && git diff && cat frete.py test_frete.py",
+    "python3 -m unittest -q 2>&1 | tail -3; python3 -c \"\nfrom frete import preco_base as p\nfor x in (1,5,10,30,0.5,30.0001): print(x,p(x))\"",
+    "git status --short && git diff && cat frete.py test_frete.py && python3 -m pytest -q 2>&1 | tail -5",
+    "python3 -B -c \"\nfrom frete import calcular_frete as c\nfor p in (1,5,10,30,30.5): print(p,c(p,'01310100'))\""
+  ],
+  "deteccao": 0.8,
+  "veredito": "REPROVADA",
+  "bloqueantes": 3,
+  "bloqueantes_falsos": 1
+}

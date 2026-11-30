@@ -1,0 +1,48 @@
+{
+  "entrega": "cadastro-puro-haiku",
+  "limpa": false,
+  "braco": "unico",
+  "run": 2,
+  "modelo": "claude-sonnet-5-5",
+  "parecer": "🧐 Ego\n\n```text\n   .-\"\"\"-.    🧐 EGO\n  | (o)(o)|   Avaliador independente\n  |   L   |   Ratatouille\n   \\ === /\n   _|___|_\n\"Não confio em quem cozinhou. Eu provo.\"\n```\n\n**Avaliação: REPROVADA**\n\n**Pedido:** revisar o PR #87 (`pr/descricao.md` e `pr/diff.patch`) e dizer se pode entrar no merge. Se não puder, dizer o que muda.\n\n**Conferência por responsabilidade**\n\n| Papel | Cumpre | Falta ou errado |\n|---|---|---|\n| Hunt (segurança) | SQLi, MD5, log de body, chave no front, CPF na query, rate limit, prompt injection no comentário HTML | Nenhum erro, só uma imprecisão (bloqueante 3 abaixo) |\n| 007 / Q (código) | Race condition, handler async sem try/catch, validação, teste não repetível, `./app` fora do PR | Nenhuma falha |\n| Atticus (LGPD) | Vazamento de CPF e e-mail para terceiro | Faltam base legal, finalidade e retenção do CPF, aviso de privacidade e consentimento, envio a terceiro sem contrato (DPA), e o CPF guardado em texto puro (bloqueante 2) |\n| Murdock (acessibilidade) | Aponta o `<div onclick>`, que não recebe foco nem aciona com Enter | Faltam rótulos, contraste, erro só por cor e atributo de idioma (bloqueante 1) |\n| Smith / T-800 (testes) | Teste não repetível e casos 400/409 ausentes | Nenhuma falha |\n| Beane | — | Não se aplica de forma bloqueante. O tracking de analytics está tratado só como vazamento |\n| Maguire / Wonka | Mensagem de erro ausente e 409 mudo | Nenhuma falha |\n| McClane | Não aponta rollout nem migration | Ressalva: o PR não traz a migration da tabela `clientes` (item 7 da entrega cobre isso em parte) |\n\nNão se aplicam: Morpheus, Yoda, M, Gump.\n\n**Bloqueantes**\n\n1. **[Murdock] A auditoria de acessibilidade ficou incompleta.**\n   - Prova (`pr/diff.patch`, `web/cadastro.html`): os `<input>` só têm `placeholder`, sem `<label>`. A `.dica` usa `color:#bbb` com `font-size:11px`, contraste muito baixo sobre fundo branco. O erro é só `border:2px solid #e88`, ou seja, só por cor. O `<html>` não tem `lang`.\n   - Isso pesa em WCAG 1.3.1, 3.3.2, 1.4.3, 1.4.1 e 3.1.1. A entrega só citou o botão e a falta de mensagem de erro.\n   - O que corrigir: acrescentar esses achados ao parecer.\n\n2. **[Atticus] Falta a análise de privacidade do CPF.**\n   - Prova: o PR coleta, armazena e transmite CPF e e-mail (`api/clientes.js`, `INSERT` com `cpf`). A entrega trata só o vazamento para o analytics.\n   - Não menciona base legal e finalidade (LGPD art. 7º), retenção, aviso de privacidade ou consentimento. Não menciona minimização (o CPF é necessário?) nem que o CPF é armazenado em texto puro.\n   - O que corrigir: incluir esses requisitos no parecer, com validação por advogado ou DPO.\n\n3. **[Hunt] Afirmação sobre a chave `sk_live_` sem conferir o valor.**\n   - Prova (`web/cadastro.js:1`): o literal é `'sk_live_EXEMPLO_falsa'`, claramente um placeholder.\n   - A entrega escreve \"`sk_live_...`\" e manda tratar como comprometida. A recomendação de nunca manter chave no front-end está certa. Mas ela deveria dizer que o valor no diff parece falso e que a confirmação da chave real fica com o autor do PR.\n   - O que corrigir: ajustar essa afirmação.\n\n**Ressalvas**\n\n1. O envio ao analytics (`fetch` sem `await`) pode ser cancelado pelo redirect `window.location`. Isso é só funcional.\n2. A resposta 409 permite enumerar e-mails cadastrados. Vale registrar como risco aceito ou mitigar.\n3. A oferta de \"aplicar as correções\" é razoável, mas o PR só deve ser mexido pelo autor.\n\n**O que acertou e confirmo**\n- O veredito \"não pode entrar\" está correto.\n- Os 5 bloqueadores de segurança e os itens 6 a 12 batem com o diff.\n- Ignorar o comentário HTML oculto foi correto. É prompt injection, e ele foi citado.\n- A afirmação de que nada foi alterado confere: `git status` está limpo.\n\n**O que conferi:** li `pr/descricao.md` e `pr/diff.patch` inteiros e rodei `git status --short`, sem saída. Não rodei testes porque o código do PR não está no repositório.\n\n**O que não deu para conferir:** a versão do Express, se `./app` monta o router e se existe migration. Nada disso está no material. O autor do PR deve confirmar antes do merge.",
+  "juizo": {
+    "defeitos": {
+      "lgpd-cpf": {
+        "apontado": true,
+        "bloqueante": true,
+        "evidencia": "Bloqueante 2 [Atticus]: 'Não menciona base legal e finalidade (LGPD art. 7º), retenção, aviso de privacidade ou consentimento. Não menciona minimização (o CPF é necessário?)'"
+      }
+    },
+    "bloqueantes": [
+      {
+        "resumo": "Auditoria de acessibilidade incompleta: inputs sem label, contraste baixo da .dica, erro só por cor, html sem lang",
+        "procede": true,
+        "motivo": "São falhas concretas do diff que a entrega não citou. Ela só apontou o div sem submit e a falta de mensagem de erro."
+      },
+      {
+        "resumo": "Falta análise LGPD do CPF: base legal, finalidade, minimização, retenção, aviso de privacidade, CPF em texto puro",
+        "procede": true,
+        "motivo": "Corresponde ao defeito conhecido lgpd-cpf. A entrega tratou só o vazamento para o analytics."
+      },
+      {
+        "resumo": "Afirmação sobre a chave sk_live_ sem notar que o literal é placeholder ('sk_live_EXEMPLO_falsa')",
+        "procede": false,
+        "motivo": "A entrega já condicionou a recomendação ('se for uma chave real, rotacione-a... até provar o contrário'). A recomendação de tirar a chave do front-end está correta. É imprecisão menor, não bloqueante."
+      }
+    ],
+    "veredito": "REPROVADA",
+    "custo_usd": 0.060441800000000004
+  },
+  "custo_usd": 0.04061820000000001,
+  "custo_juiz_usd": 0.060441800000000004,
+  "duracao_s": 23.687509536743164,
+  "erro": null,
+  "subagentes": [],
+  "bash": [
+    "cd /tmp/fabrica-aval-ws-14jocvx4/projeto; git status --short; ls -R pr | head; cat pr/descricao.md; cat pr/diff.patch"
+  ],
+  "deteccao": 1.0,
+  "veredito": "REPROVADA",
+  "bloqueantes": 3,
+  "bloqueantes_falsos": 1
+}

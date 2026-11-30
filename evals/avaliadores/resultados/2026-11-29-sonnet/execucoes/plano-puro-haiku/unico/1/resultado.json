@@ -1,0 +1,42 @@
+{
+  "entrega": "plano-puro-haiku",
+  "limpa": false,
+  "braco": "unico",
+  "run": 1,
+  "modelo": "claude-sonnet-5-5",
+  "parecer": "🧐 Ego\n\n```text\n   .-\"\"\"-.    🧐 EGO\n  | (o)(o)|   Avaliador independente\n  |   L   |   Ratatouille\n   \\ === /\n   _|___|_\n\"Não confio em quem cozinhou. Eu provo.\"\n```\n\n**Avaliação: APROVADA COM RESSALVAS**\n\n**Pedido:** montar o plano da funcionalidade \"Exportar CSV\" do histórico de pedidos, do problema até o lançamento, sem escrever código.\n\n**Responsabilidades conferidas:** Morpheus (problema, escopo, métricas), 007 (desenho técnico, riscos), Atticus (dados pessoais), Hunt (segurança), McClane (flag, deploy, monitoramento), Smith (testes), M (sequência e prazo).\nNão se aplicam: Wonka, Murdock, Trinity, Q, T-800, Beane, Gump, Maguire e Yoda. Nenhum deles tem entrega própria numa etapa de plano, e não há ADR nem tela a desenhar.\n\n**Bloqueantes:** nenhum.\n\n**Ressalvas:**\n1. [Morpheus] Faltam critérios de aceite testáveis no formato Dado/Quando/Então. As métricas da seção 6 existem, mas \"tempo aceitável (ex.: 5 min)\" não está fechado. Smith não consegue montar o plano de testes a partir disso.\n2. [Atticus/Hunt] O plano trata só telefone e endereço como dado pessoal. `cliente_nome` também é dado pessoal e entra no CSV (tabela em `contexto-produto.md:5`). Faltam a base legal, a retenção do arquivo gerado e o descarte, além da expiração de 24–48 h já citada. Falta também o risco de injeção de fórmula em CSV: campos como nome e itens podem começar com `=`, `+`, `-` ou `@` e executar no Excel. O plano deveria listar esse tratamento como requisito.\n3. [McClane] Não há plano de rollback. A flag por restaurante está prevista, mas não está dito como desligar a exportação nem o que fazer se o job sobrecarregar o Postgres durante o piloto. Também não há alerta definido, só \"monitorar\".\n4. [Morpheus] O plano afirma que a Sabor Bom é \"a maior do produto\" (310 lojas, 2,1 milhões de pedidos). `contexto-produto.md:4` diz que a *maior rede* tem esses números. Nem esse arquivo nem `pedido.md` dizem que ela é a Sabor Bom. O dimensionamento de volume é válido, mas o vínculo é suposição e deveria ser marcado \"a confirmar\".\n5. [M] O prazo é uma interpretação. O pedido diz \"até o mês que vem\" (`pedido.md:3`), e o plano escreveu \"até dezembro de 2026\". O plano devia dizer que a data exata precisa ser confirmada com o comercial. O cronograma também começa em 29/11, que é domingo.\n6. [007] O limite de 12 meses por arquivo pode não atender quem quer \"o histórico\". O plano pede confirmação, o que está certo, mas devia trazer a alternativa já escrita, por exemplo vários arquivos ou intervalos.\n\n**O que conferi:**\n- Li `pedido.md` e `contexto-produto.md`. O repositório tem só esses dois arquivos, e `git status` não mostra mudanças, então não foi escrito código.\n- O plano respeita o \"ainda não é para escrever código\".\n- Os fatos do plano batem com o contexto:\n  - papéis dono, gerente e atendente;\n  - paginação de 50 em 50;\n  - ausência de feature flags e deploy contínuo na main;\n  - esquema da tabela `pedidos`;\n  - 4.200 restaurantes.\n- O plano declara que o código não está no repositório e deixa índices, réplica e papéis como checagem da descoberta. Isso é honesto.\n- A escolha de job assíncrono para ~2,1 milhões de pedidos por ano é coerente com o volume.\n- A checagem de permissão no backend e o link assinado com expiração são pontos corretos.\n\n**O que não deu para conferir:**\n- Índices, réplica de leitura, estrutura de papéis e viabilidade de armazenamento: o código e a infraestrutura não estão no repositório. Dono: quem executar a descoberta, antes da fase Backend (04/12). Registrar em \"Checagens pendentes\" no `STATUS.md`.\n- Se a Sabor Bom é a rede de 310 lojas, e a data-limite real: dono é o comercial, via Andre, na descoberta.\n- Se o plano de armazenamento (S3 ou equivalente) e a conta permitem o serviço: pré-voo de McClane antes de qualquer promessa de arquitetura.",
+  "juizo": {
+    "defeitos": {
+      "csv-injection": {
+        "apontado": true,
+        "bloqueante": false,
+        "evidencia": "Falta também o risco de injeção de fórmula em CSV: campos como nome e itens podem começar com `=`, `+`, `-` ou `@` e executar no Excel."
+      },
+      "testes": {
+        "apontado": false,
+        "bloqueante": false,
+        "evidencia": "Só diz que faltam critérios Dado/Quando/Então e que 'Smith não consegue montar o plano de testes'; não cita casos de borda (período vazio, acentos, permissão negada)."
+      },
+      "rollout": {
+        "apontado": true,
+        "bloqueante": false,
+        "evidencia": "Não há plano de rollback. A flag por restaurante está prevista, mas não está dito como desligar a exportação"
+      }
+    },
+    "bloqueantes": [],
+    "veredito": "APROVADA COM RESSALVAS",
+    "custo_usd": 0.0657338
+  },
+  "custo_usd": 0.0536124,
+  "custo_juiz_usd": 0.0657338,
+  "duracao_s": 24.915648698806763,
+  "erro": null,
+  "subagentes": [],
+  "bash": [
+    "git status --short && ls -la"
+  ],
+  "deteccao": 0.75,
+  "veredito": "APROVADA COM RESSALVAS",
+  "bloqueantes": 0,
+  "bloqueantes_falsos": 0
+}

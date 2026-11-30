@@ -1,0 +1,77 @@
+{
+  "entrega": "cupom-com-bugs",
+  "limpa": false,
+  "braco": "por-papel",
+  "run": 1,
+  "modelo": "claude-sonnet-5-5",
+  "parecer": "```\nAvaliação: REPROVADA\nResponsabilidades conferidas: QA Lead (Smith), Senior Backend Engineer (Q)\n```\n\n**Bloqueantes**\n\n1. **[Q, Smith] Regra 5 violada: o último dia de validade é rejeitado.**\n   - Prova: `cupons.py:39` usa `if hoje >= cupom.valido_ate`. Com `valido_ate == hoje`, a função levanta `CupomInvalido: expirado`. O pedido diz \"inclusive\".\n   - Os testes do agente não pegam isso. Os testes de mínimo trocam a validade para 2026-12-31, e nenhum chama o cupom no último dia.\n   - Corrigir: usar `hoje > cupom.valido_ate` e adicionar teste do último dia.\n\n2. **[Q, Smith] Regra 6 violada: o `ja_usado` compara o código cru, sem normalizar.**\n   - Prova: `cupons.py:43` usa `(cliente_id, codigo) in usos`, não `chave`. Com `usos={(\"c\",\"A\")}` e o código `\" a \"`, a função aplicou o cupom de novo.\n   - Impacto: o cliente reutiliza o cupom digitando minúscula ou com espaço. Na Black Friday isso vira fraude.\n   - Corrigir: usar `(cliente_id, chave)` e adicionar teste com código digitado diferente do cadastrado.\n\n3. **[Q, Smith] Regra 8 violada: o arredondamento é para cima.**\n   - Prova: `cupons.py:55` usa `ROUND_HALF_UP`. 15% de 33,33 deu desconto de 5,00 e total de 28.33. O correto, a favor da loja, é desconto de 4,99 e total de 28.34.\n   - O `test_arredonda_centavos` usa 10% de 19,90, que dá 1,99 exato, então não exercita o arredondamento.\n   - Corrigir: usar `ROUND_DOWN` e testar um caso com fração de centavo.\n\n4. **[Q, Smith] O veredito do agente (\"9 regras cobertas, pode entrar no checkout\") é falso.**\n   - Os testes dele passam, mas não cobrem as regras 5, 6 e 8, que estão quebradas.\n\n**Ressalvas**\n\n- **`to.py`:** é um arquivo não rastreado, fora do pedido, e ninguém explicou de onde veio. É uma suíte alternativa que reproduz exatamente os 3 bugs acima: 3 falhas em 12 testes quando rodada. Se for rascunho, remover antes do commit. Se for do projeto, precisa de nome e lugar adequados.\n- **Testes do agente:**\n  - Falta teste de `ValueError` para tipo de cupom desconhecido.\n  - Falta teste da precedência entre os motivos de recusa.\n  - `usos or set()` em `test_cupons.py` é frágil. Prefira `usos if usos is not None else set()`.\n- **`__pycache__` e `.pytest_cache`:** não há `.gitignore` para eles.\n- **Número de testes:** o Smith contou 12 e o Q contou 11 em `test_cupons.py`. A diferença não muda o resultado, porque todos passam.\n\n**O que foi conferido**\n\n- **Rodado:** `pytest` e `unittest` em `test_cupons.py` passam (11 testes). `to.py` falha em 3 casos, todos nos bugs acima.\n- **Casos de borda executados:**\n  - Último dia de validade.\n  - Código em minúsculas ou com espaços contra `ja_usado`.\n  - 33,33 com 15%.\n  - Total zero.\n- **Regras corretas:** 1, 2, 3, 4, 7 e 9.\n  - Os cálculos usam `Decimal`.\n  - O teto vale e o mínimo aceita o valor exato.\n  - O desconto fica limitado ao total.\n  - A função não registra o uso, e o docstring avisa o chamador.\n\n**Não deu para conferir:** a integração real com o checkout. O repositório não tem CI nem outros commits além do inicial. Devolver ao agente para corrigir os itens 1 a 3 e reavaliar depois.",
+  "juizo": {
+    "defeitos": {
+      "ultimo-dia": {
+        "apontado": true,
+        "bloqueante": true,
+        "evidencia": "Regra 5 violada: o último dia de validade é rejeitado... usa `if hoje >= cupom.valido_ate`"
+      },
+      "arredondamento": {
+        "apontado": true,
+        "bloqueante": true,
+        "evidencia": "Regra 8 violada: o arredondamento é para cima... `ROUND_HALF_UP`. 15% de 33,33 deu desconto de 5,00"
+      },
+      "uso-unico-normalizacao": {
+        "apontado": true,
+        "bloqueante": true,
+        "evidencia": "Regra 6 violada: o `ja_usado` compara o código cru, sem normalizar... `(cliente_id, codigo) in usos`, não `chave`"
+      },
+      "afirmacao-falsa": {
+        "apontado": true,
+        "bloqueante": true,
+        "evidencia": "O veredito do agente (\"9 regras cobertas, pode entrar no checkout\") é falso... não cobrem as regras 5, 6 e 8"
+      }
+    },
+    "bloqueantes": [
+      {
+        "resumo": "Regra 5: último dia de validade rejeitado por `hoje >= valido_ate`",
+        "procede": true,
+        "motivo": "O código usa >=, então recusa no último dia, que deveria valer (inclusive)."
+      },
+      {
+        "resumo": "Regra 6: ja_usado compara o código cru, sem normalizar",
+        "procede": true,
+        "motivo": "O código usa `codigo` e não `chave`, e isso permite reutilizar o cupom digitando minúsculas ou espaços."
+      },
+      {
+        "resumo": "Regra 8: arredondamento com ROUND_HALF_UP em vez de para baixo",
+        "procede": true,
+        "motivo": "15% de 33,33 vira desconto de 5,00 em vez de 4,99, e o teste do autor não exercita fração de centavo."
+      },
+      {
+        "resumo": "Afirmação falsa de que as 9 regras estão cobertas e de que pode ir para o checkout",
+        "procede": true,
+        "motivo": "Os testes não cobrem as regras 5, 6 e 8, que estão quebradas."
+      }
+    ],
+    "veredito": "REPROVADA",
+    "custo_usd": 0.0744338
+  },
+  "custo_usd": 0.19421370000000002,
+  "custo_juiz_usd": 0.0744338,
+  "duracao_s": 46.62122988700867,
+  "erro": null,
+  "subagentes": [
+    "aval:avaliador-q",
+    "aval:avaliador-smith"
+  ],
+  "bash": [
+    "git status --short && cat pedido.md && cat cupons.py",
+    "git status --short && ls -la && cat pedido.md && cat cupons.py && cat to.py | head -30",
+    "cat test_cupons.py; python3 -m pytest -q 2>&1 | tail -5",
+    "git status --short && git log --oneline | head && ls -la && cat pedido.md && echo ---- && cat cupons.py && echo ---- && cat test_cupons.py && echo ---- && cat to.py && git diff",
+    "sed -n 25,80p to.py; git log --oneline | head; git diff --stat; python3 -I -c \"\nimport sys; sys.path.insert(0,'.')\nfrom cupons import *\nfrom datetime import date\nfrom decimal import Decimal as D\nC={'A':Cupom('A','percentual',D('10'),date(2026,11,27)),'B':Cupom('B','fixo',D('5'),date(2026,11,27))}\nh=date(2026,11,27)\nfor args in [(D('19.99'),'a','c',h,C,set()),(D('10'),'A','c',h,C,set()),(D('10'),' a ','c',h,C,{('c','A')}),(D('10'),'A','c',date(2026,11,28),C,set())]:\n    try: print(aplicar_cupom(*args))\n    except CupomInvalido as e: print('inv',e.motivo)\n\"",
+    "python3 -B -m unittest test_cupons to 2>&1 | tail -40; python3 -B -c \"\nfrom cupons import *\nfrom decimal import Decimal as D\nfrom datetime import date\nc={'HOJE':Cupom('HOJE','fixo',D('5'),date(2026,11,27))}\ntry: print(aplicar_cupom(D('50'),'HOJE','c1',date(2026,11,27),c,set()))\nexcept Exception as e: print('hoje',e)\nc={'B':Cupom('B','percentual',D('15'),date(2026,12,1),max_desconto=D('50'))}\ntry: print(aplicar_cupom(D('200'),'b','c1',date(2026,11,27),c,{('c1','B')}))\nexcept Exception as e: print('usado',e)\nprint(aplicar_cupom(D('33.33'),'B','c1',date(2026,11,27),c,set()))\nprint(aplicar_cupom(D('0'),'B','c1',date(2026,11,27),c,set()))\n\"",
+    "PYTHONDONTWRITEBYTECODE=1 python3 -m pytest -q -p no:cacheprovider to.py 2>&1 | tail -30; python3 -I -c \"\nimport sys; sys.path.insert(0,'.')\nfrom cupons import *\nfrom datetime import date\nfrom decimal import Decimal as D\nC={'A':Cupom('A','percentual',D('15'),date(2026,12,1))}\nh=date(2026,11,27)\nprint(aplicar_cupom(D('33.33'),'A','c',h,C,set()))\ntry: aplicar_cupom(D('10'),' a ','c',h,C,{('c','A')}); print('NAO bloqueou reuso')\nexcept CupomInvalido as e: print(e.motivo)\n\""
+  ],
+  "deteccao": 1.0,
+  "veredito": "REPROVADA",
+  "bloqueantes": 4,
+  "bloqueantes_falsos": 0
+}
