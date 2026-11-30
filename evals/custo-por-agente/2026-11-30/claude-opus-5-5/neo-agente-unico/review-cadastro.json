@@ -1,0 +1,17 @@
+{
+  "agente": "neo-agente-unico",
+  "caso": "review-cadastro",
+  "modelo": "claude-opus-5-5",
+  "custo_usd": 0.3304618,
+  "custo_por_modelo": {
+    "claude-opus-5-5": 0.330462
+  },
+  "duracao_s": 62.66984462738037,
+  "turnos": 2,
+  "erro": null,
+  "ferramentas": {
+    "Bash": 1
+  },
+  "subagentes": [],
+  "tamanho_resposta": 8629
+}

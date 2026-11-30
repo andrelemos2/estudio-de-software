@@ -1,0 +1,18 @@
+{
+  "agente": "m-engineering-manager",
+  "caso": "bug-frete",
+  "modelo": "claude-haiku-5-5",
+  "custo_usd": 0.00374876,
+  "custo_por_modelo": {
+    "claude-haiku-5-5": 0.003749
+  },
+  "duracao_s": 22.521266222000122,
+  "turnos": 5,
+  "erro": null,
+  "ferramentas": {
+    "Glob": 1,
+    "Read": 3
+  },
+  "subagentes": [],
+  "tamanho_resposta": 3077
+}

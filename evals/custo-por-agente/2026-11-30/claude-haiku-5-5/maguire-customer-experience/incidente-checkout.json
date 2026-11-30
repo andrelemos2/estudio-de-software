@@ -1,0 +1,17 @@
+{
+  "agente": "maguire-customer-experience",
+  "caso": "incidente-checkout",
+  "modelo": "claude-haiku-5-5",
+  "custo_usd": 0.00461548,
+  "custo_por_modelo": {
+    "claude-haiku-5-5": 0.004615
+  },
+  "duracao_s": 40.42284035682678,
+  "turnos": 5,
+  "erro": null,
+  "ferramentas": {
+    "Read": 4
+  },
+  "subagentes": [],
+  "tamanho_resposta": 8757
+}

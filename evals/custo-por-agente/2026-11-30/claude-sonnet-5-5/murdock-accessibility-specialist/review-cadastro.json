@@ -1,0 +1,17 @@
+{
+  "agente": "murdock-accessibility-specialist",
+  "caso": "review-cadastro",
+  "modelo": "claude-sonnet-5-5",
+  "custo_usd": 0.048096,
+  "custo_por_modelo": {
+    "claude-sonnet-5-5": 0.048096
+  },
+  "duracao_s": 44.821770429611206,
+  "turnos": 3,
+  "erro": null,
+  "ferramentas": {
+    "Read": 2
+  },
+  "subagentes": [],
+  "tamanho_resposta": 5229
+}

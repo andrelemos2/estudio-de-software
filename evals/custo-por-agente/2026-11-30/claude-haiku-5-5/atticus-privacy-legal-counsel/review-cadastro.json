@@ -1,0 +1,17 @@
+{
+  "agente": "atticus-privacy-legal-counsel",
+  "caso": "review-cadastro",
+  "modelo": "claude-haiku-5-5",
+  "custo_usd": 0.0069116,
+  "custo_por_modelo": {
+    "claude-haiku-5-5": 0.006912
+  },
+  "duracao_s": 47.85339975357056,
+  "turnos": 3,
+  "erro": null,
+  "ferramentas": {
+    "Read": 2
+  },
+  "subagentes": [],
+  "tamanho_resposta": 9225
+}

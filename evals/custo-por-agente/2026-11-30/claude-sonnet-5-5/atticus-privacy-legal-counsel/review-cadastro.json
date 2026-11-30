@@ -1,0 +1,17 @@
+{
+  "agente": "atticus-privacy-legal-counsel",
+  "caso": "review-cadastro",
+  "modelo": "claude-sonnet-5-5",
+  "custo_usd": 0.0539153,
+  "custo_por_modelo": {
+    "claude-sonnet-5-5": 0.053915
+  },
+  "duracao_s": 34.55304265022278,
+  "turnos": 3,
+  "erro": null,
+  "ferramentas": {
+    "Read": 2
+  },
+  "subagentes": [],
+  "tamanho_resposta": 7707
+}

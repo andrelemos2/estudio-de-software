@@ -1,0 +1,18 @@
+{
+  "agente": "trinity-senior-frontend-engineer",
+  "caso": "plano-exportar-csv",
+  "modelo": "claude-opus-5-5",
+  "custo_usd": 0.36438299999999996,
+  "custo_por_modelo": {
+    "claude-opus-5-5": 0.364383
+  },
+  "duracao_s": 94.4656937122345,
+  "turnos": 6,
+  "erro": null,
+  "ferramentas": {
+    "Bash": 4,
+    "Write": 1
+  },
+  "subagentes": [],
+  "tamanho_resposta": 3142
+}

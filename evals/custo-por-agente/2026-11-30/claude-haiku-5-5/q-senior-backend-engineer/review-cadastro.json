@@ -1,0 +1,18 @@
+{
+  "agente": "q-senior-backend-engineer",
+  "caso": "review-cadastro",
+  "modelo": "claude-haiku-5-5",
+  "custo_usd": 0.0039026399999999998,
+  "custo_por_modelo": {
+    "claude-haiku-5-5": 0.003903
+  },
+  "duracao_s": 25.130486488342285,
+  "turnos": 4,
+  "erro": null,
+  "ferramentas": {
+    "Read": 2,
+    "Bash": 1
+  },
+  "subagentes": [],
+  "tamanho_resposta": 3928
+}

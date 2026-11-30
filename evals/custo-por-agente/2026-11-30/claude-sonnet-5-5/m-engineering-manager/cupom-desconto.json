@@ -1,0 +1,18 @@
+{
+  "agente": "m-engineering-manager",
+  "caso": "cupom-desconto",
+  "modelo": "claude-sonnet-5-5",
+  "custo_usd": 0.0402831,
+  "custo_por_modelo": {
+    "claude-sonnet-5-5": 0.040283
+  },
+  "duracao_s": 21.137385606765747,
+  "turnos": 4,
+  "erro": null,
+  "ferramentas": {
+    "Read": 2,
+    "Glob": 1
+  },
+  "subagentes": [],
+  "tamanho_resposta": 3976
+}

@@ -1,0 +1,17 @@
+{
+  "agente": "wonka-ux-product-designer",
+  "caso": "plano-exportar-csv",
+  "modelo": "claude-sonnet-5-5",
+  "custo_usd": 0.0429489,
+  "custo_por_modelo": {
+    "claude-sonnet-5-5": 0.042949
+  },
+  "duracao_s": 28.081803798675537,
+  "turnos": 3,
+  "erro": null,
+  "ferramentas": {
+    "Read": 2
+  },
+  "subagentes": [],
+  "tamanho_resposta": 6839
+}

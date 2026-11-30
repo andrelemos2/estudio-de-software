@@ -1,0 +1,18 @@
+{
+  "agente": "yoda-principal-engineer",
+  "caso": "incidente-checkout",
+  "modelo": "claude-opus-5-5",
+  "custo_usd": 0.16316879999999997,
+  "custo_por_modelo": {
+    "claude-opus-5-5": 0.163169
+  },
+  "duracao_s": 44.00302839279175,
+  "turnos": 7,
+  "erro": null,
+  "ferramentas": {
+    "Glob": 1,
+    "Read": 5
+  },
+  "subagentes": [],
+  "tamanho_resposta": 6045
+}

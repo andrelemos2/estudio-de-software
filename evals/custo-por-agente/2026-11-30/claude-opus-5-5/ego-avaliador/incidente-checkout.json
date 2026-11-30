@@ -1,0 +1,17 @@
+{
+  "agente": "ego-avaliador",
+  "caso": "incidente-checkout",
+  "modelo": "claude-opus-5-5",
+  "custo_usd": 0.3727446,
+  "custo_por_modelo": {
+    "claude-opus-5-5": 0.372745
+  },
+  "duracao_s": 72.34308433532715,
+  "turnos": 3,
+  "erro": null,
+  "ferramentas": {
+    "Bash": 2
+  },
+  "subagentes": [],
+  "tamanho_resposta": 7091
+}

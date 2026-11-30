@@ -1,0 +1,17 @@
+{
+  "agente": "murdock-accessibility-specialist",
+  "caso": "incidente-checkout",
+  "modelo": "claude-sonnet-5-5",
+  "custo_usd": 0.0443966,
+  "custo_por_modelo": {
+    "claude-sonnet-5-5": 0.044397
+  },
+  "duracao_s": 31.202118396759033,
+  "turnos": 2,
+  "erro": null,
+  "ferramentas": {
+    "Bash": 1
+  },
+  "subagentes": [],
+  "tamanho_resposta": 5000
+}

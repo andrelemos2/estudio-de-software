@@ -1,0 +1,17 @@
+{
+  "agente": "bond-007-staff-engineer",
+  "caso": "bug-frete",
+  "modelo": "claude-opus-5-5",
+  "custo_usd": 0.1434598,
+  "custo_por_modelo": {
+    "claude-opus-5-5": 0.14346
+  },
+  "duracao_s": 23.695106983184814,
+  "turnos": 4,
+  "erro": null,
+  "ferramentas": {
+    "Bash": 3
+  },
+  "subagentes": [],
+  "tamanho_resposta": 2243
+}

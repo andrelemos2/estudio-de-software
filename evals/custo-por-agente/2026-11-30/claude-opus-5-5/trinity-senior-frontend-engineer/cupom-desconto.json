@@ -1,0 +1,17 @@
+{
+  "agente": "trinity-senior-frontend-engineer",
+  "caso": "cupom-desconto",
+  "modelo": "claude-opus-5-5",
+  "custo_usd": 0.1057238,
+  "custo_por_modelo": {
+    "claude-opus-5-5": 0.105724
+  },
+  "duracao_s": 28.345900297164917,
+  "turnos": 4,
+  "erro": null,
+  "ferramentas": {
+    "Bash": 3
+  },
+  "subagentes": [],
+  "tamanho_resposta": 2380
+}

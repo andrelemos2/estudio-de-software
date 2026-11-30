@@ -1,0 +1,17 @@
+{
+  "agente": "morpheus-product-manager",
+  "caso": "review-cadastro",
+  "modelo": "claude-opus-5-5",
+  "custo_usd": 0.1158226,
+  "custo_por_modelo": {
+    "claude-opus-5-5": 0.115823
+  },
+  "duracao_s": 48.620753049850464,
+  "turnos": 3,
+  "erro": null,
+  "ferramentas": {
+    "Read": 2
+  },
+  "subagentes": [],
+  "tamanho_resposta": 7313
+}

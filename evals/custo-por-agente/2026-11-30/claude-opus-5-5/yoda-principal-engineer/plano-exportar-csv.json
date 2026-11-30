@@ -1,0 +1,19 @@
+{
+  "agente": "yoda-principal-engineer",
+  "caso": "plano-exportar-csv",
+  "modelo": "claude-opus-5-5",
+  "custo_usd": 0.18581399999999998,
+  "custo_por_modelo": {
+    "claude-opus-5-5": 0.185814
+  },
+  "duracao_s": 61.08282947540283,
+  "turnos": 8,
+  "erro": null,
+  "ferramentas": {
+    "Read": 5,
+    "Glob": 1,
+    "Grep": 1
+  },
+  "subagentes": [],
+  "tamanho_resposta": 9515
+}

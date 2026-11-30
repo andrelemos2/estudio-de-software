@@ -1,0 +1,18 @@
+{
+  "agente": "beane-data-analyst",
+  "caso": "bug-frete",
+  "modelo": "claude-haiku-5-5",
+  "custo_usd": 0.00440458,
+  "custo_por_modelo": {
+    "claude-haiku-5-5": 0.004405
+  },
+  "duracao_s": 27.8106472492218,
+  "turnos": 7,
+  "erro": null,
+  "ferramentas": {
+    "Bash": 4,
+    "Read": 2
+  },
+  "subagentes": [],
+  "tamanho_resposta": 1495
+}

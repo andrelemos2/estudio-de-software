@@ -1,0 +1,17 @@
+{
+  "agente": "beane-data-analyst",
+  "caso": "review-cadastro",
+  "modelo": "claude-opus-5-5",
+  "custo_usd": 0.09770960000000001,
+  "custo_por_modelo": {
+    "claude-opus-5-5": 0.09771
+  },
+  "duracao_s": 35.1414258480072,
+  "turnos": 2,
+  "erro": null,
+  "ferramentas": {
+    "Bash": 1
+  },
+  "subagentes": [],
+  "tamanho_resposta": 6006
+}

@@ -1,0 +1,17 @@
+{
+  "agente": "murdock-accessibility-specialist",
+  "caso": "plano-exportar-csv",
+  "modelo": "claude-opus-5-5",
+  "custo_usd": 0.2672062,
+  "custo_por_modelo": {
+    "claude-opus-5-5": 0.267206
+  },
+  "duracao_s": 71.26324439048767,
+  "turnos": 5,
+  "erro": null,
+  "ferramentas": {
+    "Bash": 4
+  },
+  "subagentes": [],
+  "tamanho_resposta": 3388
+}

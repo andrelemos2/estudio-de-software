@@ -1,0 +1,19 @@
+{
+  "agente": "trinity-senior-frontend-engineer",
+  "caso": "bug-frete",
+  "modelo": "claude-haiku-5-5",
+  "custo_usd": 0.00361588,
+  "custo_por_modelo": {
+    "claude-haiku-5-5": 0.003616
+  },
+  "duracao_s": 17.000648736953735,
+  "turnos": 7,
+  "erro": null,
+  "ferramentas": {
+    "Bash": 3,
+    "Read": 1,
+    "Edit": 2
+  },
+  "subagentes": [],
+  "tamanho_resposta": 1284
+}

@@ -1,0 +1,19 @@
+{
+  "agente": "mcclane-devops-sre",
+  "caso": "bug-frete",
+  "modelo": "claude-haiku-5-5",
+  "custo_usd": 0.00482937,
+  "custo_por_modelo": {
+    "claude-haiku-5-5": 0.004829
+  },
+  "duracao_s": 24.64749050140381,
+  "turnos": 9,
+  "erro": null,
+  "ferramentas": {
+    "Bash": 5,
+    "Glob": 1,
+    "Edit": 2
+  },
+  "subagentes": [],
+  "tamanho_resposta": 1623
+}

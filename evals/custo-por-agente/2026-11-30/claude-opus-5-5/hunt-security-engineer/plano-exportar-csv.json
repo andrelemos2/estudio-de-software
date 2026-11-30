@@ -1,0 +1,17 @@
+{
+  "agente": "hunt-security-engineer",
+  "caso": "plano-exportar-csv",
+  "modelo": "claude-opus-5-5",
+  "custo_usd": 0.10900280000000001,
+  "custo_por_modelo": {
+    "claude-opus-5-5": 0.109003
+  },
+  "duracao_s": 46.5530424118042,
+  "turnos": 2,
+  "erro": null,
+  "ferramentas": {
+    "Bash": 1
+  },
+  "subagentes": [],
+  "tamanho_resposta": 8997
+}

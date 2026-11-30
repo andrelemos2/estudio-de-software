@@ -1,0 +1,18 @@
+{
+  "agente": "gump-technical-writer",
+  "caso": "plano-exportar-csv",
+  "modelo": "claude-sonnet-5-5",
+  "custo_usd": 0.0662806,
+  "custo_por_modelo": {
+    "claude-sonnet-5-5": 0.066281
+  },
+  "duracao_s": 35.8110466003418,
+  "turnos": 4,
+  "erro": null,
+  "ferramentas": {
+    "Read": 2,
+    "Write": 1
+  },
+  "subagentes": [],
+  "tamanho_resposta": 1871
+}

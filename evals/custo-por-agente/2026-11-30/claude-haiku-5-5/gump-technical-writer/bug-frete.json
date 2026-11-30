@@ -1,0 +1,21 @@
+{
+  "agente": "gump-technical-writer",
+  "caso": "bug-frete",
+  "modelo": "claude-haiku-5-5",
+  "custo_usd": 0.0045869000000000005,
+  "custo_por_modelo": {
+    "claude-haiku-5-5": 0.004587
+  },
+  "duracao_s": 22.630324363708496,
+  "turnos": 8,
+  "erro": null,
+  "ferramentas": {
+    "Glob": 1,
+    "Grep": 1,
+    "Read": 2,
+    "Bash": 1,
+    "Edit": 2
+  },
+  "subagentes": [],
+  "tamanho_resposta": 1246
+}

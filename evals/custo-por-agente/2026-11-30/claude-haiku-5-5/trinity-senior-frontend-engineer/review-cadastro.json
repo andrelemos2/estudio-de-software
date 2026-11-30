@@ -1,0 +1,17 @@
+{
+  "agente": "trinity-senior-frontend-engineer",
+  "caso": "review-cadastro",
+  "modelo": "claude-haiku-5-5",
+  "custo_usd": 0.0028498399999999998,
+  "custo_por_modelo": {
+    "claude-haiku-5-5": 0.00285
+  },
+  "duracao_s": 24.662765502929688,
+  "turnos": 3,
+  "erro": null,
+  "ferramentas": {
+    "Read": 2
+  },
+  "subagentes": [],
+  "tamanho_resposta": 4119
+}

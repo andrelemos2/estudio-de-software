@@ -1,0 +1,18 @@
+{
+  "agente": "mcclane-devops-sre",
+  "caso": "bug-frete",
+  "modelo": "claude-sonnet-5-5",
+  "custo_usd": 0.0458069,
+  "custo_por_modelo": {
+    "claude-sonnet-5-5": 0.045807
+  },
+  "duracao_s": 13.27239990234375,
+  "turnos": 6,
+  "erro": null,
+  "ferramentas": {
+    "Bash": 3,
+    "Edit": 2
+  },
+  "subagentes": [],
+  "tamanho_resposta": 1064
+}

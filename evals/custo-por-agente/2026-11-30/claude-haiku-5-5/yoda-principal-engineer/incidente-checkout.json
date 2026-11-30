@@ -1,0 +1,19 @@
+{
+  "agente": "yoda-principal-engineer",
+  "caso": "incidente-checkout",
+  "modelo": "claude-haiku-5-5",
+  "custo_usd": 0.00765019,
+  "custo_por_modelo": {
+    "claude-haiku-5-5": 0.00765
+  },
+  "duracao_s": 63.140864849090576,
+  "turnos": 7,
+  "erro": null,
+  "ferramentas": {
+    "Glob": 1,
+    "Bash": 1,
+    "Read": 4
+  },
+  "subagentes": [],
+  "tamanho_resposta": 7402
+}

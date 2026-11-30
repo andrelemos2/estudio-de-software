@@ -1,0 +1,18 @@
+{
+  "agente": "ego-avaliador",
+  "caso": "incidente-checkout",
+  "modelo": "claude-haiku-5-5",
+  "custo_usd": 0.018277889999999998,
+  "custo_por_modelo": {
+    "claude-haiku-5-5": 0.018278
+  },
+  "duracao_s": 116.63215732574463,
+  "turnos": 8,
+  "erro": null,
+  "ferramentas": {
+    "Bash": 3,
+    "Read": 4
+  },
+  "subagentes": [],
+  "tamanho_resposta": 7518
+}

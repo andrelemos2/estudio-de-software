@@ -1,0 +1,17 @@
+{
+  "agente": "bond-007-staff-engineer",
+  "caso": "cupom-desconto",
+  "modelo": "claude-opus-5-5",
+  "custo_usd": 0.1795012,
+  "custo_por_modelo": {
+    "claude-opus-5-5": 0.179501
+  },
+  "duracao_s": 46.71924567222595,
+  "turnos": 4,
+  "erro": null,
+  "ferramentas": {
+    "Bash": 3
+  },
+  "subagentes": [],
+  "tamanho_resposta": 3133
+}

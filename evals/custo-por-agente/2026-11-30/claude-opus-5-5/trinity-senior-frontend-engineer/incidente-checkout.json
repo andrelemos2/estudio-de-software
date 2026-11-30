@@ -1,0 +1,18 @@
+{
+  "agente": "trinity-senior-frontend-engineer",
+  "caso": "incidente-checkout",
+  "modelo": "claude-opus-5-5",
+  "custo_usd": 0.13323400000000002,
+  "custo_por_modelo": {
+    "claude-opus-5-5": 0.133234
+  },
+  "duracao_s": 42.38798642158508,
+  "turnos": 4,
+  "erro": null,
+  "ferramentas": {
+    "Bash": 2,
+    "Read": 1
+  },
+  "subagentes": [],
+  "tamanho_resposta": 3078
+}

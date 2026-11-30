@@ -1,0 +1,17 @@
+{
+  "agente": "t800-qa-automation-engineer",
+  "caso": "cupom-desconto",
+  "modelo": "claude-opus-5-5",
+  "custo_usd": 0.1788216,
+  "custo_por_modelo": {
+    "claude-opus-5-5": 0.178822
+  },
+  "duracao_s": 44.1817147731781,
+  "turnos": 5,
+  "erro": null,
+  "ferramentas": {
+    "Bash": 4
+  },
+  "subagentes": [],
+  "tamanho_resposta": 2414
+}

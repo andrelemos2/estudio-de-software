@@ -1,0 +1,17 @@
+{
+  "agente": "trinity-senior-frontend-engineer",
+  "caso": "incidente-checkout",
+  "modelo": "claude-sonnet-5-5",
+  "custo_usd": 0.0404607,
+  "custo_por_modelo": {
+    "claude-sonnet-5-5": 0.040461
+  },
+  "duracao_s": 28.56454634666443,
+  "turnos": 2,
+  "erro": null,
+  "ferramentas": {
+    "Bash": 1
+  },
+  "subagentes": [],
+  "tamanho_resposta": 4210
+}

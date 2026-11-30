@@ -1,0 +1,17 @@
+{
+  "agente": "smith-qa-lead",
+  "caso": "bug-frete",
+  "modelo": "claude-opus-5-5",
+  "custo_usd": 0.1293156,
+  "custo_por_modelo": {
+    "claude-opus-5-5": 0.129316
+  },
+  "duracao_s": 36.49887490272522,
+  "turnos": 4,
+  "erro": null,
+  "ferramentas": {
+    "Bash": 3
+  },
+  "subagentes": [],
+  "tamanho_resposta": 2582
+}

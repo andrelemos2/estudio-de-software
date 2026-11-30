@@ -1,0 +1,21 @@
+{
+  "agente": "trinity-senior-frontend-engineer",
+  "caso": "cupom-desconto",
+  "modelo": "claude-haiku-5-5",
+  "custo_usd": 0.00959921,
+  "custo_por_modelo": {
+    "claude-haiku-5-5": 0.009599
+  },
+  "duracao_s": 43.56757092475891,
+  "turnos": 15,
+  "erro": null,
+  "ferramentas": {
+    "Bash": 4,
+    "Glob": 2,
+    "Read": 2,
+    "Edit": 5,
+    "Write": 1
+  },
+  "subagentes": [],
+  "tamanho_resposta": 1280
+}

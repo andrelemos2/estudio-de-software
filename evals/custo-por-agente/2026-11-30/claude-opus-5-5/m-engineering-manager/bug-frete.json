@@ -1,0 +1,19 @@
+{
+  "agente": "m-engineering-manager",
+  "caso": "bug-frete",
+  "modelo": "claude-opus-5-5",
+  "custo_usd": 0.1372606,
+  "custo_por_modelo": {
+    "claude-opus-5-5": 0.137261
+  },
+  "duracao_s": 28.229376792907715,
+  "turnos": 5,
+  "erro": null,
+  "ferramentas": {
+    "Glob": 1,
+    "Read": 2,
+    "Grep": 1
+  },
+  "subagentes": [],
+  "tamanho_resposta": 3659
+}

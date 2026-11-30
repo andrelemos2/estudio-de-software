@@ -1,0 +1,18 @@
+{
+  "agente": "gump-technical-writer",
+  "caso": "cupom-desconto",
+  "modelo": "claude-opus-5-5",
+  "custo_usd": 0.07344200000000001,
+  "custo_por_modelo": {
+    "claude-opus-5-5": 0.073442
+  },
+  "duracao_s": 24.17795753479004,
+  "turnos": 4,
+  "erro": null,
+  "ferramentas": {
+    "Glob": 1,
+    "Read": 2
+  },
+  "subagentes": [],
+  "tamanho_resposta": 3219
+}

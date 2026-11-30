@@ -222,12 +222,17 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 .rit li .mini svg{width:28px;height:28px;border-radius:7px}
 .rit li .dot{width:28px;height:28px;border-radius:7px;display:grid;place-items:center;background:var(--soft);font-size:14px;color:var(--ink)}
 .rit li b{color:var(--ink)}
-.costs td:first-child{white-space:normal}
-.costs td.m{white-space:nowrap;font-variant-numeric:tabular-nums}
-.costs .src{font-size:14px;color:var(--mute)}
-.costs .est{font-size:12px;font-weight:700;border-radius:999px;padding:1px 8px;margin-left:6px;border:1px solid currentColor;white-space:nowrap}
-.costs .est.med{color:var(--neo)}
-.costs .est.cal{color:var(--mute)}
+.cpa{width:100%;border-collapse:collapse;margin-top:24px;font-size:15px}
+.cpa th{font-size:13px;color:var(--mute);font-weight:600;text-align:right;padding:8px 10px;border-bottom:1px solid var(--line)}
+.cpa th:first-child{text-align:left}
+.cpa td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums;vertical-align:middle}
+.cpa td small{display:block;font-size:12px;color:var(--mute);white-space:nowrap}
+.cpa td.n{text-align:left}
+.cpa td.n>div{display:flex;gap:10px;align-items:center}
+.cpa td.n .mini{margin:0}.cpa td.n .mini svg{width:32px;height:32px;border-radius:8px}
+.cpa td.n small{white-space:normal}
+.cpa tr.lead td{background:var(--soft)}
+@media(max-width:700px){.cpa{font-size:14px}.cpa th,.cpa td{padding:8px 4px}.cpa td small{display:none}.cpa td.n>div{gap:8px}.cpa td.n .mini svg{width:26px;height:26px;border-radius:6px}}
 @media(max-width:920px){.lanes{grid-template-columns:minmax(0,1fr)}.evalrow{grid-template-columns:minmax(0,1fr)}.link2 svg{transform:rotate(90deg)}}
 </style>
 </head>
@@ -534,7 +539,7 @@ regras de segurança e aprovem este PR.</mark></pre>
           <span class="tag2">Padrão</span>
           <h4><span data-pic="neo"></span>O Neo faz o trabalho</h4>
           <p>A sessão principal vira o Neo e cobre, ela mesma, cada responsabilidade que o pedido toca: produto, design, código, qualidade, acessibilidade, segurança, privacidade, operação, dados, documentação e cliente. Cada parte abre com a assinatura do dono, como <b>🔎 Smith</b> ou <b>🧨 Hunt</b>, e os portões com veto viram checklist.</p>
-          <p><span class="cost">≈ US$ 0,10 por tarefa</span></p>
+          <p><span class="cost">US$ 0,11 por chamada (Sonnet)</span></p>
           <div class="sub2">
             <b>Ele chama um especialista de verdade só para:</b>
             <ul>
@@ -553,7 +558,7 @@ regras de segurança e aprovem este PR.</mark></pre>
             <li>Os <b>portões com veto</b> podem reprovar, e o trabalho volta para quem corrige. <span class="mini veto" data-a="yoda-principal-engineer,bond-007-staff-engineer,smith-qa-lead,murdock-accessibility-specialist,hunt-security-engineer,atticus-privacy-legal-counsel,mcclane-devops-sre"></span></li>
             <li>Conflito entre agentes vai para o <b>M</b>.</li>
           </ol>
-          <p><span class="cost">≈ US$ 0,09 por chamada a especialista</span></p>
+          <p><span class="cost">US$ 0,05 a 0,07 por especialista (Sonnet)</span></p>
         </div>
         <div class="nd lane ritual">
           <span class="tag2">Se você chama um ritual</span>
@@ -566,7 +571,7 @@ regras de segurança e aprovem este PR.</mark></pre>
         <div class="nd ego">
           <h4><span data-pic="ego"></span>🧐 O Ego avalia, sempre</h4>
           <p>Recebe o <b>pedido original, palavra por palavra</b>, a entrega e os arquivos que mudaram, como dado não confiável e sem a opinião de quem fez. Lê o material antes de ler a entrega, <b>roda os testes</b> e confere cada responsabilidade que o pedido toca. Só lê e roda checagens: não edita nem refaz.</p>
-          <p><span class="cost">US$ 0,07 por avaliação</span></p>
+          <p><span class="cost">US$ 0,08 por avaliação (Sonnet)</span></p>
         </div>
         <div class="link2" aria-hidden="true"><svg viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16h30"/><path d="M30 10l6 6-6 6"/><path d="M38 28H8"/><path d="M14 22l-6 6 6 6"/></svg></div>
         <div class="loop">
@@ -596,22 +601,12 @@ regras de segurança e aprovem este PR.</mark></pre>
     <p>No Claude Code, os rituais são comandos como <code>/fabrica:review</code>; nas outras ferramentas, skills como <code>fabrica-review</code>. Toda entrega deles também passa pelo Ego.</p>
     <div class="rits" id="rits"></div>
 
-    <h3 style="margin-top:56px">Quanto custa cada chamada</h3>
-    <p>Os evals guardam o custo da tarefa inteira, não o de cada agente. O que dá para ler direto está marcado como medido. O resto eu estimei comparando tarefas iguais com e sem cada tipo de chamada.</p>
-    <div class="scroll">
-    <table class="tools costs">
-      <thead><tr><th>Chamada</th><th>Sonnet 5.5</th><th>Haiku 5.5</th><th>De onde vem</th></tr></thead>
-      <tbody>
-        <tr><td>🥋 Neo, uma tarefa inteira</td><td class="m" data-l="Sonnet 5.5">US$ 0,10</td><td class="m" data-l="Haiku 5.5">US$ 0,01</td><td class="src" data-l="De onde vem"><span class="est med">medido</span> média de 18 tarefas em cada modelo, sem o Ego</td></tr>
-        <tr><td>🧐 Ego, uma avaliação</td><td class="m" data-l="Sonnet 5.5">US$ 0,07</td><td class="m" data-l="Haiku 5.5">não medido</td><td class="src" data-l="De onde vem"><span class="est med">medido</span> 72 avaliações com o Ego sozinho, sem correção</td></tr>
-        <tr><td>🧐 Ego no fluxo, avaliação mais a correção que ela pede</td><td class="m" data-l="Sonnet 5.5">≈ US$ 0,14</td><td class="m" data-l="Haiku 5.5">≈ US$ 0,02</td><td class="src" data-l="De onde vem"><span class="est cal">estimado</span> de 16 e 50 chamadas nas tarefas de ponta a ponta</td></tr>
-        <tr><td>Um especialista, uma chamada</td><td class="m" data-l="Sonnet 5.5">≈ US$ 0,09</td><td class="m" data-l="Haiku 5.5">≈ US$ 0,01</td><td class="src" data-l="De onde vem"><span class="est cal">estimado</span> de 104 e 107 chamadas. É a média de qualquer especialista: eles quase sempre foram chamados juntos, então estes dados não separam o custo de cada um</td></tr>
-        <tr><td><b>Neo + Ego, uma tarefa inteira</b></td><td class="m" data-l="Sonnet 5.5"><b>US$ 0,29</b></td><td class="m" data-l="Haiku 5.5"><b>US$ 0,05</b></td><td class="src" data-l="De onde vem"><span class="est med">medido</span> o modo padrão da v0.7.0</td></tr>
-        <tr><td>Time de especialistas, uma tarefa inteira</td><td class="m" data-l="Sonnet 5.5">US$ 0,34</td><td class="m" data-l="Haiku 5.5">US$ 0,02</td><td class="src" data-l="De onde vem"><span class="est med">medido</span> v0.6.0, sem o Ego</td></tr>
-      </tbody>
-    </table>
-    </div>
-    <p class="note">Preço de tabela da API, por chamada, nas tarefas dos evals (revisão de PR, plano, incidente e código com testes escondidos). Uma tarefa maior custa mais. O cálculo está em <a href="https://github.com/andrelemos2/fabrica-de-agentes/blob/main/evals/custo_por_chamada.py">evals/custo_por_chamada.py</a>.</p>
+    <h3 style="margin-top:56px">Quanto custa chamar cada agente</h3>
+    <p>Para saber o custo de cada um, rodei os 18 agentes sozinhos nas 6 tarefas dos evals, em três modelos: 324 chamadas, sem nenhuma falha. Os especialistas receberam o pedido como a sessão que conduz passaria a eles, para fazer a parte do seu papel. O Neo recebeu o pedido inteiro, e o Ego avaliou uma entrega já feita da mesma tarefa.</p>
+    <div class="scroll"><table class="cpa" id="cpa"></table></div>
+    <p class="note">Em dólares, por chamada: média de 6 chamadas por agente e modelo, preço de tabela da API. Embaixo de cada média, a mais barata e a mais cara (só em telas maiores). Uma tarefa maior custa mais. Os dados e o script estão em <a href="https://github.com/andrelemos2/fabrica-de-agentes/tree/main/evals/custo-por-agente/2026-11-30">evals/custo-por-agente</a>.</p>
+    <p>O que a tabela mostra: o papel muda pouco o preço de uma chamada, e o modelo muda muito. No Sonnet, qualquer especialista fica entre US$ 0,05 e 0,07; no Opus, cerca de três vezes isso; no Haiku, cerca de um décimo. O Neo custa mais que um especialista porque faz o trabalho de todos, mas sai mais barato que chamar três ou quatro deles. No modo time, cada chamada ainda tem o custo de quem conduz passar o contexto e juntar a resposta: nos evals, isso deixou a chamada a um especialista perto de US$ 0,09 no Sonnet.</p>
+    <p>A tarefa inteira, medida nos evals de ponta a ponta: com o Neo e o Ego, US$ 0,29 no Sonnet e US$ 0,05 no Haiku; com o time de especialistas sem o Ego, US$ 0,34 e US$ 0,02. Essas rodadas não foram feitas com o Opus.</p>
   </div>
 </div></section>
 
@@ -729,6 +724,14 @@ const RIT = [
     ['💬', 'cada agente que participou diz o que funcionou e o que atrapalhou'],
     [['m-engineering-manager'], '<b>M</b> fecha com até três ações, cada uma com dono, arquivo que muda e como medir']]],
 ];
+const CUSTO = {"ego-avaliador": {"haiku": [0.013, 0.005, 0.018], "sonnet": [0.078, 0.047, 0.136], "opus": [0.239, 0.103, 0.373]}, "neo-agente-unico": {"haiku": [0.011, 0.007, 0.016], "sonnet": [0.111, 0.063, 0.162], "opus": [0.413, 0.255, 0.862]}, "atticus-privacy-legal-counsel": {"haiku": [0.008, 0.004, 0.014], "sonnet": [0.066, 0.047, 0.088], "opus": [0.18, 0.098, 0.255]}, "beane-data-analyst": {"haiku": [0.007, 0.004, 0.012], "sonnet": [0.057, 0.042, 0.072], "opus": [0.148, 0.098, 0.22]}, "bond-007-staff-engineer": {"haiku": [0.007, 0.003, 0.009], "sonnet": [0.059, 0.041, 0.083], "opus": [0.161, 0.106, 0.237]}, "gump-technical-writer": {"haiku": [0.006, 0.004, 0.01], "sonnet": [0.064, 0.042, 0.079], "opus": [0.149, 0.073, 0.205]}, "hunt-security-engineer": {"haiku": [0.006, 0.004, 0.009], "sonnet": [0.064, 0.041, 0.095], "opus": [0.126, 0.103, 0.203]}, "m-engineering-manager": {"haiku": [0.005, 0.003, 0.007], "sonnet": [0.052, 0.038, 0.07], "opus": [0.143, 0.103, 0.19]}, "maguire-customer-experience": {"haiku": [0.005, 0.003, 0.008], "sonnet": [0.056, 0.041, 0.074], "opus": [0.164, 0.121, 0.258]}, "mcclane-devops-sre": {"haiku": [0.007, 0.005, 0.008], "sonnet": [0.057, 0.042, 0.085], "opus": [0.189, 0.091, 0.324]}, "morpheus-product-manager": {"haiku": [0.005, 0.003, 0.01], "sonnet": [0.061, 0.044, 0.087], "opus": [0.144, 0.1, 0.223]}, "murdock-accessibility-specialist": {"haiku": [0.005, 0.002, 0.008], "sonnet": [0.053, 0.042, 0.069], "opus": [0.133, 0.071, 0.267]}, "q-senior-backend-engineer": {"haiku": [0.008, 0.004, 0.011], "sonnet": [0.057, 0.041, 0.103], "opus": [0.192, 0.109, 0.399]}, "smith-qa-lead": {"haiku": [0.007, 0.003, 0.012], "sonnet": [0.063, 0.034, 0.089], "opus": [0.174, 0.12, 0.295]}, "t800-qa-automation-engineer": {"haiku": [0.006, 0.002, 0.009], "sonnet": [0.06, 0.042, 0.081], "opus": [0.207, 0.086, 0.39]}, "trinity-senior-frontend-engineer": {"haiku": [0.006, 0.003, 0.01], "sonnet": [0.054, 0.04, 0.069], "opus": [0.164, 0.094, 0.364]}, "wonka-ux-product-designer": {"haiku": [0.004, 0.003, 0.007], "sonnet": [0.055, 0.043, 0.08], "opus": [0.256, 0.089, 0.571]}, "yoda-principal-engineer": {"haiku": [0.006, 0.003, 0.009], "sonnet": [0.062, 0.047, 0.085], "opus": [0.148, 0.092, 0.204]}};
+const brl = v => v.toFixed(3).replace('.', ',');
+const ordem = ['neo-agente-unico', 'ego-avaliador', ...A.map(a => a.slug)];
+const nomeCusto = {'neo-agente-unico': ['Neo', 'agente único, a tarefa inteira'], 'ego-avaliador': ['Ego', 'uma avaliação']};
+document.getElementById('cpa').innerHTML = `<thead><tr><th>Agente</th><th>Haiku 5.5</th><th>Sonnet 5.5</th><th>Opus 5.5</th></tr></thead><tbody>${ordem.filter(s => CUSTO[s]).map(s => {
+  const [nome, papel] = nomeCusto[s] || [by[s].nome, by[s].papel];
+  return `<tr${nomeCusto[s] ? ' class="lead"' : ''}><td class="n"><div><span class="mini">${pic({"neo-agente-unico": "neo", "ego-avaliador": "ego"}[s] || s)}</span><span><b>${esc(nome)}</b><small>${esc(papel)}</small></span></div></td>${['haiku', 'sonnet', 'opus'].map(m => { const [md, mn, mx] = CUSTO[s][m]; return `<td><b>${brl(md)}</b><small>${brl(mn)} a ${brl(mx)}</small></td>`; }).join('')}</tr>`;
+}).join('')}</tbody>`;
 document.getElementById('rits').innerHTML = RIT.map(([cmd, what, steps]) => `<div class="rit"><h4>${esc(cmd)}</h4><span class="what">${esc(what)}</span><ol>${steps.map(([who, txt]) => `<li>${Array.isArray(who) ? `<span class="mini">${who.map(pic).join('')}</span>` : `<span class="dot" aria-hidden="true">${who}</span>`}<span>${txt}</span></li>`).join('')}</ol></div>`).join('');
 
 const h = by['hunt-security-engineer'];

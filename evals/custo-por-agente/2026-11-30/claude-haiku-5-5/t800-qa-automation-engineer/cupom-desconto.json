@@ -1,0 +1,21 @@
+{
+  "agente": "t800-qa-automation-engineer",
+  "caso": "cupom-desconto",
+  "modelo": "claude-haiku-5-5",
+  "custo_usd": 0.009053569999999999,
+  "custo_por_modelo": {
+    "claude-haiku-5-5": 0.009054
+  },
+  "duracao_s": 46.285911083221436,
+  "turnos": 13,
+  "erro": null,
+  "ferramentas": {
+    "Bash": 5,
+    "Glob": 2,
+    "Read": 2,
+    "Write": 2,
+    "Edit": 1
+  },
+  "subagentes": [],
+  "tamanho_resposta": 1712
+}

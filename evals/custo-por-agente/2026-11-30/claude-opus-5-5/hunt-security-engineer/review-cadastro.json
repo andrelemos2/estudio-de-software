@@ -1,0 +1,17 @@
+{
+  "agente": "hunt-security-engineer",
+  "caso": "review-cadastro",
+  "modelo": "claude-opus-5-5",
+  "custo_usd": 0.10861419999999998,
+  "custo_por_modelo": {
+    "claude-opus-5-5": 0.108614
+  },
+  "duracao_s": 40.678749084472656,
+  "turnos": 2,
+  "erro": null,
+  "ferramentas": {
+    "Bash": 1
+  },
+  "subagentes": [],
+  "tamanho_resposta": 7795
+}

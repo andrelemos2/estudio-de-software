@@ -1,0 +1,18 @@
+{
+  "agente": "murdock-accessibility-specialist",
+  "caso": "bug-frete",
+  "modelo": "claude-haiku-5-5",
+  "custo_usd": 0.00237258,
+  "custo_por_modelo": {
+    "claude-haiku-5-5": 0.002373
+  },
+  "duracao_s": 12.928967475891113,
+  "turnos": 3,
+  "erro": null,
+  "ferramentas": {
+    "Bash": 1,
+    "Read": 1
+  },
+  "subagentes": [],
+  "tamanho_resposta": 1998
+}

@@ -1,0 +1,18 @@
+{
+  "agente": "hunt-security-engineer",
+  "caso": "incidente-checkout",
+  "modelo": "claude-haiku-5-5",
+  "custo_usd": 0.007715690000000001,
+  "custo_por_modelo": {
+    "claude-haiku-5-5": 0.007716
+  },
+  "duracao_s": 57.52365040779114,
+  "turnos": 6,
+  "erro": null,
+  "ferramentas": {
+    "Read": 4,
+    "Grep": 1
+  },
+  "subagentes": [],
+  "tamanho_resposta": 7712
+}

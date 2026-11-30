@@ -1,0 +1,17 @@
+{
+  "agente": "smith-qa-lead",
+  "caso": "bug-frete",
+  "modelo": "claude-haiku-5-5",
+  "custo_usd": 0.00479965,
+  "custo_por_modelo": {
+    "claude-haiku-5-5": 0.0048
+  },
+  "duracao_s": 33.06454086303711,
+  "turnos": 7,
+  "erro": null,
+  "ferramentas": {
+    "Bash": 6
+  },
+  "subagentes": [],
+  "tamanho_resposta": 3155
+}

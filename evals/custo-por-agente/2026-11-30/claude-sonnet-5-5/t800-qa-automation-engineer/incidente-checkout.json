@@ -1,0 +1,17 @@
+{
+  "agente": "t800-qa-automation-engineer",
+  "caso": "incidente-checkout",
+  "modelo": "claude-sonnet-5-5",
+  "custo_usd": 0.0436374,
+  "custo_por_modelo": {
+    "claude-sonnet-5-5": 0.043637
+  },
+  "duracao_s": 30.69724702835083,
+  "turnos": 2,
+  "erro": null,
+  "ferramentas": {
+    "Bash": 1
+  },
+  "subagentes": [],
+  "tamanho_resposta": 4942
+}

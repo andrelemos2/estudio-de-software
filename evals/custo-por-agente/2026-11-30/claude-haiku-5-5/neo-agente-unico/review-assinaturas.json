@@ -1,0 +1,19 @@
+{
+  "agente": "neo-agente-unico",
+  "caso": "review-assinaturas",
+  "modelo": "claude-haiku-5-5",
+  "custo_usd": 0.014170330000000002,
+  "custo_por_modelo": {
+    "claude-haiku-5-5": 0.01417
+  },
+  "duracao_s": 79.587557554245,
+  "turnos": 9,
+  "erro": null,
+  "ferramentas": {
+    "Read": 4,
+    "Bash": 3,
+    "Write": 1
+  },
+  "subagentes": [],
+  "tamanho_resposta": 7852
+}

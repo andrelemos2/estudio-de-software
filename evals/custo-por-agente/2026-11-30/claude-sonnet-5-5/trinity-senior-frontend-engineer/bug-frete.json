@@ -1,0 +1,20 @@
+{
+  "agente": "trinity-senior-frontend-engineer",
+  "caso": "bug-frete",
+  "modelo": "claude-sonnet-5-5",
+  "custo_usd": 0.0428531,
+  "custo_por_modelo": {
+    "claude-sonnet-5-5": 0.042853
+  },
+  "duracao_s": 15.368870496749878,
+  "turnos": 7,
+  "erro": null,
+  "ferramentas": {
+    "Glob": 1,
+    "Read": 2,
+    "Edit": 2,
+    "Bash": 1
+  },
+  "subagentes": [],
+  "tamanho_resposta": 763
+}

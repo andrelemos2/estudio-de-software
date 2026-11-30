@@ -1,0 +1,17 @@
+{
+  "agente": "bond-007-staff-engineer",
+  "caso": "review-cadastro",
+  "modelo": "claude-opus-5-5",
+  "custo_usd": 0.1083104,
+  "custo_por_modelo": {
+    "claude-opus-5-5": 0.10831
+  },
+  "duracao_s": 40.459336280822754,
+  "turnos": 2,
+  "erro": null,
+  "ferramentas": {
+    "Bash": 1
+  },
+  "subagentes": [],
+  "tamanho_resposta": 7254
+}

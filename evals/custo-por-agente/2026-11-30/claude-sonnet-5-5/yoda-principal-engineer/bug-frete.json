@@ -1,0 +1,19 @@
+{
+  "agente": "yoda-principal-engineer",
+  "caso": "bug-frete",
+  "modelo": "claude-sonnet-5-5",
+  "custo_usd": 0.0478548,
+  "custo_por_modelo": {
+    "claude-sonnet-5-5": 0.047855
+  },
+  "duracao_s": 19.83436632156372,
+  "turnos": 6,
+  "erro": null,
+  "ferramentas": {
+    "Glob": 1,
+    "Read": 2,
+    "Edit": 2
+  },
+  "subagentes": [],
+  "tamanho_resposta": 1794
+}

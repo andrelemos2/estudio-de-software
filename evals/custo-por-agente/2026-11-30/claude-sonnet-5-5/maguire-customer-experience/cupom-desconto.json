@@ -1,0 +1,19 @@
+{
+  "agente": "maguire-customer-experience",
+  "caso": "cupom-desconto",
+  "modelo": "claude-sonnet-5-5",
+  "custo_usd": 0.0736415,
+  "custo_por_modelo": {
+    "claude-sonnet-5-5": 0.073641
+  },
+  "duracao_s": 29.34103035926819,
+  "turnos": 6,
+  "erro": null,
+  "ferramentas": {
+    "Read": 2,
+    "Glob": 1,
+    "Write": 2
+  },
+  "subagentes": [],
+  "tamanho_resposta": 2480
+}

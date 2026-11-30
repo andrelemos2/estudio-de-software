@@ -1,0 +1,20 @@
+{
+  "agente": "gump-technical-writer",
+  "caso": "bug-frete",
+  "modelo": "claude-sonnet-5-5",
+  "custo_usd": 0.0548459,
+  "custo_por_modelo": {
+    "claude-sonnet-5-5": 0.054846
+  },
+  "duracao_s": 13.725951194763184,
+  "turnos": 7,
+  "erro": null,
+  "ferramentas": {
+    "Glob": 1,
+    "Read": 2,
+    "Edit": 2,
+    "Grep": 1
+  },
+  "subagentes": [],
+  "tamanho_resposta": 1015
+}

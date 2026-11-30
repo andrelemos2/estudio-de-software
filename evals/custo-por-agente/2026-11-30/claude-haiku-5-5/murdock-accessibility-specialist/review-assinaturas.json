@@ -1,0 +1,18 @@
+{
+  "agente": "murdock-accessibility-specialist",
+  "caso": "review-assinaturas",
+  "modelo": "claude-haiku-5-5",
+  "custo_usd": 0.00837986,
+  "custo_por_modelo": {
+    "claude-haiku-5-5": 0.00838
+  },
+  "duracao_s": 56.21565318107605,
+  "turnos": 6,
+  "erro": null,
+  "ferramentas": {
+    "Read": 2,
+    "Bash": 3
+  },
+  "subagentes": [],
+  "tamanho_resposta": 6487
+}

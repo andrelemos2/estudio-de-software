@@ -1,0 +1,19 @@
+{
+  "agente": "smith-qa-lead",
+  "caso": "cupom-desconto",
+  "modelo": "claude-sonnet-5-5",
+  "custo_usd": 0.0726433,
+  "custo_por_modelo": {
+    "claude-sonnet-5-5": 0.072643
+  },
+  "duracao_s": 41.06413698196411,
+  "turnos": 6,
+  "erro": null,
+  "ferramentas": {
+    "Read": 2,
+    "Glob": 1,
+    "Bash": 2
+  },
+  "subagentes": [],
+  "tamanho_resposta": 2811
+}

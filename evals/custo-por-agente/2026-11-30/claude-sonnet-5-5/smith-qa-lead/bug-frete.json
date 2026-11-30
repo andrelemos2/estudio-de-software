@@ -1,0 +1,19 @@
+{
+  "agente": "smith-qa-lead",
+  "caso": "bug-frete",
+  "modelo": "claude-sonnet-5-5",
+  "custo_usd": 0.0342114,
+  "custo_por_modelo": {
+    "claude-sonnet-5-5": 0.034211
+  },
+  "duracao_s": 22.766757249832153,
+  "turnos": 5,
+  "erro": null,
+  "ferramentas": {
+    "Glob": 1,
+    "Read": 2,
+    "Bash": 1
+  },
+  "subagentes": [],
+  "tamanho_resposta": 1758
+}

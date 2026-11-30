@@ -1,0 +1,19 @@
+{
+  "agente": "gump-technical-writer",
+  "caso": "incidente-checkout",
+  "modelo": "claude-opus-5-5",
+  "custo_usd": 0.2048374,
+  "custo_por_modelo": {
+    "claude-opus-5-5": 0.204837
+  },
+  "duracao_s": 58.8508620262146,
+  "turnos": 10,
+  "erro": null,
+  "ferramentas": {
+    "Glob": 2,
+    "Read": 5,
+    "Write": 2
+  },
+  "subagentes": [],
+  "tamanho_resposta": 3253
+}

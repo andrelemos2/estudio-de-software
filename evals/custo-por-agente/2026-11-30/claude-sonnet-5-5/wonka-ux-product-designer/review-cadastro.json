@@ -1,0 +1,17 @@
+{
+  "agente": "wonka-ux-product-designer",
+  "caso": "review-cadastro",
+  "modelo": "claude-sonnet-5-5",
+  "custo_usd": 0.04484830000000001,
+  "custo_por_modelo": {
+    "claude-sonnet-5-5": 0.044848
+  },
+  "duracao_s": 27.601120233535767,
+  "turnos": 3,
+  "erro": null,
+  "ferramentas": {
+    "Read": 2
+  },
+  "subagentes": [],
+  "tamanho_resposta": 4803
+}

@@ -1,0 +1,17 @@
+{
+  "agente": "m-engineering-manager",
+  "caso": "review-cadastro",
+  "modelo": "claude-sonnet-5-5",
+  "custo_usd": 0.037944799999999994,
+  "custo_por_modelo": {
+    "claude-sonnet-5-5": 0.037945
+  },
+  "duracao_s": 20.588384866714478,
+  "turnos": 3,
+  "erro": null,
+  "ferramentas": {
+    "Read": 2
+  },
+  "subagentes": [],
+  "tamanho_resposta": 4066
+}

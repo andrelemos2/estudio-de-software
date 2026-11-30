@@ -1,0 +1,19 @@
+{
+  "agente": "trinity-senior-frontend-engineer",
+  "caso": "incidente-checkout",
+  "modelo": "claude-haiku-5-5",
+  "custo_usd": 0.0050811599999999995,
+  "custo_por_modelo": {
+    "claude-haiku-5-5": 0.005081
+  },
+  "duracao_s": 41.21178078651428,
+  "turnos": 7,
+  "erro": null,
+  "ferramentas": {
+    "Bash": 1,
+    "Glob": 1,
+    "Read": 4
+  },
+  "subagentes": [],
+  "tamanho_resposta": 5483
+}

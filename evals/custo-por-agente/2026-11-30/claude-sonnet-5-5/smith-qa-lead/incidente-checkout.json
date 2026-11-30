@@ -1,0 +1,17 @@
+{
+  "agente": "smith-qa-lead",
+  "caso": "incidente-checkout",
+  "modelo": "claude-sonnet-5-5",
+  "custo_usd": 0.053951299999999994,
+  "custo_por_modelo": {
+    "claude-sonnet-5-5": 0.053951
+  },
+  "duracao_s": 32.48233246803284,
+  "turnos": 3,
+  "erro": null,
+  "ferramentas": {
+    "Bash": 2
+  },
+  "subagentes": [],
+  "tamanho_resposta": 4950
+}

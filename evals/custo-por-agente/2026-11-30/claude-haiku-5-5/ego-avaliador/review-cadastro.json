@@ -1,0 +1,18 @@
+{
+  "agente": "ego-avaliador",
+  "caso": "review-cadastro",
+  "modelo": "claude-haiku-5-5",
+  "custo_usd": 0.014998049999999999,
+  "custo_por_modelo": {
+    "claude-haiku-5-5": 0.014998
+  },
+  "duracao_s": 84.53025650978088,
+  "turnos": 6,
+  "erro": null,
+  "ferramentas": {
+    "Bash": 3,
+    "Read": 2
+  },
+  "subagentes": [],
+  "tamanho_resposta": 8033
+}

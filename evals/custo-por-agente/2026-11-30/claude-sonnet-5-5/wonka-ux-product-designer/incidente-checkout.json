@@ -1,0 +1,17 @@
+{
+  "agente": "wonka-ux-product-designer",
+  "caso": "incidente-checkout",
+  "modelo": "claude-sonnet-5-5",
+  "custo_usd": 0.046811200000000004,
+  "custo_por_modelo": {
+    "claude-sonnet-5-5": 0.046811
+  },
+  "duracao_s": 31.516993522644043,
+  "turnos": 5,
+  "erro": null,
+  "ferramentas": {
+    "Read": 4
+  },
+  "subagentes": [],
+  "tamanho_resposta": 4409
+}

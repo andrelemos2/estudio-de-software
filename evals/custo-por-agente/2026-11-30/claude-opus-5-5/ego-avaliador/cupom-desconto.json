@@ -1,0 +1,17 @@
+{
+  "agente": "ego-avaliador",
+  "caso": "cupom-desconto",
+  "modelo": "claude-opus-5-5",
+  "custo_usd": 0.15877819999999998,
+  "custo_por_modelo": {
+    "claude-opus-5-5": 0.158778
+  },
+  "duracao_s": 37.78678894042969,
+  "turnos": 3,
+  "erro": null,
+  "ferramentas": {
+    "Bash": 2
+  },
+  "subagentes": [],
+  "tamanho_resposta": 4551
+}

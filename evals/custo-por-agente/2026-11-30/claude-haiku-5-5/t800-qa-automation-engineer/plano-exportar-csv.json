@@ -1,0 +1,18 @@
+{
+  "agente": "t800-qa-automation-engineer",
+  "caso": "plano-exportar-csv",
+  "modelo": "claude-haiku-5-5",
+  "custo_usd": 0.006341610000000001,
+  "custo_por_modelo": {
+    "claude-haiku-5-5": 0.006342
+  },
+  "duracao_s": 45.29859185218811,
+  "turnos": 4,
+  "erro": null,
+  "ferramentas": {
+    "Read": 2,
+    "Write": 1
+  },
+  "subagentes": [],
+  "tamanho_resposta": 2008
+}

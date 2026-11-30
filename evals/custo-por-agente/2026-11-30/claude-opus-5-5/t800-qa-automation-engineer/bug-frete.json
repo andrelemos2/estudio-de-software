@@ -1,0 +1,17 @@
+{
+  "agente": "t800-qa-automation-engineer",
+  "caso": "bug-frete",
+  "modelo": "claude-opus-5-5",
+  "custo_usd": 0.1074944,
+  "custo_por_modelo": {
+    "claude-opus-5-5": 0.107494
+  },
+  "duracao_s": 23.045560121536255,
+  "turnos": 5,
+  "erro": null,
+  "ferramentas": {
+    "Bash": 4
+  },
+  "subagentes": [],
+  "tamanho_resposta": 1344
+}

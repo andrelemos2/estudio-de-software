@@ -1,0 +1,17 @@
+{
+  "agente": "smith-qa-lead",
+  "caso": "plano-exportar-csv",
+  "modelo": "claude-sonnet-5-5",
+  "custo_usd": 0.0413238,
+  "custo_por_modelo": {
+    "claude-sonnet-5-5": 0.041324
+  },
+  "duracao_s": 28.149163007736206,
+  "turnos": 3,
+  "erro": null,
+  "ferramentas": {
+    "Read": 2
+  },
+  "subagentes": [],
+  "tamanho_resposta": 6578
+}

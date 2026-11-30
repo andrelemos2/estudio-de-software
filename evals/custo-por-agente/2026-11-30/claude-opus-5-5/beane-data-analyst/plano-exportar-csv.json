@@ -1,0 +1,17 @@
+{
+  "agente": "beane-data-analyst",
+  "caso": "plano-exportar-csv",
+  "modelo": "claude-opus-5-5",
+  "custo_usd": 0.2195468,
+  "custo_por_modelo": {
+    "claude-opus-5-5": 0.219547
+  },
+  "duracao_s": 62.68534183502197,
+  "turnos": 4,
+  "erro": null,
+  "ferramentas": {
+    "Bash": 3
+  },
+  "subagentes": [],
+  "tamanho_resposta": 8108
+}

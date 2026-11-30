@@ -1,0 +1,17 @@
+{
+  "agente": "wonka-ux-product-designer",
+  "caso": "plano-exportar-csv",
+  "modelo": "claude-haiku-5-5",
+  "custo_usd": 0.005871369999999999,
+  "custo_por_modelo": {
+    "claude-haiku-5-5": 0.005871
+  },
+  "duracao_s": 57.93130397796631,
+  "turnos": 3,
+  "erro": null,
+  "ferramentas": {
+    "Read": 2
+  },
+  "subagentes": [],
+  "tamanho_resposta": 10451
+}

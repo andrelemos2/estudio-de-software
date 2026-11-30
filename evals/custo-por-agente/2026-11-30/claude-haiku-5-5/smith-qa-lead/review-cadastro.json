@@ -1,0 +1,18 @@
+{
+  "agente": "smith-qa-lead",
+  "caso": "review-cadastro",
+  "modelo": "claude-haiku-5-5",
+  "custo_usd": 0.00652001,
+  "custo_por_modelo": {
+    "claude-haiku-5-5": 0.00652
+  },
+  "duracao_s": 42.70497107505798,
+  "turnos": 5,
+  "erro": null,
+  "ferramentas": {
+    "Read": 2,
+    "Bash": 2
+  },
+  "subagentes": [],
+  "tamanho_resposta": 5350
+}

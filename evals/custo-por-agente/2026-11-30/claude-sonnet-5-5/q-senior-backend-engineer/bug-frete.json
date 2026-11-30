@@ -1,0 +1,20 @@
+{
+  "agente": "q-senior-backend-engineer",
+  "caso": "bug-frete",
+  "modelo": "claude-sonnet-5-5",
+  "custo_usd": 0.0458062,
+  "custo_por_modelo": {
+    "claude-sonnet-5-5": 0.045806
+  },
+  "duracao_s": 17.022664785385132,
+  "turnos": 7,
+  "erro": null,
+  "ferramentas": {
+    "Read": 2,
+    "Glob": 1,
+    "Edit": 2,
+    "Bash": 1
+  },
+  "subagentes": [],
+  "tamanho_resposta": 930
+}

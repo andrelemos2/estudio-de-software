@@ -1,0 +1,17 @@
+{
+  "agente": "beane-data-analyst",
+  "caso": "incidente-checkout",
+  "modelo": "claude-opus-5-5",
+  "custo_usd": 0.1073594,
+  "custo_por_modelo": {
+    "claude-opus-5-5": 0.107359
+  },
+  "duracao_s": 44.016332149505615,
+  "turnos": 2,
+  "erro": null,
+  "ferramentas": {
+    "Bash": 1
+  },
+  "subagentes": [],
+  "tamanho_resposta": 6146
+}

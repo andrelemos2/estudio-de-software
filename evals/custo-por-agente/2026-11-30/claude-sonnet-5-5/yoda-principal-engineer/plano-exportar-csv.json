@@ -1,0 +1,17 @@
+{
+  "agente": "yoda-principal-engineer",
+  "caso": "plano-exportar-csv",
+  "modelo": "claude-sonnet-5-5",
+  "custo_usd": 0.059534500000000004,
+  "custo_por_modelo": {
+    "claude-sonnet-5-5": 0.059535
+  },
+  "duracao_s": 35.71596336364746,
+  "turnos": 3,
+  "erro": null,
+  "ferramentas": {
+    "Read": 2
+  },
+  "subagentes": [],
+  "tamanho_resposta": 7586
+}

@@ -1,0 +1,19 @@
+{
+  "agente": "wonka-ux-product-designer",
+  "caso": "bug-frete",
+  "modelo": "claude-sonnet-5-5",
+  "custo_usd": 0.0519708,
+  "custo_por_modelo": {
+    "claude-sonnet-5-5": 0.051971
+  },
+  "duracao_s": 15.944783449172974,
+  "turnos": 6,
+  "erro": null,
+  "ferramentas": {
+    "Glob": 1,
+    "Read": 2,
+    "Write": 2
+  },
+  "subagentes": [],
+  "tamanho_resposta": 1021
+}

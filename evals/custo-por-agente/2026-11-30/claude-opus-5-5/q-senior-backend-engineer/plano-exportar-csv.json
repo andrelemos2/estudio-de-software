@@ -1,0 +1,18 @@
+{
+  "agente": "q-senior-backend-engineer",
+  "caso": "plano-exportar-csv",
+  "modelo": "claude-opus-5-5",
+  "custo_usd": 0.39941420000000005,
+  "custo_por_modelo": {
+    "claude-opus-5-5": 0.399414
+  },
+  "duracao_s": 90.31188797950745,
+  "turnos": 4,
+  "erro": null,
+  "ferramentas": {
+    "Bash": 2,
+    "Write": 1
+  },
+  "subagentes": [],
+  "tamanho_resposta": 3450
+}

@@ -1,0 +1,19 @@
+{
+  "agente": "wonka-ux-product-designer",
+  "caso": "review-assinaturas",
+  "modelo": "claude-haiku-5-5",
+  "custo_usd": 0.00725008,
+  "custo_por_modelo": {
+    "claude-haiku-5-5": 0.00725
+  },
+  "duracao_s": 43.66370892524719,
+  "turnos": 11,
+  "erro": null,
+  "ferramentas": {
+    "Read": 5,
+    "Glob": 4,
+    "Bash": 1
+  },
+  "subagentes": [],
+  "tamanho_resposta": 6997
+}

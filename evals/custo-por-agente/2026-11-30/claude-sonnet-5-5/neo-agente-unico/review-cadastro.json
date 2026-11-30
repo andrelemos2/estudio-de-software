@@ -1,0 +1,17 @@
+{
+  "agente": "neo-agente-unico",
+  "caso": "review-cadastro",
+  "modelo": "claude-sonnet-5-5",
+  "custo_usd": 0.1390047,
+  "custo_por_modelo": {
+    "claude-sonnet-5-5": 0.139005
+  },
+  "duracao_s": 29.490962505340576,
+  "turnos": 3,
+  "erro": null,
+  "ferramentas": {
+    "Read": 2
+  },
+  "subagentes": [],
+  "tamanho_resposta": 6164
+}

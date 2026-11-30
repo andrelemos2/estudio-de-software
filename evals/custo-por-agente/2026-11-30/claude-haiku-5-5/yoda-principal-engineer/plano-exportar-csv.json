@@ -1,0 +1,19 @@
+{
+  "agente": "yoda-principal-engineer",
+  "caso": "plano-exportar-csv",
+  "modelo": "claude-haiku-5-5",
+  "custo_usd": 0.00841973,
+  "custo_por_modelo": {
+    "claude-haiku-5-5": 0.00842
+  },
+  "duracao_s": 66.81778526306152,
+  "turnos": 6,
+  "erro": null,
+  "ferramentas": {
+    "Read": 2,
+    "Glob": 1,
+    "Write": 2
+  },
+  "subagentes": [],
+  "tamanho_resposta": 8983
+}

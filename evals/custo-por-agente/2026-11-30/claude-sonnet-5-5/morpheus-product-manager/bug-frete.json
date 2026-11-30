@@ -1,0 +1,19 @@
+{
+  "agente": "morpheus-product-manager",
+  "caso": "bug-frete",
+  "modelo": "claude-sonnet-5-5",
+  "custo_usd": 0.0511021,
+  "custo_por_modelo": {
+    "claude-sonnet-5-5": 0.051102
+  },
+  "duracao_s": 17.79326033592224,
+  "turnos": 8,
+  "erro": null,
+  "ferramentas": {
+    "Glob": 2,
+    "Read": 3,
+    "Edit": 2
+  },
+  "subagentes": [],
+  "tamanho_resposta": 1912
+}

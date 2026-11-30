@@ -1,0 +1,17 @@
+{
+  "agente": "trinity-senior-frontend-engineer",
+  "caso": "review-cadastro",
+  "modelo": "claude-sonnet-5-5",
+  "custo_usd": 0.040763400000000005,
+  "custo_por_modelo": {
+    "claude-sonnet-5-5": 0.040763
+  },
+  "duracao_s": 35.794317960739136,
+  "turnos": 3,
+  "erro": null,
+  "ferramentas": {
+    "Read": 2
+  },
+  "subagentes": [],
+  "tamanho_resposta": 4772
+}

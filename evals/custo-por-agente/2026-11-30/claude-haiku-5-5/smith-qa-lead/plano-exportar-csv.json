@@ -1,0 +1,18 @@
+{
+  "agente": "smith-qa-lead",
+  "caso": "plano-exportar-csv",
+  "modelo": "claude-haiku-5-5",
+  "custo_usd": 0.0031641300000000002,
+  "custo_por_modelo": {
+    "claude-haiku-5-5": 0.003164
+  },
+  "duracao_s": 33.135945320129395,
+  "turnos": 4,
+  "erro": null,
+  "ferramentas": {
+    "Bash": 1,
+    "Read": 2
+  },
+  "subagentes": [],
+  "tamanho_resposta": 6401
+}

@@ -1,0 +1,17 @@
+{
+  "agente": "beane-data-analyst",
+  "caso": "bug-frete",
+  "modelo": "claude-opus-5-5",
+  "custo_usd": 0.1482838,
+  "custo_por_modelo": {
+    "claude-opus-5-5": 0.148284
+  },
+  "duracao_s": 25.516878128051758,
+  "turnos": 4,
+  "erro": null,
+  "ferramentas": {
+    "Bash": 3
+  },
+  "subagentes": [],
+  "tamanho_resposta": 1773
+}

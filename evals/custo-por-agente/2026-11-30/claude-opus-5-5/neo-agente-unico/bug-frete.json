@@ -1,0 +1,17 @@
+{
+  "agente": "neo-agente-unico",
+  "caso": "bug-frete",
+  "modelo": "claude-opus-5-5",
+  "custo_usd": 0.2550812,
+  "custo_por_modelo": {
+    "claude-opus-5-5": 0.255081
+  },
+  "duracao_s": 28.383970737457275,
+  "turnos": 5,
+  "erro": null,
+  "ferramentas": {
+    "Bash": 4
+  },
+  "subagentes": [],
+  "tamanho_resposta": 2284
+}

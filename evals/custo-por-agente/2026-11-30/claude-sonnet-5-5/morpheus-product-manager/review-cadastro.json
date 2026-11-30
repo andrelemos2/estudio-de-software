@@ -1,0 +1,17 @@
+{
+  "agente": "morpheus-product-manager",
+  "caso": "review-cadastro",
+  "modelo": "claude-sonnet-5-5",
+  "custo_usd": 0.0440437,
+  "custo_por_modelo": {
+    "claude-sonnet-5-5": 0.044044
+  },
+  "duracao_s": 25.302306175231934,
+  "turnos": 3,
+  "erro": null,
+  "ferramentas": {
+    "Read": 2
+  },
+  "subagentes": [],
+  "tamanho_resposta": 4625
+}

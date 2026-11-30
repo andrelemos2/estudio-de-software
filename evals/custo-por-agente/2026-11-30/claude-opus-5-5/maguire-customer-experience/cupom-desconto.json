@@ -1,0 +1,19 @@
+{
+  "agente": "maguire-customer-experience",
+  "caso": "cupom-desconto",
+  "modelo": "claude-opus-5-5",
+  "custo_usd": 0.1422618,
+  "custo_por_modelo": {
+    "claude-opus-5-5": 0.142262
+  },
+  "duracao_s": 49.79958152770996,
+  "turnos": 5,
+  "erro": null,
+  "ferramentas": {
+    "Glob": 1,
+    "Read": 2,
+    "Write": 1
+  },
+  "subagentes": [],
+  "tamanho_resposta": 6291
+}

@@ -1,0 +1,19 @@
+{
+  "agente": "wonka-ux-product-designer",
+  "caso": "incidente-checkout",
+  "modelo": "claude-opus-5-5",
+  "custo_usd": 0.27614879999999997,
+  "custo_por_modelo": {
+    "claude-opus-5-5": 0.276149
+  },
+  "duracao_s": 75.24130392074585,
+  "turnos": 10,
+  "erro": null,
+  "ferramentas": {
+    "Read": 5,
+    "Glob": 2,
+    "Write": 2
+  },
+  "subagentes": [],
+  "tamanho_resposta": 3905
+}

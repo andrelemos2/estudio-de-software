@@ -1,0 +1,17 @@
+{
+  "agente": "maguire-customer-experience",
+  "caso": "plano-exportar-csv",
+  "modelo": "claude-sonnet-5-5",
+  "custo_usd": 0.046721399999999996,
+  "custo_por_modelo": {
+    "claude-sonnet-5-5": 0.046721
+  },
+  "duracao_s": 34.790494203567505,
+  "turnos": 3,
+  "erro": null,
+  "ferramentas": {
+    "Read": 2
+  },
+  "subagentes": [],
+  "tamanho_resposta": 7905
+}

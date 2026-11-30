@@ -1,0 +1,17 @@
+{
+  "agente": "q-senior-backend-engineer",
+  "caso": "incidente-checkout",
+  "modelo": "claude-sonnet-5-5",
+  "custo_usd": 0.044244700000000005,
+  "custo_por_modelo": {
+    "claude-sonnet-5-5": 0.044245
+  },
+  "duracao_s": 28.68482518196106,
+  "turnos": 2,
+  "erro": null,
+  "ferramentas": {
+    "Bash": 1
+  },
+  "subagentes": [],
+  "tamanho_resposta": 4945
+}

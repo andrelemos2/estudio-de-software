@@ -1,0 +1,17 @@
+{
+  "agente": "maguire-customer-experience",
+  "caso": "review-cadastro",
+  "modelo": "claude-opus-5-5",
+  "custo_usd": 0.1208752,
+  "custo_por_modelo": {
+    "claude-opus-5-5": 0.120875
+  },
+  "duracao_s": 43.35647106170654,
+  "turnos": 4,
+  "erro": null,
+  "ferramentas": {
+    "Read": 3
+  },
+  "subagentes": [],
+  "tamanho_resposta": 5998
+}

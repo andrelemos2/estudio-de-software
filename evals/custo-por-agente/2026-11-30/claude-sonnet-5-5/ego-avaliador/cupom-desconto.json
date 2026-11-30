@@ -1,0 +1,17 @@
+{
+  "agente": "ego-avaliador",
+  "caso": "cupom-desconto",
+  "modelo": "claude-sonnet-5-5",
+  "custo_usd": 0.057376300000000005,
+  "custo_por_modelo": {
+    "claude-sonnet-5-5": 0.057376
+  },
+  "duracao_s": 25.763880014419556,
+  "turnos": 3,
+  "erro": null,
+  "ferramentas": {
+    "Bash": 2
+  },
+  "subagentes": [],
+  "tamanho_resposta": 3507
+}

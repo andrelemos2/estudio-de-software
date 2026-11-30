@@ -1,0 +1,17 @@
+{
+  "agente": "beane-data-analyst",
+  "caso": "review-assinaturas",
+  "modelo": "claude-haiku-5-5",
+  "custo_usd": 0.01157472,
+  "custo_por_modelo": {
+    "claude-haiku-5-5": 0.011575
+  },
+  "duracao_s": 92.02415823936462,
+  "turnos": 12,
+  "erro": null,
+  "ferramentas": {
+    "Bash": 11
+  },
+  "subagentes": [],
+  "tamanho_resposta": 6899
+}

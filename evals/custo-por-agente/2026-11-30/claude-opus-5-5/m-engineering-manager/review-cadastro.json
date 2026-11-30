@@ -1,0 +1,18 @@
+{
+  "agente": "m-engineering-manager",
+  "caso": "review-cadastro",
+  "modelo": "claude-opus-5-5",
+  "custo_usd": 0.10326759999999999,
+  "custo_por_modelo": {
+    "claude-opus-5-5": 0.103268
+  },
+  "duracao_s": 36.374571084976196,
+  "turnos": 4,
+  "erro": null,
+  "ferramentas": {
+    "Read": 2,
+    "Glob": 1
+  },
+  "subagentes": [],
+  "tamanho_resposta": 4877
+}

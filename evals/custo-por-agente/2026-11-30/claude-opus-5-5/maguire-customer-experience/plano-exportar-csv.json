@@ -1,0 +1,19 @@
+{
+  "agente": "maguire-customer-experience",
+  "caso": "plano-exportar-csv",
+  "modelo": "claude-opus-5-5",
+  "custo_usd": 0.2578674,
+  "custo_por_modelo": {
+    "claude-opus-5-5": 0.257867
+  },
+  "duracao_s": 80.9435806274414,
+  "turnos": 7,
+  "erro": null,
+  "ferramentas": {
+    "Read": 3,
+    "Glob": 1,
+    "Write": 2
+  },
+  "subagentes": [],
+  "tamanho_resposta": 3824
+}

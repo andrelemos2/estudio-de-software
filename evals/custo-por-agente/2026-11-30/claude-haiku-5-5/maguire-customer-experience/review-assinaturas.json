@@ -1,0 +1,20 @@
+{
+  "agente": "maguire-customer-experience",
+  "caso": "review-assinaturas",
+  "modelo": "claude-haiku-5-5",
+  "custo_usd": 0.007664570000000001,
+  "custo_por_modelo": {
+    "claude-haiku-5-5": 0.007665
+  },
+  "duracao_s": 47.910083532333374,
+  "turnos": 10,
+  "erro": null,
+  "ferramentas": {
+    "Read": 4,
+    "Bash": 2,
+    "Glob": 2,
+    "Grep": 1
+  },
+  "subagentes": [],
+  "tamanho_resposta": 6387
+}

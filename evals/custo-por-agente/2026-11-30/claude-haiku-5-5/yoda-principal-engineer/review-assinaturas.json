@@ -1,0 +1,20 @@
+{
+  "agente": "yoda-principal-engineer",
+  "caso": "review-assinaturas",
+  "modelo": "claude-haiku-5-5",
+  "custo_usd": 0.009077449999999999,
+  "custo_por_modelo": {
+    "claude-haiku-5-5": 0.009077
+  },
+  "duracao_s": 63.755666971206665,
+  "turnos": 10,
+  "erro": null,
+  "ferramentas": {
+    "Read": 5,
+    "Bash": 1,
+    "Glob": 1,
+    "Grep": 2
+  },
+  "subagentes": [],
+  "tamanho_resposta": 7893
+}

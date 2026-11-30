@@ -1,0 +1,18 @@
+{
+  "agente": "m-engineering-manager",
+  "caso": "plano-exportar-csv",
+  "modelo": "claude-opus-5-5",
+  "custo_usd": 0.14721979999999998,
+  "custo_por_modelo": {
+    "claude-opus-5-5": 0.14722
+  },
+  "duracao_s": 54.87253189086914,
+  "turnos": 5,
+  "erro": null,
+  "ferramentas": {
+    "Read": 3,
+    "Glob": 1
+  },
+  "subagentes": [],
+  "tamanho_resposta": 8171
+}

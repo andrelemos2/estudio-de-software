@@ -1,0 +1,17 @@
+{
+  "agente": "ego-avaliador",
+  "caso": "review-assinaturas",
+  "modelo": "claude-opus-5-5",
+  "custo_usd": 0.3000836,
+  "custo_por_modelo": {
+    "claude-opus-5-5": 0.300084
+  },
+  "duracao_s": 73.34039783477783,
+  "turnos": 4,
+  "erro": null,
+  "ferramentas": {
+    "Bash": 3
+  },
+  "subagentes": [],
+  "tamanho_resposta": 5722
+}

@@ -1,0 +1,17 @@
+{
+  "agente": "q-senior-backend-engineer",
+  "caso": "plano-exportar-csv",
+  "modelo": "claude-sonnet-5-5",
+  "custo_usd": 0.0419629,
+  "custo_por_modelo": {
+    "claude-sonnet-5-5": 0.041963
+  },
+  "duracao_s": 26.814273834228516,
+  "turnos": 3,
+  "erro": null,
+  "ferramentas": {
+    "Read": 2
+  },
+  "subagentes": [],
+  "tamanho_resposta": 5586
+}

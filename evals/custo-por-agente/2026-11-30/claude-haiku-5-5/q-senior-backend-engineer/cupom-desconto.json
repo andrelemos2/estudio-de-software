@@ -1,0 +1,21 @@
+{
+  "agente": "q-senior-backend-engineer",
+  "caso": "cupom-desconto",
+  "modelo": "claude-haiku-5-5",
+  "custo_usd": 0.008812790000000001,
+  "custo_por_modelo": {
+    "claude-haiku-5-5": 0.008813
+  },
+  "duracao_s": 48.177314043045044,
+  "turnos": 13,
+  "erro": null,
+  "ferramentas": {
+    "Bash": 4,
+    "Glob": 2,
+    "Read": 2,
+    "Write": 2,
+    "Edit": 2
+  },
+  "subagentes": [],
+  "tamanho_resposta": 2150
+}

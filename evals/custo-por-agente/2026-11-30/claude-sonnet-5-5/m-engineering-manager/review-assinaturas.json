@@ -1,0 +1,17 @@
+{
+  "agente": "m-engineering-manager",
+  "caso": "review-assinaturas",
+  "modelo": "claude-sonnet-5-5",
+  "custo_usd": 0.06995529999999998,
+  "custo_por_modelo": {
+    "claude-sonnet-5-5": 0.069955
+  },
+  "duracao_s": 33.49311900138855,
+  "turnos": 3,
+  "erro": null,
+  "ferramentas": {
+    "Read": 2
+  },
+  "subagentes": [],
+  "tamanho_resposta": 7026
+}

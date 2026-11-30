@@ -1,0 +1,19 @@
+{
+  "agente": "m-engineering-manager",
+  "caso": "review-assinaturas",
+  "modelo": "claude-haiku-5-5",
+  "custo_usd": 0.00609339,
+  "custo_por_modelo": {
+    "claude-haiku-5-5": 0.006093
+  },
+  "duracao_s": 39.17922234535217,
+  "turnos": 7,
+  "erro": null,
+  "ferramentas": {
+    "Read": 3,
+    "Glob": 2,
+    "Grep": 1
+  },
+  "subagentes": [],
+  "tamanho_resposta": 6931
+}
