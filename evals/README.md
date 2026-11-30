@@ -52,6 +52,9 @@ python3 evals/rodar.py --runs 3 --paralelo 6 --orcamento 45
 
 # relatório
 python3 evals/relatorio.py evals/resultados/<pasta> > evals/resultados/<pasta>/RELATORIO.md
+
+# custo estimado de uma chamada a especialista e ao Ego, de todas as rodadas
+python3 evals/custo_por_chamada.py
 ```
 
 Opções úteis: `--modelo` (padrão `claude-sonnet-5-5`), `--juiz` (padrão `claude-opus-5-5`), `--orcamento` (teto em dólares da rodada; para de iniciar execuções quando chega lá) e `--saida` (reaproveita execuções que já terminaram, então dá para continuar uma rodada interrompida).

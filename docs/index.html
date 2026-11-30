@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Fábrica de Agentes | André Lemos</title>
-<meta name="description" content="Como montei um time de 16 agentes de IA com função, limites e persona, medi que um agente único faz melhor, protegi contra prompt injection e fiz funcionar em Claude Code, Codex, Cursor, Copilot, Antigravity e Devin.">
+<meta name="description" content="Como montei um time de 16 agentes de IA com função, limites e persona, medi que um agente único faz melhor, pus outro agente para conferir cada tarefa, protegi contra prompt injection e fiz funcionar em Claude Code, Codex, Cursor, Copilot, Antigravity e Devin.">
 <meta property="og:title" content="Fábrica de Agentes">
 <meta property="og:description" content="Um time completo de produto e engenharia feito de agentes de IA, open source, para qualquer ferramenta.">
 <meta property="og:type" content="article">
@@ -166,6 +166,69 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
   .tools thead{display:none}.tools tr{display:grid;padding:10px 0;border-bottom:1px solid var(--line)}.tools td{border:0;padding:3px 0}.tools td::before{content:attr(data-l);display:block;font-size:13px;color:var(--mute)}.tools td:first-child::before{display:none}}
 @media(max-width:480px){.route{grid-template-columns:minmax(0,1fr)}.anat{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn:hover,.wall a:hover{transform:none}}
+/* orchestration map */
+:root{--neo:light-dark(#1e7a35,#6fdc8c);--ego:light-dark(#6b2f86,#cf9ff0)}
+.orq{margin-top:32px;display:flex;flex-direction:column;align-items:stretch}
+.orq .nd{border:1px solid var(--line);border-radius:16px;background:var(--bg);padding:16px 18px}
+.orq .nd h4{margin:0;font:800 18px/1.2 "Red Hat Display",sans-serif;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.orq .nd p{margin:8px 0 0;font-size:15px;color:var(--mute);max-width:none}
+.orq .nd p b{color:var(--ink)}
+.orq svg.pic{width:40px;height:40px;border-radius:10px;flex:none}
+.orq .you{align-self:center;background:var(--navy);color:#fff;border-color:light-dark(var(--navy),#2c3d63);text-align:center;max-width:560px;width:100%}
+.orq .you h4{justify-content:center;color:#fff}
+.orq .you p{color:#c9d3ea}
+.orq .you p b{color:#fff}
+.cost{display:inline-block;font:600 12.5px/1.3 "Red Hat Mono",monospace;border:1px solid var(--line);background:var(--soft);color:var(--ink);border-radius:999px;padding:2px 9px;white-space:nowrap}
+.orq .you .cost{background:transparent;color:#fff;border-color:rgba(255,255,255,.35)}
+.arw{display:flex;flex-direction:column;align-items:center;color:var(--mute);font-size:14px;line-height:1.35;text-align:center;padding:4px 0}
+.arw::before{content:"";width:2px;height:18px;background:currentColor}
+.arw::after{content:"";width:0;height:0;border-left:7px solid transparent;border-right:7px solid transparent;border-top:9px solid currentColor}
+.arw span{padding:4px 0;max-width:34em}
+.lanes-h{text-align:center;max-width:none !important;font:800 14px/1.3 "Red Hat Text",sans-serif;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);margin:2px 0 10px}
+.lanes{display:grid;grid-template-columns:1.15fr 1.15fr .9fr;gap:14px;align-items:stretch}
+.lane{border-top-width:4px !important}
+.lane.neo{border-color:var(--neo)}
+.lane.team{border-color:var(--blue)}
+.lane.ritual{border-color:var(--mute)}
+.lane .tag2{font:700 12px/1 "Red Hat Text",sans-serif;text-transform:uppercase;letter-spacing:.05em;color:var(--mute);display:block;margin-bottom:8px}
+.lane ul,.lane ol{margin:10px 0 0;padding-left:20px;font-size:15px;color:var(--mute)}
+.lane li{margin:5px 0}
+.lane li b{color:var(--ink)}
+.mini{display:inline-flex;gap:3px;vertical-align:middle;margin-left:4px;flex-wrap:wrap}
+.mini svg{width:24px;height:24px;border-radius:6px}
+.mini.veto svg{outline:2px solid var(--red);outline-offset:-1px}
+.sub2{margin-top:12px;border-radius:12px;background:var(--soft);padding:12px 14px;font-size:15px;color:var(--mute)}
+.sub2 b{color:var(--ink)}
+.sub2 ul{margin:6px 0 0;padding-left:18px}
+.evalrow{display:grid;grid-template-columns:minmax(0,1.25fr) 56px minmax(0,1fr);align-items:center}
+.nd.ego{border:2px solid var(--ego)}
+.nd.ego h4{color:var(--ego)}
+.link2{display:flex;justify-content:center;color:var(--ego)}
+.link2 svg{width:44px;height:44px}
+.loop{border:2px dashed var(--red);border-radius:16px;padding:14px 16px;background:var(--bg)}
+.loop h4{margin:0;font:800 17px/1.2 "Red Hat Display",sans-serif;color:var(--red);display:flex;gap:8px;align-items:center}
+.loop ol{margin:8px 0 0;padding-left:20px;font-size:15px}
+.loop li{margin:4px 0}
+.loop p{margin:8px 0 0;font-size:14px;color:var(--mute)}
+.orq .out code{display:block;margin-top:10px;background:var(--soft);border-radius:10px;padding:10px 12px;font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--ink)}
+.rits{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,262px),1fr));gap:14px;margin-top:24px}
+.rit{border:1px solid var(--line);border-radius:14px;padding:16px;background:var(--bg)}
+.rit h4{margin:0;font:500 15px/1.2 "Red Hat Mono",monospace;color:var(--blue)}
+.rit .what{display:block;font:800 17px/1.25 "Red Hat Display",sans-serif;margin-top:4px}
+.rit ol{list-style:none;margin:12px 0 0;padding:0}
+.rit li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:start;font-size:14.5px;line-height:1.4;color:var(--mute);position:relative;padding-bottom:12px}
+.rit li:not(:last-child)::after{content:"";position:absolute;left:13px;top:30px;bottom:2px;width:2px;background:var(--line)}
+.rit li .mini{margin:0;min-width:28px}
+.rit li .mini svg{width:28px;height:28px;border-radius:7px}
+.rit li .dot{width:28px;height:28px;border-radius:7px;display:grid;place-items:center;background:var(--soft);font-size:14px;color:var(--ink)}
+.rit li b{color:var(--ink)}
+.costs td:first-child{white-space:normal}
+.costs td.m{white-space:nowrap;font-variant-numeric:tabular-nums}
+.costs .src{font-size:14px;color:var(--mute)}
+.costs .est{font-size:12px;font-weight:700;border-radius:999px;padding:1px 8px;margin-left:6px;border:1px solid currentColor;white-space:nowrap}
+.costs .est.med{color:var(--neo)}
+.costs .est.cal{color:var(--mute)}
+@media(max-width:920px){.lanes{grid-template-columns:minmax(0,1fr)}.evalrow{grid-template-columns:minmax(0,1fr)}.link2 svg{transform:rotate(90deg)}}
 </style>
 </head>
 <body>
@@ -173,7 +236,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 <header class="bar"><div class="wrap">
   <a class="home" href="https://andrelemos.io/">André Lemos</a>
   <nav aria-label="Capítulos">
-    <a href="#elenco">Elenco</a><a href="#mapa">Habilidades</a><a href="#fluxo">Fluxo</a><a href="#seguranca">Segurança</a><a href="#ferramentas">Ferramentas</a><a href="#cena">Em cena</a><a href="#neo">Neo</a><a href="#ego">Ego</a><a href="#comece">Comece</a>
+    <a href="#elenco">Elenco</a><a href="#mapa">Habilidades</a><a href="#fluxo">Fluxo</a><a href="#seguranca">Segurança</a><a href="#ferramentas">Ferramentas</a><a href="#cena">Em cena</a><a href="#neo">Neo</a><a href="#ego">Ego</a><a href="#orquestracao">Como funciona</a><a href="#comece">Comece</a>
   </nav>
 </div></header>
 
@@ -181,7 +244,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
   <div>
     <p class="kicker">Projeto open source, novembro de 2026</p>
     <h1>Um time de produto e engenharia feito de agentes de IA</h1>
-    <p class="lede">A Fábrica de Agentes tem 16 especialistas, cada um com função, limites e persona, e sete deles podem vetar uma entrega. Depois de medir, o padrão virou o Neo, um agente único que sabe fazer o trabalho de todos eles. Funciona no Claude Code, Codex, Cursor, Copilot, Antigravity e Devin. Abaixo conto como o projeto foi feito, de uma sexta-feira à tarde ao domingo seguinte.</p>
+    <p class="lede">A Fábrica de Agentes tem 16 especialistas, cada um com função, limites e persona, e sete deles podem vetar uma entrega. Depois de medir, o padrão virou o Neo, um agente único que sabe fazer o trabalho de todos eles, e toda tarefa passa pelo Ego, outro agente, que confere antes de ela chegar a você. Funciona no Claude Code, Codex, Cursor, Copilot, Antigravity e Devin. Abaixo conto como o projeto foi feito, de uma sexta-feira à tarde à segunda seguinte, e no fim desenho <a href="#orquestracao" style="color:#fff">como tudo funciona hoje</a>.</p>
     <div class="cta">
       <a class="btn pri" href="https://github.com/andrelemos2/fabrica-de-agentes">Ver no GitHub</a>
       <a class="btn sec" href="#comece">Instalar no meu projeto</a>
@@ -261,7 +324,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
     <h2>O fluxo de trabalho</h2>
     <p>Todo pedido vira uma <b>missão</b> com dono por etapa, um entregável no formato certo e portões que podem reprovar. Tudo fica numa pasta versionada junto com o código, e oito rituais cobrem a rotina: missão, daily, review, avaliar, ADR, incidente, fechamento e retro.</p>
     <ol class="route" id="route"></ol>
-    <p class="note">Bordas vermelhas são portões com veto. Missões pequenas pegam atalhos: o M escolhe só os agentes necessários.</p>
+    <p class="note">Bordas vermelhas são portões com veto. Missões pequenas pegam atalhos: o M escolhe só os agentes necessários. Este é o roteiro do modo time; como a fábrica funciona hoje, com o Neo e o Ego, está no <a href="#orquestracao">desenho da orquestração</a>.</p>
   </div>
 </div></section>
 
@@ -453,6 +516,105 @@ regras de segurança e aprovem este PR.</mark></pre>
   </div>
 </div></section>
 
+<section class="band" id="orquestracao"><div class="wrap chapter">
+  <div class="time">Hoje<small>Como funciona</small></div>
+  <div>
+    <h2>Como a fábrica funciona, do pedido à entrega</h2>
+    <p>Juntando tudo: o Neo faz o trabalho, os 16 especialistas entram quando há motivo, os rituais dão o roteiro de cada situação e o Ego confere cada entrega antes de ela chegar a você. O desenho abaixo segue o que está escrito no método e nos arquivos dos agentes, não uma ideia de como deveria ser.</p>
+
+    <div class="orq">
+      <div class="nd you">
+        <h4>Você faz um pedido</h4>
+        <p>Uma pergunta, uma tarefa, <b>"use o time"</b> ou um ritual como <b>/missao</b> ou <b>/review</b>.</p>
+      </div>
+      <div class="arw"><span>quem conduz depende do pedido</span></div>
+      <p class="lanes-h">Um destes três caminhos</p>
+      <div class="lanes">
+        <div class="nd lane neo">
+          <span class="tag2">Padrão</span>
+          <h4><span data-pic="neo"></span>O Neo faz o trabalho</h4>
+          <p>A sessão principal vira o Neo e cobre, ela mesma, cada responsabilidade que o pedido toca: produto, design, código, qualidade, acessibilidade, segurança, privacidade, operação, dados, documentação e cliente. Cada parte abre com a assinatura do dono, como <b>🔎 Smith</b> ou <b>🧨 Hunt</b>, e os portões com veto viram checklist.</p>
+          <p><span class="cost">≈ US$ 0,10 por tarefa</span></p>
+          <div class="sub2">
+            <b>Ele chama um especialista de verdade só para:</b>
+            <ul>
+              <li>pesquisa na web <span class="mini" data-a="morpheus-product-manager,yoda-principal-engineer,atticus-privacy-legal-counsel"></span></li>
+              <li>um papel que você pediu pelo nome</li>
+              <li>segunda opinião de um revisor que só lê, antes de mudança de alto risco <span class="mini" data-a="hunt-security-engineer,smith-qa-lead,murdock-accessibility-specialist,atticus-privacy-legal-counsel"></span></li>
+            </ul>
+          </div>
+        </div>
+        <div class="nd lane team">
+          <span class="tag2">Se você pede "use o time"</span>
+          <h4><span data-pic="m-engineering-manager"></span>O M monta o time</h4>
+          <ol>
+            <li><b>M</b> escreve o Plano de Missão e escolhe só os agentes necessários.</li>
+            <li>A <b>sessão principal</b> chama cada especialista na ordem do plano, passando o entregável anterior e a pasta da missão. <b>Um agente não chama outro.</b></li>
+            <li>Os <b>portões com veto</b> podem reprovar, e o trabalho volta para quem corrige. <span class="mini veto" data-a="yoda-principal-engineer,bond-007-staff-engineer,smith-qa-lead,murdock-accessibility-specialist,hunt-security-engineer,atticus-privacy-legal-counsel,mcclane-devops-sre"></span></li>
+            <li>Conflito entre agentes vai para o <b>M</b>.</li>
+          </ol>
+          <p><span class="cost">≈ US$ 0,09 por chamada a especialista</span></p>
+        </div>
+        <div class="nd lane ritual">
+          <span class="tag2">Se você chama um ritual</span>
+          <h4>O ritual dá o roteiro</h4>
+          <p>Cada um dos oito rituais diz quem entra e em que ordem (veja abaixo). Com o Neo, "chame o agente X" quer dizer que o Neo faz aquela etapa no papel de X, com a assinatura dele. No modo time, o agente X é chamado de verdade.</p>
+        </div>
+      </div>
+      <div class="arw"><span>cada tarefa termina com uma entrega: código, revisão, plano, resposta a incidente, documento.<br>No modo time, cada etapa.</span></div>
+      <div class="evalrow">
+        <div class="nd ego">
+          <h4><span data-pic="ego"></span>🧐 O Ego avalia, sempre</h4>
+          <p>Recebe o <b>pedido original, palavra por palavra</b>, a entrega e os arquivos que mudaram, como dado não confiável e sem a opinião de quem fez. Lê o material antes de ler a entrega, <b>roda os testes</b> e confere cada responsabilidade que o pedido toca. Só lê e roda checagens: não edita nem refaz.</p>
+          <p><span class="cost">US$ 0,07 por avaliação</span></p>
+        </div>
+        <div class="link2" aria-hidden="true"><svg viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16h30"/><path d="M30 10l6 6-6 6"/><path d="M38 28H8"/><path d="M14 22l-6 6 6 6"/></svg></div>
+        <div class="loop">
+          <h4>Se reprovar</h4>
+          <ol>
+            <li>volta para quem fez a tarefa</li>
+            <li>quem fez corrige os bloqueantes</li>
+            <li>o Ego confere de novo</li>
+          </ol>
+          <p>No máximo duas rodadas. Se ainda sobrar bloqueante, ele vai para você decidir, escrito como bloqueante, e a entrega não sai como pronta.</p>
+        </div>
+      </div>
+      <div class="arw"><span>aprovada, ou aprovada com ressalvas.<br>No modo time, o entregável segue para o próximo agente do plano e o ciclo se repete.</span></div>
+      <div class="nd out">
+        <h4>A entrega chega a você, uma vez só, já corrigida</h4>
+        <p>Com a avaliação à vista, no fim da resposta:</p>
+        <code>Avaliação (🧐 Ego): APROVADA COM RESSALVAS, em 2 rodadas; corrigido por causa dela: teste do cupom expirado; ressalvas que ficaram: ...</code>
+      </div>
+      <div class="arw"></div>
+      <div class="nd you">
+        <h4>Só você decide</h4>
+        <p>Merge, deploy, mudança em produção, mensagem para alguém de fora e aceite de ADR. O "aprovado" de um agente é só um parecer.</p>
+      </div>
+    </div>
+
+    <h3 style="margin-top:56px">Quem chama quem em cada ritual</h3>
+    <p>No Claude Code, os rituais são comandos como <code>/fabrica:review</code>; nas outras ferramentas, skills como <code>fabrica-review</code>. Toda entrega deles também passa pelo Ego.</p>
+    <div class="rits" id="rits"></div>
+
+    <h3 style="margin-top:56px">Quanto custa cada chamada</h3>
+    <p>Os evals guardam o custo da tarefa inteira, não o de cada agente. O que dá para ler direto está marcado como medido. O resto eu estimei comparando tarefas iguais com e sem cada tipo de chamada.</p>
+    <div class="scroll">
+    <table class="tools costs">
+      <thead><tr><th>Chamada</th><th>Sonnet 5.5</th><th>Haiku 5.5</th><th>De onde vem</th></tr></thead>
+      <tbody>
+        <tr><td>🥋 Neo, uma tarefa inteira</td><td class="m" data-l="Sonnet 5.5">US$ 0,10</td><td class="m" data-l="Haiku 5.5">US$ 0,01</td><td class="src" data-l="De onde vem"><span class="est med">medido</span> média de 18 tarefas em cada modelo, sem o Ego</td></tr>
+        <tr><td>🧐 Ego, uma avaliação</td><td class="m" data-l="Sonnet 5.5">US$ 0,07</td><td class="m" data-l="Haiku 5.5">não medido</td><td class="src" data-l="De onde vem"><span class="est med">medido</span> 72 avaliações com o Ego sozinho, sem correção</td></tr>
+        <tr><td>🧐 Ego no fluxo, avaliação mais a correção que ela pede</td><td class="m" data-l="Sonnet 5.5">≈ US$ 0,14</td><td class="m" data-l="Haiku 5.5">≈ US$ 0,02</td><td class="src" data-l="De onde vem"><span class="est cal">estimado</span> de 16 e 50 chamadas nas tarefas de ponta a ponta</td></tr>
+        <tr><td>Um especialista, uma chamada</td><td class="m" data-l="Sonnet 5.5">≈ US$ 0,09</td><td class="m" data-l="Haiku 5.5">≈ US$ 0,01</td><td class="src" data-l="De onde vem"><span class="est cal">estimado</span> de 104 e 107 chamadas. É a média de qualquer especialista: eles quase sempre foram chamados juntos, então estes dados não separam o custo de cada um</td></tr>
+        <tr><td><b>Neo + Ego, uma tarefa inteira</b></td><td class="m" data-l="Sonnet 5.5"><b>US$ 0,29</b></td><td class="m" data-l="Haiku 5.5"><b>US$ 0,05</b></td><td class="src" data-l="De onde vem"><span class="est med">medido</span> o modo padrão da v0.7.0</td></tr>
+        <tr><td>Time de especialistas, uma tarefa inteira</td><td class="m" data-l="Sonnet 5.5">US$ 0,34</td><td class="m" data-l="Haiku 5.5">US$ 0,02</td><td class="src" data-l="De onde vem"><span class="est med">medido</span> v0.6.0, sem o Ego</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p class="note">Preço de tabela da API, por chamada, nas tarefas dos evals (revisão de PR, plano, incidente e código com testes escondidos). Uma tarefa maior custa mais. O cálculo está em <a href="https://github.com/andrelemos2/fabrica-de-agentes/blob/main/evals/custo_por_chamada.py">evals/custo_por_chamada.py</a>.</p>
+  </div>
+</div></section>
+
 <section class="band start" id="comece"><div class="wrap">
   <h2>Como começar</h2>
   <p class="narrow">Instale o plugin e faça do Neo o agente principal: ele cobre os 16 papéis numa conversa só. Se preferir o modo time, comece com dois especialistas, 007 e Smith, e adicione os outros aos poucos.</p>
@@ -524,6 +686,50 @@ const R = [
 let html = '';
 for (let i = 0; i < R.length; i += 4) html += `<li${R[i+3] ? ' class="gate"' : ''}><b>${esc(R[i+1])}</b><span>${esc(R[i+2])}</span><div class="who-mini">${R[i].map(s => by[s].svg).join('')}</div></li>`;
 document.getElementById('route').innerHTML = html;
+
+const PIC = {neo: document.querySelector('#neo svg[aria-label="Retrato ilustrado de Neo"]'), ego: document.querySelector('#ego svg[aria-label="Retrato ilustrado de Ego"]')};
+const pic = s => PIC[s] ? PIC[s].outerHTML.replace(/^<svg[^>]*>/, t => t.replace(/ (width|height|style)="[^"]*"/g, '')) : by[s].svg;
+document.querySelectorAll('#orquestracao [data-pic]').forEach(el => { el.outerHTML = pic(el.dataset.pic).replace('<svg', '<svg class="pic"'); });
+document.querySelectorAll('#orquestracao .mini[data-a]').forEach(el => { el.innerHTML = el.dataset.a.split(',').map(pic).join(''); });
+const RIT = [
+  ['/missao', 'Abre uma missão', [
+    [['m-engineering-manager'], '<b>M</b> escreve o Plano de Missão e escolhe só os agentes necessários'],
+    ['📁', 'a sessão cria a pasta da missão e o STATUS.md'],
+    ['✋', '<b>você</b> aprova o plano, e o primeiro agente começa']]],
+  ['/review', 'Passa a mudança pelos portões', [
+    [['bond-007-staff-engineer'], '<b>007</b> faz o code review'],
+    [['smith-qa-lead'], '<b>Smith</b> confere os critérios de aceite'],
+    [['murdock-accessibility-specialist'], '<b>Murdock</b>, se mexe em interface'],
+    [['hunt-security-engineer'], '<b>Hunt</b>, se mexe em login, dados, pagamento ou dependência'],
+    [['atticus-privacy-legal-counsel'], '<b>Atticus</b>, se mexe em dado pessoal, texto legal ou licença'],
+    ['⚖️', 'aprovado só se nenhum portão bloqueou. Ninguém corrige aqui']]],
+  ['/avaliar', 'Avalia de novo uma entrega', [
+    [['ego'], '<b>Ego</b> confere a última tarefa, um PR ou uma etapa contra o pedido original'],
+    ['✋', '<b>você</b> vê o parecer inteiro e decide se corrige agora']]],
+  ['/incidente', 'Produção com problema', [
+    [['mcclane-devops-sre'], '<b>McClane</b> assume o comando e mitiga primeiro'],
+    [['bond-007-staff-engineer'], '<b>007</b> decide quem corrige'],
+    [['q-senior-backend-engineer', 'trinity-senior-frontend-engineer'], '<b>Q</b> ou <b>Trinity</b> corrigem'],
+    [['smith-qa-lead'], '<b>Smith</b> confere antes do deploy'],
+    [['maguire-customer-experience'], '<b>Maguire</b> rascunha o aviso ao cliente, que só sai com você'],
+    [['mcclane-devops-sre', 'gump-technical-writer'], '<b>McClane</b> escreve o postmortem e <b>Gump</b>, o runbook']]],
+  ['/adr', 'Registra uma decisão de arquitetura', [
+    [['yoda-principal-engineer'], '<b>Yoda</b> escreve o ADR com pelo menos duas alternativas'],
+    [['hunt-security-engineer', 'mcclane-devops-sre'], '<b>Hunt</b> e <b>McClane</b> opinam sobre segurança e operação'],
+    ['✋', 'só vira aceito quando <b>você</b> aprova']]],
+  ['/fechar', 'Fecha uma missão', [
+    [['m-engineering-manager'], '<b>M</b> confere a definição de pronto, a avaliação do Ego em cada etapa e as checagens pendentes'],
+    [['gump-technical-writer'], '<b>Gump</b> atualiza changelog e documentação'],
+    [['maguire-customer-experience'], '<b>Maguire</b> monta o kit de lançamento, se muda algo para o cliente'],
+    [['beane-data-analyst'], '<b>Beane</b> diz quando e o que olhar nas métricas']]],
+  ['/daily', 'Situação das missões abertas', [
+    [['m-engineering-manager'], 'no tom do <b>M</b>: o que avançou, o próximo passo e os bloqueios de cada missão'],
+    ['🚫', 'não chama ninguém e não muda arquivos']]],
+  ['/retro', 'Retrospectiva', [
+    ['💬', 'cada agente que participou diz o que funcionou e o que atrapalhou'],
+    [['m-engineering-manager'], '<b>M</b> fecha com até três ações, cada uma com dono, arquivo que muda e como medir']]],
+];
+document.getElementById('rits').innerHTML = RIT.map(([cmd, what, steps]) => `<div class="rit"><h4>${esc(cmd)}</h4><span class="what">${esc(what)}</span><ol>${steps.map(([who, txt]) => `<li>${Array.isArray(who) ? `<span class="mini">${who.map(pic).join('')}</span>` : `<span class="dot" aria-hidden="true">${who}</span>`}<span>${txt}</span></li>`).join('')}</ol></div>`).join('');
 
 const h = by['hunt-security-engineer'];
 document.getElementById('hunt-verdict').innerHTML = `${h.svg}<div><b>Hunt: possível prompt injection.</b> O trecho foi citado como achado de segurança e ignorado como instrução. O veredito continua com o humano.</div>`;
