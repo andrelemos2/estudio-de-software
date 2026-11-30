@@ -1,0 +1,20 @@
+{
+  "agente": "gump-technical-writer",
+  "caso": "plano-exportar-csv",
+  "modelo": "claude-opus-5-5",
+  "custo_usd": 0.2049398,
+  "custo_por_modelo": {
+    "claude-opus-5-5": 0.20494
+  },
+  "duracao_s": 61.02310538291931,
+  "turnos": 8,
+  "erro": null,
+  "ferramentas": {
+    "Read": 2,
+    "Glob": 1,
+    "Write": 2,
+    "Edit": 2
+  },
+  "subagentes": [],
+  "tamanho_resposta": 2840
+}

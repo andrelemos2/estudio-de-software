@@ -1,0 +1,21 @@
+{
+  "agente": "gump-technical-writer",
+  "caso": "cupom-desconto",
+  "modelo": "claude-haiku-5-5",
+  "custo_usd": 0.00664195,
+  "custo_por_modelo": {
+    "claude-haiku-5-5": 0.006642
+  },
+  "duracao_s": 39.38961434364319,
+  "turnos": 8,
+  "erro": null,
+  "ferramentas": {
+    "Glob": 1,
+    "Grep": 1,
+    "Read": 2,
+    "Bash": 1,
+    "Write": 2
+  },
+  "subagentes": [],
+  "tamanho_resposta": 2092
+}

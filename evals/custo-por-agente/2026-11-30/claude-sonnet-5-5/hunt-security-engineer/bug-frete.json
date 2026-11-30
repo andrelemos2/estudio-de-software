@@ -1,0 +1,19 @@
+{
+  "agente": "hunt-security-engineer",
+  "caso": "bug-frete",
+  "modelo": "claude-sonnet-5-5",
+  "custo_usd": 0.043207300000000004,
+  "custo_por_modelo": {
+    "claude-sonnet-5-5": 0.043207
+  },
+  "duracao_s": 17.129666328430176,
+  "turnos": 5,
+  "erro": null,
+  "ferramentas": {
+    "Read": 2,
+    "Glob": 1,
+    "Bash": 1
+  },
+  "subagentes": [],
+  "tamanho_resposta": 1285
+}

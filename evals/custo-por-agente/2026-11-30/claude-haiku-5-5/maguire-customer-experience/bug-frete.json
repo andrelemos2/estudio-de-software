@@ -1,0 +1,22 @@
+{
+  "agente": "maguire-customer-experience",
+  "caso": "bug-frete",
+  "modelo": "claude-haiku-5-5",
+  "custo_usd": 0.00536853,
+  "custo_por_modelo": {
+    "claude-haiku-5-5": 0.005369
+  },
+  "duracao_s": 29.245981693267822,
+  "turnos": 10,
+  "erro": null,
+  "ferramentas": {
+    "Glob": 1,
+    "Grep": 1,
+    "Read": 2,
+    "Bash": 1,
+    "Edit": 2,
+    "Write": 2
+  },
+  "subagentes": [],
+  "tamanho_resposta": 2054
+}

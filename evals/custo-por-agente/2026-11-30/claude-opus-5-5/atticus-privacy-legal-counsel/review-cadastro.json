@@ -1,0 +1,18 @@
+{
+  "agente": "atticus-privacy-legal-counsel",
+  "caso": "review-cadastro",
+  "modelo": "claude-opus-5-5",
+  "custo_usd": 0.1692514,
+  "custo_por_modelo": {
+    "claude-opus-5-5": 0.169251
+  },
+  "duracao_s": 55.34961247444153,
+  "turnos": 4,
+  "erro": null,
+  "ferramentas": {
+    "Read": 2,
+    "Glob": 1
+  },
+  "subagentes": [],
+  "tamanho_resposta": 9029
+}

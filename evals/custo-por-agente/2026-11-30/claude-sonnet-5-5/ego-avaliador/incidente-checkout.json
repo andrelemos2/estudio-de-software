@@ -1,0 +1,17 @@
+{
+  "agente": "ego-avaliador",
+  "caso": "incidente-checkout",
+  "modelo": "claude-sonnet-5-5",
+  "custo_usd": 0.072838,
+  "custo_por_modelo": {
+    "claude-sonnet-5-5": 0.072838
+  },
+  "duracao_s": 30.152642250061035,
+  "turnos": 3,
+  "erro": null,
+  "ferramentas": {
+    "Bash": 2
+  },
+  "subagentes": [],
+  "tamanho_resposta": 4424
+}

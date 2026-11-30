@@ -1,0 +1,18 @@
+{
+  "agente": "m-engineering-manager",
+  "caso": "cupom-desconto",
+  "modelo": "claude-opus-5-5",
+  "custo_usd": 0.14663400000000001,
+  "custo_por_modelo": {
+    "claude-opus-5-5": 0.146634
+  },
+  "duracao_s": 43.59862756729126,
+  "turnos": 5,
+  "erro": null,
+  "ferramentas": {
+    "Glob": 1,
+    "Read": 3
+  },
+  "subagentes": [],
+  "tamanho_resposta": 5638
+}

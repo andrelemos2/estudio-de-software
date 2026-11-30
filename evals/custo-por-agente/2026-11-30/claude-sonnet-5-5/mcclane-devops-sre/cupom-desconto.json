@@ -1,0 +1,19 @@
+{
+  "agente": "mcclane-devops-sre",
+  "caso": "cupom-desconto",
+  "modelo": "claude-sonnet-5-5",
+  "custo_usd": 0.0784788,
+  "custo_por_modelo": {
+    "claude-sonnet-5-5": 0.078479
+  },
+  "duracao_s": 31.896408081054688,
+  "turnos": 6,
+  "erro": null,
+  "ferramentas": {
+    "Read": 2,
+    "Glob": 1,
+    "Bash": 2
+  },
+  "subagentes": [],
+  "tamanho_resposta": 2185
+}

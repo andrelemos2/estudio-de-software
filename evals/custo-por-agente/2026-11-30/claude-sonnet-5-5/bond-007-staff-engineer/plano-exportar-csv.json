@@ -1,0 +1,17 @@
+{
+  "agente": "bond-007-staff-engineer",
+  "caso": "plano-exportar-csv",
+  "modelo": "claude-sonnet-5-5",
+  "custo_usd": 0.047703999999999996,
+  "custo_por_modelo": {
+    "claude-sonnet-5-5": 0.047704
+  },
+  "duracao_s": 35.652782678604126,
+  "turnos": 3,
+  "erro": null,
+  "ferramentas": {
+    "Read": 2
+  },
+  "subagentes": [],
+  "tamanho_resposta": 7913
+}

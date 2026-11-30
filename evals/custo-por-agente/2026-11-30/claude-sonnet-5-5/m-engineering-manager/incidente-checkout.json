@@ -1,0 +1,18 @@
+{
+  "agente": "m-engineering-manager",
+  "caso": "incidente-checkout",
+  "modelo": "claude-sonnet-5-5",
+  "custo_usd": 0.057038399999999996,
+  "custo_por_modelo": {
+    "claude-sonnet-5-5": 0.057038
+  },
+  "duracao_s": 37.708489179611206,
+  "turnos": 6,
+  "erro": null,
+  "ferramentas": {
+    "Glob": 1,
+    "Read": 4
+  },
+  "subagentes": [],
+  "tamanho_resposta": 6453
+}

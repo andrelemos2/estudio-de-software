@@ -1,0 +1,18 @@
+{
+  "agente": "m-engineering-manager",
+  "caso": "incidente-checkout",
+  "modelo": "claude-haiku-5-5",
+  "custo_usd": 0.00729321,
+  "custo_por_modelo": {
+    "claude-haiku-5-5": 0.007293
+  },
+  "duracao_s": 70.85466885566711,
+  "turnos": 7,
+  "erro": null,
+  "ferramentas": {
+    "Glob": 2,
+    "Read": 4
+  },
+  "subagentes": [],
+  "tamanho_resposta": 7730
+}

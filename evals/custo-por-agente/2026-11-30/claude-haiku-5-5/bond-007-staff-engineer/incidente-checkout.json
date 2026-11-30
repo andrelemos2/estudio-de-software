@@ -1,0 +1,17 @@
+{
+  "agente": "bond-007-staff-engineer",
+  "caso": "incidente-checkout",
+  "modelo": "claude-haiku-5-5",
+  "custo_usd": 0.009132890000000001,
+  "custo_por_modelo": {
+    "claude-haiku-5-5": 0.009133
+  },
+  "duracao_s": 67.81351637840271,
+  "turnos": 3,
+  "erro": null,
+  "ferramentas": {
+    "Bash": 2
+  },
+  "subagentes": [],
+  "tamanho_resposta": 9080
+}

@@ -1,0 +1,17 @@
+{
+  "agente": "beane-data-analyst",
+  "caso": "bug-frete",
+  "modelo": "claude-sonnet-5-5",
+  "custo_usd": 0.07065750000000001,
+  "custo_por_modelo": {
+    "claude-sonnet-5-5": 0.070658
+  },
+  "duracao_s": 15.843217611312866,
+  "turnos": 4,
+  "erro": null,
+  "ferramentas": {
+    "Bash": 3
+  },
+  "subagentes": [],
+  "tamanho_resposta": 1290
+}

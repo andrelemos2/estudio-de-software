@@ -1,0 +1,20 @@
+{
+  "agente": "morpheus-product-manager",
+  "caso": "review-assinaturas",
+  "modelo": "claude-haiku-5-5",
+  "custo_usd": 0.00957987,
+  "custo_por_modelo": {
+    "claude-haiku-5-5": 0.00958
+  },
+  "duracao_s": 68.77825236320496,
+  "turnos": 12,
+  "erro": null,
+  "ferramentas": {
+    "Read": 6,
+    "Grep": 2,
+    "Bash": 1,
+    "Glob": 2
+  },
+  "subagentes": [],
+  "tamanho_resposta": 6864
+}

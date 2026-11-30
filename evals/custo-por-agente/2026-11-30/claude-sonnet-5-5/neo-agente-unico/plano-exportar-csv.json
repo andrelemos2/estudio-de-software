@@ -1,0 +1,20 @@
+{
+  "agente": "neo-agente-unico",
+  "caso": "plano-exportar-csv",
+  "modelo": "claude-sonnet-5-5",
+  "custo_usd": 0.1615735,
+  "custo_por_modelo": {
+    "claude-sonnet-5-5": 0.161574
+  },
+  "duracao_s": 67.58319735527039,
+  "turnos": 8,
+  "erro": null,
+  "ferramentas": {
+    "Read": 2,
+    "Skill": 1,
+    "Bash": 1,
+    "Write": 2
+  },
+  "subagentes": [],
+  "tamanho_resposta": 5677
+}

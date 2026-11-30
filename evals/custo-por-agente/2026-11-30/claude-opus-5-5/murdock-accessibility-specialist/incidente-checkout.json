@@ -1,0 +1,17 @@
+{
+  "agente": "murdock-accessibility-specialist",
+  "caso": "incidente-checkout",
+  "modelo": "claude-opus-5-5",
+  "custo_usd": 0.0761076,
+  "custo_por_modelo": {
+    "claude-opus-5-5": 0.076108
+  },
+  "duracao_s": 27.267150163650513,
+  "turnos": 2,
+  "erro": null,
+  "ferramentas": {
+    "Bash": 1
+  },
+  "subagentes": [],
+  "tamanho_resposta": 3491
+}

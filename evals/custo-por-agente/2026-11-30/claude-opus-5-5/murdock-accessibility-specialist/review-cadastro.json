@@ -1,0 +1,17 @@
+{
+  "agente": "murdock-accessibility-specialist",
+  "caso": "review-cadastro",
+  "modelo": "claude-opus-5-5",
+  "custo_usd": 0.10271799999999998,
+  "custo_por_modelo": {
+    "claude-opus-5-5": 0.102718
+  },
+  "duracao_s": 38.48178839683533,
+  "turnos": 2,
+  "erro": null,
+  "ferramentas": {
+    "Bash": 1
+  },
+  "subagentes": [],
+  "tamanho_resposta": 5574
+}

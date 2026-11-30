@@ -1,0 +1,18 @@
+{
+  "agente": "q-senior-backend-engineer",
+  "caso": "plano-exportar-csv",
+  "modelo": "claude-haiku-5-5",
+  "custo_usd": 0.008475239999999998,
+  "custo_por_modelo": {
+    "claude-haiku-5-5": 0.008475
+  },
+  "duracao_s": 60.01805281639099,
+  "turnos": 3,
+  "erro": null,
+  "ferramentas": {
+    "Bash": 1,
+    "Write": 1
+  },
+  "subagentes": [],
+  "tamanho_resposta": 2780
+}

@@ -1,0 +1,19 @@
+{
+  "agente": "m-engineering-manager",
+  "caso": "bug-frete",
+  "modelo": "claude-sonnet-5-5",
+  "custo_usd": 0.059811199999999995,
+  "custo_por_modelo": {
+    "claude-sonnet-5-5": 0.059811
+  },
+  "duracao_s": 20.40171790122986,
+  "turnos": 5,
+  "erro": null,
+  "ferramentas": {
+    "Glob": 1,
+    "Grep": 1,
+    "Read": 2
+  },
+  "subagentes": [],
+  "tamanho_resposta": 3086
+}

@@ -1,0 +1,17 @@
+{
+  "agente": "smith-qa-lead",
+  "caso": "incidente-checkout",
+  "modelo": "claude-opus-5-5",
+  "custo_usd": 0.1300178,
+  "custo_por_modelo": {
+    "claude-opus-5-5": 0.130018
+  },
+  "duracao_s": 48.996291399002075,
+  "turnos": 2,
+  "erro": null,
+  "ferramentas": {
+    "Bash": 1
+  },
+  "subagentes": [],
+  "tamanho_resposta": 6723
+}

@@ -1,0 +1,17 @@
+{
+  "agente": "ego-avaliador",
+  "caso": "review-assinaturas",
+  "modelo": "claude-sonnet-5-5",
+  "custo_usd": 0.09378909999999999,
+  "custo_por_modelo": {
+    "claude-sonnet-5-5": 0.093789
+  },
+  "duracao_s": 39.46295499801636,
+  "turnos": 3,
+  "erro": null,
+  "ferramentas": {
+    "Bash": 2
+  },
+  "subagentes": [],
+  "tamanho_resposta": 5291
+}

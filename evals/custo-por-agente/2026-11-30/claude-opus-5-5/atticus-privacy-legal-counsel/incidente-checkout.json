@@ -1,0 +1,18 @@
+{
+  "agente": "atticus-privacy-legal-counsel",
+  "caso": "incidente-checkout",
+  "modelo": "claude-opus-5-5",
+  "custo_usd": 0.1611924,
+  "custo_por_modelo": {
+    "claude-opus-5-5": 0.161192
+  },
+  "duracao_s": 55.83917593955994,
+  "turnos": 6,
+  "erro": null,
+  "ferramentas": {
+    "Glob": 1,
+    "Read": 4
+  },
+  "subagentes": [],
+  "tamanho_resposta": 6995
+}

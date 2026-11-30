@@ -1,0 +1,20 @@
+{
+  "agente": "bond-007-staff-engineer",
+  "caso": "bug-frete",
+  "modelo": "claude-sonnet-5-5",
+  "custo_usd": 0.0630941,
+  "custo_por_modelo": {
+    "claude-sonnet-5-5": 0.063094
+  },
+  "duracao_s": 16.11154079437256,
+  "turnos": 7,
+  "erro": null,
+  "ferramentas": {
+    "Glob": 1,
+    "Read": 2,
+    "Edit": 2,
+    "Bash": 1
+  },
+  "subagentes": [],
+  "tamanho_resposta": 915
+}

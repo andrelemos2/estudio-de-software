@@ -1,0 +1,19 @@
+{
+  "agente": "neo-agente-unico",
+  "caso": "bug-frete",
+  "modelo": "claude-haiku-5-5",
+  "custo_usd": 0.0072431200000000005,
+  "custo_por_modelo": {
+    "claude-haiku-5-5": 0.007243
+  },
+  "duracao_s": 34.03480291366577,
+  "turnos": 11,
+  "erro": null,
+  "ferramentas": {
+    "Bash": 7,
+    "Read": 1,
+    "Edit": 2
+  },
+  "subagentes": [],
+  "tamanho_resposta": 2306
+}

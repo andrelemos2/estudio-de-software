@@ -1,0 +1,17 @@
+{
+  "agente": "morpheus-product-manager",
+  "caso": "plano-exportar-csv",
+  "modelo": "claude-sonnet-5-5",
+  "custo_usd": 0.04676469999999999,
+  "custo_por_modelo": {
+    "claude-sonnet-5-5": 0.046765
+  },
+  "duracao_s": 31.0765483379364,
+  "turnos": 3,
+  "erro": null,
+  "ferramentas": {
+    "Read": 2
+  },
+  "subagentes": [],
+  "tamanho_resposta": 7877
+}

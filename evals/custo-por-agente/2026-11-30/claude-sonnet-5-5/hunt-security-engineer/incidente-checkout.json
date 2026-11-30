@@ -1,0 +1,17 @@
+{
+  "agente": "hunt-security-engineer",
+  "caso": "incidente-checkout",
+  "modelo": "claude-sonnet-5-5",
+  "custo_usd": 0.06434,
+  "custo_por_modelo": {
+    "claude-sonnet-5-5": 0.06434
+  },
+  "duracao_s": 39.63037395477295,
+  "turnos": 3,
+  "erro": null,
+  "ferramentas": {
+    "Bash": 2
+  },
+  "subagentes": [],
+  "tamanho_resposta": 7321
+}

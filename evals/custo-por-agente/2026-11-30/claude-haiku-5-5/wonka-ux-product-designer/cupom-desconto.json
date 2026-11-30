@@ -1,0 +1,19 @@
+{
+  "agente": "wonka-ux-product-designer",
+  "caso": "cupom-desconto",
+  "modelo": "claude-haiku-5-5",
+  "custo_usd": 0.0030123700000000003,
+  "custo_por_modelo": {
+    "claude-haiku-5-5": 0.003012
+  },
+  "duracao_s": 25.028080224990845,
+  "turnos": 5,
+  "erro": null,
+  "ferramentas": {
+    "Read": 2,
+    "Glob": 1,
+    "Bash": 1
+  },
+  "subagentes": [],
+  "tamanho_resposta": 4204
+}

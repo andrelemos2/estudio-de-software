@@ -1,0 +1,18 @@
+{
+  "agente": "mcclane-devops-sre",
+  "caso": "review-assinaturas",
+  "modelo": "claude-opus-5-5",
+  "custo_usd": 0.2717826,
+  "custo_por_modelo": {
+    "claude-opus-5-5": 0.271783
+  },
+  "duracao_s": 79.12987089157104,
+  "turnos": 6,
+  "erro": null,
+  "ferramentas": {
+    "Bash": 4,
+    "Write": 1
+  },
+  "subagentes": [],
+  "tamanho_resposta": 7139
+}

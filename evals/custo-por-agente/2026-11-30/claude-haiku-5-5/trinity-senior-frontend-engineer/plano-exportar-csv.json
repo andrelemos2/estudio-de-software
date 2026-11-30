@@ -1,0 +1,20 @@
+{
+  "agente": "trinity-senior-frontend-engineer",
+  "caso": "plano-exportar-csv",
+  "modelo": "claude-haiku-5-5",
+  "custo_usd": 0.007200270000000001,
+  "custo_por_modelo": {
+    "claude-haiku-5-5": 0.0072
+  },
+  "duracao_s": 49.650078535079956,
+  "turnos": 6,
+  "erro": null,
+  "ferramentas": {
+    "Bash": 1,
+    "Glob": 1,
+    "Read": 2,
+    "Write": 1
+  },
+  "subagentes": [],
+  "tamanho_resposta": 2009
+}

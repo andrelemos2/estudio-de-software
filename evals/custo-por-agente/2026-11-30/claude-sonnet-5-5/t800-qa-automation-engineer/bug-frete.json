@@ -1,0 +1,20 @@
+{
+  "agente": "t800-qa-automation-engineer",
+  "caso": "bug-frete",
+  "modelo": "claude-sonnet-5-5",
+  "custo_usd": 0.0457804,
+  "custo_por_modelo": {
+    "claude-sonnet-5-5": 0.04578
+  },
+  "duracao_s": 20.815206050872803,
+  "turnos": 7,
+  "erro": null,
+  "ferramentas": {
+    "Read": 2,
+    "Glob": 1,
+    "Edit": 2,
+    "Bash": 1
+  },
+  "subagentes": [],
+  "tamanho_resposta": 970
+}

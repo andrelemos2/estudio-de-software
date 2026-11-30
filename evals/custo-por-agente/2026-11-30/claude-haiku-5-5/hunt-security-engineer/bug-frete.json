@@ -1,0 +1,18 @@
+{
+  "agente": "hunt-security-engineer",
+  "caso": "bug-frete",
+  "modelo": "claude-haiku-5-5",
+  "custo_usd": 0.005399029999999999,
+  "custo_por_modelo": {
+    "claude-haiku-5-5": 0.005399
+  },
+  "duracao_s": 31.77204942703247,
+  "turnos": 7,
+  "erro": null,
+  "ferramentas": {
+    "Bash": 4,
+    "Read": 2
+  },
+  "subagentes": [],
+  "tamanho_resposta": 3978
+}

@@ -1,0 +1,19 @@
+{
+  "agente": "atticus-privacy-legal-counsel",
+  "caso": "bug-frete",
+  "modelo": "claude-haiku-5-5",
+  "custo_usd": 0.00427988,
+  "custo_por_modelo": {
+    "claude-haiku-5-5": 0.00428
+  },
+  "duracao_s": 24.43542790412903,
+  "turnos": 5,
+  "erro": null,
+  "ferramentas": {
+    "Glob": 1,
+    "Grep": 1,
+    "Read": 2
+  },
+  "subagentes": [],
+  "tamanho_resposta": 3855
+}

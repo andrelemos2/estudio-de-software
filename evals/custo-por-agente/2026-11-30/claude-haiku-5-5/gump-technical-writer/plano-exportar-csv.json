@@ -1,0 +1,19 @@
+{
+  "agente": "gump-technical-writer",
+  "caso": "plano-exportar-csv",
+  "modelo": "claude-haiku-5-5",
+  "custo_usd": 0.005597990000000001,
+  "custo_por_modelo": {
+    "claude-haiku-5-5": 0.005598
+  },
+  "duracao_s": 39.82065224647522,
+  "turnos": 5,
+  "erro": null,
+  "ferramentas": {
+    "Glob": 1,
+    "Read": 2,
+    "Write": 1
+  },
+  "subagentes": [],
+  "tamanho_resposta": 2664
+}

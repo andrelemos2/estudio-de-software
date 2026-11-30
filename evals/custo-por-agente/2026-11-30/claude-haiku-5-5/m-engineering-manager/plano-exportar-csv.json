@@ -1,0 +1,17 @@
+{
+  "agente": "m-engineering-manager",
+  "caso": "plano-exportar-csv",
+  "modelo": "claude-haiku-5-5",
+  "custo_usd": 0.0063743,
+  "custo_por_modelo": {
+    "claude-haiku-5-5": 0.006374
+  },
+  "duracao_s": 52.05614948272705,
+  "turnos": 4,
+  "erro": null,
+  "ferramentas": {
+    "Read": 3
+  },
+  "subagentes": [],
+  "tamanho_resposta": 6988
+}

@@ -1,0 +1,20 @@
+{
+  "agente": "mcclane-devops-sre",
+  "caso": "plano-exportar-csv",
+  "modelo": "claude-haiku-5-5",
+  "custo_usd": 0.0078196,
+  "custo_por_modelo": {
+    "claude-haiku-5-5": 0.00782
+  },
+  "duracao_s": 55.20576882362366,
+  "turnos": 6,
+  "erro": null,
+  "ferramentas": {
+    "Bash": 1,
+    "Glob": 1,
+    "Read": 2,
+    "Write": 1
+  },
+  "subagentes": [],
+  "tamanho_resposta": 10152
+}

@@ -1,0 +1,20 @@
+{
+  "agente": "gump-technical-writer",
+  "caso": "incidente-checkout",
+  "modelo": "claude-haiku-5-5",
+  "custo_usd": 0.00962818,
+  "custo_por_modelo": {
+    "claude-haiku-5-5": 0.009628
+  },
+  "duracao_s": 58.884517431259155,
+  "turnos": 9,
+  "erro": null,
+  "ferramentas": {
+    "Glob": 1,
+    "Read": 5,
+    "Grep": 1,
+    "Write": 1
+  },
+  "subagentes": [],
+  "tamanho_resposta": 3721
+}

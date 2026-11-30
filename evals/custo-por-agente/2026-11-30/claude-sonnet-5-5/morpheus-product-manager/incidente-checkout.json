@@ -1,0 +1,18 @@
+{
+  "agente": "morpheus-product-manager",
+  "caso": "incidente-checkout",
+  "modelo": "claude-sonnet-5-5",
+  "custo_usd": 0.052444099999999993,
+  "custo_por_modelo": {
+    "claude-sonnet-5-5": 0.052444
+  },
+  "duracao_s": 33.35582089424133,
+  "turnos": 6,
+  "erro": null,
+  "ferramentas": {
+    "Glob": 1,
+    "Read": 4
+  },
+  "subagentes": [],
+  "tamanho_resposta": 5041
+}

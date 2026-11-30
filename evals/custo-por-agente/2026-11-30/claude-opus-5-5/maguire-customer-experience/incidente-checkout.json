@@ -1,0 +1,19 @@
+{
+  "agente": "maguire-customer-experience",
+  "caso": "incidente-checkout",
+  "modelo": "claude-opus-5-5",
+  "custo_usd": 0.1325132,
+  "custo_por_modelo": {
+    "claude-opus-5-5": 0.132513
+  },
+  "duracao_s": 44.524542570114136,
+  "turnos": 7,
+  "erro": null,
+  "ferramentas": {
+    "Glob": 1,
+    "Read": 4,
+    "Write": 1
+  },
+  "subagentes": [],
+  "tamanho_resposta": 5087
+}

@@ -1,0 +1,18 @@
+{
+  "agente": "gump-technical-writer",
+  "caso": "review-assinaturas",
+  "modelo": "claude-sonnet-5-5",
+  "custo_usd": 0.0792903,
+  "custo_por_modelo": {
+    "claude-sonnet-5-5": 0.07929
+  },
+  "duracao_s": 43.401434659957886,
+  "turnos": 6,
+  "erro": null,
+  "ferramentas": {
+    "Read": 4,
+    "Glob": 1
+  },
+  "subagentes": [],
+  "tamanho_resposta": 6669
+}

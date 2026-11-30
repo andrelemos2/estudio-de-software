@@ -1,0 +1,17 @@
+{
+  "agente": "smith-qa-lead",
+  "caso": "review-cadastro",
+  "modelo": "claude-sonnet-5-5",
+  "custo_usd": 0.0873487,
+  "custo_por_modelo": {
+    "claude-sonnet-5-5": 0.087349
+  },
+  "duracao_s": 52.951176404953,
+  "turnos": 3,
+  "erro": null,
+  "ferramentas": {
+    "Read": 2
+  },
+  "subagentes": [],
+  "tamanho_resposta": 6322
+}

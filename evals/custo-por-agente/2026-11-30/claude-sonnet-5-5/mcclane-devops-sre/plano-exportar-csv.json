@@ -1,0 +1,17 @@
+{
+  "agente": "mcclane-devops-sre",
+  "caso": "plano-exportar-csv",
+  "modelo": "claude-sonnet-5-5",
+  "custo_usd": 0.042806,
+  "custo_por_modelo": {
+    "claude-sonnet-5-5": 0.042806
+  },
+  "duracao_s": 36.47216820716858,
+  "turnos": 3,
+  "erro": null,
+  "ferramentas": {
+    "Read": 2
+  },
+  "subagentes": [],
+  "tamanho_resposta": 5805
+}

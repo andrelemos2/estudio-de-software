@@ -1,0 +1,20 @@
+{
+  "agente": "gump-technical-writer",
+  "caso": "bug-frete",
+  "modelo": "claude-opus-5-5",
+  "custo_usd": 0.1440086,
+  "custo_por_modelo": {
+    "claude-opus-5-5": 0.144009
+  },
+  "duracao_s": 27.790162086486816,
+  "turnos": 7,
+  "erro": null,
+  "ferramentas": {
+    "Glob": 1,
+    "Read": 2,
+    "Edit": 2,
+    "Write": 1
+  },
+  "subagentes": [],
+  "tamanho_resposta": 1807
+}

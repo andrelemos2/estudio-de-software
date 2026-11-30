@@ -1,0 +1,17 @@
+{
+  "agente": "q-senior-backend-engineer",
+  "caso": "review-cadastro",
+  "modelo": "claude-opus-5-5",
+  "custo_usd": 0.111861,
+  "custo_por_modelo": {
+    "claude-opus-5-5": 0.111861
+  },
+  "duracao_s": 43.09361004829407,
+  "turnos": 2,
+  "erro": null,
+  "ferramentas": {
+    "Bash": 1
+  },
+  "subagentes": [],
+  "tamanho_resposta": 6853
+}

@@ -1,0 +1,21 @@
+{
+  "agente": "atticus-privacy-legal-counsel",
+  "caso": "review-assinaturas",
+  "modelo": "claude-haiku-5-5",
+  "custo_usd": 0.01398594,
+  "custo_por_modelo": {
+    "claude-haiku-5-5": 0.013986
+  },
+  "duracao_s": 93.86438941955566,
+  "turnos": 11,
+  "erro": null,
+  "ferramentas": {
+    "Read": 4,
+    "Bash": 1,
+    "Glob": 2,
+    "Grep": 2,
+    "WebSearch": 1
+  },
+  "subagentes": [],
+  "tamanho_resposta": 13834
+}

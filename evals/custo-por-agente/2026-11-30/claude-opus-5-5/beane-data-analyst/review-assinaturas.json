@@ -1,0 +1,17 @@
+{
+  "agente": "beane-data-analyst",
+  "caso": "review-assinaturas",
+  "modelo": "claude-opus-5-5",
+  "custo_usd": 0.1929862,
+  "custo_por_modelo": {
+    "claude-opus-5-5": 0.192986
+  },
+  "duracao_s": 57.127363204956055,
+  "turnos": 4,
+  "erro": null,
+  "ferramentas": {
+    "Bash": 3
+  },
+  "subagentes": [],
+  "tamanho_resposta": 8413
+}

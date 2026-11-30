@@ -1,0 +1,17 @@
+{
+  "agente": "mcclane-devops-sre",
+  "caso": "incidente-checkout",
+  "modelo": "claude-sonnet-5-5",
+  "custo_usd": 0.0493404,
+  "custo_por_modelo": {
+    "claude-sonnet-5-5": 0.04934
+  },
+  "duracao_s": 31.99679660797119,
+  "turnos": 2,
+  "erro": null,
+  "ferramentas": {
+    "Bash": 1
+  },
+  "subagentes": [],
+  "tamanho_resposta": 5911
+}

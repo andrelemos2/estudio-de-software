@@ -1,0 +1,20 @@
+{
+  "agente": "maguire-customer-experience",
+  "caso": "bug-frete",
+  "modelo": "claude-sonnet-5-5",
+  "custo_usd": 0.06637799999999999,
+  "custo_por_modelo": {
+    "claude-sonnet-5-5": 0.066378
+  },
+  "duracao_s": 17.583138942718506,
+  "turnos": 7,
+  "erro": null,
+  "ferramentas": {
+    "Read": 2,
+    "Glob": 1,
+    "Write": 2,
+    "Grep": 1
+  },
+  "subagentes": [],
+  "tamanho_resposta": 1505
+}

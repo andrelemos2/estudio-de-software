@@ -1,0 +1,18 @@
+{
+  "agente": "yoda-principal-engineer",
+  "caso": "incidente-checkout",
+  "modelo": "claude-sonnet-5-5",
+  "custo_usd": 0.0526511,
+  "custo_por_modelo": {
+    "claude-sonnet-5-5": 0.052651
+  },
+  "duracao_s": 35.853739500045776,
+  "turnos": 6,
+  "erro": null,
+  "ferramentas": {
+    "Glob": 1,
+    "Read": 4
+  },
+  "subagentes": [],
+  "tamanho_resposta": 5847
+}

@@ -1,0 +1,17 @@
+{
+  "agente": "ego-avaliador",
+  "caso": "bug-frete",
+  "modelo": "claude-sonnet-5-5",
+  "custo_usd": 0.0472285,
+  "custo_por_modelo": {
+    "claude-sonnet-5-5": 0.047228
+  },
+  "duracao_s": 17.580684661865234,
+  "turnos": 4,
+  "erro": null,
+  "ferramentas": {
+    "Bash": 3
+  },
+  "subagentes": [],
+  "tamanho_resposta": 2201
+}

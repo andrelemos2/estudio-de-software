@@ -1,0 +1,17 @@
+{
+  "agente": "bond-007-staff-engineer",
+  "caso": "incidente-checkout",
+  "modelo": "claude-opus-5-5",
+  "custo_usd": 0.10634719999999999,
+  "custo_por_modelo": {
+    "claude-opus-5-5": 0.106347
+  },
+  "duracao_s": 49.33611035346985,
+  "turnos": 2,
+  "erro": null,
+  "ferramentas": {
+    "Bash": 1
+  },
+  "subagentes": [],
+  "tamanho_resposta": 5810
+}

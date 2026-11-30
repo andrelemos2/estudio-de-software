@@ -1,0 +1,22 @@
+{
+  "agente": "neo-agente-unico",
+  "caso": "cupom-desconto",
+  "modelo": "claude-sonnet-5-5",
+  "custo_usd": 0.0902794,
+  "custo_por_modelo": {
+    "claude-sonnet-5-5": 0.090279
+  },
+  "duracao_s": 31.340927839279175,
+  "turnos": 7,
+  "erro": null,
+  "ferramentas": {
+    "Read": 2,
+    "Glob": 1,
+    "Bash": 2,
+    "Agent": 1
+  },
+  "subagentes": [
+    "ego-avaliador"
+  ],
+  "tamanho_resposta": 2455
+}

@@ -1,0 +1,20 @@
+{
+  "agente": "smith-qa-lead",
+  "caso": "cupom-desconto",
+  "modelo": "claude-haiku-5-5",
+  "custo_usd": 0.01167555,
+  "custo_por_modelo": {
+    "claude-haiku-5-5": 0.011676
+  },
+  "duracao_s": 65.89354658126831,
+  "turnos": 11,
+  "erro": null,
+  "ferramentas": {
+    "Bash": 5,
+    "Glob": 2,
+    "Read": 2,
+    "Write": 1
+  },
+  "subagentes": [],
+  "tamanho_resposta": 4125
+}

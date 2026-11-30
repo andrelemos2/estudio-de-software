@@ -1,0 +1,19 @@
+{
+  "agente": "mcclane-devops-sre",
+  "caso": "incidente-checkout",
+  "modelo": "claude-haiku-5-5",
+  "custo_usd": 0.0070732799999999995,
+  "custo_por_modelo": {
+    "claude-haiku-5-5": 0.007073
+  },
+  "duracao_s": 49.629915952682495,
+  "turnos": 8,
+  "erro": null,
+  "ferramentas": {
+    "Bash": 2,
+    "Glob": 1,
+    "Read": 4
+  },
+  "subagentes": [],
+  "tamanho_resposta": 7618
+}

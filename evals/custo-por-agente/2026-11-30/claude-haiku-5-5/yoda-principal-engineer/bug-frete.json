@@ -1,0 +1,20 @@
+{
+  "agente": "yoda-principal-engineer",
+  "caso": "bug-frete",
+  "modelo": "claude-haiku-5-5",
+  "custo_usd": 0.00405629,
+  "custo_por_modelo": {
+    "claude-haiku-5-5": 0.004056
+  },
+  "duracao_s": 22.31798028945923,
+  "turnos": 7,
+  "erro": null,
+  "ferramentas": {
+    "Glob": 1,
+    "Grep": 1,
+    "Read": 3,
+    "Edit": 1
+  },
+  "subagentes": [],
+  "tamanho_resposta": 2735
+}

@@ -1,0 +1,18 @@
+{
+  "agente": "t800-qa-automation-engineer",
+  "caso": "review-assinaturas",
+  "modelo": "claude-sonnet-5-5",
+  "custo_usd": 0.0790101,
+  "custo_por_modelo": {
+    "claude-sonnet-5-5": 0.07901
+  },
+  "duracao_s": 41.86758470535278,
+  "turnos": 5,
+  "erro": null,
+  "ferramentas": {
+    "Read": 2,
+    "Bash": 2
+  },
+  "subagentes": [],
+  "tamanho_resposta": 8512
+}

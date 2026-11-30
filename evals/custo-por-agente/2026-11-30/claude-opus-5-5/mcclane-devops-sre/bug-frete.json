@@ -1,0 +1,17 @@
+{
+  "agente": "mcclane-devops-sre",
+  "caso": "bug-frete",
+  "modelo": "claude-opus-5-5",
+  "custo_usd": 0.13358219999999998,
+  "custo_por_modelo": {
+    "claude-opus-5-5": 0.133582
+  },
+  "duracao_s": 31.624989986419678,
+  "turnos": 6,
+  "erro": null,
+  "ferramentas": {
+    "Bash": 5
+  },
+  "subagentes": [],
+  "tamanho_resposta": 2347
+}

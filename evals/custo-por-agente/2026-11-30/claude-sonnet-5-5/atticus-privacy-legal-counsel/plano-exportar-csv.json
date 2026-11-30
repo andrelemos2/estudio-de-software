@@ -1,0 +1,17 @@
+{
+  "agente": "atticus-privacy-legal-counsel",
+  "caso": "plano-exportar-csv",
+  "modelo": "claude-sonnet-5-5",
+  "custo_usd": 0.0468716,
+  "custo_por_modelo": {
+    "claude-sonnet-5-5": 0.046872
+  },
+  "duracao_s": 30.8307363986969,
+  "turnos": 3,
+  "erro": null,
+  "ferramentas": {
+    "Read": 2
+  },
+  "subagentes": [],
+  "tamanho_resposta": 7893
+}

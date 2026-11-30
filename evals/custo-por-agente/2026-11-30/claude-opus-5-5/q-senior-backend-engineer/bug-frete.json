@@ -1,0 +1,17 @@
+{
+  "agente": "q-senior-backend-engineer",
+  "caso": "bug-frete",
+  "modelo": "claude-opus-5-5",
+  "custo_usd": 0.1094456,
+  "custo_por_modelo": {
+    "claude-opus-5-5": 0.109446
+  },
+  "duracao_s": 24.92752242088318,
+  "turnos": 5,
+  "erro": null,
+  "ferramentas": {
+    "Bash": 4
+  },
+  "subagentes": [],
+  "tamanho_resposta": 1925
+}

@@ -1,0 +1,18 @@
+{
+  "agente": "mcclane-devops-sre",
+  "caso": "review-assinaturas",
+  "modelo": "claude-sonnet-5-5",
+  "custo_usd": 0.08472390000000002,
+  "custo_por_modelo": {
+    "claude-sonnet-5-5": 0.084724
+  },
+  "duracao_s": 52.23184680938721,
+  "turnos": 5,
+  "erro": null,
+  "ferramentas": {
+    "Read": 2,
+    "Bash": 2
+  },
+  "subagentes": [],
+  "tamanho_resposta": 8094
+}

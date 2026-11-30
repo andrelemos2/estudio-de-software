@@ -1,0 +1,19 @@
+{
+  "agente": "wonka-ux-product-designer",
+  "caso": "review-assinaturas",
+  "modelo": "claude-opus-5-5",
+  "custo_usd": 0.19623159999999998,
+  "custo_por_modelo": {
+    "claude-opus-5-5": 0.196232
+  },
+  "duracao_s": 54.28303670883179,
+  "turnos": 6,
+  "erro": null,
+  "ferramentas": {
+    "Read": 3,
+    "Glob": 1,
+    "Write": 1
+  },
+  "subagentes": [],
+  "tamanho_resposta": 7690
+}

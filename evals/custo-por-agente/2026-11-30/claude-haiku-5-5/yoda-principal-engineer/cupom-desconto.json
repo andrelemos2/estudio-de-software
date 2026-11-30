@@ -1,0 +1,19 @@
+{
+  "agente": "yoda-principal-engineer",
+  "caso": "cupom-desconto",
+  "modelo": "claude-haiku-5-5",
+  "custo_usd": 0.0032556200000000007,
+  "custo_por_modelo": {
+    "claude-haiku-5-5": 0.003256
+  },
+  "duracao_s": 26.64870810508728,
+  "turnos": 5,
+  "erro": null,
+  "ferramentas": {
+    "Glob": 1,
+    "Read": 2,
+    "Bash": 1
+  },
+  "subagentes": [],
+  "tamanho_resposta": 4116
+}

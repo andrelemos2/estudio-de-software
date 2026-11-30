@@ -1,0 +1,18 @@
+{
+  "agente": "atticus-privacy-legal-counsel",
+  "caso": "plano-exportar-csv",
+  "modelo": "claude-opus-5-5",
+  "custo_usd": 0.2553084,
+  "custo_por_modelo": {
+    "claude-opus-5-5": 0.255308
+  },
+  "duracao_s": 74.39076781272888,
+  "turnos": 5,
+  "erro": null,
+  "ferramentas": {
+    "Read": 3,
+    "Glob": 1
+  },
+  "subagentes": [],
+  "tamanho_resposta": 1367
+}

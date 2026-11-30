@@ -1,0 +1,18 @@
+{
+  "agente": "morpheus-product-manager",
+  "caso": "plano-exportar-csv",
+  "modelo": "claude-opus-5-5",
+  "custo_usd": 0.17542020000000003,
+  "custo_por_modelo": {
+    "claude-opus-5-5": 0.17542
+  },
+  "duracao_s": 54.780508518218994,
+  "turnos": 6,
+  "erro": null,
+  "ferramentas": {
+    "Read": 4,
+    "Glob": 1
+  },
+  "subagentes": [],
+  "tamanho_resposta": 9942
+}

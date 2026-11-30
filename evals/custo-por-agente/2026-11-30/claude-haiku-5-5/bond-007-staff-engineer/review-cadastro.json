@@ -1,0 +1,17 @@
+{
+  "agente": "bond-007-staff-engineer",
+  "caso": "review-cadastro",
+  "modelo": "claude-haiku-5-5",
+  "custo_usd": 0.0034648299999999995,
+  "custo_por_modelo": {
+    "claude-haiku-5-5": 0.003465
+  },
+  "duracao_s": 28.703521251678467,
+  "turnos": 3,
+  "erro": null,
+  "ferramentas": {
+    "Read": 2
+  },
+  "subagentes": [],
+  "tamanho_resposta": 5013
+}

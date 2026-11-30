@@ -1,0 +1,18 @@
+{
+  "agente": "beane-data-analyst",
+  "caso": "review-assinaturas",
+  "modelo": "claude-sonnet-5-5",
+  "custo_usd": 0.07213149999999999,
+  "custo_por_modelo": {
+    "claude-sonnet-5-5": 0.072131
+  },
+  "duracao_s": 37.42526698112488,
+  "turnos": 5,
+  "erro": null,
+  "ferramentas": {
+    "Read": 2,
+    "Bash": 2
+  },
+  "subagentes": [],
+  "tamanho_resposta": 8703
+}

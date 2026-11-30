@@ -1,0 +1,19 @@
+{
+  "agente": "morpheus-product-manager",
+  "caso": "cupom-desconto",
+  "modelo": "claude-haiku-5-5",
+  "custo_usd": 0.00339917,
+  "custo_por_modelo": {
+    "claude-haiku-5-5": 0.003399
+  },
+  "duracao_s": 23.313265323638916,
+  "turnos": 5,
+  "erro": null,
+  "ferramentas": {
+    "Read": 2,
+    "Glob": 1,
+    "Bash": 1
+  },
+  "subagentes": [],
+  "tamanho_resposta": 5022
+}

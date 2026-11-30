@@ -1,0 +1,19 @@
+{
+  "agente": "beane-data-analyst",
+  "caso": "cupom-desconto",
+  "modelo": "claude-sonnet-5-5",
+  "custo_usd": 0.06717809999999999,
+  "custo_por_modelo": {
+    "claude-sonnet-5-5": 0.067178
+  },
+  "duracao_s": 29.4769504070282,
+  "turnos": 5,
+  "erro": null,
+  "ferramentas": {
+    "Read": 2,
+    "Glob": 1,
+    "Bash": 1
+  },
+  "subagentes": [],
+  "tamanho_resposta": 1720
+}

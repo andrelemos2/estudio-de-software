@@ -1,0 +1,19 @@
+{
+  "agente": "murdock-accessibility-specialist",
+  "caso": "incidente-checkout",
+  "modelo": "claude-haiku-5-5",
+  "custo_usd": 0.006636049999999999,
+  "custo_por_modelo": {
+    "claude-haiku-5-5": 0.006636
+  },
+  "duracao_s": 45.681846141815186,
+  "turnos": 8,
+  "erro": null,
+  "ferramentas": {
+    "Bash": 2,
+    "Glob": 1,
+    "Read": 4
+  },
+  "subagentes": [],
+  "tamanho_resposta": 6162
+}

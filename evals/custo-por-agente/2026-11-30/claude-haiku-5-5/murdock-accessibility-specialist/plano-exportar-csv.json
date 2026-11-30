@@ -1,0 +1,17 @@
+{
+  "agente": "murdock-accessibility-specialist",
+  "caso": "plano-exportar-csv",
+  "modelo": "claude-haiku-5-5",
+  "custo_usd": 0.0039220800000000005,
+  "custo_por_modelo": {
+    "claude-haiku-5-5": 0.003922
+  },
+  "duracao_s": 38.97981667518616,
+  "turnos": 2,
+  "erro": null,
+  "ferramentas": {
+    "Bash": 1
+  },
+  "subagentes": [],
+  "tamanho_resposta": 8062
+}

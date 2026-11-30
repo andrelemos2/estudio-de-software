@@ -1,0 +1,17 @@
+{
+  "agente": "neo-agente-unico",
+  "caso": "cupom-desconto",
+  "modelo": "claude-opus-5-5",
+  "custo_usd": 0.27118260000000005,
+  "custo_por_modelo": {
+    "claude-opus-5-5": 0.271183
+  },
+  "duracao_s": 61.32271075248718,
+  "turnos": 6,
+  "erro": null,
+  "ferramentas": {
+    "Bash": 5
+  },
+  "subagentes": [],
+  "tamanho_resposta": 3929
+}

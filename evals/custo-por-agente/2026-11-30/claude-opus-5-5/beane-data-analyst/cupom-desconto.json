@@ -1,0 +1,17 @@
+{
+  "agente": "beane-data-analyst",
+  "caso": "cupom-desconto",
+  "modelo": "claude-opus-5-5",
+  "custo_usd": 0.12156120000000001,
+  "custo_por_modelo": {
+    "claude-opus-5-5": 0.121561
+  },
+  "duracao_s": 41.84177327156067,
+  "turnos": 3,
+  "erro": null,
+  "ferramentas": {
+    "Bash": 2
+  },
+  "subagentes": [],
+  "tamanho_resposta": 5180
+}

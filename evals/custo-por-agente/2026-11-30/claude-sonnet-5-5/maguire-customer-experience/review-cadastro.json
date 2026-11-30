@@ -1,0 +1,17 @@
+{
+  "agente": "maguire-customer-experience",
+  "caso": "review-cadastro",
+  "modelo": "claude-sonnet-5-5",
+  "custo_usd": 0.0409336,
+  "custo_por_modelo": {
+    "claude-sonnet-5-5": 0.040934
+  },
+  "duracao_s": 24.077284574508667,
+  "turnos": 3,
+  "erro": null,
+  "ferramentas": {
+    "Read": 2
+  },
+  "subagentes": [],
+  "tamanho_resposta": 4343
+}

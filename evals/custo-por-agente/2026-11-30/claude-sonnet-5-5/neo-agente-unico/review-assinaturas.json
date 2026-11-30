@@ -1,0 +1,18 @@
+{
+  "agente": "neo-agente-unico",
+  "caso": "review-assinaturas",
+  "modelo": "claude-sonnet-5-5",
+  "custo_usd": 0.1193621,
+  "custo_por_modelo": {
+    "claude-sonnet-5-5": 0.119362
+  },
+  "duracao_s": 55.30804777145386,
+  "turnos": 5,
+  "erro": null,
+  "ferramentas": {
+    "Read": 2,
+    "Bash": 2
+  },
+  "subagentes": [],
+  "tamanho_resposta": 8235
+}

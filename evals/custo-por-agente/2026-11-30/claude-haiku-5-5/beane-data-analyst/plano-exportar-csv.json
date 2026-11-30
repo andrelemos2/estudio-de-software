@@ -1,0 +1,17 @@
+{
+  "agente": "beane-data-analyst",
+  "caso": "plano-exportar-csv",
+  "modelo": "claude-haiku-5-5",
+  "custo_usd": 0.00643646,
+  "custo_por_modelo": {
+    "claude-haiku-5-5": 0.006436
+  },
+  "duracao_s": 54.73249816894531,
+  "turnos": 2,
+  "erro": null,
+  "ferramentas": {
+    "Bash": 1
+  },
+  "subagentes": [],
+  "tamanho_resposta": 6922
+}

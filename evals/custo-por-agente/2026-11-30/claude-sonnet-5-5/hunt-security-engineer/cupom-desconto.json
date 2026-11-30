@@ -1,0 +1,19 @@
+{
+  "agente": "hunt-security-engineer",
+  "caso": "cupom-desconto",
+  "modelo": "claude-sonnet-5-5",
+  "custo_usd": 0.0947707,
+  "custo_por_modelo": {
+    "claude-sonnet-5-5": 0.094771
+  },
+  "duracao_s": 50.09655404090881,
+  "turnos": 8,
+  "erro": null,
+  "ferramentas": {
+    "Read": 3,
+    "Glob": 1,
+    "Bash": 3
+  },
+  "subagentes": [],
+  "tamanho_resposta": 2728
+}

@@ -1,0 +1,17 @@
+{
+  "agente": "ego-avaliador",
+  "caso": "plano-exportar-csv",
+  "modelo": "claude-sonnet-5-5",
+  "custo_usd": 0.0629441,
+  "custo_por_modelo": {
+    "claude-sonnet-5-5": 0.062944
+  },
+  "duracao_s": 28.519511461257935,
+  "turnos": 2,
+  "erro": null,
+  "ferramentas": {
+    "Bash": 1
+  },
+  "subagentes": [],
+  "tamanho_resposta": 4812
+}

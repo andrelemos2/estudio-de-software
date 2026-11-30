@@ -1,0 +1,19 @@
+{
+  "agente": "gump-technical-writer",
+  "caso": "incidente-checkout",
+  "modelo": "claude-sonnet-5-5",
+  "custo_usd": 0.07626759999999999,
+  "custo_por_modelo": {
+    "claude-sonnet-5-5": 0.076268
+  },
+  "duracao_s": 38.96962594985962,
+  "turnos": 7,
+  "erro": null,
+  "ferramentas": {
+    "Glob": 1,
+    "Read": 4,
+    "Write": 1
+  },
+  "subagentes": [],
+  "tamanho_resposta": 2542
+}

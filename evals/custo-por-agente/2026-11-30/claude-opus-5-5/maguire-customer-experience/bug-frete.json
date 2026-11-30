@@ -1,0 +1,18 @@
+{
+  "agente": "maguire-customer-experience",
+  "caso": "bug-frete",
+  "modelo": "claude-opus-5-5",
+  "custo_usd": 0.1303394,
+  "custo_por_modelo": {
+    "claude-opus-5-5": 0.130339
+  },
+  "duracao_s": 29.94652247428894,
+  "turnos": 4,
+  "erro": null,
+  "ferramentas": {
+    "Glob": 1,
+    "Read": 2
+  },
+  "subagentes": [],
+  "tamanho_resposta": 4009
+}

@@ -1,0 +1,18 @@
+{
+  "agente": "trinity-senior-frontend-engineer",
+  "caso": "review-assinaturas",
+  "modelo": "claude-sonnet-5-5",
+  "custo_usd": 0.06889050000000001,
+  "custo_por_modelo": {
+    "claude-sonnet-5-5": 0.068891
+  },
+  "duracao_s": 45.52327108383179,
+  "turnos": 5,
+  "erro": null,
+  "ferramentas": {
+    "Read": 2,
+    "Bash": 2
+  },
+  "subagentes": [],
+  "tamanho_resposta": 6196
+}

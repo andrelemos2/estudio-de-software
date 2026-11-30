@@ -1,0 +1,18 @@
+{
+  "agente": "t800-qa-automation-engineer",
+  "caso": "plano-exportar-csv",
+  "modelo": "claude-opus-5-5",
+  "custo_usd": 0.3902084000000001,
+  "custo_por_modelo": {
+    "claude-opus-5-5": 0.390208
+  },
+  "duracao_s": 102.89043855667114,
+  "turnos": 9,
+  "erro": null,
+  "ferramentas": {
+    "Bash": 7,
+    "Write": 1
+  },
+  "subagentes": [],
+  "tamanho_resposta": 3251
+}

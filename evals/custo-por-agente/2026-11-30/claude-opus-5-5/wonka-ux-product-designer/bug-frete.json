@@ -1,0 +1,18 @@
+{
+  "agente": "wonka-ux-product-designer",
+  "caso": "bug-frete",
+  "modelo": "claude-opus-5-5",
+  "custo_usd": 0.08922240000000001,
+  "custo_por_modelo": {
+    "claude-opus-5-5": 0.089222
+  },
+  "duracao_s": 22.237160682678223,
+  "turnos": 4,
+  "erro": null,
+  "ferramentas": {
+    "Glob": 1,
+    "Read": 2
+  },
+  "subagentes": [],
+  "tamanho_resposta": 2759
+}

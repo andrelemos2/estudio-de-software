@@ -1,0 +1,19 @@
+{
+  "agente": "wonka-ux-product-designer",
+  "caso": "plano-exportar-csv",
+  "modelo": "claude-opus-5-5",
+  "custo_usd": 0.571043,
+  "custo_por_modelo": {
+    "claude-opus-5-5": 0.571043
+  },
+  "duracao_s": 154.01634740829468,
+  "turnos": 12,
+  "erro": null,
+  "ferramentas": {
+    "Read": 4,
+    "Glob": 1,
+    "Write": 6
+  },
+  "subagentes": [],
+  "tamanho_resposta": 3378
+}

@@ -1,0 +1,19 @@
+{
+  "agente": "morpheus-product-manager",
+  "caso": "cupom-desconto",
+  "modelo": "claude-opus-5-5",
+  "custo_usd": 0.1438898,
+  "custo_por_modelo": {
+    "claude-opus-5-5": 0.14389
+  },
+  "duracao_s": 46.93158197402954,
+  "turnos": 5,
+  "erro": null,
+  "ferramentas": {
+    "Glob": 1,
+    "Read": 2,
+    "Write": 1
+  },
+  "subagentes": [],
+  "tamanho_resposta": 6754
+}

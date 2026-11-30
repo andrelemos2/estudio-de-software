@@ -1,0 +1,17 @@
+{
+  "agente": "ego-avaliador",
+  "caso": "cupom-desconto",
+  "modelo": "claude-haiku-5-5",
+  "custo_usd": 0.009089449999999999,
+  "custo_por_modelo": {
+    "claude-haiku-5-5": 0.009089
+  },
+  "duracao_s": 57.7012083530426,
+  "turnos": 6,
+  "erro": null,
+  "ferramentas": {
+    "Bash": 5
+  },
+  "subagentes": [],
+  "tamanho_resposta": 5671
+}

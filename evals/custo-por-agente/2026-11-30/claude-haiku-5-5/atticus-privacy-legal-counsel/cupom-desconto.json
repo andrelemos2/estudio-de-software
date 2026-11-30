@@ -1,0 +1,19 @@
+{
+  "agente": "atticus-privacy-legal-counsel",
+  "caso": "cupom-desconto",
+  "modelo": "claude-haiku-5-5",
+  "custo_usd": 0.005668080000000001,
+  "custo_por_modelo": {
+    "claude-haiku-5-5": 0.005668
+  },
+  "duracao_s": 34.954243421554565,
+  "turnos": 5,
+  "erro": null,
+  "ferramentas": {
+    "Read": 2,
+    "Glob": 1,
+    "Bash": 1
+  },
+  "subagentes": [],
+  "tamanho_resposta": 6517
+}

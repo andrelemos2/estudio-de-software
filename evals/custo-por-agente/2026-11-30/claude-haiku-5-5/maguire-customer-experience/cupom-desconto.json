@@ -1,0 +1,20 @@
+{
+  "agente": "maguire-customer-experience",
+  "caso": "cupom-desconto",
+  "modelo": "claude-haiku-5-5",
+  "custo_usd": 0.007223179999999999,
+  "custo_por_modelo": {
+    "claude-haiku-5-5": 0.007223
+  },
+  "duracao_s": 39.936588764190674,
+  "turnos": 7,
+  "erro": null,
+  "ferramentas": {
+    "Read": 2,
+    "Glob": 1,
+    "Write": 2,
+    "Bash": 1
+  },
+  "subagentes": [],
+  "tamanho_resposta": 2029
+}

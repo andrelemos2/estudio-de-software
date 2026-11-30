@@ -1,0 +1,17 @@
+{
+  "agente": "ego-avaliador",
+  "caso": "review-cadastro",
+  "modelo": "claude-opus-5-5",
+  "custo_usd": 0.3219034,
+  "custo_por_modelo": {
+    "claude-opus-5-5": 0.321903
+  },
+  "duracao_s": 50.56307339668274,
+  "turnos": 3,
+  "erro": null,
+  "ferramentas": {
+    "Bash": 2
+  },
+  "subagentes": [],
+  "tamanho_resposta": 4615
+}

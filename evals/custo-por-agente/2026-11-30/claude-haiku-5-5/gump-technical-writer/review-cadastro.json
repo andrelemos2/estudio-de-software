@@ -1,0 +1,17 @@
+{
+  "agente": "gump-technical-writer",
+  "caso": "review-cadastro",
+  "modelo": "claude-haiku-5-5",
+  "custo_usd": 0.00368559,
+  "custo_por_modelo": {
+    "claude-haiku-5-5": 0.003686
+  },
+  "duracao_s": 29.612278699874878,
+  "turnos": 3,
+  "erro": null,
+  "ferramentas": {
+    "Read": 2
+  },
+  "subagentes": [],
+  "tamanho_resposta": 4692
+}

@@ -1,0 +1,19 @@
+{
+  "agente": "trinity-senior-frontend-engineer",
+  "caso": "plano-exportar-csv",
+  "modelo": "claude-sonnet-5-5",
+  "custo_usd": 0.063778,
+  "custo_por_modelo": {
+    "claude-sonnet-5-5": 0.063778
+  },
+  "duracao_s": 66.09235262870789,
+  "turnos": 5,
+  "erro": null,
+  "ferramentas": {
+    "Read": 2,
+    "Bash": 1,
+    "Write": 1
+  },
+  "subagentes": [],
+  "tamanho_resposta": 2054
+}

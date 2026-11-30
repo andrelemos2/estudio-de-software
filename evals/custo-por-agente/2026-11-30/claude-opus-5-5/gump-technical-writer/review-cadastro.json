@@ -1,0 +1,17 @@
+{
+  "agente": "gump-technical-writer",
+  "caso": "review-cadastro",
+  "modelo": "claude-opus-5-5",
+  "custo_usd": 0.0922472,
+  "custo_por_modelo": {
+    "claude-opus-5-5": 0.092247
+  },
+  "duracao_s": 33.97005295753479,
+  "turnos": 3,
+  "erro": null,
+  "ferramentas": {
+    "Read": 2
+  },
+  "subagentes": [],
+  "tamanho_resposta": 4475
+}

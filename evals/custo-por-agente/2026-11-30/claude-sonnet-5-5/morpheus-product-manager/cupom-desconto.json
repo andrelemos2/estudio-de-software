@@ -1,0 +1,19 @@
+{
+  "agente": "morpheus-product-manager",
+  "caso": "cupom-desconto",
+  "modelo": "claude-sonnet-5-5",
+  "custo_usd": 0.08653419999999999,
+  "custo_por_modelo": {
+    "claude-sonnet-5-5": 0.086534
+  },
+  "duracao_s": 39.40294432640076,
+  "turnos": 6,
+  "erro": null,
+  "ferramentas": {
+    "Read": 2,
+    "Glob": 2,
+    "Write": 1
+  },
+  "subagentes": [],
+  "tamanho_resposta": 4077
+}

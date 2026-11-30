@@ -1,0 +1,20 @@
+{
+  "agente": "q-senior-backend-engineer",
+  "caso": "bug-frete",
+  "modelo": "claude-haiku-5-5",
+  "custo_usd": 0.00511903,
+  "custo_por_modelo": {
+    "claude-haiku-5-5": 0.005119
+  },
+  "duracao_s": 23.576063871383667,
+  "turnos": 9,
+  "erro": null,
+  "ferramentas": {
+    "Bash": 3,
+    "Glob": 1,
+    "Read": 2,
+    "Edit": 2
+  },
+  "subagentes": [],
+  "tamanho_resposta": 1473
+}

@@ -1,0 +1,19 @@
+{
+  "agente": "t800-qa-automation-engineer",
+  "caso": "incidente-checkout",
+  "modelo": "claude-haiku-5-5",
+  "custo_usd": 0.008654160000000001,
+  "custo_por_modelo": {
+    "claude-haiku-5-5": 0.008654
+  },
+  "duracao_s": 51.211952209472656,
+  "turnos": 8,
+  "erro": null,
+  "ferramentas": {
+    "Bash": 2,
+    "Read": 4,
+    "Write": 1
+  },
+  "subagentes": [],
+  "tamanho_resposta": 2407
+}

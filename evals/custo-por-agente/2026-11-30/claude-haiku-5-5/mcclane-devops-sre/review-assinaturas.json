@@ -1,0 +1,18 @@
+{
+  "agente": "mcclane-devops-sre",
+  "caso": "review-assinaturas",
+  "modelo": "claude-haiku-5-5",
+  "custo_usd": 0.00848134,
+  "custo_por_modelo": {
+    "claude-haiku-5-5": 0.008481
+  },
+  "duracao_s": 58.81902623176575,
+  "turnos": 6,
+  "erro": null,
+  "ferramentas": {
+    "Bash": 3,
+    "Read": 2
+  },
+  "subagentes": [],
+  "tamanho_resposta": 7801
+}

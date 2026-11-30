@@ -1,0 +1,18 @@
+{
+  "agente": "yoda-principal-engineer",
+  "caso": "review-assinaturas",
+  "modelo": "claude-sonnet-5-5",
+  "custo_usd": 0.0782755,
+  "custo_por_modelo": {
+    "claude-sonnet-5-5": 0.078275
+  },
+  "duracao_s": 38.41878008842468,
+  "turnos": 6,
+  "erro": null,
+  "ferramentas": {
+    "Read": 4,
+    "Glob": 1
+  },
+  "subagentes": [],
+  "tamanho_resposta": 8972
+}

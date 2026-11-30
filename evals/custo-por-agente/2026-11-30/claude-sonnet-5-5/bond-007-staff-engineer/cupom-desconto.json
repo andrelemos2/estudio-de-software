@@ -1,0 +1,19 @@
+{
+  "agente": "bond-007-staff-engineer",
+  "caso": "cupom-desconto",
+  "modelo": "claude-sonnet-5-5",
+  "custo_usd": 0.0683445,
+  "custo_por_modelo": {
+    "claude-sonnet-5-5": 0.068345
+  },
+  "duracao_s": 30.84417748451233,
+  "turnos": 6,
+  "erro": null,
+  "ferramentas": {
+    "Read": 2,
+    "Glob": 1,
+    "Bash": 2
+  },
+  "subagentes": [],
+  "tamanho_resposta": 1689
+}

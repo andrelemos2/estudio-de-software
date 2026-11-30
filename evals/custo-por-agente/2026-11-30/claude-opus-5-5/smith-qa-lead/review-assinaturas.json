@@ -1,0 +1,17 @@
+{
+  "agente": "smith-qa-lead",
+  "caso": "review-assinaturas",
+  "modelo": "claude-opus-5-5",
+  "custo_usd": 0.19325520000000002,
+  "custo_por_modelo": {
+    "claude-opus-5-5": 0.193255
+  },
+  "duracao_s": 52.29471778869629,
+  "turnos": 5,
+  "erro": null,
+  "ferramentas": {
+    "Bash": 4
+  },
+  "subagentes": [],
+  "tamanho_resposta": 7713
+}

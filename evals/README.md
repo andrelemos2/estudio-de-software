@@ -52,6 +52,10 @@ python3 evals/rodar.py --runs 3 --paralelo 6 --orcamento 45
 
 # relatório
 python3 evals/relatorio.py evals/resultados/<pasta> > evals/resultados/<pasta>/RELATORIO.md
+
+# custo de uma chamada a cada agente, sozinho, em Haiku, Sonnet e Opus (cerca de US$ 27)
+python3 evals/custo_por_agente.py --paralelo 9 --orcamento 60
+python3 evals/custo_por_agente.py --relatorio evals/custo-por-agente/<pasta>
 ```
 
 Opções úteis: `--modelo` (padrão `claude-sonnet-5-5`), `--juiz` (padrão `claude-opus-5-5`), `--orcamento` (teto em dólares da rodada; para de iniciar execuções quando chega lá) e `--saida` (reaproveita execuções que já terminaram, então dá para continuar uma rodada interrompida).

@@ -1,0 +1,20 @@
+{
+  "agente": "bond-007-staff-engineer",
+  "caso": "bug-frete",
+  "modelo": "claude-haiku-5-5",
+  "custo_usd": 0.005550180000000002,
+  "custo_por_modelo": {
+    "claude-haiku-5-5": 0.00555
+  },
+  "duracao_s": 24.66312289237976,
+  "turnos": 10,
+  "erro": null,
+  "ferramentas": {
+    "Bash": 4,
+    "Grep": 1,
+    "Read": 2,
+    "Edit": 2
+  },
+  "subagentes": [],
+  "tamanho_resposta": 1507
+}

@@ -1,0 +1,20 @@
+{
+  "agente": "t800-qa-automation-engineer",
+  "caso": "bug-frete",
+  "modelo": "claude-haiku-5-5",
+  "custo_usd": 0.0052472000000000005,
+  "custo_por_modelo": {
+    "claude-haiku-5-5": 0.005247
+  },
+  "duracao_s": 24.192622900009155,
+  "turnos": 11,
+  "erro": null,
+  "ferramentas": {
+    "Bash": 5,
+    "Grep": 1,
+    "Read": 2,
+    "Edit": 2
+  },
+  "subagentes": [],
+  "tamanho_resposta": 1487
+}

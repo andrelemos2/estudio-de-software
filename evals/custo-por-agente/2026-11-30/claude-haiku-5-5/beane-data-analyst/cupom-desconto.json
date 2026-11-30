@@ -1,0 +1,19 @@
+{
+  "agente": "beane-data-analyst",
+  "caso": "cupom-desconto",
+  "modelo": "claude-haiku-5-5",
+  "custo_usd": 0.00996175,
+  "custo_por_modelo": {
+    "claude-haiku-5-5": 0.009962
+  },
+  "duracao_s": 52.22806763648987,
+  "turnos": 9,
+  "erro": null,
+  "ferramentas": {
+    "Bash": 5,
+    "Read": 1,
+    "Write": 2
+  },
+  "subagentes": [],
+  "tamanho_resposta": 2002
+}

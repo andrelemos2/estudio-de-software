@@ -1,0 +1,20 @@
+{
+  "agente": "wonka-ux-product-designer",
+  "caso": "cupom-desconto",
+  "modelo": "claude-sonnet-5-5",
+  "custo_usd": 0.08042419999999999,
+  "custo_por_modelo": {
+    "claude-sonnet-5-5": 0.080424
+  },
+  "duracao_s": 27.845428466796875,
+  "turnos": 7,
+  "erro": null,
+  "ferramentas": {
+    "Read": 2,
+    "Glob": 1,
+    "Write": 2,
+    "Bash": 1
+  },
+  "subagentes": [],
+  "tamanho_resposta": 1565
+}

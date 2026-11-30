@@ -1,0 +1,19 @@
+{
+  "agente": "wonka-ux-product-designer",
+  "caso": "cupom-desconto",
+  "modelo": "claude-opus-5-5",
+  "custo_usd": 0.190591,
+  "custo_por_modelo": {
+    "claude-opus-5-5": 0.190591
+  },
+  "duracao_s": 49.142287492752075,
+  "turnos": 6,
+  "erro": null,
+  "ferramentas": {
+    "Read": 3,
+    "Glob": 1,
+    "Write": 1
+  },
+  "subagentes": [],
+  "tamanho_resposta": 1940
+}

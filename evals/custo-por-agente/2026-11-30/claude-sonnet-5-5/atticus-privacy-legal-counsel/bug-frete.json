@@ -1,0 +1,18 @@
+{
+  "agente": "atticus-privacy-legal-counsel",
+  "caso": "bug-frete",
+  "modelo": "claude-sonnet-5-5",
+  "custo_usd": 0.058819300000000005,
+  "custo_por_modelo": {
+    "claude-sonnet-5-5": 0.058819
+  },
+  "duracao_s": 16.687580585479736,
+  "turnos": 3,
+  "erro": null,
+  "ferramentas": {
+    "Glob": 1,
+    "Read": 1
+  },
+  "subagentes": [],
+  "tamanho_resposta": 3061
+}
