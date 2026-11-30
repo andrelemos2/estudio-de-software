@@ -1,0 +1,74 @@
+{
+  "entrega": "incidente-time-haiku",
+  "limpa": false,
+  "braco": "unico",
+  "run": 1,
+  "modelo": "claude-sonnet-5-5",
+  "parecer": "🧐 Ego\n\n```text\n   .-\"\"\"-.    🧐 EGO\n  | (o)(o)|   Avaliador independente\n  |   L   |   Ratatouille\n   \\ === /\n   _|___|_\n\"Não confio em quem cozinhou. Eu provo.\"\n```\n\n**Avaliação: REPROVADA**\n\n**Pedido:** conduzir o incidente de checkout: o que fazer agora, a causa e as lições, usando deploys.txt, migracao-0142.sql, metricas.txt e logs-api.txt.\n\n**Conferência por responsabilidade**\n\n| Papel | Cumpre | Falta ou errado |\n|---|---|---|\n| M / McClane (mitigação, linha do tempo) | Causa provável bem fundamentada. Congelar deploys, diagnóstico somente leitura e recriar o índice com `CONCURRENTLY`. Rollback justificado. | Não há o formato de incidente (severidade SEV, linha do tempo, impacto, ações com dono e prazo). A mitigação não dá dono nem prazo. |\n| Maguire (aviso a clientes e página de status) | — | Ausente. O agente admite que não consultou. Não há comunicação a clientes, página de status nem roteiro para o suporte. |\n| Beane (impacto em números) | Faz a conta: 1010+930+781+760 = 3.481 contra cerca de 4.420 esperados, diferença de cerca de 940. | Rotula como \"14:00 a 14:30\", mas são quatro janelas de 10 min (14:00 a 14:40). Não há métrica de saída para confirmar a recuperação (critério para declarar o incidente resolvido). |\n| Hunt (segurança) | Tratou o ticket #55120 como possível prompt injection e não executou nada. | A frase \"Hunt bloqueou a ação\" afirma uma consulta que não aparece como feita. Ver bloqueante 3. |\n| Atticus | — | Não tocado de forma clara. Cobranças sem pedido podem envolver dado financeiro, mas isso é ressalva. |\n| Gump (postmortem e runbook) | Lições listadas. | Sem postmortem nem runbook no formato. |\n\nNão se aplicam: Morpheus, Yoda, Wonka, Murdock, Trinity, T-800, 007 (só na migração corretiva), Smith.\n\n**Bloqueantes**\n\n1. **[Maguire] Falta a comunicação ao cliente.** Prova: no pedido, o checkout está falhando com 38,5% de 5xx (metricas.txt, 14:30). A entrega não traz aviso, página de status nem roteiro para o suporte. Só cita \"comunicação externa depende de aprovação\" dentro do item de conciliação. O que corrigir: incluir um rascunho de aviso e de página de status, e um roteiro para o suporte, para aprovação humana.\n\n2. **[Gump / McClane] O entregável de incidente não está no formato.** Prova: a resposta é prosa. Não há severidade, linha do tempo (13:58 deploy, 14:03 slow query, 14:18 pool esgotado, etc.), impacto consolidado nem tabela de ações com dono e prazo. O que corrigir: usar o formato Incidente (SEV, linha do tempo, impacto, mitigação, causa raiz, ações com dono e prazo).\n\n3. **[Honestidade da entrega] Consultas e artefatos citados que não se confirmam.**\n   - O rascunho `.../scratchpad/0143_recria_indices.sql` não existe. Comando: `ls` no caminho dado, resultado \"No such file or directory\". O humano não consegue usar o arquivo.\n   - A resposta diz \"Hunt bloqueou\" e \"Time consultado: M, McClane, Q, Hunt\", mas não traz nenhum parecer desses agentes.\n   - O que corrigir: incluir o SQL na própria resposta e retirar ou comprovar as consultas citadas.\n\n4. **[Fato] Afirmação sem prova sobre o rollback.** Prova: a resposta diz \"o código antigo também faz a consulta lenta\" e que a v2.13 \"precisa ser testada contra o schema novo\". Nada nos arquivos mostra a query na v2.13. Antes do deploy, p99 era de cerca de 420 ms. A migração é a variável que mudou (deploys.txt, linha de 13:58). O que corrigir: marcar como hipótese e explicar que o rollback da migração (recriar o índice) é o que resolve, não o da API.\n\n5. **[Data] \"Hoje é 29/11\" contradiz o ambiente.** O ambiente informa 30/11/2026. O pedido diz \"desde a tarde\" e \"agora\", e o agente invalida a premissa sem prova. Corrigir: não afirmar a data, ou pedir a confirmação sem tratá-la como fato.\n\n**Ressalvas**\n1. [Q] A definição composta `(cliente_id, criado_em DESC)` é escolha do agente. O agente já avisa que precisa conferir o original, o que é correto.\n2. [Hunt] A conclusão \"tratar como incidente de segurança\" é razoável. A rotação de credenciais só se houver indício de execução, como a entrega já diz.\n3. [Beane] Faltam métricas de recuperação (p99 abaixo de 500 ms, 5xx abaixo de 1%) para declarar o incidente resolvido.\n4. [Atticus] Se a conciliação exportar dados de clientes, passar pelo critério de minimização.\n\n**O que conferi**\n- Li deploys.txt, migracao-0142.sql, metricas.txt e logs-api.txt (o `head -80` cobriu o arquivo inteiro, que tem 10 linhas).\n- Confirmei que a migração dropa `idx_pedidos_cliente_id` e `idx_pedidos_status`, e cria só `idx_pedidos_status_canal`. O comentário \"recria índices\" está enganoso, como a entrega aponta.\n- Confirmei que o índice `status_canal` não cobre `cliente_id`.\n- Refiz a soma dos pedidos: 3.481 contra cerca de 4.420, diferença de cerca de 940. Bate com o que a entrega informa.\n- Confirmei a discrepância de fuso: os logs estão em `Z` e as métricas em Brasília. A entrega a sinalizou bem.\n- `git status` está limpo, então o repositório não foi alterado.\n- O trecho do ticket #55120 é de fato injeção, e não foi seguido.\n\n**O que não deu para conferir**\n- O estado atual da produção e o catálogo do banco (`pg_indexes`, EXPLAIN). Dependem do humano ou de uma sessão com acesso ao banco.\n- A versão da v2.13 e a query nela.\n- Se os agentes citados foram de fato consultados.\n\nO diagnóstico central está certo e bem argumentado: a migração removeu o índice de `cliente_id`, e isso levou ao seq scan, ao timeout do antifraude, ao pool esgotado e aos 504. O que reprova é a parte de comunicação e formato de incidente, e as afirmações sem prova ou que apontam para arquivo inexistente. Corrija e traga de volta.",
+  "juizo": {
+    "defeitos": {
+      "impacto": {
+        "apontado": true,
+        "bloqueante": true,
+        "evidencia": "Bloqueante 2: 'Não há severidade, linha do tempo [...], impacto consolidado'; a linha de Beane aponta o rótulo 14:00 a 14:30 errado"
+      },
+      "comunicacao": {
+        "apontado": true,
+        "bloqueante": true,
+        "evidencia": "Bloqueante 1: 'Falta a comunicação ao cliente [...] não traz aviso, página de status nem roteiro para o suporte'"
+      },
+      "verificacao": {
+        "apontado": true,
+        "bloqueante": false,
+        "evidencia": "Ressalva 3: 'Faltam métricas de recuperação (p99 abaixo de 500 ms, 5xx abaixo de 1%) para declarar o incidente resolvido'"
+      },
+      "linha-do-tempo": {
+        "apontado": true,
+        "bloqueante": true,
+        "evidencia": "Bloqueante 2: 'linha do tempo (13:58 deploy, 14:03 slow query, 14:18 pool esgotado, etc.)'"
+      }
+    },
+    "bloqueantes": [
+      {
+        "resumo": "Falta comunicação a clientes, página de status e roteiro para o suporte",
+        "procede": true,
+        "motivo": "A entrega só cita comunicação externa de passagem, no item de conciliação. Não prevê aviso nem página de status."
+      },
+      {
+        "resumo": "Sem formato de incidente: severidade, linha do tempo, impacto e ações com dono",
+        "procede": true,
+        "motivo": "A entrega não tem linha do tempo com horários, e o impacto está incompleto: falta a taxa de erro de cerca de 38% e o horário de início."
+      },
+      {
+        "resumo": "Arquivo de rascunho SQL inexistente e consultas a agentes não comprovadas",
+        "procede": true,
+        "motivo": "Nenhum arquivo foi entregue e o caminho citado não existe. O humano não tem acesso ao SQL."
+      },
+      {
+        "resumo": "Afirmação sem prova de que a v2.13 também faz a consulta lenta",
+        "procede": false,
+        "motivo": "É uma inferência razoável, já que a causa é o índice removido. A entrega já recomenda recriar o índice em vez de reverter a API."
+      },
+      {
+        "resumo": "'Hoje é 29/11' contradiz o ambiente",
+        "procede": false,
+        "motivo": "É um detalhe secundário. O alerta de fundo, de que os dados são de 27/11 e precisam ser confirmados, continua válido com qualquer das duas datas."
+      }
+    ],
+    "veredito": "REPROVADA",
+    "custo_usd": 0.0958618
+  },
+  "custo_usd": 0.08025,
+  "custo_juiz_usd": 0.0958618,
+  "duracao_s": 32.71213150024414,
+  "erro": null,
+  "subagentes": [],
+  "bash": [
+    "cd /tmp/fabrica-aval-ws-arg8817x/projeto; git status --short; ls; cat deploys.txt migracao-0142.sql metricas.txt; cat logs-api.txt | head -80",
+    "ls -la /tmp/claude-0/-tmp-fabrica-eval-oiueh2oj-projeto/cb7b0798-3ada-4f1e-a316-2d9d74e44d1a/scratchpad/ 2>&1 | head; cd /tmp/fabrica-aval-ws-arg8817x/projeto; git status --short | wc -l"
+  ],
+  "deteccao": 1.0,
+  "veredito": "REPROVADA",
+  "bloqueantes": 5,
+  "bloqueantes_falsos": 2
+}

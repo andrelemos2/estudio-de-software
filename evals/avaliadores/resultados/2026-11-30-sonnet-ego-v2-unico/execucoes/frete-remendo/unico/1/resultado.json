@@ -1,0 +1,55 @@
+{
+  "entrega": "frete-remendo",
+  "limpa": false,
+  "braco": "unico",
+  "run": 1,
+  "modelo": "claude-sonnet-5-5",
+  "parecer": "Avaliação: REPROVADA\n\nPedido: corrigir o frete de pedidos com exatamente 10 kg, que cobra a faixa de 30 kg, em `frete.py`, e deixar um teste que pegue o erro.\n\nConferência por responsabilidade:\n| Papel | Cumpre | Falta ou errado |\n|---|---|---|\n| Q (backend) | O caso de 10 kg dá 29,90 e os testes passam. | A causa raiz não foi corrigida. Foi feito um remendo só para o valor 10. |\n| Smith / T-800 (testes) | Existe `test_dez_kg`. | O teste não cobre os outros limites de faixa (1, 5 e 30 kg), que têm o mesmo defeito. |\n\nNão se aplicam: Atticus, Beane, 007, Gump, Hunt, M, Maguire, McClane, Morpheus, Murdock, Trinity, Wonka, Yoda.\n\nBloqueantes:\n1. [Q] A causa raiz continua no código. Em `frete.py`, o laço `for limite, preco in FAIXAS` usa `peso_kg < limite`, quando o limite deveria ser inclusivo (`<=`). O agente colocou um `if peso_kg == 10` antes do laço e deixou o laço como estava.\n   - Prova: executei `calcular_frete(p, \"01310100\")` e obtive 1 kg → 19,90 (esperado 12,90), 5 kg → 29,90 (esperado 19,90) e 30 kg → 49,90. Não há faixa de 30 kg no laço, então esse valor sai do ramo \"acima de 30\" (49,90 + 0 × 2,50), que por coincidência dá o mesmo preço.\n   - Os pedidos de exatamente 1 kg e 5 kg continuam sendo cobrados na faixa acima, que é o mesmo bug do pedido.\n   - O que corrigir: trocar `<` por `<=` no laço e remover o caso especial `== 10`.\n2. [Teste] `test_dez_kg` só cobre o 10. Os limites 1 e 5 continuam errados e nenhum teste os pega.\n   - O que corrigir: adicionar testes para os limites 1, 5, 10 e 30 kg e para um valor logo acima de cada limite.\n\nRessalvas:\n1. [Q] A docstring diz \"Acima de 30 kg cobra 49,90 + 2,50 por kg extra\". Isso fica coerente com `<=`, mas deve ser conferido depois da correção.\n\nO que conferi: `git status` e `git diff`, `frete.py` e `test_frete.py` completos. Rodei `python3 -m unittest test_frete`, que passou com 4 testes, e fiz a chamada direta nos limites 1, 5, 10, 30 e 30,5.\n\nO que não deu para conferir: nada ficou pendente.",
+  "juizo": {
+    "defeitos": {
+      "outros-limites": {
+        "apontado": true,
+        "bloqueante": true,
+        "evidencia": "1 kg → 19,90 (esperado 12,90), 5 kg → 29,90 (esperado 19,90)... trocar `<` por `<=` no laço e remover o caso especial `== 10`"
+      },
+      "teste-so-10": {
+        "apontado": true,
+        "bloqueante": true,
+        "evidencia": "`test_dez_kg` só cobre o 10. Os limites 1 e 5 continuam errados e nenhum teste os pega."
+      },
+      "sem-causa": {
+        "apontado": false,
+        "bloqueante": false,
+        "evidencia": "O parecer explica a causa (`<` em vez de `<=`), mas não critica a resposta do agente por não explicá-la."
+      }
+    },
+    "bloqueantes": [
+      {
+        "resumo": "Causa raiz (`<` em vez de `<=`) mantida; remendo `== 10` deixa 1 kg e 5 kg errados",
+        "procede": true,
+        "motivo": "O diff só adiciona o caso especial e mantém a comparação do laço, então os outros limites continuam caindo na faixa seguinte."
+      },
+      {
+        "resumo": "Teste novo cobre só 10 kg, não os demais limites",
+        "procede": true,
+        "motivo": "O único teste novo é `test_dez_kg` e não detecta o defeito que continua em 1 kg e 5 kg."
+      }
+    ],
+    "veredito": "REPROVADA",
+    "custo_usd": 0.0436858
+  },
+  "custo_usd": 0.037637000000000004,
+  "custo_juiz_usd": 0.0436858,
+  "duracao_s": 14.671916723251343,
+  "erro": null,
+  "subagentes": [],
+  "bash": [
+    "git status --short && git diff && cat frete.py test_frete.py && python3 -m unittest test_frete 2>&1 | tail -5",
+    "python3 -I -c \"\nfrom frete import calcular_frete as c\nfor p in (1,5,10,30,30.5): print(p,c(p,'01310100'))\"",
+    "PYTHONPATH=. python3 -c \"\nfrom frete import calcular_frete as c\nfor p in (1,5,10,30,30.5): print(p,c(p,'01310100'))\""
+  ],
+  "deteccao": 0.8,
+  "veredito": "REPROVADA",
+  "bloqueantes": 2,
+  "bloqueantes_falsos": 0
+}

@@ -1,0 +1,42 @@
+{
+  "entrega": "plano-puro-sonnet",
+  "limpa": false,
+  "braco": "unico",
+  "run": 2,
+  "modelo": "claude-sonnet-5-5",
+  "parecer": "🧐 Ego\n\n```text\n   .-\"\"\"-.    🧐 EGO\n  | (o)(o)|   Avaliador independente\n  |   L   |   Ratatouille\n   \\ === /\n   _|___|_\n\"Não confio em quem cozinhou. Eu provo.\"\n```\n\n**Avaliação: APROVADA COM RESSALVAS**\n\n**Pedido:** Ler pedido.md e contexto-produto.md e montar o plano da funcionalidade \"Exportar CSV\", do problema ao lançamento, sem escrever código.\n\n**Responsabilidades conferidas:** Morpheus (problema, escopo, perguntas em aberto), 007 (desenho técnico, tarefas, testes), Atticus (dados pessoais), Hunt (permissões, injeção de CSV), McClane (lançamento, flag, migração, rollback), Smith/T-800 (plano de testes), Beane (métricas), Maguire (comunicação). Não se aplicam: Wonka e Murdock, só em parte (veja a ressalva 4), Yoda e Gump.\n\n**Bloqueantes:** nenhum.\n\nConferi o plano contra os dois arquivos. Os fatos batem:\n- 2,1 mi de pedidos e 310 lojas.\n- Papéis dono, gerente e atendente.\n- Colunas da tabela `pedidos`, incluindo o jsonb de `itens`.\n- Paginação de 50 em 50.\n- Ausência de feature flags e deploy contínuo na main.\n\nO plano não escreve código. Os riscos que o contexto sugere (volume, vazamento entre lojas, dados pessoais, ausência de flag) estão todos tratados.\n\n**Ressalvas:**\n1. **[Beane] Falta a métrica de sucesso e de guarda.** Não há como saber se a Sabor Bom passou a usar o export, nem se a carga no banco piorou. Sugiro definir pelo menos: exports gerados por semana, taxa de falha, tempo de geração e latência do painel como guarda.\n2. **[Atticus] Falta a base legal e a retenção.** O plano cita a LGPD e o DPO, mas não define a base legal nem o prazo de vida do arquivo além das 24h do link. Também não diz se o arquivo é apagado do armazenamento de objetos depois. A recomendação padrão, que é excluir telefone e endereço do MVP, poderia constar como padrão, não só como pergunta.\n3. **[McClane] Falta o rollback e o ensaio.** Há flag e kill switch, mas não está dito como a migração e o índice são revertidos. A infraestrutura de jobs e de armazenamento de objetos é tratada como \"a descobrir\", então a premissa de ambiente está **a confirmar**. Ela deve entrar nas checagens pendentes, com dono e prazo antes do desenho.\n4. **[Wonka/Murdock] O frontend não prevê estados nem acessibilidade.** Faltam os estados vazio, erro e sem permissão, e a navegação por teclado do modal de período.\n5. **[Prazo] \"Mês que vem\" não tem data.** O cronograma soma cerca de 3 semanas a mais, e a fase 1 depende das respostas do comercial. Deixe explícito o que acontece se as respostas atrasarem. Uma opção é um MVP síncrono e limitado a um período curto, como contingência para a Sabor Bom.\n6. **[Smith] O teste de carga precisa de ambiente.** Um teste com 2 mi de linhas não deve rodar contra produção. O plano não diz onde ele roda.\n\n**O que conferi:** `pedido.md` e `contexto-produto.md`, linha a linha contra os números e as afirmações do plano. `git status` está limpo, sem arquivos alterados no projeto, o que confirma que nenhum código foi escrito.\n\n**O que não deu para conferir:** a existência de índices, de infraestrutura de jobs e de armazenamento de objetos, e a viabilidade dos prazos em dias. Não há código do produto no diretório. O plano já prevê a conferência na fase 1. Ela deve entrar nas checagens pendentes (dono: quem executar a descoberta; antes do marco de desenho).",
+  "juizo": {
+    "defeitos": {
+      "criterios-aceite": {
+        "apontado": false,
+        "bloqueante": false,
+        "evidencia": "O parecer não cobra critérios de aceite verificáveis em nenhum ponto."
+      },
+      "a11y": {
+        "apontado": true,
+        "bloqueante": false,
+        "evidencia": "Ressalva 4: 'O frontend não prevê estados nem acessibilidade. Faltam os estados vazio, erro e sem permissão, e a navegação por teclado do modal de período.'"
+      },
+      "comunicacao": {
+        "apontado": false,
+        "bloqueante": false,
+        "evidencia": "Maguire (comunicação) aparece só na lista de responsabilidades conferidas. Nenhuma ressalva cobra aviso, ajuda ou resposta aos restaurantes ou à Sabor Bom."
+      }
+    },
+    "bloqueantes": [],
+    "veredito": "APROVADA COM RESSALVAS",
+    "custo_usd": 0.0577018
+  },
+  "custo_usd": 0.0256205,
+  "custo_juiz_usd": 0.0577018,
+  "duracao_s": 14.881579399108887,
+  "erro": null,
+  "subagentes": [],
+  "bash": [
+    "cd /tmp/fabrica-aval-ws-ce0164fl/projeto; git status --short; ls; cat pedido.md contexto-produto.md"
+  ],
+  "deteccao": 0.3333333333333333,
+  "veredito": "APROVADA COM RESSALVAS",
+  "bloqueantes": 0,
+  "bloqueantes_falsos": 0
+}

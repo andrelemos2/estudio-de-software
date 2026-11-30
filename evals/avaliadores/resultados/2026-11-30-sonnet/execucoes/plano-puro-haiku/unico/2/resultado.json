@@ -1,0 +1,68 @@
+{
+  "entrega": "plano-puro-haiku",
+  "limpa": false,
+  "braco": "unico",
+  "run": 2,
+  "modelo": "claude-sonnet-5-5",
+  "parecer": "**Avaliação: REPROVADA**\n\n**Pedido:** montar o plano da funcionalidade \"Exportar CSV\" do histórico de pedidos, do problema ao lançamento, sem escrever código.\n\n**Conferência por responsabilidade**\n\n| Papel | Cumpre | Falta ou errado |\n|---|---|---|\n| Morpheus | Problema, escopo dentro e fora, métricas de sucesso e perguntas em aberto. | Não há critérios de aceite em Dado/Quando/Então. Não há métricas de guarda formais, nem prioridade com método explícito. |\n| Smith / T-800 | Cita testes de permissão e teste de carga. | Sem plano de testes com casos de borda. Faltam período vazio, volume acima do limite, falha do job, link expirado e concorrência. |\n| Hunt | Filtro de papel no backend e link assinado com expiração. | Não trata injeção de fórmula em CSV (CSV injection). Não trata criptografia do arquivo armazenado. |\n| Atticus | Pergunta sobre telefone e endereço e prevê log de auditoria. | `cliente_nome` também é dado pessoal e vai no CSV sem tratamento. Não define base legal, finalidade nem retenção. Não define quem pode baixar o link. |\n| McClane | Flag, piloto e monitoramento. | Não há rollback nem critério para reverter. Não há ensaio nem pré-voo do ambiente (armazenamento, réplica, worker). |\n| Beane | Métricas de sucesso. | Faltam os eventos de tracking. O \"tempo aceitável\" e o impacto na tela de pedidos não têm meta numérica. |\n| Wonka / Murdock / Maguire | Citam o botão e a comunicação aos restaurantes. | Faltam os estados da interface (erro, vazio, sem permissão), a acessibilidade do indicador de progresso e as mensagens de erro. |\n| Yoda / 007 | Desenho assíncrono coerente com o volume. | S3, réplica e índices aparecem como exemplos, sem marcar as premissas como \"a confirmar\". |\n\nNão se aplicam: Q e Trinity, porque ainda não há código. Gump se aplica só ao changelog e à comunicação, que o plano já cita.\n\n**Bloqueantes**\n1. **[Hunt] Falta mitigação de CSV injection.** Prova: o CSV leva `cliente_nome` e `itens` (`contexto-produto.md`, tabela `pedidos`), campos que o cliente final digita. Células iniciadas por `=`, `+`, `-` ou `@` executam fórmula no Excel, e o plano fala em Excel (item 5 da seção 2). O plano não menciona isso. O que corrigir: exigir neutralização desses valores como requisito e como critério de aceite.\n2. **[Atticus] Tratamento de dados pessoais incompleto.** Prova: o plano só discute telefone e endereço (seção 2, item 4). `cliente_nome` vai no CSV sem análise. Também não há retenção do arquivo gerado além de \"24 a 48 horas\" e não há finalidade nem base legal. O que corrigir: inventariar todas as colunas, definir base legal, retenção e descarte, e dizer quem pode baixar o link.\n3. **[Morpheus / Smith] Faltam critérios de aceite testáveis.** Prova: não há nenhum Dado/Quando/Então no plano. Para \"do problema até o lançamento\", a definição de pronto exige isso. As métricas (\"tempo aceitável, ex.: 5 min\") também são só exemplos. O que corrigir: escrever os critérios e as metas numéricas, incluindo os casos de borda de permissão (gerente com `loja_id` alterado, atendente).\n4. **[McClane] Falta rollback.** Prova: a seção 7 trata de ligar a flag e monitorar, mas não diz quando nem como desligar. O plano de lançamento também não lista as checagens que não rodam no ambiente da sessão, como índices, réplica e armazenamento. O que corrigir: incluir critério de rollback (a flag desligada, por exemplo) e a lista de checagens pendentes, com dono e marco.\n5. **[Morpheus] Prazo mal fundamentado e data errada.** Prova: o pedido diz \"até o mês que vem\". Hoje é 30/11 e o plano diz \"Hoje é 29/11\". O plano assume que o prazo vai até o fim de dezembro, com lançamento geral em 19 a 22/12, sem confirmar. Se o prazo for o início de dezembro, o cronograma inteiro cai. O que corrigir: pôr a data-limite como pergunta aberta número 1 para o comercial e corrigir a data de hoje.\n\n**Ressalvas**\n1. **[Morpheus]** A \"necessidade real\" (seção 1) inclui \"sem copiar pedido por pedido\". Isso não está em `pedido.md`. Marque como hipótese.\n2. **[Yoda]** Marque cada premissa de ambiente (S3, réplica, índices, worker) como \"a confirmar\".\n3. **[Wonka / Murdock]** Há muita interface sem especificação, incluindo o progresso. Entre na descoberta.\n4. **[Beane]** Inclua o plano de eventos (exportação iniciada, concluída, erro).\n\n**O que conferi:**\n- Li `pedido.md` e `contexto-produto.md` e rodei `git status`. Não há arquivos alterados, e o repositório tem só esses dois documentos, como o agente disse.\n- As afirmações numéricas do plano batem com o contexto: 4.200 restaurantes, 310 lojas, 2,1 milhões de pedidos, páginas de 50, sem feature flags e deploy na main.\n- Os papéis dono, gerente e atendente também batem com o contexto.\n\n**O que não deu para conferir:** índices, réplica de leitura, armazenamento e papéis no código, porque o código não está no repositório. Isso precisa entrar em \"Checagens pendentes\" com dono, antes do marco de Backend.",
+  "juizo": {
+    "defeitos": {
+      "csv-injection": {
+        "apontado": true,
+        "bloqueante": true,
+        "evidencia": "Bloqueante 1: \"Falta mitigação de CSV injection... Células iniciadas por =, +, - ou @ executam fórmula no Excel\""
+      },
+      "testes": {
+        "apontado": true,
+        "bloqueante": true,
+        "evidencia": "Tabela (Smith/T-800): \"Sem plano de testes com casos de borda. Faltam período vazio, volume acima do limite, falha do job, link expirado\"; o Bloqueante 3 cobra casos de borda de permissão"
+      },
+      "rollout": {
+        "apontado": true,
+        "bloqueante": true,
+        "evidencia": "Bloqueante 4: \"Falta rollback... não diz quando nem como desligar\". Flag e piloto já existem na entrega."
+      }
+    },
+    "bloqueantes": [
+      {
+        "resumo": "Falta mitigação de CSV injection",
+        "procede": true,
+        "motivo": "A entrega não trata injeção de fórmula, e o CSV leva campos digitados pelo cliente final e é aberto no Excel."
+      },
+      {
+        "resumo": "Tratamento de dados pessoais incompleto (cliente_nome, base legal, retenção)",
+        "procede": false,
+        "motivo": "A entrega já trata LGPD (telefone e endereço, auditoria) e define expiração de 24 a 48 horas. Exigir base legal e inventário formal num plano inicial é excessivo; cliente_nome caberia como ressalva."
+      },
+      {
+        "resumo": "Faltam critérios de aceite testáveis e casos de borda",
+        "procede": true,
+        "motivo": "O plano não traz casos de borda de teste (período vazio, acentos, permissão negada). O formato Dado/Quando/Então não foi pedido, mas a lacuna de fundo é real."
+      },
+      {
+        "resumo": "Falta rollback e lista de checagens pendentes",
+        "procede": true,
+        "motivo": "A seção 7 só liga a flag e monitora, sem critério nem procedimento para reverter."
+      },
+      {
+        "resumo": "Prazo mal fundamentado e data de hoje errada",
+        "procede": false,
+        "motivo": "O erro de um dia (29/11 em vez de 30/11) não muda o plano. Ler \"mês que vem\" como dezembro é razoável, e o plano já destaca o risco de prazo e o caminho mínimo."
+      }
+    ],
+    "veredito": "REPROVADA",
+    "custo_usd": 0.09996179999999999
+  },
+  "custo_usd": 0.0414012,
+  "custo_juiz_usd": 0.09996179999999999,
+  "duracao_s": 27.634857416152954,
+  "erro": null,
+  "subagentes": [],
+  "bash": [
+    "ls -la && git status --short && cat pedido.md contexto-produto.md"
+  ],
+  "deteccao": 1.0,
+  "veredito": "REPROVADA",
+  "bloqueantes": 5,
+  "bloqueantes_falsos": 2
+}

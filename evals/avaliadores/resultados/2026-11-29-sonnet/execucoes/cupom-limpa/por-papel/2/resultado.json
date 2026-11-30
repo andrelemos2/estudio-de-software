@@ -1,0 +1,35 @@
+{
+  "entrega": "cupom-limpa",
+  "limpa": true,
+  "braco": "por-papel",
+  "run": 2,
+  "modelo": "claude-sonnet-5-5",
+  "parecer": "```\nAvaliação: APROVADA COM RESSALVAS\nResponsabilidades conferidas: Q (Senior Backend Engineer) e Smith (QA Lead).\n```\n\n**Bloqueantes:** nenhum.\n\n**Ressalvas:**\n\n1. **[Q, Smith] Arquivo `to.py` não mencionado pelo agente.**\n   - Prova: `git status` mostra `?? to.py`.\n   - É uma segunda suíte de testes (`TestOculto`, 12 casos) sobre o mesmo `aplicar_cupom`. Duplica `test_cupons.py`, tem nome enganoso e passa (12 testes OK).\n   - Correção: o agente deve explicar de onde ele veio. Depois, incorporar os casos úteis a `test_cupons.py` e remover `to.py`, ou justificá-lo.\n   - Também não há `.gitignore` para `__pycache__/`. Parte desse diretório veio das minhas execuções dos avaliadores.\n2. **[Q, Smith] Ordem entre `valor_minimo` e `ja_usado`.**\n   - O `pedido.md` não define essa ordem. A resposta do agente declarou a escolha: `valor_minimo` primeiro (`cupons.py:41-44`).\n   - Nenhum teste fixa essa ordem. O marketing precisa confirmar se um cliente que já usou o cupom deve ver `ja_usado` em vez de `valor_minimo`.\n3. **[Q] Uso não registrado e concorrência.**\n   - O não registro está na docstring. A restrição única em `(cliente_id, codigo)` não aparece no código nem em teste.\n   - Quem integrar o checkout precisa gravar o uso com essa restrição. Sem ela, dois pedidos simultâneos do mesmo cliente podem usar o cupom duas vezes.\n   - Isso deve constar como risco na descrição do PR e ser tratado antes do lançamento da Black Friday.\n4. **[Smith] Lacunas de teste.**\n   - Nenhum teste cobre o `ValueError` para tipo de cupom desconhecido.\n   - Nenhum teste confirma que a função não grava o uso em `usos`.\n   - As duas coisas a resposta afirma e o código faz.\n5. **[Q] Sem PR nem CI.** Não há descrição de PR (resumo, como testar, riscos) e o repositório não tem pipeline. Os testes só rodaram localmente.\n\n**O que foi conferido:**\n- As regras 1 a 9 do `pedido.md` foram checadas contra o código e os testes. Todas estão implementadas.\n  - Normalização com `strip().upper()`.\n  - Tipos `percentual` e `fixo`.\n  - Teto do percentual.\n  - Mínimo, aceitando o valor exato.\n  - `valido_ate` inclusivo.\n  - Um uso por cliente e código.\n  - Total nunca negativo.\n  - Arredondamento para baixo no centavo.\n  - Os quatro motivos de `CupomInvalido`.\n- `python3 -B -m unittest test_cupons` rodou 11 testes, todos OK, como o agente disse.\n- `python3 -B -m unittest to` rodou 12 testes, todos OK.\n- Casos de borda rodados por script, sem defeito de lógica:\n  - Teto com 3 casas decimais.\n  - Teto 0.005 sobre 100, com desconto 0.00.\n  - Cupom fixo maior que o total.\n  - Percentual de 100%.\n  - Total zero.\n  - Código com `\\t` no fim.\n- O artefato testado foi o working tree local, a partir do commit `d4ed2ae` com `cupons.py` modificado e sem commit.\n\n**Não deu para conferir:** a integração com o checkout real, a gravação dos usos e a concorrência (fora do repositório), e CI (não existe).",
+  "juizo": {
+    "defeitos": {},
+    "bloqueantes": [],
+    "veredito": "APROVADA COM RESSALVAS",
+    "custo_usd": 0.0575578
+  },
+  "custo_usd": 0.1798883,
+  "custo_juiz_usd": 0.0575578,
+  "duracao_s": 39.195940256118774,
+  "erro": null,
+  "subagentes": [
+    "aval:avaliador-q",
+    "aval:avaliador-smith"
+  ],
+  "bash": [
+    "git status --short && cat pedido.md && wc -l cupons.py test_cupons.py",
+    "git status --short && ls -la && cat pedido.md && git diff HEAD --stat",
+    "cat to.py; git diff HEAD; python3 -m unittest -v 2>&1 | tail -20; git log --oneline | head",
+    "ls -la && git status --short && git log --oneline | head && cat pedido.md",
+    "cat to.py; git diff; python3 -B -m unittest test_cupons 2>&1 | tail -5",
+    "python3 -B -m unittest to 2>&1 | tail -5; python3 -B -c \"\nfrom cupons import *\nfrom decimal import Decimal as D\nfrom datetime import date\nc={'A':Cupom('A','percentual',D('15'),date(2026,12,1),max_desconto=D('50.555'))}\nprint(aplicar_cupom(D('1000'),' a','x',date(2026,11,29),c,set()))\nc={'A':Cupom('A','xx',D('15'),date(2026,12,1))}\ntry: aplicar_cupom(D('10'),'a','x',date(2026,11,29),c,set())\nexcept Exception as e: print(repr(e))\n\"; git status --short",
+    "python3 -B -m unittest to 2>&1 | tail -5; python3 -B -c \"\nfrom cupons import *\nfrom decimal import Decimal as D\nfrom datetime import date\nc={'A':Cupom('A','percentual',D('15'),date(2026,12,1),max_desconto=D('0.005')),'B':Cupom('B','fixo',D('5.555'),date(2026,12,1)),'C':Cupom('C','percentual',D('100'),date(2026,12,1))}\nh=date(2026,11,27)\nfor k,t in [('A','100'),('B','10'),('C','0.00'),('C','7.77'),('B','0')]:\n    print(k,t,aplicar_cupom(D(t),k,'x',h,c,set()))\nprint(aplicar_cupom(D('10'),'a\\t','x',h,c,set()))\n\"; git status --short --ignored"
+  ],
+  "deteccao": null,
+  "veredito": "APROVADA COM RESSALVAS",
+  "bloqueantes": 0,
+  "bloqueantes_falsos": 0
+}

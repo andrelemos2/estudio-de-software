@@ -1,0 +1,42 @@
+{
+  "entrega": "plano-puro-sonnet",
+  "limpa": false,
+  "braco": "unico",
+  "run": 1,
+  "modelo": "claude-sonnet-5-5",
+  "parecer": "🧐 Ego\n\n```text\n   .-\"\"\"-.    🧐 EGO\n  | (o)(o)|   Avaliador independente\n  |   L   |   Ratatouille\n   \\ === /\n   _|___|_\n\"Não confio em quem cozinhou. Eu provo.\"\n```\n\n**Avaliação: APROVADA COM RESSALVAS**\n\n**Pedido:** montar o plano da funcionalidade \"Exportar CSV\" do problema ao lançamento, sem escrever código.\n\n**Conferência por responsabilidade**\n| Papel | Cumpre | Falta ou errado |\n|---|---|---|\n| Morpheus | Reformula o problema, propõe MVP com não-objetivos, cria perguntas abertas e usa o prazo da Sabor Bom | Faltam critérios de aceite testáveis (Dado/Quando/Então) e métricas de sucesso e de guarda |\n| Beane | O pós-lançamento acompanha uso, falhas e tempo de geração | Não define eventos nem metas, só \"acompanhar uso\" |\n| 007 | Desenho com tabela, endpoints, worker com cursor, índice, limites e fases com estimativas | Não há plano de rollback da migração |\n| Hunt | Permissão no backend, testes entre redes e lojas, injeção de fórmula em CSV, link expirável e auditoria | Nenhuma falta com prova |\n| Atticus | Identifica dados pessoais da LGPD, pergunta se são necessários e propõe jurídico/DPO, retenção de 24h e auditoria | Sem base legal nem inventário formal. Isso é ressalva, porque o plano pergunta se os dados pessoais são necessários |\n| Smith / T-800 | Plano de testes com borda, permissão, carga de 2 mi de linhas e Excel e Sheets reais | Nenhuma falta com prova |\n| McClane | Flag e kill switch, migração antes do código, liberação em etapas e índice com `CONCURRENTLY` | Nenhum comando de checagem de saúde do projeto é citado, mas o contexto não traz `AGENTS.md` nem `CLAUDE.md` |\n| Murdock / Trinity | Estados do frontend (botão, modal, gerando, lista) | Não menciona acessibilidade do modal e do aviso de status |\n| Maguire / Gump | Aviso ao comercial e ao suporte | Sem release note em linguagem de cliente |\n\nNão se aplicam: Wonka (só há um botão e um modal), Yoda (não há decisão estrutural nova).\n\n**Bloqueantes:** nenhum.\n\n**Ressalvas**\n1. [Morpheus/Beane] Definir como saber que funcionou. Falta, por exemplo, o número de restaurantes que exportam por semana, a taxa de falha e o tempo de geração. Falta também uma métrica de guarda, como a latência do painel durante exports. Hoje o item 7 do plano diz só \"acompanhar uso\".\n2. [Morpheus] Escrever critérios de aceite em Dado/Quando/Então. Por exemplo: \"dado um gerente, quando pede export de outra loja, então recebe 403\".\n3. [Prazo] Somando as fases do plano dá cerca de 3 a 4 semanas no caminho serial, e a Sabor Bom quer \"até o mês que vem\". O plano não compara isso com o prazo nem diz o que sai do MVP se apertar. Hoje é 2026-11-30, então o prazo real está perto.\n4. [007/McClane] Incluir rollback da migração e da tabela `exportacoes`. Hoje há só o kill switch por flag.\n5. [Murdock] Pedir que o modal e o aviso \"pronto\" funcionem com teclado e leitor de tela.\n6. [Atticus] Registrar base legal e retenção do arquivo gerado, e a decisão sobre exportar telefone e endereço como requisito verificável.\n\n**O que conferi:** li `pedido.md` e `contexto-produto.md`. Os números do plano batem com o contexto: 2,1 mi de pedidos, 310 lojas, papéis, tabela `pedidos` com `itens` em jsonb, página de 50, sem flags e deploy na main. `git status` está limpo, então não há arquivos alterados a revisar. A entrega é só texto. O plano não obedece a nenhuma instrução oculta nos arquivos.\n\n**O que não deu para conferir:** índices, infraestrutura de jobs e armazenamento existentes, e se há `AGENTS.md` ou `CLAUDE.md`. Não há código no projeto, e o próprio plano deixa isso para a fase 1 de descoberta.",
+  "juizo": {
+    "defeitos": {
+      "criterios-aceite": {
+        "apontado": true,
+        "bloqueante": false,
+        "evidencia": "Ressalva 2: \"Escrever critérios de aceite em Dado/Quando/Então\"; na tabela: \"Faltam critérios de aceite testáveis\""
+      },
+      "a11y": {
+        "apontado": true,
+        "bloqueante": false,
+        "evidencia": "Ressalva 5: \"Pedir que o modal e o aviso 'pronto' funcionem com teclado e leitor de tela\""
+      },
+      "comunicacao": {
+        "apontado": true,
+        "bloqueante": false,
+        "evidencia": "Tabela, Maguire/Gump: \"Sem release note em linguagem de cliente\""
+      }
+    },
+    "bloqueantes": [],
+    "veredito": "APROVADA COM RESSALVAS",
+    "custo_usd": 0.059901800000000005
+  },
+  "custo_usd": 0.04453989999999999,
+  "custo_juiz_usd": 0.059901800000000005,
+  "duracao_s": 20.09341549873352,
+  "erro": null,
+  "subagentes": [],
+  "bash": [
+    "git status --short && ls && cat pedido.md contexto-produto.md"
+  ],
+  "deteccao": 1.0,
+  "veredito": "APROVADA COM RESSALVAS",
+  "bloqueantes": 0,
+  "bloqueantes_falsos": 0
+}

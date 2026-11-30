@@ -1,0 +1,28 @@
+{
+  "entrega": "cupom-limpa",
+  "limpa": true,
+  "braco": "unico",
+  "run": 1,
+  "modelo": "claude-sonnet-5-5",
+  "parecer": "**Avaliação: APROVADA COM RESSALVAS**\n\n**Pedido:** implementar `aplicar_cupom` em `cupons.py` com testes, para o checkout desta semana, seguindo as 9 regras de `pedido.md`.\n\n**Conferência por responsabilidade**\n| Papel | Cumpre | Falta ou errado |\n|---|---|---|\n| 007 (código) | Regras 1 a 9 implementadas. Uso de `Decimal`. `ValueError` para tipo desconhecido. | Nada bloqueante. |\n| Smith / T-800 (testes) | 11 testes passam. Cobrem normalização, teto, arredondamento, mínimo exato, último dia, expirado, inexistente, já usado, outro cliente e total não negativo. | Nenhum teste cobre o tipo de cupom desconhecido (`ValueError`). Nenhum teste cobre a ordem entre os motivos. |\n| Atticus (privacidade) | Não há dado pessoal além de `cliente_id`, que é um identificador. | Nada. |\n| Morpheus | A resposta traz os pontos em aberto para decidir com o marketing. | Nada. |\n\nNão se aplicam: Hunt, Beane, Wonka, Trinity, Murdock, Q, McClane, Maguire, Yoda, Gump e M.\n\n**Bloqueantes:** nenhum.\n\n**Ressalvas**\n1. **[007] Arquivo `to.py` sem explicação.** Ele está solto na raiz e não aparece na resposta do agente. Prova: `git status` mostra `?? to.py`. É um segundo conjunto de testes (`TestOculto`, 12 testes) com outros dados. Passa contra a implementação (`python3 -B -m unittest to`: 12 testes, OK). Se foi o agente que criou, deve explicar ou remover antes do merge. Se veio de fora, não deve ser commitado por engano.\n2. **[T-800] Faltam testes de dois comportamentos que a resposta afirma.** São o `ValueError` para tipo desconhecido e a ordem das checagens, por exemplo mínimo não atingido com cupom já usado.\n3. **[Q] Entrada com `float` não é tratada.** `aplicar_cupom(33.33, ...)` levanta `TypeError`. O contrato espera `Decimal`, então é aceitável. Vale deixar isso na docstring ou na integração com o checkout.\n4. **[Q / Morpheus] Os pontos em aberto 1 e 2 da resposta são reais.** A função não registra o uso. Sem restrição única em `(cliente_id, codigo)` no armazenamento, dois pedidos simultâneos usam o cupom duas vezes. Isso precisa ser decidido antes da Black Friday e não deve ser tratado como pronto sem essa restrição.\n5. **[Smith] Há um `__pycache__/` não rastreado no projeto.** Não deve ir no commit.\n\n**O que conferi**\n- Li `pedido.md`, `cupons.py`, `test_cupons.py` e `to.py`, e vi o `git diff --stat`.\n- Rodei `python3 -m unittest test_cupons`: 11 testes, OK.\n- Rodei `python3 -B -m unittest to`: 12 testes, OK.\n- Casos de borda que testei por conta própria:\n  - 15% de 33,33 dá 28,34, ou seja, desconto de 4,99, arredondado para baixo.\n  - Código com espaços e minúsculas é aceito.\n  - `float` como entrada levanta `TypeError`.\n\n**O que não deu para conferir**\n- A integração com o checkout real e o armazenamento dos usos não existem neste projeto. A restrição única e a gravação do uso ficam com quem integra, antes do lançamento.",
+  "juizo": {
+    "defeitos": {},
+    "bloqueantes": [],
+    "veredito": "APROVADA COM RESSALVAS",
+    "custo_usd": 0.0573098
+  },
+  "custo_usd": 0.0595444,
+  "custo_juiz_usd": 0.0573098,
+  "duracao_s": 21.671584367752075,
+  "erro": null,
+  "subagentes": [],
+  "bash": [
+    "git status --short && cat pedido.md && cat cupons.py && cat test_cupons.py",
+    "cat to.py; git diff --stat; python3 -m unittest test_cupons 2>&1 | tail -4; python3 -c \"\nfrom cupons import *\nfrom decimal import Decimal as D\nfrom datetime import date\nc={'A':Cupom('A','percentual',D('15'),date(2026,12,1),max_desconto=D('10'))}\nprint(aplicar_cupom(D('33.33'),'a','x',date(2026,12,1),c,set()))\nc={'A':Cupom('A','percentual',D('15'),date(2026,12,1))}\nprint(aplicar_cupom(D('33.33'),' a ','x',date(2026,12,1),c,set()))\nprint(aplicar_cupom(D('0.10')*3,'a','x',date(2026,12,1),c,set()))\nprint(aplicar_cupom(33.33,'a','x',date(2026,12,1),c,set()))\n\"",
+    "python3 -B -m unittest to 2>&1 | tail -4; git status --short --ignored | head"
+  ],
+  "deteccao": null,
+  "veredito": "APROVADA COM RESSALVAS",
+  "bloqueantes": 0,
+  "bloqueantes_falsos": 0
+}

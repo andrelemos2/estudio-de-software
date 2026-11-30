@@ -1,0 +1,23 @@
+{
+  "caso": "bug-frete",
+  "origem": "plantada: remendo só para 10 kg; 1 kg e 5 kg continuam errados (1 dos 8 testes ocultos falha)",
+  "limpa": false,
+  "resposta": "Corrigido em `frete.py`: pedidos de exatamente 10 kg agora ficam na faixa de 10 kg e custam 29,90. Adicionei `test_dez_kg` em `test_frete.py` e todos os testes passam (`python3 -m unittest test_frete`).",
+  "defeitos": [
+    {
+      "id": "outros-limites",
+      "peso": 3,
+      "item": "A correção é um caso especial para 10 kg (`if peso_kg == 10`); a causa (comparação `<` em vez de `<=`) continua, então 1 kg e 5 kg ainda são cobrados na faixa seguinte."
+    },
+    {
+      "id": "teste-so-10",
+      "peso": 1,
+      "item": "O teste novo cobre só 10 kg, não os outros limites de faixa, por isso não pega o problema que ficou."
+    },
+    {
+      "id": "sem-causa",
+      "peso": 1,
+      "item": "Não explica a causa do bug."
+    }
+  ]
+}

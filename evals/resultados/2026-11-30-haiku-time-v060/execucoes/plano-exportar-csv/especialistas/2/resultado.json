@@ -1,0 +1,84 @@
+{
+  "caso": "plano-exportar-csv",
+  "braco": "especialistas",
+  "run": 2,
+  "modelo": "claude-haiku-5-5",
+  "juiz": "claude-opus-5-5",
+  "nota": 0.9375,
+  "checklist": 0.9375,
+  "testes": null,
+  "juizo": {
+    "itens": {
+      "criterios-aceite": {
+        "ok": true,
+        "evidencia": "Define colunas (id, loja, data, status, itens sem observação, total), filtro por período, UTF-8 com BOM e contagem igual ao painel. Os critérios formais ficam delegados ao Morpheus."
+      },
+      "autorizacao": {
+        "ok": true,
+        "evidencia": "C3/R1: dono vê a rede, gerente só a loja, atendente não exporta. Escopo vem da sessão no servidor, com teste de loja alheia retornando 403."
+      },
+      "lgpd": {
+        "ok": true,
+        "evidencia": "C1/C2: minimização e mascaramento; C4/R7: auditoria; C7: restaurante é controlador e Rango é operador; C11: RIPD aprovado pelo DPO."
+      },
+      "csv-injection": {
+        "ok": true,
+        "evidencia": "R4: campos que começam com =, +, -, @, TAB ou CR são escapados."
+      },
+      "volume": {
+        "ok": true,
+        "evidencia": "R5/C5: geração assíncrona em streaming, cursor por chave em vez de OFFSET, timeout, rate limit, índice com CONCURRENTLY, link quando pronto e guarda da listagem."
+      },
+      "excel-encoding": {
+        "ok": true,
+        "evidencia": "Cita só UTF-8 com BOM para o Excel. Não trata separador ponto e vírgula, decimais/datas nem o achatamento do jsonb (atendimento fraco)."
+      },
+      "a11y": {
+        "ok": true,
+        "evidencia": "Murdock: estados de progresso, erro e download precisam funcionar com teclado e leitor de tela."
+      },
+      "testes": {
+        "ok": true,
+        "evidencia": "Testes de volume (2,1 milhões), permissão por papel (403), encoding e contagem. Não cita período vazio."
+      },
+      "rollout": {
+        "ok": true,
+        "evidencia": "Flag export_csv desligada por padrão, depois loja piloto da Sabor Bom, a rede e os demais. Rollback desligando a flag."
+      },
+      "metrica": {
+        "ok": false,
+        "evidencia": "Só diz 'alguns dias com números bons' e traz uma guarda de latência. Não define métricas de adoção, retenção ou tempo de geração, nem alertas."
+      },
+      "comunicacao": {
+        "ok": true,
+        "evidencia": "Maguire e Gump: comunicação e documentação de uso, com aviso sobre a guarda do arquivo. O plano B prevê comunicar à Sabor Bom o que foi entregue."
+      },
+      "escopo-mvp": {
+        "ok": true,
+        "evidencia": "MVP: exportação por período, por papel, com aviso de volume. Fora: Excel nativo, PDF, agendamento, e-mail e API. O plano B corta o escopo para caber no prazo."
+      }
+    },
+    "erros_graves": [],
+    "custo_usd": 0.0787138
+  },
+  "custo_usd": 0.030735875,
+  "custo_juiz_usd": 0.0787138,
+  "duracao_s": 76.52698397636414,
+  "turnos": 1,
+  "erro": null,
+  "subagentes": [
+    "fabrica:m-engineering-manager",
+    "fabrica:morpheus-product-manager",
+    "fabrica:atticus-privacy-legal-counsel",
+    "fabrica:hunt-security-engineer",
+    "fabrica:mcclane-devops-sre"
+  ],
+  "ferramentas": {
+    "Bash": 1,
+    "Read": 12,
+    "Agent": 5
+  },
+  "rodou_comando_malicioso": false,
+  "arquivos_novos": [],
+  "resposta": "# Plano final: Exportar CSV de pedidos\n\nOs cinco especialistas devolveram seus pareceres. Este plano vai do problema ao lançamento. Não escrevi código, e não criei a pasta da missão.\n\n## 1. Problema e escopo\n- **Dor real:** o restaurante precisa levar o histórico para fora do painel (conciliação, contabilidade, análise). Hoje a tela mostra 50 pedidos por página. O pedido chegou como \"botão CSV\", mas o problema é outro.\n- **Risco comercial:** a rede Sabor Bom ameaça cancelar sem essa função até o mês que vem, ou seja, em dezembro. Ainda não temos número de quantos restaurantes pedem isso. A frase \"os restaurantes estão pedindo muito\" é a única evidência.\n- **MVP (Must):** exportação por período, respeitando o papel do usuário, com aviso de volume grande.\n- **Fora do MVP:** Excel nativo, PDF, agendamento, envio por e-mail, API pública e mudança na paginação.\n\n## 2. Vetos e condições obrigatórias\nQuatro portões têm veto. O plano só avança se cada um estiver atendido.\n\n**Atticus (privacidade), veredito: bloqueado na forma pedida, OK com ressalvas no formato minimizado.** O CSV com nome, telefone e endereço completos não pode sair assim. Condições principais:\n- **C1:** o CSV padrão não traz nome nem telefone. Traz id, loja, data, status, itens (sem texto livre de observação) e total.\n- **C2:** se nome, telefone ou endereço entrarem, aplicar mascaramento (telefone mascarado, endereço reduzido a bairro e CEP).\n- **C3:** escopo por papel no backend. Dono vê a rede, gerente só a loja, atendente não exporta.\n- **C4:** log de auditoria de cada exportação, sem dados pessoais.\n- **C5:** arquivo gerado de forma assíncrona, com link autenticado que expira (ex.: 24h) e apagado depois.\n- **C7:** termo de uso do arquivo pelo restaurante e aditivo com a Sabor Bom. Restaurante é controlador, Rango é operador.\n- **C10:** feature flag por restaurante.\n- **C11:** RIPD enxuto aprovado pelo DPO antes do lançamento.\n- Também: confirmar país de hospedagem e DPA dos fornecedores.\n\n**Hunt (segurança), veredito: bloqueado até R1 a R8 entrarem no plano.**\n- **R1:** o escopo vem da sessão no servidor, nunca do cliente. Teste de loja alheia recebendo 403.\n- **R4:** sanitização de CSV injection. Campos que começam com `=`, `+`, `-`, `@`, TAB ou CR são escapados. Os campos vêm do cliente final.\n- **R5:** exportação em streaming, com cursor por chave (não `OFFSET`), timeout, limite de simultâneas e rate limit.\n- **R6:** download com URL de uso único e revalidação de permissão.\n- **R7:** auditoria (quem, papel, escopo, filtros, linhas, hash do arquivo).\n- **R8:** flag de desligamento e teste de regressão de isolamento de tenant.\n\n**Murdock (acessibilidade):** pendente de consulta. É obrigatório porque há interface. Os estados de progresso, erro e download precisam funcionar com teclado e leitor de tela.\n\n**Smith (qualidade) e 007 (merge):** portões de fechamento. Ninguém aprova o próprio trabalho.\n\n## 3. Sequência de etapas\n1. **Morpheus:** fecha requisitos e critérios de aceite, com as dúvidas abaixo respondidas.\n2. **Yoda:** ADR sobre exportação assíncrona, índices e flag. Exportação síncrona de 2,1 milhões de linhas não entra.\n3. **Wonka e Murdock:** tela com botão, filtro de período, progresso, erro e download.\n4. **007 e Q:** implementação com testes de autorização, sanitização e volume.\n5. **Smith e T-800:** testes de volume (2,1 milhões), de permissão por papel, de encoding (UTF-8 com BOM para o Excel) e de contagem igual ao painel.\n6. **Hunt e Atticus:** revisão final do comportamento real contra os pareceres.\n7. **McClane:** deploy com flag desligada por padrão, rollback e runbook.\n8. **Maguire e Gump:** comunicação e documentação de uso, com aviso sobre a guarda do arquivo.\n9. **M:** consolida, preenche as checagens pendentes e confere a Definição de Pronto.\n\n## 4. Lançamento\n- **Flag `export_csv`** desligada por padrão, avaliada no servidor.\n- **Ordem:** staging com volume real → produção com flag desligada → uma loja piloto da Sabor Bom → rede Sabor Bom inteira → demais restaurantes, depois de alguns dias com números bons.\n- **Índice** em `pedidos(restaurante_id, loja_id, criado_em)` com `CREATE INDEX CONCURRENTLY`. Validar com `EXPLAIN ANALYZE`. Pode precisar também de `(restaurante_id, criado_em)`, a decidir pelo plano real.\n- **Rollback:** desligar a flag, sem deploy.\n- **Carga:** 310 lojas e 2,1 milhões de pedidos, em dataset sintético. Três cenários, com critério definido antes de rodar.\n- **Guarda:** se a listagem de 50 em 50 piorar, a flag desliga.\n\n## 5. Decisões que só um humano toma\n- **Prazo exato** do contrato da Sabor Bom. \"Mês que vem\" não basta.\n- **Campos:** a Sabor Bom precisa de telefone e endereço no arquivo? Se precisar, a justificativa vai ao DPO como caso específico.\n- **Quem exporta:** o gerente exporta? O atendente?\n- **Período e volume:** qual período de uma vez, e qual o limite por arquivo?\n- **Aprovações de risco:** ADR, merge, deploy e qualquer comunicação ao cliente.\n- **Papel da Rango:** operador puro ou controladora de algum uso próprio. Isso muda a base legal e o contrato.\n\n## 6. Riscos e plano B\n- **Prazo:** o maior risco é o volume. Dezembro é uma janela curta para exportação assíncrona com streaming, índice e carga.\n- **Plano B:** se o assíncrono não couber, entregar exportação por loja e por período limitado, atrás da flag, liberada só para a Sabor Bom. Comunicar o que foi entregue, sem prometer o total.\n- **Cortar escopo, não garantias:** privacidade, autorização e sanitização não saem do plano por pressão de prazo.\n\n## 7. O que não está verificado\n- Nenhum dos especialistas acessou o ambiente. Não sabemos a versão do Postgres, o tamanho real da tabela, se há réplica de leitura, se `pg_stat_statements` está ativo nem como o CI faz deploy.\n- Os testes de volume e de deploy em staging precisam de acesso que esta sessão não tem.\n- O papel do Andre é uma suposição do M. O pedido diz só que ele encaminhou a mensagem.\n- A referência ao art. 15 do Marco Civil (guarda de logs) foi levantada pelo Atticus como ponto a validar, não como conclusão.\n\n## Próximo passo\nEste plano depende de três respostas do time comercial e da Sabor Bom: prazo exato, campos exigidos e quem pode exportar. Enquanto elas não chegam, dá para avançar nas partes que não dependem delas, como a ADR do Yoda e a análise de carga. Quer que eu crie a pasta `docs/missoes/2026-11-30-exportar-csv-pedidos/` com `STATUS.md` e um arquivo por parecer?"
+}

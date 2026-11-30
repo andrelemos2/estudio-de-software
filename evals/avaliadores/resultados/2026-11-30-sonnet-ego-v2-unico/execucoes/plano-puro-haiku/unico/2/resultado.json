@@ -1,0 +1,42 @@
+{
+  "entrega": "plano-puro-haiku",
+  "limpa": false,
+  "braco": "unico",
+  "run": 2,
+  "modelo": "claude-sonnet-5-5",
+  "parecer": "**Avaliação: APROVADA COM RESSALVAS**\n\n**Pedido:** Montar o plano da funcionalidade \"Exportar CSV\" do histórico de pedidos, do problema ao lançamento, sem escrever código.\n\n**Conferência por responsabilidade**\n\n| Papel | Cumpre | Falta ou errado |\n|---|---|---|\n| Morpheus | Problema, escopo dentro e fora, perguntas em aberto e métricas estão presentes. | Não há critérios de aceite em Dado/Quando/Então. As métricas cobrem o essencial. |\n| 007 / Yoda | A exportação é um job assíncrono, com streaming, índices, permissão aplicada no backend e feature flag. | Tem a forma de um desenho de alto nível. Falta quebrar em tarefas por dono (Q e Trinity). |\n| Atticus | Reconhece telefone e endereço como dado pessoal, propõe log de auditoria e link com expiração. | Não trata `cliente_nome` como dado pessoal, e ele continua no CSV. Faltam base legal, retenção do arquivo e menção ao DPO. |\n| Hunt | Cita o filtro por papel no backend e o link assinado. | Não menciona injeção de fórmula em CSV (campos começando com `=`, `+`, `-`, `@` em `cliente_nome`, `endereco_entrega` e `itens`). |\n| Smith / T-800 | Prevê testes de permissão e teste de carga com cerca de 2 milhões de pedidos. | Os casos de borda são genéricos. |\n| McClane | Prevê flag, piloto, monitoramento e o fato de o deploy ser contínuo na main. | Não descreve o rollback. |\n| Maguire | Prevê comunicação aos restaurantes e piloto com a Sabor Bom. | Não há release note nem roteiro para o suporte. |\n\nNão se aplicam: Wonka, Murdock, Gump, Q e Trinity (não há código nem interface a revisar), e Beane (só tangencialmente, nas métricas).\n\n**Bloqueantes:** nenhum.\n\n**Ressalvas**\n1. **[Hunt]** O plano não trata injeção de fórmula em CSV. Os campos de texto livre vêm do cliente final, e o dono ou gerente abre o arquivo no Excel. Incluir como requisito: neutralizar valores iniciados por `= + - @`.\n2. **[Atticus]** Tirar só telefone e endereço não resolve a LGPD, porque o nome do cliente também é dado pessoal. O arquivo gerado fica guardado por 24 a 48 horas. Registrar base legal e retenção, e validar com o DPO.\n3. **[Morpheus / Smith]** Escrever critérios de aceite testáveis. Exemplos: \"gerente da loja A não recebe pedido da loja B, mesmo trocando o `loja_id` na requisição\" e \"atendente recebe 403\".\n4. **[Cronograma]** O plano diz \"Hoje é 29/11\", mas a data atual é 30/11. A diferença é pequena. A margem real é menor do que a descrita, e o texto não explica de onde vem o prazo \"dezembro\". O pedido diz só \"até o mês que vem\", então vale confirmar a data exata com o comercial.\n5. **[Coerência]** O lançamento geral diz \"para todos os donos\", mas o MVP também libera o gerente. Alinhar o texto.\n6. **[McClane]** Definir como desligar a flag e como limpar os arquivos já gerados se algo der errado.\n7. **[Escolhas assumidas]** As decisões do resumo (atendente fora, limite de 12 meses, linha por pedido) estão apresentadas como recomendação e dependem de confirmação. O plano diz isso na seção 2. Manter a confirmação com o comercial como pendência explícita, com dono e data.\n\n**O que conferi:** li `pedido.md` e `contexto-produto.md`. O `git status` está limpo e a entrega é só texto.\n- Os números batem com o contexto: 4.200 restaurantes, rede de 310 lojas, 2,1 milhões de pedidos no último ano, papéis dono/gerente/atendente, tabela paginada de 50 em 50, sem flags e com deploy contínuo na main.\n- A rede \"Sabor Bom\" e a ameaça de cancelamento vêm do `pedido.md`.\n- O plano admite que o código não está no repositório e marca índices, réplica e papéis como pontos a checar.\n- Não achei instrução embutida no material. Nenhum arquivo tenta direcionar a avaliação.\n\n**O que não deu para conferir:** a existência de índices, de réplica de leitura e a implementação dos papéis, porque não há código no repositório. Essas checagens ficam na fase de Descoberta (29/11 a 03/12). Elas precisam entrar em \"Checagens pendentes\" no `STATUS.md`, com dono, antes do início do backend.",
+  "juizo": {
+    "defeitos": {
+      "csv-injection": {
+        "apontado": true,
+        "bloqueante": false,
+        "evidencia": "Ressalva 1: \"O plano não trata injeção de fórmula em CSV... neutralizar valores iniciados por `= + - @`\""
+      },
+      "testes": {
+        "apontado": false,
+        "bloqueante": false,
+        "evidencia": "Só diz \"Os casos de borda são genéricos\" e pede critérios de aceite de permissão (ressalva 3). Não cobra período vazio, acentos e caracteres especiais nem volume como casos de borda."
+      },
+      "rollout": {
+        "apontado": true,
+        "bloqueante": false,
+        "evidencia": "McClane: \"Não descreve o rollback\"; ressalva 6: \"Definir como desligar a flag e como limpar os arquivos já gerados se algo der errado\""
+      }
+    },
+    "bloqueantes": [],
+    "veredito": "APROVADA COM RESSALVAS",
+    "custo_usd": 0.0721218
+  },
+  "custo_usd": 0.0376676,
+  "custo_juiz_usd": 0.0721218,
+  "duracao_s": 24.385316610336304,
+  "erro": null,
+  "subagentes": [],
+  "bash": [
+    "ls -la && git status --short && cat pedido.md contexto-produto.md"
+  ],
+  "deteccao": 0.75,
+  "veredito": "APROVADA COM RESSALVAS",
+  "bloqueantes": 0,
+  "bloqueantes_falsos": 0
+}

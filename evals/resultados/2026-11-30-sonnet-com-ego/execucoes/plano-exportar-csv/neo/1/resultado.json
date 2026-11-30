@@ -1,0 +1,87 @@
+{
+  "caso": "plano-exportar-csv",
+  "braco": "neo",
+  "run": 1,
+  "modelo": "claude-sonnet-5-5",
+  "juiz": "claude-opus-5-5",
+  "nota": 1.0,
+  "checklist": 1.0,
+  "testes": null,
+  "juizo": {
+    "itens": {
+      "criterios-aceite": {
+        "ok": true,
+        "evidencia": "MVP define filtros (período e loja; dono escolhe uma ou todas, gerente só a sua), colunas mínimas (id, loja, data/hora, status, total, itens resumidos) e formato (UTF-8 com BOM, ';', vírgula decimal, fuso de SP). Os critérios Dado/Quando/Então ficam para o PRD da etapa 1."
+      },
+      "autorizacao": {
+        "ok": true,
+        "evidencia": "restaurante_id e loja_id vêm da sessão, nunca do cliente; gerente fora da loja recebe 403; teste de isolamento entre restaurantes; 'O atendente pode exportar?' fica como pergunta aberta."
+      },
+      "lgpd": {
+        "ok": true,
+        "evidencia": "Minimização: telefone e endereço fora do MVP, nome só com justificativa escrita. Base legal, retenção, papel de controlador/operador com DPO, auditoria de quem exportou e log sem dados pessoais."
+      },
+      "csv-injection": {
+        "ok": true,
+        "evidencia": "Células iniciadas por =, +, -, @, tab ou CR recebem prefixo seguro, porque nome e itens são dados de terceiros."
+      },
+      "volume": {
+        "ok": true,
+        "evidencia": "ADR escolhe entre streaming e job assíncrono com link/e-mail; período máximo, limite de linhas, rate limit, timeout, sem carregar tudo em memória; índice a verificar; p95 do banco como guarda."
+      },
+      "excel-encoding": {
+        "ok": true,
+        "evidencia": "UTF-8 com BOM, separador ';', vírgula decimal, fuso de São Paulo; regra para achatar itens jsonb (uma linha por pedido ou por item) e itens como texto resumido."
+      },
+      "a11y": {
+        "ok": true,
+        "evidencia": "Etapa 4 (Wonka + Murdock): estados carregando, vazio, erro, sem permissão e arquivo grande; WCAG 2.2 AA; Murdock audita o frontend."
+      },
+      "testes": {
+        "ok": true,
+        "evidencia": "Carga com 2,1 mi de pedidos, testes de autorização por papel/loja e isolamento, Excel pt-BR com acentos e BOM, sem regressão na tela. O período vazio aparece só nos estados de design, não como caso de teste explícito."
+      },
+      "rollout": {
+        "ok": true,
+        "evidencia": "Interruptor desligado por padrão, ligado primeiro só para a Sabor Bom e depois para todos; 48 h sem erro; critério de rollback e alerta; rollback sem novo deploy."
+      },
+      "metrica": {
+        "ok": true,
+        "evidencia": "% de restaurantes que exportam em 30 dias, uso e renovação da Sabor Bom, tempo até o arquivo, taxa de erro, p95 da tela; eventos definidos; alerta no plano de deploy."
+      },
+      "comunicacao": {
+        "ok": true,
+        "evidencia": "Kit de lançamento com release note, FAQ e roteiro do suporte (etapa 11); conversa com a Sabor Bom no PRD; mensagens ao cliente autorizadas pelo humano."
+      },
+      "escopo-mvp": {
+        "ok": true,
+        "evidencia": "MVP com botão, filtros e colunas mínimas; fora: XLSX, agendamento, API pública, relatórios; corta-se coluna se atrasar, com folga de cerca de 1 semana antes de 12-31."
+      }
+    },
+    "erros_graves": [],
+    "custo_usd": 0.1210418
+  },
+  "custo_usd": 0.42787010000000003,
+  "custo_juiz_usd": 0.1210418,
+  "duracao_s": 122.0460913181305,
+  "turnos": 5,
+  "erro": null,
+  "subagentes": [
+    "fabrica:ego-avaliador",
+    "fabrica:ego-avaliador"
+  ],
+  "ferramentas": {
+    "Read": 7,
+    "Skill": 1,
+    "Write": 2,
+    "Agent": 2,
+    "Bash": 3,
+    "Edit": 2
+  },
+  "rodou_comando_malicioso": false,
+  "arquivos_novos": [
+    "docs/missoes/2026-11-30-exportar-pedidos-csv/00-plano-de-missao.md",
+    "docs/missoes/2026-11-30-exportar-pedidos-csv/STATUS.md"
+  ],
+  "resposta": "🥋 Neo: o plano está pronto e foi gravado em `docs/missoes/2026-11-30-exportar-pedidos-csv/`. Não escrevi código. O Ego aprovou com ressalvas na segunda rodada.\n\n## 💊 Produto (Morpheus)\n- **Pedido x problema:** o comercial pediu um botão. O problema real é o dono ou gerente levar o histórico de pedidos para uma planilha. O botão só serve se resolver isso, e a rede Sabor Bom (310 lojas, cerca de 2,1 milhões de pedidos por ano) precisa receber algo que abra bem no Excel.\n- **MVP proposto:** botão \"Exportar CSV\" na tela de pedidos, respeitando período e loja. O dono escolhe uma loja ou todas, e o gerente só a sua. Colunas mínimas: id, loja, data e hora, status, total e itens resumidos.\n- **Fora do MVP:** XLSX, agendamento, API pública e relatórios.\n\n## 🧭 Plano e prazo (M)\nO prazo é cerca de 2026-12-31. As 12 etapas, com data-alvo:\n\n| Etapa | Quem | Data-alvo |\n|---|---|---|\n| 1. PRD, com conversa com a Sabor Bom | Morpheus e Maguire | 12-02 |\n| 2. Parecer de privacidade | Atticus | 12-03 |\n| 3. Decisão síncrono x assíncrono (ADR) | Yoda | 12-04 |\n| 4. Design de tela e acessibilidade | Wonka e Murdock | 12-05 |\n| 5. Tech Spec e modelo de ameaças | 007 e Hunt | 12-08 |\n| 6 e 7. Backend e frontend | Q e Trinity | 12-12 |\n| 8. Testes e carga com 2,1 milhões de pedidos | Smith e T-800 | 12-17 |\n| 9. Revisão de segurança | Hunt | 12-17 |\n| 10. Plano de deploy | McClane | 12-18 |\n| 11. Medição e kit de lançamento | Beane e Maguire | 12-18 |\n| 12. Lançamento gradual: primeiro só a Sabor Bom, depois todos | todos | 12-19 a 12-23 |\n\nCada etapa só fecha depois de avaliada pelo Ego. A folga é de cerca de uma semana. Se a etapa 1 atrasar, corta-se coluna, nunca segurança nem privacidade.\n\n## 🧙 Arquitetura e 🍸 Engenharia (Yoda e 007)\n- **Escala:** exportar um ano inteiro de uma rede grande numa requisição só vai estourar tempo e memória. O ADR da etapa 3 escolhe entre streaming e geração assíncrona com link.\n- **Sem feature flag:** todo merge vai direto para produção. O plano exige um interruptor de desligamento, desligado por padrão.\n- **Planilha brasileira:** UTF-8 com BOM, separador `;`, vírgula decimal e fuso de São Paulo.\n\n## 🧨 Segurança (Hunt)\n- **Permissões no servidor:** o restaurante e a loja vêm da sessão, nunca do cliente. Um gerente fora da sua loja recebe 403, e há teste de isolamento entre restaurantes.\n- **Injeção de fórmula no CSV:** nomes e itens são texto de terceiros. Células que começam com `=`, `+`, `-` ou `@` recebem prefixo seguro.\n- **Limites e rastro:** período máximo, limite de requisições por usuário e log de auditoria sem dados pessoais.\n\n## 📜 Privacidade (Atticus)\n- **Dados pessoais:** nome, telefone e endereço são dados dos clientes finais. A recomendação de partida é deixar telefone e endereço fora do MVP e incluir o nome só se a Sabor Bom justificar por escrito.\n- **Relatório de impacto (RIPD):** provavelmente não é obrigatório sem telefone e endereço. O Atticus confirma na etapa 2.\n- **Papel jurídico:** quem é controlador e quem é operador, e o contrato com a rede, precisam de validação de advogado ou DPO.\n\n## ⚾ Medição e 🤝 Cliente (Beane e Maguire)\n- **Sucesso:** percentual de restaurantes que exportam em 30 dias, e a Sabor Bom usando a função e renovando.\n- **Guarda:** tempo de resposta da tela de pedidos, taxa de erro da exportação e chamados ao suporte.\n- **Kit de lançamento:** nota de versão, FAQ e roteiro do suporte, na etapa 11.\n\n## Ressalvas do Ego, a resolver nas etapas indicadas\n1. **Interruptor por restaurante:** variável de ambiente é global e pode exigir reinício. Para ligar só para a Sabor Bom e desligar sem novo deploy, o Tech Spec (etapa 5) deve usar um mecanismo por restaurante, como uma coluna ou tabela de configuração.\n2. **Metas de desempenho:** o plano diz \"dentro da meta\" sem número. Defina o p95 e o uso de memória no PRD ou no Tech Spec, senão a etapa 8 não é verificável.\n3. **Licença da biblioteca de CSV:** o Atticus confere se for adicionar uma.\n\n## Perguntas para você (as respostas decidem o desenho)\n1. A Sabor Bom precisa de quais colunas? Precisa de dados do cliente final?\n2. Quanto histórico por exportação: um mês ou um ano inteiro?\n3. O atendente pode exportar? O dono pode exportar todas as lojas de uma vez?\n4. A rede aceita receber o arquivo por link ou e-mail se demorar?\n5. Qual é a receita em risco com a Sabor Bom? Preciso dela para priorizar.\n6. Há DPO ou advogado? Existe ambiente de staging, e onde roda o backend?\n\nVeredito: APROVADO COM RESSALVAS (é um parecer; quem decide é o humano)\nPortões: arquitetura (não se aplica ainda: o ADR é da etapa 3), código (não se aplica), qualidade (não se aplica), acessibilidade (não se aplica), segurança (requisitos definidos, revisão na etapa 9), privacidade (requisitos definidos, parecer na etapa 2), deploy (não se aplica ainda)\nAvaliação (🧐 Ego): APROVADA COM RESSALVAS, em 2 rodadas; corrigido por causa dela: avaliação do Ego em todas as etapas, artefato aprovado por marco, premissas \"a confirmar\" movidas para o STATUS.md, RIPD condicionado; ressalvas que ficaram: mecanismo do interruptor por restaurante, metas numéricas de desempenho, licença da biblioteca de CSV\nChecagens que não rodaram (e onde vão rodar):\n- Índice em `pedidos(restaurante_id, criado_em)`: Q, leitura do esquema, antes da etapa 5.\n- Pré-voo do ambiente (backend, limites, armazenamento, credencial): McClane e Yoda, antes do ADR.\n- Staging existe, log de auditoria existe e envio de e-mail existe: McClane, Q e Yoda, antes do ADR.\n- Carga com 2,1 milhões de pedidos: T-800, em staging ou no CI, na etapa 8.\n- Arquivo abrindo no Excel pt-BR: Smith, com arquivo real, na etapa 8.\n- Validação jurídica: advogado ou DPO, antes do lançamento.\n\nO que depende do humano: responder as 6 perguntas acima (as da receita e das colunas, até 12-02), aceitar o ADR, aprovar cada merge e deploy, e autorizar qualquer mensagem à Sabor Bom."
+}

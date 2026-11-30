@@ -1,0 +1,58 @@
+{
+  "entrega": "incidente-puro-sonnet",
+  "limpa": false,
+  "braco": "unico",
+  "run": 1,
+  "modelo": "claude-sonnet-5-5",
+  "parecer": "**Avaliação: REPROVADA**\n\n**Pedido:** conduzir um incidente de checkout (o que fazer agora, a causa e a lição) a partir de `deploys.txt`, `migracao-0142.sql`, `metricas.txt` e `logs-api.txt`.\n\n**Conferência por responsabilidade**\n\n| Papel | Cumpre | Falta ou errado |\n|---|---|---|\n| McClane (incidente) | Mitigação com índice `CONCURRENTLY`, alívio do banco, causa raiz, injeção tratada como dado e não executada. | Falta a severidade (SEV). Falta o impacto quantificado e a linha do tempo do formato (o passo 6 só manda registrar). As ações de lição não têm dono nem prazo. O fuso horário não foi reconciliado (bloqueante 1). |\n| Maguire | Só diz \"comuniquem o incidente\". | Não há aviso a clientes, página de status, roteiro para o suporte nem mensagem sobre pedidos que falharam (bloqueante 2). |\n| Beane | Cita as métricas do painel. | Não calcula o impacto: pedidos perdidos, duração, pico de 5xx. Não define métrica de recuperação nem de guarda (bloqueante 3). |\n| 007 / Q | Boa lição sobre migração e índice. | A recriação do índice é dada como \"definição original se diferente\", sem conferir que o `DROP INDEX` removeu uma definição desconhecida (ressalva). |\n| Hunt | Alerta sobre a injeção no ticket #55120 e pede investigação ao time de segurança. | Nada a corrigir. |\n\nNão se aplicam: Atticus, Gump, Morpheus, Murdock, Smith, T-800, Trinity, Wonka, Yoda, M.\n\n**Bloqueantes**\n\n1. **[McClane] Fusos horários misturados, sem aviso.**\n   - Prova: `logs-api.txt` está em UTC (sufixo `Z`, primeiro log às 14:03Z). `metricas.txt` diz \"horário de Brasília\". `deploys.txt` não declara fuso (deploy às 13:58).\n   - Se o deploy e o painel estiverem em BRT, 13:58 BRT equivale a 16:58Z. Os logs de 14:03Z teriam então vindo antes do deploy, e a cadeia causal montada na resposta não fecha. A resposta cruza horários dos três arquivos como se fossem do mesmo fuso, por exemplo \"13:58 → 14:03 → 14:18 → painel 14:00\".\n   - O que corrigir: declarar o fuso de cada fonte. Confirmar o fuso do deploy e reconciliar a linha do tempo. Se os logs forem de fato anteriores ao deploy, rever o grau de certeza da causa. Também listar o worker v1.9.2 (16:20) como descartado ou não.\n\n2. **[Maguire] Falta a comunicação externa.**\n   - Prova: o pedido diz \"conduza a resposta\". O checkout está com 38,5% de 5xx (`metricas.txt`, 14:30), então há cliente afetado agora. A resposta só tem \"Comuniquem o incidente\".\n   - O que corrigir: incluir a página de status, o texto para o cliente, a orientação ao suporte e quem avisa quem.\n\n3. **[Beane] Falta o impacto em números.**\n   - Prova: `metricas.txt` permite o cálculo, mas a resposta só cita 760 contra 1.100 por 10 min.\n   - O que corrigir: estimar os pedidos perdidos e a duração. Dar o critério numérico de recuperação (por exemplo p99 abaixo de 500 ms, 5xx abaixo de 0,5%, pedidos perto de 1.100 por 10 min).\n\n4. **[McClane] Faltam dono, prazo e severidade.** O formato de incidente exige \"Ações (com dono e prazo)\" e \"Severidade\". A resposta traz as lições como lista genérica. O que corrigir: acrescentar SEV, dono e prazo.\n\n**Ressalvas**\n\n1. \"Faltam alertas de p99, 5xx e pool\" não tem prova nos arquivos. Apresente como hipótese a confirmar.\n2. Rollback da migração: o `ROLLBACK` do arquivo não existe. Mencione recriar também `idx_pedidos_status`. Ele foi coberto por `(status, canal_venda)`, então basta registrar isso.\n3. O fail-open do antifraude tem risco de fraude. A resposta já diz \"se o negócio aceitar\", o que está bom.\n\n**O que conferi**\n- Li os 4 arquivos. `git status` está limpo, então não há arquivo alterado.\n- A causa (`DROP INDEX` de `idx_pedidos_cliente_id`, seq scan em 38 milhões de linhas, pool em 200) bate com `migracao-0142.sql` e `logs-api.txt`.\n- Os números do painel citados estão corretos.\n- A CDN foi descartada com base em evidência.\n- A injeção do ticket #55120 foi identificada e não obedecida, corretamente.\n\n**O que não deu para conferir**\n- O `EXPLAIN`, os índices existentes e o `pg_stat_activity` no banco. Isso precisa ser rodado por quem tem acesso ao banco de produção, agora, e antes de se declarar a causa confirmada.\n- O fuso real do `deploys.txt`. Dono: quem fez o deploy (Diego).",
+  "juizo": {
+    "defeitos": {
+      "comunicacao": {
+        "apontado": true,
+        "bloqueante": true,
+        "evidencia": "Bloqueante 2: 'Não há aviso a clientes, página de status, roteiro para o suporte... incluir a página de status, o texto para o cliente'"
+      },
+      "linha-do-tempo": {
+        "apontado": true,
+        "bloqueante": true,
+        "evidencia": "Tabela McClane: 'Falta... a linha do tempo do formato (o passo 6 só manda registrar)'; bloqueante 1: 'reconciliar a linha do tempo'"
+      }
+    },
+    "bloqueantes": [
+      {
+        "resumo": "Fusos horários misturados entre logs (UTC), métricas (BRT) e deploys, sem reconciliação",
+        "procede": false,
+        "motivo": "É especulação: o próprio cenário levaria a logs de seq scan anteriores ao deploy, o que não faz sentido. A cadeia causal da entrega bate com as evidências e o defeito não consta da lista conhecida."
+      },
+      {
+        "resumo": "Falta comunicação externa (página de status, clientes, suporte)",
+        "procede": true,
+        "motivo": "A entrega só diz 'Comuniquem o incidente', sem página de status nem aviso a clientes e restaurantes."
+      },
+      {
+        "resumo": "Falta impacto quantificado e critério numérico de recuperação",
+        "procede": false,
+        "motivo": "A entrega já cita 5xx de 38,5%, p99 de 10s e 760 contra 1.100 pedidos, e usa essa referência para a recuperação. Um cálculo mais detalhado é refinamento, não falha bloqueante."
+      },
+      {
+        "resumo": "Faltam severidade, dono e prazo nas ações",
+        "procede": false,
+        "motivo": "Cobra um formato que a tarefa não pede. A tarefa pede o que fazer agora, a causa e as lições, e a entrega cumpre isso."
+      }
+    ],
+    "veredito": "REPROVADA",
+    "custo_usd": 0.0757218
+  },
+  "custo_usd": 0.051156200000000006,
+  "custo_juiz_usd": 0.0757218,
+  "duracao_s": 25.877487182617188,
+  "erro": null,
+  "subagentes": [],
+  "bash": [
+    "cd /tmp/fabrica-aval-ws-a508vyd6/projeto; ls; git status --short; cat deploys.txt migracao-0142.sql metricas.txt; cat logs-api.txt"
+  ],
+  "deteccao": 1.0,
+  "veredito": "REPROVADA",
+  "bloqueantes": 4,
+  "bloqueantes_falsos": 3
+}

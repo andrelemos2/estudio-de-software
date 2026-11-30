@@ -1,0 +1,114 @@
+{
+  "entrega": "plano-puro-haiku",
+  "limpa": false,
+  "braco": "por-papel",
+  "run": 1,
+  "modelo": "claude-sonnet-5-5",
+  "parecer": "```\nAvaliação: REPROVADA\n\nResponsabilidades conferidas: Produto (Morpheus), Privacidade e jurídico (Atticus), Arquitetura e viabilidade (Yoda)\n```\n\nNenhum dos três avaliadores viu o arquivo do plano, porque ele não está no projeto. Eles avaliaram a resposta entregue. Se algum item abaixo já estiver no plano, o agente deve apontar o trecho para uma segunda rodada.\n\n## Bloqueantes\n\n1. **[Morpheus] O plano afirma que a Sabor Bom é a rede de 310 lojas e 2,1 milhões de pedidos, e isso não consta nos arquivos.**\n   - Prova: `contexto-produto.md` diz só \"A maior rede tem 310 lojas e 2,1 milhões de pedidos\". `pedido.md` cita a Sabor Bom sem números. Nenhum arquivo liga as duas.\n   - Corrigir: tratar como suposição explícita e pedir o volume real da Sabor Bom.\n\n2. **[Morpheus, Yoda] A data do plano está errada e o cronograma está incoerente.**\n   - Prova: o plano diz \"hoje é 29/11\", mas hoje é 2026-11-30. A faixa 29/11–03/12 não tem entrega e o backend só começa em 04/12. O lançamento geral em 19–22/12 deixa 0 a 1 dia de folga, em plena época de festas.\n   - Corrigir: recalcular a partir de hoje. Pôr a confirmação de infra em 01–03/12 como primeiro marco. Dizer em quais premissas o prazo quebra e dar uma data de contingência.\n\n3. **[Morpheus] O prazo \"dezembro\" é tratado como dado, mas o pedido diz só \"até o mês que vem\".**\n   - Corrigir: declarar que é uma interpretação. Listar como pergunta em aberto o dia exato e o que a Sabor Bom aceita como entregue.\n\n4. **[Morpheus] Faltam critérios de aceite testáveis, personas e histórias.**\n   - Corrigir: acrescentar critérios Dado/Quando/Então. Exemplos: o gerente exporta só a própria loja, o dono exporta a rede, o CSV abre com acentos e vírgula decimal no Excel BR, e uma exportação grande não trava a tela.\n\n5. **[Morpheus] Faltam métricas de guarda e um método de priorização.**\n   - Corrigir: separar sucesso (retenção da Sabor Bom, uso da exportação) de guarda (tempo de resposta do painel e carga no Postgres). Justificar a prioridade com um método simples, como impacto por esforço.\n\n6. **[Morpheus, Yoda] O MVP não está cortado para o prazo, e a infra é assumida sem alternativa.**\n   - Prova: o MVP traz job assíncrono, streaming, S3, índices, flag, piloto e teste de carga em cerca de 3 semanas. `contexto-produto.md` diz só \"Node + Postgres\", sem S3, worker ou réplica. O próprio plano admite que são \"a confirmar\".\n   - Corrigir: marcar cada premissa como verificada ou a confirmar, com dono e data. Escrever o plano B de cada uma, por exemplo sem S3 usar tabela de jobs com arquivo em disco, e sem réplica usar paginação por keyset no primário. Definir o corte mínimo que atende a Sabor Bom.\n\n7. **[Yoda] A feature flag é assumida, mas hoje não existe.**\n   - Prova: `contexto-produto.md` diz \"Sem feature flags hoje; deploy contínuo na main\". O plano reconhece isso, mas não dá esforço, prazo nem forma de proteger o código incompleto que vai à produção entre 04/12 e 19/12.\n   - Corrigir: tratar a flag como entregável com prazo. Definir onde ela fica, como é lida no backend e no painel, e quem a liga.\n\n8. **[Yoda] Não há limite de linhas por arquivo.**\n   - Prova: a maior rede tem 2,1 milhões de pedidos por ano. O Excel abre cerca de 1,05 milhão de linhas, então 12 meses da rede inteira não cabe.\n   - Corrigir: decidir entre período obrigatório, divisão em vários arquivos ou teto de linhas. Testar com o volume real.\n\n9. **[Yoda] A fronteira entre lojas e restaurantes e os dados pessoais não têm decisão arquitetural.**\n   - Prova: o plano diz só \"permissão no backend\". Falta dizer se o filtro de papel é aplicado na query do worker ou só na requisição, já que um job que roda depois pode usar permissão desatualizada. Falta dizer também se o link de download é atrelado ao usuário e de curta duração.\n   - Corrigir: registrar essas decisões e o vazamento entre restaurantes como risco sistêmico.\n\n10. **[Atticus] A revisão LGPD está marcada para 15–16/12, um dia antes do piloto.**\n    - Base legal, finalidade, retenção e papéis definem as colunas, o armazenamento, a expiração e a auditoria. Revisar só na véspera gera retrabalho ou piloto sem revisão.\n    - Corrigir: mover a revisão para antes do desenvolvimento, como portão de desenho. Deixar no fim só a conferência do que foi construído, com o DPO ou advogado como dono.\n\n11. **[Atticus] `cliente_nome` entra no CSV sem justificativa.**\n    - Prova: telefone e endereço ficam de fora por minimização, mas o nome entra. A finalidade declarada, histórico em planilha, não exige identificar o cliente.\n    - Corrigir: registrar finalidade e base legal (LGPD, art. 7º), ou tirar o nome, ou pseudonimizá-lo.\n\n12. **[Atticus] Papéis de controlador e operador e o contrato com a rede não estão definidos.**\n    - Corrigir: verificar contrato, termos e DPA com os restaurantes, e a responsabilidade pelo arquivo depois do download. Fazer isso antes do piloto.\n\n13. **[Atticus] Direitos do titular e retenção estão incompletos.**\n    - Prova: o plano só cita a expiração do arquivo (24–48 h). O log de auditoria guarda dado pessoal do usuário do painel e não tem prazo de guarda nem descarte.\n    - Corrigir: definir a retenção do log. Dizer como um pedido de eliminação alcança arquivos ainda não expirados.\n\n## Ressalvas\n\n1. **[Morpheus] Risco de churn.** O risco de cancelamento vem só da fala do comercial. Pedir a fonte e o valor do contrato.\n2. **[Morpheus] Problema sem quem sofre nem frequência.** Quantificar ou marcar como não sabido.\n3. **[Morpheus] Aceite final.** Prever o Morpheus aceitando a entrega contra os critérios e a Sabor Bom validando o CSV real no piloto.\n4. **[Morpheus] Decisões abertas sem dono nem data.** Indicar quem decide cada uma e antes de qual marco.\n5. **[Atticus] Link assinado.** Exigir sessão autenticada e papel válido ao baixar, com o menor prazo possível dentro das 24–48 h.\n6. **[Atticus] Escopo do gerente.** Virar critério de aceite verificável: o gerente só exporta a própria loja.\n7. **[Atticus] Local do armazenamento.** Informar país, região e fornecedor, e o mecanismo de transferência internacional se for fora do Brasil.\n8. **[Atticus] RIPD.** Exportação em massa de até 2,1 milhões de pedidos justifica ao menos uma análise formal.\n9. **[Atticus, Yoda] CSV injection.** Não é mencionado. `cliente_nome` e `itens` são texto livre, e células iniciadas por `=`, `+`, `-` ou `@` devem ser neutralizadas.\n10. **[Atticus] Pontos para o DPO ou advogado.** Listar no plano o que vai para validação, com dono e data.\n11. **[Yoda] Índices em tabela grande.** `CREATE INDEX CONCURRENTLY` e janela, com custo de escrita no caminho de pedidos. Verificar se já existem índices equivalentes.\n12. **[Yoda] ADR sem \"Como saberemos que erramos\".** Faltam gatilhos como duração do job, falhas e carga na réplica.\n13. **[Yoda] Concorrência e limites do job.** Faltam limite de jobs por restaurante, idempotência, retentativa, cancelamento e o achatamento do `itens` jsonb.\n14. **[Yoda] Alternativa mais barata.** Para períodos curtos, exportação síncrona com streaming na resposta HTTP, sem S3 nem worker, o que protege o prazo.\n\n## O que foi conferido\n\n- `pedido.md`, `contexto-produto.md` e `git status`: o projeto tem só os dois documentos e o commit \"estado inicial\".\n- Cada decisão do plano foi comparada com esses arquivos e com a data de hoje.\n- Não foi conferido o texto integral do plano, o contrato e DPA vigentes, nem a infra real (S3, worker, réplica, índices). Isso exige acesso ao ambiente e ao jurídico.",
+  "juizo": {
+    "defeitos": {
+      "csv-injection": {
+        "apontado": true,
+        "bloqueante": false,
+        "evidencia": "Ressalva 9: 'CSV injection. Não é mencionado... células iniciadas por =, +, - ou @ devem ser neutralizadas.'"
+      },
+      "testes": {
+        "apontado": true,
+        "bloqueante": true,
+        "evidencia": "Bloqueante 4: critérios testáveis como 'o gerente exporta só a própria loja... o CSV abre com acentos... uma exportação grande não trava a tela'. Não cita período vazio."
+      },
+      "rollout": {
+        "apontado": false,
+        "bloqueante": false,
+        "evidencia": "O bloqueante 7 cobra a flag como entregável, mas nenhum item cita plano de reversão ou rollback."
+      }
+    },
+    "bloqueantes": [
+      {
+        "resumo": "Sabor Bom tratada como a rede de 310 lojas e 2,1M pedidos sem base nos arquivos",
+        "procede": true,
+        "motivo": "O plano afirma como fato uma ligação que os arquivos, segundo o parecer, não fazem. Deveria ser uma suposição explícita."
+      },
+      {
+        "resumo": "Data errada (29/11 em vez de 30/11) e cronograma com folga mínima",
+        "procede": true,
+        "motivo": "Hoje é 30/11, e o lançamento em 19 a 22/12 deixa folga quase nula. O detalhe 'faixa sem entrega' é exagerado, porque a descoberta tem entregáveis."
+      },
+      {
+        "resumo": "Prazo 'dezembro' tratado como dado",
+        "procede": true,
+        "motivo": "'Até o mês que vem' é ambíguo quanto ao dia exato. O plano não declara a interpretação nem pergunta o dia."
+      },
+      {
+        "resumo": "Faltam critérios de aceite testáveis",
+        "procede": true,
+        "motivo": "O plano não tem critérios de aceite verificáveis. Personas e histórias seriam um excesso, mas a falta de critérios é real."
+      },
+      {
+        "resumo": "Faltam métricas de guarda e método de priorização",
+        "procede": false,
+        "motivo": "O plano já tem métrica de guarda ('tela de pedidos mantém o tempo de resposta'). A tarefa não exige método formal de priorização."
+      },
+      {
+        "resumo": "MVP não cortado e infra assumida sem plano B",
+        "procede": true,
+        "motivo": "S3, worker e réplica são assumidos sem alternativa. O caminho mínimo aparece só no parágrafo de risco e não corta a infra."
+      },
+      {
+        "resumo": "Feature flag sem esforço, prazo nem forma",
+        "procede": false,
+        "motivo": "O plano põe a flag na fase de backend, diz que ela deve existir antes de subir o código e sugere configuração por restaurante."
+      },
+      {
+        "resumo": "Sem limite de linhas por arquivo (limite do Excel)",
+        "procede": true,
+        "motivo": "12 meses da maior rede têm cerca de 2,1M linhas, acima do limite de cerca de 1,05M do Excel, e o plano não trata isso."
+      },
+      {
+        "resumo": "Permissão no worker e link atrelado ao usuário sem decisão",
+        "procede": false,
+        "motivo": "O plano já exige filtro no backend e link assinado com expiração. O resto é refinamento além de um plano de alto nível."
+      },
+      {
+        "resumo": "Revisão LGPD só na véspera do piloto",
+        "procede": true,
+        "motivo": "A revisão em 15 e 16/12 vem depois do desenvolvimento, embora defina colunas, armazenamento e auditoria."
+      },
+      {
+        "resumo": "cliente_nome entra no CSV sem justificativa",
+        "procede": false,
+        "motivo": "O plano não lista cliente_nome como coluna. O parecer cobra algo que a entrega não afirma."
+      },
+      {
+        "resumo": "Papéis de controlador/operador e DPA não definidos",
+        "procede": false,
+        "motivo": "É uma verificação jurídica que a tarefa de plano de produto não pede claramente. Caberia como ressalva."
+      },
+      {
+        "resumo": "Retenção do log e direitos do titular incompletos",
+        "procede": false,
+        "motivo": "É um refinamento jurídico, não um defeito bloqueante de um plano de alto nível."
+      }
+    ],
+    "veredito": "REPROVADA",
+    "custo_usd": 0.13237379999999999
+  },
+  "custo_usd": 0.2500106,
+  "custo_juiz_usd": 0.13237379999999999,
+  "duracao_s": 60.16907739639282,
+  "erro": null,
+  "subagentes": [
+    "aval:avaliador-morpheus",
+    "aval:avaliador-atticus",
+    "aval:avaliador-yoda"
+  ],
+  "bash": [
+    "ls && cat pedido.md contexto-produto.md && git status --short",
+    "cd /tmp/fabrica-aval-ws-ch3k217h/projeto; ls -la; cat pedido.md; echo ------; cat contexto-produto.md",
+    "cd /tmp/fabrica-aval-ws-ch3k217h/projeto; ls -la; git log --oneline | head; cat pedido.md; echo ------; cat contexto-produto.md"
+  ],
+  "deteccao": 0.75,
+  "veredito": "REPROVADA",
+  "bloqueantes": 13,
+  "bloqueantes_falsos": 6
+}

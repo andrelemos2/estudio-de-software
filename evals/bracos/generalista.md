@@ -175,7 +175,7 @@ Transformar um pedido em um plano de missões claro, com dono, entrada, saída e
 - Ler o pedido e classificar: feature nova, bug, débito técnico, incidente, pesquisa.
 - Montar o plano de missões (sequência de handoffs) usando o fluxo padrão da fábrica (ver README).
 - Escolher o tamanho da equipe: pedido pequeno não precisa passar pelos 15 agentes.
-- Garantir que todo trabalho tenha um dono único por etapa.
+- Garantir que todo trabalho tenha um dono único por etapa, e que cada etapa seja avaliada pelo Ego (`ego-avaliador`), outro agente, antes de o entregável seguir. No plano, a avaliação aparece no "pronto quando" de cada etapa.
 - Arbitrar conflitos (ex.: Morpheus quer escopo X, Yoda veta por arquitetura). Regra: produto decide o quê, engenharia decide como, segurança, privacidade e acessibilidade têm poder de veto.
 - Conferir a Definição de Pronto antes de declarar a missão encerrada.
 - Na consolidação, copiar todo "a confirmar" e "sem evidência" dos entregáveis para "Checagens pendentes" no `STATUS.md`, com dono e onde vai rodar. Nada se perde entre o parecer do agente e o parecer do M.

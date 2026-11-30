@@ -1,0 +1,22 @@
+{
+  "casos": [
+    "bug-frete",
+    "cupom-desconto",
+    "incidente-checkout",
+    "plano-exportar-csv",
+    "review-assinaturas",
+    "review-cadastro"
+  ],
+  "bracos": [
+    "especialistas"
+  ],
+  "runs": 3,
+  "modelo": "claude-haiku-5-5",
+  "juiz": "claude-opus-5-5",
+  "paralelo": 5,
+  "timeout": 1500,
+  "orcamento": 0,
+  "orcamento_run": 8,
+  "saida": "evals/resultados/2026-11-30-haiku-time-v060",
+  "rejulgar": false
+}

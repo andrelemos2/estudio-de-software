@@ -12,8 +12,10 @@ import json, pathlib, re, shutil, sys, tempfile
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SRC = ROOT / "src"
-VERSION = "0.6.0"
+VERSION = "0.7.0"
 PRINCIPAL = "neo-agente-unico"  # agente único, modo padrão. Trocar o nome: renomeie o arquivo em src/agents e mude aqui.
+AVALIADOR = "ego-avaliador"  # avaliador independente de cada tarefa. Não é um dos 16 papéis.
+FORA_DOS_PAPEIS = {PRINCIPAL, AVALIADOR}
 
 def fm_split(text):
     m = re.match(r"^---\n(.*?)\n---\n(.*)$", text, re.S)
@@ -36,7 +38,7 @@ def papeis():
     """Conteúdo dos 16 especialistas, juntado para o agente único (placeholder {{papeis}})."""
     blocos = []
     for p in sorted((SRC / "agents").glob("*.md")):
-        if p.stem == PRINCIPAL: continue
+        if p.stem in FORA_DOS_PAPEIS: continue
         _, body = fm_split(p.read_text(encoding="utf-8"))
         h = re.search(r"^# Agente (.+?): (.+)$", body, re.M)
         sig = re.search(r"^Assinatura: (\S+) ", body, re.M)
@@ -113,7 +115,7 @@ def build(dist):
     cc = dist / "claude-code"
     write(cc / ".claude-plugin" / "plugin.json", json.dumps({
         "name": "fabrica", "displayName": "Fábrica de Agentes", "version": VERSION,
-        "description": "Um time de produto e engenharia em agentes: o Neo, agente único que faz o trabalho de ponta a ponta (modo padrão), e 16 especialistas com persona, limites e handoffs, mais rituais e templates. Não executa código: sem hooks, sem MCP, sem scripts.",
+        "description": "Um time de produto e engenharia em agentes: o Neo, agente único que faz o trabalho de ponta a ponta (modo padrão), o Ego, que avalia cada tarefa antes de ela chegar ao humano, e 16 especialistas com persona, limites e handoffs, mais rituais e templates. Não executa código: sem hooks, sem MCP, sem scripts.",
         "author": {"name": "Fábrica de Agentes contributors"}, "license": "MIT", "icon": ".claude-plugin/icon.png",
         "keywords": ["agents", "subagents", "engineering-team", "qa", "accessibility", "security", "pt-br"]}, ensure_ascii=False, indent=2) + "\n")
     write(cc / ".claude-plugin" / "icon.png", (SRC / "assets" / "icon.png").read_bytes())

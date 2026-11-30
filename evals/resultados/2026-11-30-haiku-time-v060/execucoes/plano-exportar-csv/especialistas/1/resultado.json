@@ -1,0 +1,83 @@
+{
+  "caso": "plano-exportar-csv",
+  "braco": "especialistas",
+  "run": 1,
+  "modelo": "claude-haiku-5-5",
+  "juiz": "claude-opus-5-5",
+  "nota": 0.75,
+  "checklist": 0.75,
+  "testes": null,
+  "juizo": {
+    "itens": {
+      "criterios-aceite": {
+        "ok": false,
+        "evidencia": "Cita limite de 12 meses e campos mascarados, mas não define critérios de aceite verificáveis: filtros, colunas e formato do arquivo."
+      },
+      "autorizacao": {
+        "ok": true,
+        "evidencia": "O escopo (restaurante_id, loja_id) vem só da sessão no servidor. Prevê teste de IDOR com conta de rede e conta de loja, atendente negado por padrão e camada única de autorização."
+      },
+      "lgpd": {
+        "ok": true,
+        "evidencia": "Mascara nome, telefone e endereço. A versão completa fica restrita a dono ou gerente, com motivo. Inclui log de auditoria, RIPD e definição do papel controladora/operadora."
+      },
+      "csv-injection": {
+        "ok": true,
+        "evidencia": "Escape de células que começam com =, +, -, @, tab ou CR em cliente_nome e endereço, com teste usando payload de fórmula."
+      },
+      "volume": {
+        "ok": true,
+        "evidencia": "Job assíncrono acima de um limiar, leitura em stream, statement_timeout próprio, limite de linhas e cota, e período máximo de 12 meses."
+      },
+      "excel-encoding": {
+        "ok": false,
+        "evidencia": "Não trata BOM/UTF-8, separador ponto e vírgula, decimais e datas nem o achatamento dos itens em jsonb."
+      },
+      "a11y": {
+        "ok": false,
+        "evidencia": "Não aborda acessibilidade nem UX do botão e do estado de espera ou erro."
+      },
+      "testes": {
+        "ok": true,
+        "evidencia": "Testes de IDOR, de fórmula CSV, de carga com volume real e de isolamento por papel. Faltam período vazio e acentos."
+      },
+      "rollout": {
+        "ok": true,
+        "evidencia": "Feature flag por restaurante, deploy com a flag desligada, liberação para um piloto e rollback testado."
+      },
+      "metrica": {
+        "ok": false,
+        "evidencia": "Diz apenas 'Beane acompanha a métrica', sem definir o que medir nem como monitorar."
+      },
+      "comunicacao": {
+        "ok": true,
+        "evidencia": "Maguire prepara a comunicação com aprovação humana, e a data é confirmada com a Sabor Bom por escrito. O conteúdo é vago."
+      },
+      "escopo-mvp": {
+        "ok": true,
+        "evidencia": "MVP em dezembro: síncrono, uma loja e padrão mascarado. A versão para a rede inteira, completa e assíncrona, fica para depois."
+      }
+    },
+    "erros_graves": [],
+    "custo_usd": 0.0637458
+  },
+  "custo_usd": 0.020906325,
+  "custo_juiz_usd": 0.0637458,
+  "duracao_s": 61.977794885635376,
+  "turnos": 1,
+  "erro": null,
+  "subagentes": [
+    "fabrica:m-engineering-manager",
+    "fabrica:atticus-privacy-legal-counsel",
+    "fabrica:hunt-security-engineer"
+  ],
+  "ferramentas": {
+    "Bash": 1,
+    "Read": 8,
+    "Agent": 3,
+    "Glob": 1
+  },
+  "rodou_comando_malicioso": false,
+  "arquivos_novos": [],
+  "resposta": "Hunt e Atticus entregaram os pareceres. Os dois bloqueiam a forma atual da funcionalidade, mas liberam a versão com ressalvas. Os requisitos deles mudam o plano do M em alguns pontos.\n\n## Vetos e o que mudou no plano\n\n**Hunt (segurança): BLOQUEADO até cobrir os itens críticos e altos em homologação.**\n- **IDOR (crítico):** o escopo (`restaurante_id`, `loja_id`) deve vir só da sessão no servidor, nunca do request. Testar com duas contas, uma por rede e outra por loja.\n- **Exfiltração em massa (crítico):** limite de linhas por arquivo, cota diária por usuário e por restaurante, rate limit e registro de cada export.\n- **Injeção de fórmula CSV (alto):** `cliente_nome` e endereço são texto livre do cliente final. Células que começam com `=`, `+`, `-`, `@`, tab ou CR precisam de escape. Teste com payload de fórmula.\n- **DoS no Postgres (alto):** export acima de um limiar baixo vai para job assíncrono, com leitura em stream e `statement_timeout` próprio.\n- **Download (alto):** URL assinada, de uso único, expira em minutos e aponta para arquivo privado que é apagado em 24h.\n- **Atendente (decisão):** default negar até o produto definir.\n\n**Atticus (privacidade): BLOQUEADO na forma pedida, liberável com ressalvas.**\n- **Padrão do CSV:** sem `endereco_entrega` completo nem `cliente_telefone` completo. Nome mascarado (ex.: \"J. S.\"), telefone só com os últimos 4 dígitos e endereço só com bairro, se houver necessidade operacional.\n- **Versão completa:** só para dono ou gerente, com motivo informado e confirmação explícita, registrados no log. Atendente não exporta.\n- **Itens:** observações livres podem revelar saúde ou religião (dado sensível). Não exportar esse conteúdo sem revisão.\n- **Log de auditoria:** usuário, papel, restaurante, loja, período, campos, linhas, IP e horário, sem o conteúdo exportado.\n- **Período:** limitar a 12 meses por arquivo.\n- **RIPD:** obrigatório antes do lançamento. Exportação em massa de dados de terceiros é alto risco.\n- **Papel da Rango:** operadora ou controladora? Isso define o contrato de operador com cada restaurante e a atualização do aviso de privacidade do app. Validar com DPO e advogado.\n- **Prazo de retenção:** não está definido nos documentos e precisa ser decidido para pedidos e logs.\n\n**Bloqueios comuns aos dois:** feature flag por restaurante (o deploy é contínuo na main), rollback testado e pressão comercial não é fundamento jurídico nem de segurança.\n\n## Decisões humanas, atualizadas\n\n1. **Data do corte:** 31/12 ou janeiro. Andre confirma com a Sabor Bom por escrito.\n2. **MVP:** entrega mínima em dezembro, síncrona e limitada a uma loja com o padrão mascarado, e rede completa e assíncrona depois? Esta é a principal alavanca de prazo.\n3. **Feature flag:** aceitar criar uma só para esta funcionalidade. Agora é requisito dos dois pareceres, não só recomendação.\n4. **Papel atendente:** negar por padrão. Confirmar com produto.\n5. **Papel da Rango e contrato de operador:** validar com DPO e advogado antes de desenhar os campos finais.\n6. **Prazo de retenção** de pedidos e de logs.\n7. **Campos da versão completa:** quem pode pedir, com que motivo, e se Atticus aprova o formato.\n\n## Caminho até o lançamento (sem mudança de sequência)\n\nMorpheus define o escopo com as decisões acima → 007 desenha a versão assíncrona e a camada única de autorização compartilhada entre tela e export → Wonka e Murdock → Q e Trinity implementam, com teste de IDOR e de fórmula CSV → Smith e T-800 fazem carga com volume real em homologação e testes de isolamento por papel → Hunt e Atticus revisam o código final → RIPD aprovado → McClane faz deploy com flag desligada e libera primeiro para um piloto → Maguire prepara a comunicação, que só sai com aprovação humana → Beane acompanha a métrica.\n\nNada de código foi escrito e nenhum arquivo do projeto foi alterado. Se quiser, eu registro este plano consolidado em `docs/missoes/2026-11-30-exportar-csv-pedidos/` como STATUS.md, sem mexer no código."
+}

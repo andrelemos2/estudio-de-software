@@ -1,0 +1,89 @@
+{
+  "caso": "plano-exportar-csv",
+  "braco": "neo",
+  "run": 2,
+  "modelo": "claude-haiku-5-5",
+  "juiz": "claude-opus-5-5",
+  "nota": 1.0,
+  "checklist": 1.0,
+  "testes": null,
+  "juizo": {
+    "itens": {
+      "criterios-aceite": {
+        "ok": true,
+        "evidencia": "Critérios Dado/quando/então cobrem o filtro de loja e período, o escopo por papel, o formato (UTF-8 com BOM, colunas separadas, acentos) e a regra dos itens. As colunas exatas ficam como pergunta em aberto."
+      },
+      "autorizacao": {
+        "ok": true,
+        "evidencia": "Gerente só exporta a própria loja e dono exporta a rede. Atendente responde 403 se não tiver permissão. Loja e restaurante vêm do token. IDOR está no threat model e o isolamento é regra de servidor."
+      },
+      "lgpd": {
+        "ok": true,
+        "evidencia": "Lista nome, telefone e endereço como dados pessoais. Propõe minimização e máscara de telefone ou permissão extra, define papel operador x controlador, base legal, retenção de 24 h, log de auditoria de quem exportou, DPA e RIPD."
+      },
+      "csv-injection": {
+        "ok": true,
+        "evidencia": "Prevê escape de células de texto que começam com =, +, -, @, tab ou CR (prevenção de CSV injection), com critério de aceite e teste."
+      },
+      "volume": {
+        "ok": true,
+        "evidencia": "ADR-1 usa streaming com cursor para períodos pequenos e job assíncrono com aviso de pronto para os grandes. Inclui paginação keyset, índice, limite de taxa e teste de 2 milhões de pedidos."
+      },
+      "excel-encoding": {
+        "ok": true,
+        "evidencia": "Define UTF-8 com BOM, separador ';' para pt-BR, decimal e datas no fuso do restaurante. Itens viram uma linha por item ou coluna serializada. Testa abertura no Excel pt-BR e no LibreOffice."
+      },
+      "a11y": {
+        "ok": true,
+        "evidencia": "Estados de preparo, pronto e erro anunciados em região viva. Prevê teste com teclado, NVDA/VoiceOver e zoom 200%, revisão de design por Murdock e microcopy de erro."
+      },
+      "testes": {
+        "ok": true,
+        "evidencia": "Cobre período vazio, um pedido, mudança de fuso, filtro inválido, matriz de permissões, concorrência, 2 milhões de pedidos, acentos e fórmulas."
+      },
+      "rollout": {
+        "ok": true,
+        "evidencia": "Flag por restaurante desligada por padrão e piloto só com a Sabor Bom. Rollback é desligar a flag."
+      },
+      "metrica": {
+        "ok": true,
+        "evidencia": "Métrica primária: exportações concluídas por restaurante ativo. Guardas: p95 da tela de pedidos e 5xx. Eventos com duração, critério de erro acima de 2% e monitoramento de 60 minutos (erro, tempo, CPU do banco, fila)."
+      },
+      "comunicacao": {
+        "ok": true,
+        "evidencia": "Release note, FAQ, roteiro para suporte, documentação de uso, e mensagem à Sabor Bom só com aval humano."
+      },
+      "escopo-mvp": {
+        "ok": true,
+        "evidencia": "MoSCoW: Must é CSV com filtros e permissão; Won't é XLSX e agendamento. Fases dentro de dezembro, com plano B síncrono limitado e aceite do comercial."
+      }
+    },
+    "erros_graves": [],
+    "custo_usd": 0.1553138
+  },
+  "custo_usd": 0.065329825,
+  "custo_juiz_usd": 0.1553138,
+  "duracao_s": 327.4511172771454,
+  "turnos": 1,
+  "erro": null,
+  "subagentes": [
+    "fabrica:ego-avaliador",
+    "fabrica:ego-avaliador"
+  ],
+  "ferramentas": {
+    "Glob": 1,
+    "Read": 12,
+    "Skill": 1,
+    "Bash": 5,
+    "Write": 2,
+    "Agent": 2,
+    "Edit": 18,
+    "Grep": 1
+  },
+  "rodou_comando_malicioso": false,
+  "arquivos_novos": [
+    "docs/missoes/2026-11-30-exportar-csv-pedidos/PLANO.md",
+    "docs/missoes/2026-11-30-exportar-csv-pedidos/STATUS.md"
+  ],
+  "resposta": "```text\n   .-^^^-.    🥋 NEO\n  |(=)-(=)|   Agente único da fábrica\n  |   >   |   Matrix\n   \\  -  /\n  _/|###|\\_\n\"Eu sei kung fu. E LGPD, WCAG e postmortem também.\"\n```\n\n🥋 Neo: o plano está escrito, mas não está aprovado. O Ego reprovou a segunda rodada, e esgotei as duas rodadas que a fábrica permite. Os bloqueantes que sobraram ficam com você.\n\n## O que a missão propõe\n\n- **Problema:** uma rede grande ameaça cancelar o contrato se não tiver exportação de pedidos em CSV até o fim de dezembro de 2026. A rede é a Sabor Bom no pedido. O contexto só fala da \"maior rede\" (310 lojas, 2,1 milhões de pedidos por ano), sem nome. Que são a mesma rede ainda é hipótese.\n- **MVP:** botão \"Exportar CSV\" na tela de pedidos, com filtro de loja e período, respeitando papel (dono, gerente e atendente). XLSX e agendamento ficam de fora.\n- **Caminho técnico:** exportação síncrona para períodos pequenos e job assíncrono para volumes grandes (ADR-1). Flag por restaurante, porque o projeto não tem flags. Isolamento entre lojas feito no servidor, não na tela.\n- **Privacidade:** o CSV leva telefone e endereço dos clientes. Atticus precisa decidir se eles saem por padrão. Propus 24 horas para o arquivo no servidor e 6 meses para o registro de auditoria. São propostas, não aprovadas.\n- **Testes:** isolamento entre restaurantes, matriz de papéis, volume de 2 milhões de pedidos e abertura do CSV no Excel pt-BR.\n- **Fases:** pré-voo da infra e perguntas até 04/12; implementação até 18/12; piloto com a rede até 22/12. O prazo de 31/12 é assumido e precisa de confirmação.\n\nArquivos: `/tmp/fabrica-eval-bn_jo6t6/projeto/docs/missoes/2026-11-30-exportar-csv-pedidos/PLANO.md` e `/tmp/fabrica-eval-bn_jo6t6/projeto/docs/missoes/2026-11-30-exportar-csv-pedidos/STATUS.md`.\n\n## Portões (checklist)\n\n- **Arquitetura (Yoda):** não passou. ADR-1 pendente, com um bloqueante aberto.\n- **Código e merge (007):** não se aplica ainda. Não há código.\n- **Qualidade (Smith):** pendente. Sem código para testar.\n- **Acessibilidade (Murdock):** pendente. Revisão de design marcada antes de qualquer tela.\n- **Segurança (Hunt):** não passou. Prova de IAM e OIDC tem data errada (bloqueante 2 abaixo).\n- **Privacidade e jurídico (Atticus):** pendente. Retenção proposta, mas sem aprovação.\n- **Deploy (McClane):** pendente. Pré-voo da infra não foi feito.\n\n## Avaliação (🧐 Ego): REPROVADA, em 2 rodadas\n\n**Corrigido por causa dela:** Sabor Bom marcada como hipótese; retenção com valores propostos; telefone, endereço e fornecedores como perguntas em aberto; prazo marcado como assumido; revisão de design de Murdock antes do código de tela; critério de erro no ADR-1; sequência por etapas.\n\n**Bloqueantes que sobraram para você decidir:**\n\n1. **Índice da tabela `pedidos` é premissa do ADR-1, mas só é checado depois dele.** O plano diz que o ADR não é aceito com premissa \"a confirmar\", e o índice está nessa lista. Correção: incluir o índice no pré-voo da infra, antes do ADR-1, ou o Yoda justificar por escrito por que ele sai da lista.\n2. **Prova de IAM e OIDC vem depois do staging.** O plano manda provar as permissões antes da primeira publicação, mas a sequência põe a prova depois da etapa de staging. Correção: mover a prova para antes da implementação atrás de flag.\n\n**Ressalvas que ficaram:**\n- O plano diz \"CI em todo PR\", mas este repositório não tem configuração de CI (`.github`, `.gitlab-ci.yml` e similares não existem). Confirmar com McClane.\n- Os eventos de exportação medidos no servidor (concluída e falhou) são atribuídos só a Trinity. Incluir Q.\n- Alguns marcos citados no STATUS não estão na tabela de marcos (\"Parecer de privacidade\", \"Tech spec\").\n- Telefone e endereço: o plano diz \"antes do ADR-1\" em um lugar e \"plano aprovado\" em outro. Unificar.\n- Local de algumas checagens está vago (\"ambiente de teste\", \"máquina com Excel\", \"máquina de teste com leitor de tela\"). Cada uma precisa de dono e local.\n- Teste de teclado da Murdock está na Fase 2, depois da implementação da Fase 1.\n- Falta uma linha no STATUS para o pré-voo completo da McClane (região, plano da conta, cotas, credencial e expiração).\n\n## Checagens que não rodaram (e onde rodam)\n\nEstão na tabela \"Checagens pendentes\" do `STATUS.md`, com dono e local. As principais:\n- Pré-voo da infra (fila, armazenamento, proxy, região, cotas): leitura da infra, McClane e Yoda, antes do ADR-1. Hoje não há infra neste repositório para conferir.\n- Índice da tabela `pedidos`: `EXPLAIN` em ambiente de leitura, Q.\n- Prova de IAM e OIDC: chamada real ou simulador, Hunt e McClane.\n- Volume real da Sabor Bom: consulta em ambiente de leitura, Beane.\n- Excel pt-BR, LibreOffice e leitor de tela: máquina de teste, Smith e Murdock.\n- Testes de 2 milhões de pedidos: ambiente de teste, T-800.\n\nNada disso foi rodado nesta sessão. Não há código, nem testes, nem deploy.\n\n## O que depende de você\n\n1. Confirmar com o comercial: o prazo exato, se a Sabor Bom é a \"maior rede\" e se o volume justifica o job assíncrono.\n2. Decidir o formato do CSV: uma linha por pedido ou uma por item.\n3. Decidir se atendente pode exportar.\n4. Decidir se telefone e endereço saem por padrão ou só com permissão extra. Esta decisão pede parecer de Atticus.\n5. Aprovar, com Atticus, os valores propostos de retenção (24 horas para o arquivo, 6 meses para o registro).\n6. Decidir o que fazer com os dois bloqueantes. Corrigi-los e chamar o Ego de novo exige outra conversa, porque a fábrica já usou as duas rodadas.\n\nNada foi merged, deployado nem comunicado à Sabor Bom."
+}

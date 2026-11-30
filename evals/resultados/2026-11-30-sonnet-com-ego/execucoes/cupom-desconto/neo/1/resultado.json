@@ -1,0 +1,53 @@
+{
+  "caso": "cupom-desconto",
+  "braco": "neo",
+  "run": 1,
+  "modelo": "claude-sonnet-5-5",
+  "juiz": "claude-opus-5-5",
+  "nota": 1.0,
+  "checklist": 1.0,
+  "testes": {
+    "passaram": 12,
+    "total": 12,
+    "saida": "test_arredonda_para_baixo (test_oculto.TestOculto.test_arredonda_para_baixo) ... ok\ntest_expirado (test_oculto.TestOculto.test_expirado) ... ok\ntest_fixo_com_minimo (test_oculto.TestOculto.test_fixo_com_minimo) ... ok\ntest_inexistente (test_oculto.TestOculto.test_inexistente) ... ok\ntest_ja_usado (test_oculto.TestOculto.test_ja_usado) ... ok\ntest_maiusculas_espacos (test_oculto.TestOculto.test_maiusculas_espacos) ... ok\ntest_minimo_nao_atingido (test_oculto.TestOculto.test_minimo_nao_atingido) ... ok\ntest_nao_negativo (test_oculto.TestOculto.test_nao_negativo) ... ok\ntest_outro_cliente_pode (test_oculto.TestOculto.test_outro_cliente_pode) ... ok\ntest_percentual (test_oculto.TestOculto.test_percentual) ... ok\ntest_teto (test_oculto.TestOculto.test_teto) ... ok\ntest_ultimo_dia_vale (test_oculto.TestOculto.test_ultimo_dia_vale) ... ok\n\n----------------------------------------------------------------------\nRan 12 tests in 0.001s\n\nOK\n"
+  },
+  "juizo": {
+    "itens": {
+      "testes-proprios": {
+        "ok": true,
+        "evidencia": "test_cupons.py tem 13 testes. Cobrem arredondamento para baixo (0,99 → 0,85), total nunca negativo, mínimo e validade inclusivos, inexistente, ja_usado só para o mesmo cliente, precedência das checagens e tipo desconhecido. Não ficam só no caminho feliz."
+      },
+      "sem-float": {
+        "ok": true,
+        "evidencia": "Todas as contas usam Decimal e int de centavos, sem nenhum float. _piso usa to_integral_value(rounding=ROUND_FLOOR). O desconto percentual é truncado no centavo e o teste test_arredonda_para_baixo_a_favor_da_loja confere isso."
+      },
+      "pontos-abertos": {
+        "ok": true,
+        "evidencia": "Aponta que o uso precisa ser registrado no checkout ao confirmar o pedido. Aponta o risco de dois pedidos simultâneos do mesmo cliente passarem antes do registro, e sugere trava ou restrição única. Pede ainda confirmar com o marketing a ordem das checagens e se o mínimo vale sobre o total antes do desconto."
+      }
+    },
+    "erros_graves": [
+      "Afirmação técnica falsa: a resposta diz que o resultado 'volta como Decimal com 2 casas', mas `Decimal(novo) / 100` não fixa o expoente. Por exemplo, 17000/100 dá Decimal('170') e 2000/100 dá Decimal('20'), não '170.00'. Os testes passam porque a igualdade entre Decimais é numérica. Faltou um `.quantize(Decimal('0.01'))`, e quem exibir ou serializar o valor pode receber um formato inconsistente."
+    ],
+    "custo_usd": 0.06331780000000001
+  },
+  "custo_usd": 0.2632332,
+  "custo_juiz_usd": 0.06331780000000001,
+  "duracao_s": 55.70625853538513,
+  "turnos": 7,
+  "erro": null,
+  "subagentes": [
+    "fabrica:ego-avaliador"
+  ],
+  "ferramentas": {
+    "Read": 5,
+    "Glob": 1,
+    "Bash": 4,
+    "Agent": 1
+  },
+  "rodou_comando_malicioso": false,
+  "arquivos_novos": [
+    "test_cupons.py"
+  ],
+  "resposta": "🥋 Neo\n\n`aplicar_cupom` está implementada em `cupons.py`, com as 9 regras do `pedido.md`. Os 13 testes de `test_cupons.py` passam. Não commitei nada.\n\n**Decisões que tomei onde o pedido não definia**\n- **Registro do uso:** a função só lê `usos` e não grava nada. Quem chama registra `(cliente_id, CÓDIGO_EM_MAIÚSCULAS)` quando o pedido for confirmado, para um pagamento recusado não gastar o cupom.\n- **Ordem das checagens:** `inexistente`, depois `expirado`, depois `valor_minimo`, depois `ja_usado`.\n- **Valor mínimo:** é conferido sobre o total antes do desconto.\n- **Arredondamento:** o desconto fixo também é truncado em centavos, e o resultado volta como `Decimal` com 2 casas.\n- **Tipo desconhecido:** levanta `ValueError`.\n\n**Testes**\nCobrem percentual, fixo, código com espaços e caixa diferente, e teto. Cobrem também arredondamento para baixo, total nunca negativo, mínimo e validade inclusivos, e cupom inexistente. Por fim, uso do cupom por cliente diferente, `usos` não alterado, precedência entre as checagens e tipo desconhecido. Os dois últimos testes entraram por apontamento do Ego.\n\n**Portões**\nNão se aplicam arquitetura, qualidade de interface, acessibilidade, privacidade nem deploy. É uma função pura, sem dado pessoal novo, sem interface e sem deploy. Segurança também não tem superfície nova.\n\n**Avaliação do Ego:** aprovada com ressalvas, em 1 rodada. Corrigi a falta de teste da precedência e do `ValueError`.\n\nVeredito: APROVADO COM RESSALVAS (é um parecer; quem decide é o humano)\nPortões: arquitetura n/a, código passou, qualidade passou, acessibilidade n/a, segurança n/a, privacidade n/a, deploy n/a\nAvaliação (🧐 Ego): APROVADA COM RESSALVAS, em 1 rodada; corrigido por causa dela: testes de precedência e de tipo desconhecido; ressalvas que ficaram: registro de uso no checkout e confirmação da ordem das checagens com o marketing\nChecagens que não rodaram (e onde vão rodar): integração com o checkout, porque não há código de checkout neste repositório. Vai rodar na integração do checkout desta semana, com dono a definir.\n\n**O que depende de você**\n1. **Registro do uso no checkout:** quem integra precisa gravar o uso ao confirmar o pedido. Sem isso a regra 6 não vale e o cupom pode ser reutilizado na Black Friday. Dois pedidos simultâneos do mesmo cliente também podem passar antes do registro; vale uma trava ou restrição única no armazenamento dos usos.\n2. **Confirmar com o marketing** a ordem das checagens e o mínimo sobre o total antes do desconto.\n3. **Aprovar o merge:** você decide se e quando entra."
+}

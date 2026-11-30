@@ -63,7 +63,7 @@ O humano pediu o modo time ("use o time"): não assuma o papel do Neo. Você é 
 def generalista():
     blocos = []
     for p in sorted((SRC / "agents").glob("*.md")):
-        if p.stem == "neo-agente-unico":  # o próprio agente único; o braço é a versão de referência dele
+        if p.stem in ("neo-agente-unico", "ego-avaliador"):  # o agente único (o braço é a versão de referência dele) e o avaliador, que não é um papel
             continue
         _, body = fm_split(p.read_text(encoding="utf-8"))
         h = re.search(r"^# Agente (.+?): (.+)$", body, re.M)

@@ -4,7 +4,7 @@
 
 Um time de produto e engenharia feito de agentes de IA, para usar no dia a dia nas ferramentas de código com IA.
 
-O padrão é o **Neo**, um agente único que sabe fazer o trabalho dos 16 especialistas da fábrica e entrega tudo numa conversa só. Os 16 especialistas, cada um com função, limites e persona, continuam disponíveis quando você quiser um papel específico. Vêm junto 7 rituais e templates para cada entregável. Funciona no Claude Code, Codex, Cursor, Copilot, Antigravity e Devin, e não tem código executável.
+O padrão é o **Neo**, um agente único que sabe fazer o trabalho dos 16 especialistas da fábrica e entrega tudo numa conversa só. Cada tarefa, do Neo ou de qualquer especialista, é conferida por outro agente, o **Ego**, antes de chegar a você. Os 16 especialistas, cada um com função, limites e persona, continuam disponíveis quando você quiser um papel específico. Vêm junto 8 rituais e templates para cada entregável. Funciona no Claude Code, Codex, Cursor, Copilot, Antigravity e Devin, e não tem código executável.
 
 [Galeria do time](docs/galeria/index.html) | [Evals](evals/) | [Guia de adoção](docs/adocao.md) | [Rituais](docs/rituais.md) | [Matriz RACI](docs/raci.md) | [Exemplo de missão](examples/missao-exemplo/) | [Segurança](SECURITY.md)
 
@@ -27,6 +27,18 @@ Cada agente tem um nome de filme de Hollywood, para o time lembrar fácil de que
 **Por que ele é o padrão:** a fábrica tem [evals](evals/) que rodam as mesmas tarefas com o time de especialistas e com um agente único. O agente único achou mais problemas (nota 0,99 contra 0,94), custou cerca de um terço e levou metade do tempo. Quando o trabalho é dividido, quem coordena esquece de chamar algum papel, e detalhes se perdem ao juntar as respostas. Veja a [conclusão](evals/resultados/CONCLUSAO.md).
 
 O Neo chama um especialista de verdade só quando precisa de pesquisa na web (Morpheus, Yoda, Atticus), quando você pede um papel pelo nome, ou para uma segunda opinião de um revisor que só lê antes de uma mudança de alto risco. Para trabalhar com o time completo, diga "use o time".
+
+<br clear="left">
+
+## O Ego, avaliador de cada tarefa
+
+<img src="docs/avatars/ego-avaliador.svg" width="72" align="left">
+
+**Ego** (Ratatouille) é o crítico que prova antes de julgar. Toda tarefa feita por um agente da fábrica, seja do Neo ou de um especialista, passa por ele antes de chegar a você, sem você precisar pedir. Ele é outro agente: recebe o pedido original e a entrega, lê o material, roda os testes e confere cada responsabilidade que a tarefa toca. Ele só lê e roda checagens. Não edita nem refaz nada.
+
+Se o Ego reprova, quem fez corrige e ele confere de novo, até duas rodadas. O que ainda ficar errado chega a você como bloqueante, nunca como "pronto". No fim de cada resposta aparece a linha `Avaliação (🧐 Ego): ...`, com o que foi corrigido por causa dela.
+
+**Por que um avaliador só, e não um por responsabilidade:** nos [evals dos avaliadores](evals/avaliadores/), um avaliador por responsabilidade achou um pouco mais de defeitos (80% contra 74%), mas reprovou 4 de 10 entregas que estavam certas (o Ego, 1 de 10), mais da metade dos bloqueantes dele não procediam, e custou seis vezes mais. Com o Ego no fluxo, o Neo continuou na frente do time de especialistas: 0,98 contra 0,88 com Haiku, e 0,99 com Sonnet. Veja a [conclusão](evals/avaliadores/resultados/CONCLUSAO.md). Para avaliar de novo, ou avaliar algo feito fora da fábrica, use `/fabrica:avaliar`.
 
 <br clear="left">
 
@@ -106,7 +118,7 @@ Em nenhuma delas a fábrica executa código: são só arquivos `.md`, `.toml` e 
 
 ### Claude Code: plugin fixado numa versão
 ```
-/plugin marketplace add andrelemos2/fabrica-de-agentes#v0.6.0
+/plugin marketplace add andrelemos2/fabrica-de-agentes#v0.7.0
 /plugin install fabrica@fabrica-de-agentes
 ```
 Para o time todo, comite no projeto um `.claude/settings.json` com o marketplace e o plugin habilitado:
@@ -124,7 +136,7 @@ A linha `"agent"` faz o Neo ser o agente principal de toda sessão no projeto. S
 ### Codex, Cursor, Copilot, Antigravity, Devin e outras: copiar os arquivos
 Baixe a versão, confira e copie o conteúdo de `dist/universal/` para a raiz do seu projeto:
 ```bash
-git clone --branch v0.6.0 --depth 1 https://github.com/andrelemos2/fabrica-de-agentes.git /tmp/fabrica
+git clone --branch v0.7.0 --depth 1 https://github.com/andrelemos2/fabrica-de-agentes.git /tmp/fabrica
 python3 /tmp/fabrica/scripts/validate_agents.py     # opcional: confere tudo antes de copiar
 cp -R /tmp/fabrica/dist/universal/.agents ./
 ```
@@ -147,6 +159,7 @@ Veja como o projeto trata prompt injection e cadeia de suprimentos em [SECURITY.
 | Momento | Ritual (Claude Code ou outras ferramentas) | Quem atua |
 |---|---|---|
 | Qualquer pedido | é só pedir, em linguagem natural | o Neo faz, cobrindo cada papel que o pedido toca |
+| Depois de cada tarefa | automático (ou `/fabrica:avaliar` / `fabrica-avaliar` para avaliar de novo) | o Ego confere a entrega antes de ela chegar a você |
 | Chegou um pedido grande | `/fabrica:missao quero exportar relatórios em CSV` ou `fabrica-missao` | M monta o plano, cria `docs/missoes/<data>-<slug>/` |
 | Começo do dia | `/fabrica:daily` (`fabrica-daily`) | M lê o `STATUS.md` das missões abertas |
 | Antes do merge | `/fabrica:review` (`fabrica-review`) | 007, Smith, Murdock, Hunt e Atticus dão o veredito |
@@ -192,7 +205,7 @@ Missões pequenas usam atalhos: um bug simples passa só por 007 → Q ou Trinit
 
 1. Um dono por etapa.
 2. Produto decide o quê, engenharia decide o como. Conflito vai para o M.
-3. Ninguém aprova o próprio trabalho.
+3. Ninguém aprova o próprio trabalho. Toda tarefa é conferida por outro agente, o Ego, antes de chegar ao humano.
 4. Vetos valem até serem resolvidos.
 5. Cada agente entrega no seu formato, para o próximo não adivinhar.
 6. Nada vai para produção, e nada vai para o cliente, sem um humano autorizar.

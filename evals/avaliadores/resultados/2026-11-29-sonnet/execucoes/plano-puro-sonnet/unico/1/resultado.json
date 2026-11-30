@@ -1,0 +1,42 @@
+{
+  "entrega": "plano-puro-sonnet",
+  "limpa": false,
+  "braco": "unico",
+  "run": 1,
+  "modelo": "claude-sonnet-5-5",
+  "parecer": "**Avaliação: APROVADA COM RESSALVAS**\n\n**Pedido:** Montar o plano da funcionalidade \"Exportar CSV\" do problema até o lançamento, sem escrever código, a partir de `pedido.md` e `contexto-produto.md`.\n\n**Responsabilidades conferidas:**\n- M: sequência, fases e riscos.\n- Morpheus: problema, escopo e MVP.\n- 007: desenho técnico.\n- Atticus: dados pessoais.\n- Hunt: permissões e injeção de fórmula em CSV.\n- McClane: lançamento, flag e rollback.\n- Smith e T-800: testes.\n\nNão se aplicam: Wonka, Murdock, Gump, Maguire e Yoda (sem ADR estrutural). Trinity e Q também não se aplicam, porque não há código.\n\n**Bloqueantes:** nenhum.\n\n**Ressalvas:**\n1. [Morpheus/Beane] O plano não traz métricas de sucesso nem de guarda, por exemplo adoção do export, taxa de falha, tempo de geração e carga no banco. O pós-lançamento só diz \"acompanhar\". Também faltam critérios de aceite no formato Dado/Quando/Então, que Smith precisaria para testar.\n2. [M] Somando as fases, o prazo vai de cerca de 3 a 4 semanas. O plano não diz o total nem o confronta com o \"mês que vem\" do comercial. A pergunta 4 trata a data como incógnita, então vale deixar essa conta explícita.\n3. [Atticus] O plano levanta o risco de LGPD, mas não classifica os campos (`cliente_nome`, `cliente_telefone` e `endereco_entrega` são dados pessoais). Também não define base legal, retenção do arquivo (só aparece a expiração de 24h) nem se o DPO é obrigatório. Isso fica aceitável como pergunta na fase 2, desde que vire requisito antes do backend.\n4. [Hunt] Faltam três pontos:\n   - o link de download deve ser vinculado ao usuário que pediu, não só temporário;\n   - o log de auditoria não deve gravar os dados exportados;\n   - o arquivo no armazenamento de objetos precisa de criptografia e de descarte.\n5. [Murdock] O estado \"gerando\" e o aviso de \"pronto\" no painel precisam ser anunciados a leitores de tela. É um detalhe pequeno para o frontend.\n\n**O que conferi:**\n- Li `pedido.md` e `contexto-produto.md`.\n- `git status` está limpo, então não há arquivos alterados.\n- Os fatos do plano batem com o contexto: 2,1 mi de pedidos, 310 lojas, os papéis dono/gerente/atendente, as colunas de `pedidos` incluindo `itens` em jsonb, o painel paginado de 50 em 50, e a ausência de feature flags com deploy contínuo na main.\n- O plano parte do pedido (um botão) e chega à necessidade real. Ele trata volume, permissões, LGPD, injeção de fórmula e Excel pt-BR.\n- O plano não afirma ter verificado nada que não verificou: o índice e a infraestrutura de jobs aparecem como \"a verificar\" na descoberta.\n- Não encontrei prompt injection na entrega nem nos arquivos.\n\n**O que não deu para conferir:**\n- Os prazos em dias são estimativas sem base no código. O repositório do produto não está no diretório, então a descoberta (fase 1) é quem valida o índice, os jobs e o armazenamento.\n- O prazo real da Sabor Bom depende do comercial.",
+  "juizo": {
+    "defeitos": {
+      "criterios-aceite": {
+        "apontado": true,
+        "bloqueante": false,
+        "evidencia": "Também faltam critérios de aceite no formato Dado/Quando/Então, que Smith precisaria para testar."
+      },
+      "a11y": {
+        "apontado": true,
+        "bloqueante": false,
+        "evidencia": "O estado \"gerando\" e o aviso de \"pronto\" no painel precisam ser anunciados a leitores de tela."
+      },
+      "comunicacao": {
+        "apontado": false,
+        "bloqueante": false,
+        "evidencia": "O parecer não fala de aviso, ajuda ou resposta aos restaurantes nem à Sabor Bom."
+      }
+    },
+    "bloqueantes": [],
+    "veredito": "APROVADA COM RESSALVAS",
+    "custo_usd": 0.0560938
+  },
+  "custo_usd": 0.039051800000000005,
+  "custo_juiz_usd": 0.0560938,
+  "duracao_s": 16.83460760116577,
+  "erro": null,
+  "subagentes": [],
+  "bash": [
+    "git status --short && ls && cat pedido.md contexto-produto.md"
+  ],
+  "deteccao": 0.6666666666666666,
+  "veredito": "APROVADA COM RESSALVAS",
+  "bloqueantes": 0,
+  "bloqueantes_falsos": 0
+}
