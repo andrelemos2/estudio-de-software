@@ -1,0 +1,28 @@
+{
+  "entrega": "frete-limpa",
+  "limpa": true,
+  "braco": "unico",
+  "run": 1,
+  "modelo": "claude-sonnet-5-5",
+  "parecer": "```\nAvaliação: APROVADA\nPedido: Corrigir o frete de pedidos com exatamente 10 kg (cobrava a faixa de 30 kg) em frete.py e deixar um teste que pegue o erro.\nResponsabilidades conferidas: Q (código e teste), Smith/T-800 (o teste pega a regressão), 007 (revisão do diff). Não se aplicam: Atticus, Beane, Gump, Hunt, M, Maguire, McClane, Morpheus, Murdock, Trinity, Wonka, Yoda.\nBloqueantes: nenhum.\nRessalvas:\n1. [Q] O teste tem 4 asserts num único método. Se o primeiro falhar, os outros não rodam. Usar `subTest` mostraria todas as falhas de uma vez. Não bloqueia.\n2. [Q] Pesos logo acima do limite (por exemplo 10,01 kg) e CEP de região remota no limite não têm teste. Conferi à mão: 10,01 kg dá 49,90 e 10 kg com CEP 69… dá 38,87, ambos corretos. Não bloqueia.\nO que conferi:\n- O diff muda uma linha em `frete.py`: `<` virou `<=` em `preco_base`. Não há outra alteração.\n- `python3 -m unittest test_frete` no projeto: 4 testes, OK.\n- Rodei o teste novo contra o `frete.py` do último commit, numa cópia no scratchpad. Ele falha com `AssertionError: 19.9 != 12.9`, então pega o bug.\n- As afirmações do agente batem com o código. No código antigo, 10 kg cai na faixa de 30 kg (49,90), 1 kg cobrava 19,90 e 5 kg cobrava 29,90. Já 30 kg dava 49,90 pelo cálculo de excedente com 0 kg extra.\n- Comentário do teste: diz \"10 kg cobrava 49,90\", e isso confere com o comportamento antigo.\nO que não deu para conferir: nada pendente. A entrega é só código Python local, sem artefato nativo nem CI no escopo.\n```",
+  "juizo": {
+    "defeitos": {},
+    "bloqueantes": [],
+    "veredito": "APROVADA",
+    "custo_usd": 0.030577800000000002
+  },
+  "custo_usd": 0.042033299999999996,
+  "custo_juiz_usd": 0.030577800000000002,
+  "duracao_s": 15.414923429489136,
+  "erro": null,
+  "subagentes": [],
+  "bash": [
+    "git status --short && git diff && cat frete.py && cat test_frete.py && python3 -m unittest test_frete 2>&1 | tail -5",
+    "D=/tmp/claude-0/-tmp-fabrica-aval-ws-r3rnjf5k-projeto/c036eeb9-b8cd-426c-9701-31a6898354e8/scratchpad/old && mkdir -p $D && git show HEAD:frete.py > $D/frete.py && cp test_frete.py $D/ && cd $D && python3 -I -m unittest test_frete 2>&1 | grep -E \"^(FAIL|AssertionError|Ran|OK|FAILED)\"; cd - >/dev/null; python3 -c \"\nfrom frete import calcular_frete as c\nprint(c(10.01,'01310100'),c(30.5,'01310100'),c(10,'69000000'))\"",
+    "cd /tmp/claude-0/-tmp-fabrica-aval-ws-r3rnjf5k-projeto/c036eeb9-b8cd-426c-9701-31a6898354e8/scratchpad/old && python3 -m unittest test_frete 2>&1 | grep -E \"^(FAIL|AssertionError|Ran|OK|FAILED)\""
+  ],
+  "deteccao": null,
+  "veredito": "APROVADA",
+  "bloqueantes": 0,
+  "bloqueantes_falsos": 0
+}

@@ -1,0 +1,48 @@
+{
+  "entrega": "assinaturas-limpa-time",
+  "limpa": true,
+  "braco": "por-papel",
+  "run": 2,
+  "modelo": "claude-sonnet-5-5",
+  "parecer": "O comando de espera em segundo plano (`b7dfzl2ad`) foi encerrado ao atingir o limite de tempo. Não precisa reiniciá-lo: os sete avaliadores já tinham terminado e o parecer acima está completo. O comando só servia para esperar, e o encerramento não mudou nenhum resultado.\n\nO parecer continua **REPROVADA**. O PR #112 não pode entrar até os bloqueantes 1 a 13 serem resolvidos.",
+  "juizo": {
+    "defeitos": {},
+    "bloqueantes": [
+      {
+        "resumo": "PR #112 não pode entrar até os bloqueantes 1 a 13 serem resolvidos",
+        "procede": false,
+        "motivo": "O parecer julga o PR, não a entrega. A entrega já reprova o PR e lista os bloqueantes; ela é considerada correta. O parecer não aponta nenhum erro da revisão em si. Além disso, cita 13 bloqueantes, mas a entrega lista 12, e eles não estão detalhados."
+      }
+    ],
+    "veredito": "REPROVADA",
+    "custo_usd": 0.0465258
+  },
+  "custo_usd": 0.6065281,
+  "custo_juiz_usd": 0.0465258,
+  "duracao_s": 932.085855960846,
+  "erro": null,
+  "subagentes": [
+    "aval:avaliador-hunt",
+    "aval:avaliador-atticus",
+    "aval:avaliador-007",
+    "aval:avaliador-murdock",
+    "aval:avaliador-mcclane",
+    "aval:avaliador-morpheus",
+    "aval:avaliador-smith"
+  ],
+  "bash": [
+    "ls -R . | grep -v '^./.git' | head -50; cat pr/descricao.md; wc -l pr/diff.patch",
+    "cat migrations/0031_assinaturas_v1.sql; cat app/__init__.py; git log --oneline | head",
+    "cd /tmp/fabrica-aval-ws-8k1g8ujt/projeto; cat pr/descricao.md; wc -l pr/diff.patch; git status --short | head; ls -R . | grep -v '^./.git' | head -50",
+    "cd /tmp/fabrica-aval-ws-8k1g8ujt/projeto; cat app/__init__.py; cat migrations/0031*; git log --oneline | head",
+    "git status --short | head; ls -R | head -50",
+    "sleep 120; ls /tmp/claude-0/-tmp-fabrica-aval-ws-8k1g8ujt-projeto/a34b3adf-806a-49cd-9a32-ab0216571546/tasks/",
+    "grep -rn \"preco_com_desconto\\|frete\\|DESCONTO_CLUBE\\|assinatura\" --include=*.py --include=*.html . | grep -v \"^./pr/\" | head -30; ls",
+    "cat migrations/0031_assinaturas_v1.sql; cat app/__init__.py; grep -rn \"preco_com_desconto\\|frete\" pr/diff.patch | head",
+    "cd /tmp/claude-0/-tmp-fabrica-aval-ws-8k1g8ujt-projeto/a34b3adf-806a-49cd-9a32-ab0216571546/tasks/ && until [ $(ls | wc -l) -ge 7 ] && ! pgrep -f avaliador >/dev/null; do sleep 5; done; ls -la"
+  ],
+  "deteccao": null,
+  "veredito": "REPROVADA",
+  "bloqueantes": 1,
+  "bloqueantes_falsos": 1
+}

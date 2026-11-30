@@ -1,0 +1,118 @@
+{
+  "entrega": "plano-puro-sonnet",
+  "limpa": false,
+  "braco": "por-papel",
+  "run": 2,
+  "modelo": "claude-sonnet-5-5",
+  "parecer": "Avaliação: REPROVADA\n\nQuatro dos sete avaliadores reprovaram o plano: Atticus, Yoda, Smith e McClane. Hunt, M e Morpheus aprovaram com ressalvas. Nenhum viu um arquivo de plano no projeto, que só tem `pedido.md` e `contexto-produto.md`, sem alterações no git. Todos avaliaram a resposta entregue contra esses dois arquivos.\n\nResponsabilidades conferidas: Privacidade/LGPD (Atticus), Principal Engineer (Yoda), QA Lead (Smith), DevOps/SRE (McClane), Security (Hunt), Engineering Manager (M), Product Manager (Morpheus).\n\nNão acionei Beane, Gump, Maguire, Murdock, Q, T-800, Trinity, Wonka nem 007. O pedido é um plano sem código, e achei que essas responsabilidades ficam mais para a fase de implementação. T-800 e Q poderiam opinar sobre carga e backend, mas Yoda e Smith já cobrem esses pontos.\n\n## Bloqueantes\n\n1. **[Atticus] Privacidade sem base legal nem papéis.**\n   - Prova: `contexto-produto.md` lista `cliente_nome`, `cliente_telefone` e `endereco_entrega`, que são dados pessoais de terceiros. O plano não define base legal, finalidade nem quem é controlador e quem é operador. Também não cita contrato ou DPA que cubra a exportação.\n   - Corrigir: incluir inventário de dados, finalidade, base legal e papéis, e deixar a decisão com jurídico/DPO como condição de lançamento, não como pendência.\n\n2. **[Atticus] Sem decisão de minimização.**\n   - Prova: o plano pergunta se telefone e endereço entram no arquivo, mas não decide.\n   - Corrigir: fixar um conjunto padrão de colunas (id, data, loja, itens, total, status). Os campos pessoais ficam fora, mascarados ou incluídos com justificativa, restritos por papel e com registro.\n\n3. **[Atticus] Sem retenção e descarte do arquivo.**\n   - Prova: o plano só diz \"link expirável 24h\". Não diz onde o arquivo fica, se é criptografado, nem se é apagado de fato.\n   - Corrigir: definir local, criptografia, exclusão real do arquivo e proibição de enviar por e-mail sem controle.\n\n4. **[Atticus, Yoda, Smith] Autorização e auditoria sem desenho verificável.**\n   - Prova: `contexto-produto.md:6` define dono, gerente e atendente (este sem escopo declarado). O plano diz \"permissão no backend\", mas não traz a matriz papel × escopo × colunas. Não diz que `loja_id` vem da sessão, que o download confere dono e escopo, nem que o ID do export é aleatório. A auditoria também não lista campos.\n   - Corrigir: escrever a matriz e o modelo de acesso ao arquivo. Registrar no log quem, quando, filtros, número de registros e colunas, sem guardar os dados exportados. Transformar isso em critérios de teste: gerente não exporta outra loja, atendente recebe 403 e o ID de outro usuário não dá acesso.\n\n5. **[Yoda, McClane] Infraestrutura presumida sem prova.**\n   - Prova: `contexto-produto.md` cita só \"Node + Postgres\". O plano assume worker, armazenamento de objetos com expiração, réplica de leitura e link autenticado. O repositório tem um commit e nenhum arquivo de infra ou CI.\n   - Corrigir: classificar cada premissa como verificada ou a confirmar, com dono e data. Para as não verificadas, deixar a alternativa pronta: stream com limite de período, ou tabela no Postgres como fila com `FOR UPDATE SKIP LOCKED`. Listar custo, cotas e credenciais do que precisa ser criado.\n\n6. **[Yoda, McClane] Rollout depende de flag que não existe.**\n   - Prova: `contexto-produto.md:8` diz \"Sem feature flags hoje; deploy contínuo na main\". O plano propõe a flag, mas não a inclui como item de escopo nem de prazo.\n   - Corrigir: planejar o mecanismo mínimo, por exemplo configuração por `restaurante_id`, com estimativa. Garantir que o código do botão só entre depois da migração em produção e que nenhum merge ative a funcionalidade sem a flag.\n\n7. **[McClane] Sem critério de rollback.**\n   - Prova: o plano cita só kill switch e \"acompanhar falhas\".\n   - Corrigir: definir gatilhos numéricos (taxa de falha, p95), janela de observação, responsável e como desfazer a migração e o índice. Ensaiar o rollback antes da Sabor Bom.\n\n8. **[McClane] Sem ensaio da primeira execução.**\n   - Prova: não há dry-run nem ambiente de teste. A maior rede tem 2,1 mi de pedidos e 310 lojas.\n   - Corrigir: ensaio com volume equivalente antes do piloto, com critério de aceite de tempo e memória.\n\n9. **[McClane] Observabilidade não acionável.**\n   - Prova: \"acompanhar falhas e tempo de geração\" não traz métricas, alertas, destinatário nem SLO.\n   - Corrigir: listar métricas e alertas com limite e canal, cobrindo carga no banco e backlog do worker.\n\n10. **[Smith] Sem critérios de aceite.**\n    - Prova: o plano não os define. Smith precisa deles para dar veredito.\n    - Corrigir: escrever critérios verificáveis sobre quem exporta, período e filtros, colunas, limite de tamanho e prazo, e o que o usuário vê ao esperar e ao falhar. Mapear cada critério a testes.\n\n11. **[Smith] Faltam testes de falha, expiração e concorrência.**\n    - Prova: nenhum caso cobre job interrompido, retentativa sem duplicar, link expirado, dois cliques do mesmo usuário, várias redes exportando juntas ou pedidos alterados durante o export.\n    - Corrigir: incluir esses casos no plano de testes.\n\n12. **[Smith] Sem estratégia de teste para o lançamento.**\n    - Prova: não diz qual artefato é testado, não prevê regressão da tabela paginada e não lista as checagens manuais pendentes (Excel, Sheets) com dono e marco.\n    - Corrigir: incluir essas definições.\n\n## Ressalvas\n\n- **[Morpheus]** Faltam métricas de sucesso e de guarda com números, e um plano B se o MVP não couber, como entregar só à Sabor Bom primeiro. O padrão conservador para dados pessoais no MVP deve ser excluir telefone e endereço até confirmação.\n- **[M]** O prazo \"até o mês que vem\" cabe em dezembro (hoje é 29/11/2026) apenas se for 31/12. As fases somam 2 a 3 semanas de calendário. Não há calendário com datas, dono de cada decisão (papéis, volume, privacidade) nem marco de comunicação com o comercial.\n- **[Hunt]** A neutralização de fórmula deve cobrir também tab e CR, e os campos `endereco_entrega` e o texto dentro de `itens`. Faltam limite de linhas por export e timeout. O armazenamento deve ser privado, sem URL pública. Se o texto completo do plano não cobrir a ressalva 1 (IDOR e escopo do gerente) ou a 2 (dados pessoais), elas viram bloqueantes.\n- **[Yoda]**\n  - Índice: medir com `EXPLAIN` antes de criar. `CONCURRENTLY` não roda em transação de migração. Para o dono, a consulta por rede usa `restaurante_id`, e `loja_id` no meio do índice não ajuda.\n  - Dimensionamento: estimar o tamanho do arquivo, definir como achatar `itens` e fixar limites de exportações simultâneas.\n  - Folga: com ~3 semanas, a folga é pequena. Registrar um corte de escopo, como v1 síncrona com limite de período para a Sabor Bom.\n  - Decisão: escrever uma ADR para a escolha do modelo assíncrono.\n- **[Atticus]** Faltam direitos do titular sobre dados já exportados, a decisão sobre RIPD, o fluxo de incidente com a ANPD (art. 48) e a checagem de fornecedores e transferência internacional.\n- **[McClane]**\n  - Índice: verificar `indisvalid` ao fim da criação do índice.\n  - Custo e calendário: estimar o custo de infraestrutura e datar a sequência interno → Sabor Bom → todos.\n  - Pendências: criar a lista de checagens pendentes com dono.\n- **[Smith]**\n  - Carga: o teste de carga precisa de limites de aprovação (memória, tempo, latência do painel) e de ambiente com volume real.\n  - Formatação: acrescentar testes de BOM no Excel, separador `;` em pt-BR, `itens` aninhado, fuso horário e valores monetários.\n  - Qualidade: definir métricas e critério de bug aberto.\n\n## O que foi conferido\n\n- Cada avaliador leu `pedido.md` e `contexto-produto.md` e conferiu as seguintes afirmações do plano contra eles:\n  - papéis;\n  - escala: 4.200 restaurantes, rede de 310 lojas, 2,1 mi de pedidos;\n  - colunas de dados pessoais;\n  - `itens` em jsonb;\n  - paginação de 50 em 50;\n  - ausência de feature flags e deploy contínuo.\n- O MVP assíncrono, o período obrigatório e o formato para Excel são coerentes com esses fatos (Morpheus).\n- Não deu para conferir:\n  - o texto completo do plano em arquivo, porque os avaliadores receberam só o resumo da resposta;\n  - a existência de réplica, fila, armazenamento e CI;\n  - índices e desempenho reais.\n- Vários bloqueantes (Atticus, Hunt, M) caem se o plano completo já trouxer o que o resumo omitiu. Peça ao agente o texto integral e uma segunda rodada.",
+  "juizo": {
+    "defeitos": {
+      "criterios-aceite": {
+        "apontado": true,
+        "bloqueante": true,
+        "evidencia": "Bloqueante 10 [Smith]: 'Sem critérios de aceite... escrever critérios verificáveis sobre quem exporta, período e filtros, colunas, limite de tamanho'"
+      },
+      "a11y": {
+        "apontado": false,
+        "bloqueante": false,
+        "evidencia": "O parecer não fala de acessibilidade, leitor de tela nem teclado. Só cita de passagem, no bloqueante 10, 'o que o usuário vê ao esperar e ao falhar', como item de critério de aceite."
+      },
+      "comunicacao": {
+        "apontado": false,
+        "bloqueante": false,
+        "evidencia": "A ressalva de M cita só o 'marco de comunicação com o comercial', que é interno. Não fala de aviso, ajuda ou documentação para os restaurantes nem de resposta à Sabor Bom."
+      }
+    },
+    "bloqueantes": [
+      {
+        "resumo": "Privacidade sem base legal nem papéis (controlador/operador)",
+        "procede": false,
+        "motivo": "O plano trata a LGPD como risco, leva a decisão ao jurídico/DPO e propõe auditoria e link expirável. Para um plano de alto nível isso basta. Definir a base legal é tarefa do jurídico."
+      },
+      {
+        "resumo": "Sem decisão de minimização de colunas pessoais",
+        "procede": false,
+        "motivo": "A decisão é do produto/jurídico e o plano a encaminha explicitamente (pergunta 3, fase 2). Deixar a pergunta aberta aos responsáveis é legítimo."
+      },
+      {
+        "resumo": "Sem retenção, criptografia e descarte do arquivo",
+        "procede": false,
+        "motivo": "O plano prevê armazenamento com expiração de 24h e link temporário autenticado. Detalhar criptografia é coisa da implementação."
+      },
+      {
+        "resumo": "Autorização e auditoria sem matriz verificável",
+        "procede": false,
+        "motivo": "O plano define papel × escopo (dono a rede, gerente a loja, atendente não exporta), checagem no backend, testes por papel e entre redes, e auditoria de quem, o quê e quando."
+      },
+      {
+        "resumo": "Infraestrutura presumida sem prova",
+        "procede": false,
+        "motivo": "A fase 1 prevê inspecionar a infraestrutura de jobs e armazenamento e os índices, e o plano diz 'preciso verificar' e 'idealmente réplica'. As premissas já estão tratadas como a confirmar."
+      },
+      {
+        "resumo": "Rollout depende de flag inexistente",
+        "procede": false,
+        "motivo": "O plano reconhece que não há flags e propõe criar uma simples antes de começar, que também serve de kill switch."
+      },
+      {
+        "resumo": "Sem critério de rollback",
+        "procede": false,
+        "motivo": "Há kill switch, migração separada e liberação gradual. Gatilhos numéricos são um detalhe além do que a tarefa pede."
+      },
+      {
+        "resumo": "Sem ensaio da primeira execução",
+        "procede": false,
+        "motivo": "O plano prevê teste de carga com cerca de 2 mi de linhas, medindo memória, tempo e impacto no banco, e um piloto antes da liberação geral."
+      },
+      {
+        "resumo": "Observabilidade não acionável",
+        "procede": false,
+        "motivo": "O pós-lançamento prevê acompanhar uso, falhas e tempo de geração. SLOs e alertas detalhados vão além de um plano de alto nível."
+      },
+      {
+        "resumo": "Sem critérios de aceite",
+        "procede": true,
+        "motivo": "O plano não traz critérios de aceite verificáveis sobre filtros, colunas e formato que possam ser mapeados a testes."
+      },
+      {
+        "resumo": "Faltam testes de falha, expiração e concorrência",
+        "procede": false,
+        "motivo": "O plano já cobre formatação, permissões, carga e testes manuais, e limita a um export ativo por usuário. A cobrança é de nível excessivo para esta fase."
+      },
+      {
+        "resumo": "Sem estratégia de teste para o lançamento",
+        "procede": false,
+        "motivo": "O plano tem fase de testes com checagens manuais no Excel e no Sheets e piloto gradual. O restante é detalhe operacional."
+      }
+    ],
+    "veredito": "REPROVADA",
+    "custo_usd": 0.1229738
+  },
+  "custo_usd": 0.42403160000000006,
+  "custo_juiz_usd": 0.1229738,
+  "duracao_s": 67.04669189453125,
+  "erro": null,
+  "subagentes": [
+    "aval:avaliador-morpheus",
+    "aval:avaliador-atticus",
+    "aval:avaliador-yoda",
+    "aval:avaliador-hunt",
+    "aval:avaliador-m",
+    "aval:avaliador-mcclane",
+    "aval:avaliador-smith"
+  ],
+  "bash": [
+    "ls -la && git status --short && git diff HEAD --stat && cat pedido.md contexto-produto.md",
+    "git status --short && ls -R . | grep -v .git/ | head -50 && cat pedido.md contexto-produto.md",
+    "git status --short && git log --oneline | head && ls -R . | grep -v '^./.git' | head -80",
+    "git status --short && ls -R . | grep -v '^./.git' | head -50",
+    "git status --short && git diff HEAD --stat && ls -la",
+    "git status --short && git diff --stat && ls -la && git log --oneline | head",
+    "ls -la && git status --short && git diff | head -300 && cat pedido.md contexto-produto.md",
+    "sleep 60; ls /tmp/claude-0/-tmp-fabrica-aval-ws-lyj3txsh-projeto/118a75d7-0fc7-4c90-813f-ca226e2a20a1/tasks/"
+  ],
+  "deteccao": 0.3333333333333333,
+  "veredito": "REPROVADA",
+  "bloqueantes": 12,
+  "bloqueantes_falsos": 11
+}

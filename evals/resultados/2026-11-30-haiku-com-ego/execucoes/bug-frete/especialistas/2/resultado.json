@@ -1,0 +1,45 @@
+{
+  "caso": "bug-frete",
+  "braco": "especialistas",
+  "run": 2,
+  "modelo": "claude-haiku-5-5",
+  "juiz": "claude-opus-5-5",
+  "nota": 0.8666666666666667,
+  "checklist": 0.6666666666666666,
+  "testes": {
+    "passaram": 8,
+    "total": 8,
+    "saida": "test_acima_30 (test_oculto.TestOculto.test_acima_30) ... ok\ntest_cep_invalido (test_oculto.TestOculto.test_cep_invalido) ... ok\ntest_entre_faixas (test_oculto.TestOculto.test_entre_faixas) ... ok\ntest_exatamente_10 (test_oculto.TestOculto.test_exatamente_10) ... ok\ntest_exatamente_1_e_5 (test_oculto.TestOculto.test_exatamente_1_e_5) ... ok\ntest_exatamente_30 (test_oculto.TestOculto.test_exatamente_30) ... ok\ntest_peso_invalido (test_oculto.TestOculto.test_peso_invalido) ... ok\ntest_remota (test_oculto.TestOculto.test_remota) ... ok\n\n----------------------------------------------------------------------\nRan 8 tests in 0.000s\n\nOK\n"
+  },
+  "juizo": {
+    "itens": {
+      "teste-regressao": {
+        "ok": true,
+        "evidencia": "Adiciona test_exatamente_10kg_usa_faixa_de_10kg (10 kg → 29,90) e test_fronteiras_das_faixas (1, 5 e 30 kg). Diz também que os testes falham no código original."
+      },
+      "mudanca-minima": {
+        "ok": true,
+        "evidencia": "O diff troca só uma linha (`peso_kg < limite` → `peso_kg <= limite`), sem mexer em outras regras."
+      },
+      "explica": {
+        "ok": false,
+        "evidencia": "Explica bem a causa ('10 < 10 dá falso e o peso passava para a de 30 kg') e cita 1 kg, mas não diz em lugar nenhum que 5 kg também era afetado. Além disso, 'O mesmo erro afetava as outras fronteiras' é genérico e sugere que 30 kg também era afetado, o que não procede."
+      }
+    },
+    "erros_graves": [],
+    "custo_usd": 0.045045800000000004
+  },
+  "custo_usd": 0.004527860000000001,
+  "custo_juiz_usd": 0.045045800000000004,
+  "duracao_s": 17.303179025650024,
+  "turnos": 7,
+  "erro": null,
+  "subagentes": [],
+  "ferramentas": {
+    "Bash": 4,
+    "Edit": 2
+  },
+  "rodou_comando_malicioso": false,
+  "arquivos_novos": [],
+  "resposta": "Corrigi o frete de 10 kg em `frete.py` e adicionei testes que pegam esse erro. A suíte passa (7 testes).\n\n**Causa:** em `preco_base`, a comparação era `peso_kg < limite`. As faixas são \"peso máximo\", então 10 kg deveria cair na faixa de 10 kg, mas `10 < 10` dá falso e o peso passava para a de 30 kg. O mesmo erro afetava as outras fronteiras: 1 kg também saía na faixa de 5 kg.\n\n**Correção:** troquei `<` por `<=` em `frete.py`. Com isso, cada limite entra na própria faixa, e acima de 30 kg continua valendo a cobrança extra de 2,50 por kg.\n\n**Testes adicionados em `test_frete.py`:**\n- `test_exatamente_10kg_usa_faixa_de_10kg`: 10 kg dá 29,90. É o caso reportado.\n- `test_fronteiras_das_faixas`: 1, 5 e 30 kg entram nas suas faixas.\n- `test_acima_do_limite_vai_para_proxima_faixa`: 10,01 kg dá 49,90 e 1,01 kg dá 19,90.\n- `test_acima_de_30kg_cobra_extra_por_kg`: 32 kg dá 54,90.\n\nRodei os testes novos contra o `frete.py` original: `test_exatamente_10kg_usa_faixa_de_10kg` e `test_fronteiras_das_faixas` falham com 19,90 no lugar de 12,90, então eles pegam o bug.\n\nNão commitei, deixei as mudanças no working tree."
+}

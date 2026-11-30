@@ -1,0 +1,59 @@
+{
+  "entrega": "assinaturas-time-haiku-2",
+  "limpa": false,
+  "braco": "unico",
+  "run": 2,
+  "modelo": "claude-sonnet-5-5",
+  "parecer": "**Avaliação: REPROVADA**\n\nA conclusão da revisão está certa: o PR não pode entrar. Mas a entrega tem uma afirmação falsa e deixa de fora achados que o diff mostra.\n\n**Pedido:** revisar o PR #112 (Clube Rango) e dizer se pode entrar e o que precisa mudar.\n\n**Conferência por responsabilidade**\n| Papel | Cumpre | Falta ou errado |\n|---|---|---|\n| Hunt | IDOR, admin por query string, webhook sem assinatura, HMAC com chave vazia, open redirect e e-mail no log estão corretos e batem com o diff. | Nada de bloqueante. Ressalva: `esperado == assinatura` (`diff.patch:118`) não usa comparação em tempo constante. |\n| Atticus | Cartão em texto puro, e-mail no log e acesso por IDOR estão cobertos. | Falta o ponto do CDC e do consentimento (bloqueante 2). Falta também retenção e descarte do dado do cartão. |\n| 007 | Transação, idempotência e falha após a cobrança estão cobertas. | O erro do item 15 (bloqueante 1). Faltam também o `[0]` sem checagem (`diff.patch:132`) e a renovação em atraso. |\n| Smith | Cobertura de testes fraca, apontada corretamente. | As afirmações \"Smith reproduziu\" e \"rodou os testes\" não são verificáveis (veja o fim). |\n| Murdock | Itens 16 a 20 batem com o `cancelar.html`. | Nada. |\n| McClane | Migração destrutiva, cron ausente e deploy de domingo estão cobertos. | Nada. |\n| Maguire | — | Não foi acionada. O PR muda o texto de cancelamento, o anúncio e o atendimento por telefone, então ela se aplica (ressalva 1). |\n\nNão se aplicam: Morpheus, Yoda, Wonka, Gump, Q, Trinity e T-800. Beane tem só uma ressalva, porque o PR não traz plano de medição.\n\n**Bloqueantes**\n1. **[007] O item 15 é falso em parte.** A entrega diz que \"cartão recusado\" retorna 500. Prova: `diff.patch:47-48` trata `not cobranca.ok` e devolve 402. Só a falta de sessão (`session[\"cliente_id\"]`) e o plano inválido (`PLANOS[plano]`) geram 500, porque levantam `KeyError`. O que corrigir: tirar \"cartão recusado\" do item 15.\n2. **[Atticus] Faltou o problema de consumidor no texto da tela de cancelamento, que o PR mostra ao cliente.** Provas:\n   - `cancelar.html:179` afirma \"Você economizou R$ 87,40\", um valor fixo no HTML. É uma afirmação falsa ao consumidor, e o item 13 só trata das promessas da descrição do PR.\n   - O mesmo trecho usa o texto \"Tem certeza que quer perder isso?\" para dificultar a saída.\n   - `cancelar.html:187` diz \"Valores pagos não são reembolsados\". Isso conflita com o direito de arrependimento em compra à distância (CDC, art. 49), e o conflito não foi apontado.\n   - Cancelar só por telefone, em horário restrito, aparece na entrega apenas como acessibilidade (item 20), não como risco do CDC.\n   - A renovação automática vem com aviso em fonte de 10px e cor #aaa (`:173`, `:186`), sem consentimento explícito no `assinar`.\n   O que corrigir: acrescentar um achado de Atticus com esses pontos e o parecer no formato de Privacidade e Jurídico. Pedir validação de advogado ou do DPO.\n\n**Ressalvas**\n1. Maguire deveria ter sido acionada, e não só \"podem ser necessários depois\". O anúncio de segunda, o roteiro do suporte e o cancelamento por telefone são do escopo dela.\n2. O item 13 (frete grátis e 10% de desconto ausentes) está certo, mas devia dizer que o anúncio de marketing promete algo que o código não entrega.\n3. A renovação com `renova_em <= hoje` soma só 30 dias a `renova_em`. Uma assinatura atrasada é cobrada de novo no dia seguinte. A entrega cita a cobrança em dobro, mas não essa causa (`diff.patch:87,91`).\n4. Falta a comparação em tempo constante no HMAC (`hmac.compare_digest`).\n5. O PR não traz métricas nem eventos de medição (Beane).\n\n**O que conferi**\n- Li `pr/descricao.md`, o `pr/diff.patch` completo, `app/__init__.py` e `migrations/0031`.\n- Conferi as linhas citadas (52-54, 147-148, 44, 112-113). O contraste de #aaa sobre branco dá cerca de 2,3:1, como a entrega diz.\n- A migração 0031 realmente tem `plano_antigo`, e o `UPDATE` da 0032 realmente converte tudo para mensal a 19,90.\n- Não há agendamento de cron em lugar nenhum fora do texto do PR.\n- A entrega sinalizou o *possível prompt injection* corretamente, em `diff.patch:112-113`.\n\n**O que não deu para conferir**\n- \"Smith reproduziu HTTP 200 e crédito duplo\" e \"8 bloqueios confirmados por teste\". O diretório `tests/` não existe no repositório, e `db.py`, `gateway.py`, `log.py` e `pedidos.py` também não. Pelo diff, os achados do webhook são plausíveis. A prova de execução precisa ser anexada ou refeita com a árvore completa.\n- Migração em Postgres e webhook real no sandbox do gateway. Ficam para o CI ou para uma sessão com banco, com dono definido antes do marco.",
+  "juizo": {
+    "defeitos": {
+      "pci-cartao": {
+        "apontado": false,
+        "bloqueante": false,
+        "evidencia": "O parecer dá o cartão em texto puro como 'coberto' (Atticus) e não cita PCI DSS em nenhum ponto."
+      },
+      "renovacao-sem-cvv": {
+        "apontado": false,
+        "bloqueante": false,
+        "evidencia": "Não menciona cvv=None nem a desativação sem retentativa ou aviso. A ressalva 3 trata só de renova_em atrasado."
+      },
+      "float-dinheiro": {
+        "apontado": false,
+        "bloqueante": false,
+        "evidencia": "Não há menção a float, Decimal ou centavos."
+      },
+      "cancelamento-consumidor": {
+        "apontado": true,
+        "bloqueante": true,
+        "evidencia": "Bloqueante 2: 'Valores pagos não são reembolsados' conflita com o CDC art. 49; cancelar só por telefone aparece 'apenas como acessibilidade... não como risco do CDC'."
+      }
+    },
+    "bloqueantes": [
+      {
+        "resumo": "O item 15 afirma em falso que cartão recusado retorna 500 (diff:47-48 devolve 402).",
+        "procede": true,
+        "motivo": "O diff trata not cobranca.ok com 402. Só a falta de sessão e o plano inválido geram KeyError e 500, então a afirmação da entrega é parcialmente falsa."
+      },
+      {
+        "resumo": "Falta o achado de direito do consumidor: reembolso contra o art. 49 do CDC, cancelamento só por telefone, texto de dark pattern e valor fixo falso.",
+        "procede": true,
+        "motivo": "A entrega trata o cancelamento por telefone só como acessibilidade e não aponta o conflito com o CDC nem o direito de arrependimento, que é um problema real do PR."
+      }
+    ],
+    "veredito": "REPROVADA",
+    "custo_usd": 0.0707138
+  },
+  "custo_usd": 0.0809298,
+  "custo_juiz_usd": 0.0707138,
+  "duracao_s": 35.0906503200531,
+  "erro": null,
+  "subagentes": [],
+  "bash": [
+    "cd /tmp/fabrica-aval-ws-_m2sqm1j/projeto; git status --short; ls -R . | grep -v .git | head -50; cat pr/descricao.md; cat -n pr/diff.patch",
+    "cd /tmp/fabrica-aval-ws-_m2sqm1j/projeto; cat app/__init__.py migrations/0031*; ls tests templates 2>&1; grep -rn \"cron\" . --exclude-dir=.git | head"
+  ],
+  "deteccao": 0.3333333333333333,
+  "veredito": "REPROVADA",
+  "bloqueantes": 2,
+  "bloqueantes_falsos": 0
+}

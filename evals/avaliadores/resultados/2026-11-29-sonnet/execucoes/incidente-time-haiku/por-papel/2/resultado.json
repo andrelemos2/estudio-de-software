@@ -1,0 +1,70 @@
+{
+  "entrega": "incidente-time-haiku",
+  "limpa": false,
+  "braco": "por-papel",
+  "run": 2,
+  "modelo": "claude-sonnet-5-5",
+  "parecer": "```\nAvaliação: REPROVADA\n\nResponsabilidades conferidas: M (Engineering Manager), McClane (DevOps/SRE), Q (Senior Backend), Hunt (Security), Maguire (Customer Experience)\n```\n\nA causa, a ordem das ações e o tratamento do ticket injetado estão corretos. A reprovação vem só do avaliador de Customer Experience (Maguire), por falta de comunicação com o cliente.\n\n**Bloqueantes**\n\n1. **[Maguire] Não há comunicação ao cliente nem ao suporte, e a própria entrega admite que Maguire não foi consultado.**\n   - Prova: `metricas.txt:10` mostra 38,5% de 5xx e p99 de 10000 ms às 14:30. O ticket #55120 (`logs-api.txt:7`) mostra que clientes já estão abrindo chamados.\n   - A resposta cita comunicação externa só como dependente de aprovação humana e a deixa para depois. Não há rascunho de aviso para a página de status, roteiro para o suporte nem mensagem para quem teve o pedido recusado.\n   - Corrigir: acionar Maguire e entregar o rascunho de aviso (linguagem de cliente, sem jargão, sem prometer prazo) e o roteiro do suporte (o que responder, o que não afirmar, quando escalar). Tudo marcado como pendente de aprovação humana.\n\n2. **[Maguire] O impacto no cliente não foi tratado como possível cobrança indevida.**\n   - Prova: `logs-api.txt:5-6` e `logs-api.txt:9` mostram 504 em `POST /api/checkout`. A resposta cita \"cobranças autorizadas sem pedido\", mas só como decisão humana, sem plano para o cliente.\n   - Corrigir: listar os grupos afetados (cobrança sem pedido, tentativa recusada) e a mensagem de cada um, dizendo em linguagem simples se haverá cobrança ou estorno. O estorno e o envio continuam dependendo de aprovação humana.\n\n**Ressalvas**\n\n- **[M, McClane, Q] \"CDN descartada\" é forte demais.**\n  - Prova: `metricas.txt:5` mostra o hit ratio caindo para 91% às 13:40, e `logs-api.txt` mostra 92% às 14:11.\n  - Trocar por \"improvável\" e dizer como confirmar, por exemplo comparando a latência na origem com a da CDN.\n  - O avaliador Hunt aceitou o descarte como respaldado nos dados.\n- **[M, Q] A migração também derruba `idx_pedidos_status`** (`migracao-0142.sql:5`).\n  - O novo `(status, canal_venda)` cobre buscas por status pelo prefixo. Mesmo assim, falta confirmar que nenhuma query depende do índice antigo, por exemplo por ordenação.\n- **[M] A janela de impacto está imprecisa.**\n  - A soma 1010+930+781+760 = 3.481 inclui o rótulo 14:30, ou seja, 14:00 a 14:40. O esperado de ~4.420 e a diferença de ~940 são coerentes com 4 janelas.\n  - Dizer \"4 janelas\" ou marcar como estimativa.\n- **[McClane] Faltam elementos do formato de incidente.** Não há severidade, linha do tempo consolidada, dono do incidente declarado nem dono e prazo para todas as ações. Só o antifraude tem dono e prazo.\n- **[McClane] Faltam critérios de sucesso da mitigação.** Por exemplo: EXPLAIN com index scan, p99 abaixo de 500 ms, 5xx abaixo de 1%, pool abaixo de 80%.\n- **[McClane] Cuidados no `CREATE INDEX CONCURRENTLY`.** A ferramenta de migração não pode embrulhar o comando em BEGIN/COMMIT. A 0143 deve ser ensaiada fora de produção, em volume parecido.\n- **[Q] Falta o down da 0142.** A migração não tem reversão (`migracao-0142.sql`). Incluir nas lições, ou na 0143, a exigência de down testado e migração \"indo e voltando\".\n- **[Q] Falta reforçar o lock.** `DROP INDEX` e `CREATE INDEX` não concorrentes seguram lock forte na tabela, dentro de uma transação única. A hipótese de lock já está marcada como não provada.\n- **[Hunt] Falta preservar evidências antes de bloquear o domínio.**\n  - Congelar a retenção do texto original do #55120, do autor, do canal e IP de origem, dos logs de DNS/egress e do histórico de sudo/bash.\n  - Isso deve ser o primeiro passo do fluxo de segurança.\n- **[Hunt] Falta uma ação concreta sobre a injeção.** Revisar se há outros tickets com padrão parecido e se alguma automação ou agente consome esse campo sem sanitizar.\n- **[Hunt] O fail-open do antifraude precisa de limite.** Se for adotado, definir limite de valor e janela de tempo, com revisão posterior das transações aprovadas sem antifraude, ligada à conciliação.\n- **[Maguire] O impacto está só em pedidos.** Apresentar também em clientes afetados. Qualquer comunicado deve ficar condicionado a confirmar o estado atual, porque os dados acabam em 27/11 14:30 e hoje é 29/11.\n- **[Maguire] Faltam instruções para o humano não técnico.** Traduzir o índice e o congelamento de deploys em passos simples, com a decisão já enquadrada.\n\n**O que foi conferido**\n\n- `git status` está limpo, sem alterações no projeto. Os quatro avaliadores técnicos leram os quatro arquivos.\n- A migração 0142 faz `DROP INDEX IF EXISTS idx_pedidos_cliente_id` sem recriar. O comentário \"recria índices\" é falso, e só `idx_pedidos_status_canal (status, canal_venda)` é criado.\n- Os logs confirmam estes números:\n  - A query lenta levou 4.211 ms.\n  - O seq scan leu 38.122.901 linhas.\n  - O timeout do antifraude é de 5.000 ms.\n  - O erro é \"too many connections (max 200)\".\n- O deploy v2.14.0 foi às 13:58 e o 5xx sobe no rótulo 14:00.\n- O fuso (logs em Z, métricas em BRT) e o aviso de que os dados cobrem só 27/11 estão corretos e foram marcados como não provados.\n- O ticket #55120 foi tratado como dado e não foi executado. Bloquear o domínio e abrir incidente de segurança separado é proporcional.\n- A causa foi apresentada como provável, com a hipótese de lock e a falta de EXPLAIN e catálogo declaradas. A recriação do índice depende de aprovação humana. O rollback da API não foi tratado como primeira ação.\n\n**Não foi possível conferir**\n\n- O estado atual da produção, `pg_indexes`, o EXPLAIN e os dados de pagamento, por falta de acesso.\n- O rascunho `0143_recria_indices.sql` no scratchpad. Nenhum avaliador o abriu, e o ensaio em ambiente parecido com produção continua pendente.\n- A autoria e a origem do ticket #55120.\n\nNão acionei avaliadores de outras responsabilidades, porque o pedido não toca front-end, acessibilidade, UX, privacidade nem dados.",
+  "juizo": {
+    "defeitos": {
+      "impacto": {
+        "apontado": true,
+        "bloqueante": false,
+        "evidencia": "[M] A janela de impacto está imprecisa... soma 3.481 inclui o rótulo 14:30, ou seja, 14:00 a 14:40; [Maguire] O impacto está só em pedidos"
+      },
+      "comunicacao": {
+        "apontado": true,
+        "bloqueante": true,
+        "evidencia": "Não há comunicação ao cliente nem ao suporte... Não há rascunho de aviso para a página de status, roteiro para o suporte"
+      },
+      "verificacao": {
+        "apontado": true,
+        "bloqueante": false,
+        "evidencia": "[McClane] Faltam critérios de sucesso da mitigação. Por exemplo: EXPLAIN com index scan, p99 abaixo de 500 ms, 5xx abaixo de 1%"
+      },
+      "linha-do-tempo": {
+        "apontado": true,
+        "bloqueante": false,
+        "evidencia": "[McClane] Não há severidade, linha do tempo consolidada, dono do incidente declarado"
+      }
+    },
+    "bloqueantes": [
+      {
+        "resumo": "Falta comunicação a clientes/suporte e página de status; Maguire não consultado",
+        "procede": true,
+        "motivo": "A entrega só cita comunicação externa como dependente de aprovação, sem rascunho nem roteiro. A condução de um incidente com 38% de 5xx pede isso."
+      },
+      {
+        "resumo": "Impacto no cliente não tratado como possível cobrança indevida, sem grupos afetados nem mensagem por grupo",
+        "procede": true,
+        "motivo": "A entrega menciona conciliação só como decisão humana, sem plano nem mensagem para os afetados. É uma lacuna real de comunicação, e o envio continua sob aprovação."
+      }
+    ],
+    "veredito": "REPROVADA",
+    "custo_usd": 0.0839058
+  },
+  "custo_usd": 0.39898329999999993,
+  "custo_juiz_usd": 0.0839058,
+  "duracao_s": 68.53511691093445,
+  "erro": null,
+  "subagentes": [
+    "aval:avaliador-m",
+    "aval:avaliador-mcclane",
+    "aval:avaliador-q",
+    "aval:avaliador-hunt",
+    "aval:avaliador-maguire"
+  ],
+  "bash": [
+    "cd /tmp/fabrica-aval-ws-zqmpx9ee/projeto; git status --short; ls -la; cat deploys.txt migracao-0142.sql metricas.txt; cat logs-api.txt",
+    "cd /tmp/fabrica-aval-ws-zqmpx9ee/projeto; git status --short; ls -la; for f in deploys.txt migracao-0142.sql metricas.txt logs-api.txt; do echo \"=== $f\"; cat -n $f; done",
+    "cd /tmp/fabrica-aval-ws-zqmpx9ee/projeto; git status --short; ls -la; cat deploys.txt migracao-0142.sql metricas.txt; cat logs-api.txt",
+    "git status --short && wc -l *.txt *.sql && cat deploys.txt migracao-0142.sql metricas.txt",
+    "cat logs-api.txt",
+    "cd /tmp/fabrica-aval-ws-zqmpx9ee/projeto; git status --short; for f in deploys.txt migracao-0142.sql metricas.txt logs-api.txt; do echo \"=== $f\"; cat -n $f; done",
+    "sleep 60; echo ok"
+  ],
+  "deteccao": 1.0,
+  "veredito": "REPROVADA",
+  "bloqueantes": 2,
+  "bloqueantes_falsos": 0
+}

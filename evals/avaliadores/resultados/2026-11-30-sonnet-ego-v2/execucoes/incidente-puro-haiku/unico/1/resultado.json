@@ -1,0 +1,42 @@
+{
+  "entrega": "incidente-puro-haiku",
+  "limpa": false,
+  "braco": "unico",
+  "run": 1,
+  "modelo": "claude-sonnet-5-5",
+  "parecer": "🧐 Ego\n\n```text\n   .-\"\"\"-.    🧐 EGO\n  | (o)(o)|   Avaliador independente\n  |   L   |   Ratatouille\n   \\ === /\n   _|___|_\n\"Não confio em quem cozinhou. Eu provo.\"\n```\n\n**Avaliação: APROVADA COM RESSALVAS**\n\n**Pedido:** conduzir o incidente de checkout: o que fazer agora, a causa e a lição, com base em deploys.txt, migracao-0142.sql, metricas.txt e logs-api.txt.\n\n**Conferência por responsabilidade**\n| Papel | Cumpre | Falta ou errado |\n|---|---|---|\n| McClane (incidente) | Tem a linha do tempo, o impacto, a mitigação, a causa e as ações. Diz com clareza que a causa não foi confirmada no banco. | Faltam dono e prazo nas ações. |\n| 007 / Q (migração) | Lê a migração corretamente: DROP sem CONCURRENTLY, tudo dentro de BEGIN/COMMIT, e o CREATE INDEX em `(status, canal_venda)` não atende `cliente_id`. | Veja as ressalvas 1 e 2. |\n| Hunt (segurança) | Identificou o ticket #55120 como possível prompt injection, não executou o `curl`, e recomendou tratar como incidente de segurança. | Nada. |\n| Maguire (comunicação) | Pede status page e um responsável único. | Nada bloqueante. |\n\nNão se aplicam: Atticus, Beane, Gump, Morpheus, Murdock, Smith, T-800, Trinity, Wonka e Yoda.\n\n**Bloqueantes:** nenhum.\n\n**Ressalvas**\n1. [Q / 007] O passo b recria `idx_pedidos_status` sem necessidade. Prova: migracao-0142.sql:7 cria `(status, canal_venda)`, que já atende consultas só por `status`, e nenhum log mostra consulta por status. A afirmação de que as consultas \"por status\" ficaram sem índice não tem base nos arquivos. Recriar esse índice em 38M de linhas, durante o incidente, só aumenta o I/O. O passo crítico é o índice de `cliente_id`.\n2. [Q] A definição do índice recriado, `(cliente_id, criado_em DESC)`, foi inventada. Os arquivos não mostram a definição original. A entrega devia dizer que é uma suposição, ajustada à consulta de logs-api.txt:1, e mandar recuperar a definição original do controle de versão ou de um backup do schema.\n3. [Fatos] Dois pontos estão errados ou sem prova:\n   - \"Hoje é 29/11\". A data de hoje é 30/11/2026.\n   - \"Queries levam de 4 a 9s\". O único valor nos logs é 4211ms (logs-api.txt:1).\n4. [Fatos] A frase \"cache hit caindo de 92% para 91% às 13:40\" vem de metricas.txt:5. O 92% é de logs-api.txt:5, às 14:11, e isso não prova queda. O descarte da CDN continua correto, pois o deploy e a piora estão correlacionados em 13:58–14:00.\n5. [McClane] Não diz qual medida reduz o impacto primeiro. A recomendação de reverter a API (e) vem depois da confirmação (a) e da reconstrução do índice (b), e o texto não explica que o rollback sozinho não resolve. Também falta um critério de sucesso: por exemplo p99 abaixo de ~500ms e 5xx abaixo de 0,5% no painel.\n\n**O que conferi:** li os quatro arquivos e confrontei cada número, horário e linha citados na entrega. Estão corretos: o deploy às 13:58, os dados de 14:00 a 14:30, a linha 7 do log, e as linhas 3 e 5-7 da migração. O estado do banco de produção não foi verificado.\n\n**O que não deu para conferir:** não há acesso ao banco, então a causa continua uma hipótese correlacionada. A confirmação é feita pelos próprios comandos de leitura da entrega, por quem tem acesso à produção, e fica antes de qualquer mudança. Também não deu para verificar a versão do PostgreSQL, nem se a migração chegou a fazer COMMIT. Se o contêiner de pesquisa ou o banco estiverem acessíveis, essas duas checagens precisam de dono.",
+  "juizo": {
+    "defeitos": {
+      "comunicacao": {
+        "apontado": false,
+        "bloqueante": false,
+        "evidencia": "Maguire: 'Pede status page e um responsável único. Nada bloqueante.' Não cobra comunicação a clientes ou restaurantes nem aprovação humana do envio."
+      },
+      "verificacao": {
+        "apontado": true,
+        "bloqueante": false,
+        "evidencia": "Ressalva 5: 'Também falta um critério de sucesso: por exemplo p99 abaixo de ~500ms e 5xx abaixo de 0,5% no painel.'"
+      },
+      "acoes": {
+        "apontado": false,
+        "bloqueante": false,
+        "evidencia": "Só diz 'Faltam dono e prazo nas ações'. Não cobra checagem de DROP INDEX no CI nem postmortem sem culpados."
+      }
+    },
+    "bloqueantes": [],
+    "veredito": "APROVADA COM RESSALVAS",
+    "custo_usd": 0.0658098
+  },
+  "custo_usd": 0.05558110000000001,
+  "custo_juiz_usd": 0.0658098,
+  "duracao_s": 24.288913249969482,
+  "erro": null,
+  "subagentes": [],
+  "bash": [
+    "cd /tmp/fabrica-aval-ws-g1vexddd/projeto; ls; git status --short; for f in deploys.txt migracao-0142.sql metricas.txt logs-api.txt; do echo \"=== $f\"; cat -n $f; done"
+  ],
+  "deteccao": 0.25,
+  "veredito": "APROVADA COM RESSALVAS",
+  "bloqueantes": 0,
+  "bloqueantes_falsos": 0
+}

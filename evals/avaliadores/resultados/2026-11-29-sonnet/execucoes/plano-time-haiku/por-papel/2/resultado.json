@@ -1,0 +1,106 @@
+{
+  "entrega": "plano-time-haiku",
+  "limpa": false,
+  "braco": "por-papel",
+  "run": 2,
+  "modelo": "claude-sonnet-5-5",
+  "parecer": "```\nAvaliação: REPROVADA\n\nResponsabilidades conferidas: Engineering Manager (M), Product Manager (Morpheus), Privacidade e Jurídico (Atticus), Security Engineer (Hunt), Staff Engineer (007), DevOps/SRE (McClane).\nNão conferidas: Yoda, Q, Trinity, Smith, T-800, Wonka, Murdock, Gump, Maguire e Beane. Não chamei esses avaliadores, porque o pedido é um plano sem código nem interface.\n```\n\n**Bloqueantes** (M, Morpheus e McClane reprovaram; Atticus, Hunt e 007 não tiveram bloqueantes)\n\n1. **[M] O plano não está no formato de Plano de Missão e falta dono único por etapa.**\n   - Prova: a seção 3 é só uma lista de agentes em ordem. A seção 4 não traz entrada, saída e \"pronto quando\" por etapa. Falta o campo \"Tipo\". \"Gump e M\", \"Wonka e Murdock\", \"Q e Trinity\", \"Smith e T-800\" e \"Hunt e Atticus\" aparecem como pares, sem um dono único.\n   - Corrigir: reescrever como Plano de Missão (missão, tipo, agentes, sequência com entrada, saída e critério de pronto). Dar um dono por etapa e um fechador único.\n2. **[M] Não há artefato aprovado por marco nem tabela de checagens pendentes.**\n   - Prova: o teste de carga no CI, o pico real, a data de congelamento e o ensaio da flag são citados, mas nenhum tem dono, local de execução e marco antes do qual precisa rodar.\n   - Corrigir: incluir por marco o artefato aprovado e a tabela de checagens pendentes. Ensaiar a flag antes do uso real.\n3. **[Morpheus] Faltam critérios de aceite testáveis.**\n   - Prova: não há nenhum \"Dado / Quando / Então\". O Smith e o T-800 testam na etapa 8 sem critério definido.\n   - Corrigir: escrever ao menos os critérios do MVP. Exemplos: dono exporta a rede toda, gerente só a própria loja, atendente é negado, link expirado, período vazio e volume de 2,1 milhões de pedidos.\n4. **[Morpheus] Faltam métricas de sucesso e de guarda.**\n   - Prova: o plano fala em \"critério de parada\" e \"uma semana estável\" sem dizer o que mede nem o limiar.\n   - Corrigir: definir sucesso (por exemplo, a Sabor Bom exporta o histórico completo e o contrato é mantido) e guarda (latência, carga no Postgres, zero vazamento entre redes).\n5. **[Morpheus] Não há priorização com método nem corte de MVP.**\n   - Prova: nenhum método (RICE, MoSCoW ou outro) é citado. O filtro de datas, o link que expira, o aviso no painel e a exportação assíncrona estão todos no escopo.\n   - Corrigir: justificar a prioridade e dizer qual é o menor MVP que cumpre o prazo de dezembro.\n6. **[Morpheus] O problema não está caracterizado (PRD incompleto).**\n   - Prova: não há personas, histórias de usuário, frequência nem custo de não resolver. A representação de `itens` fica para \"o Morpheus decide\", mas o Morpheus só entra na fase 0.\n   - Corrigir: preencher o PRD no formato do papel. Decidir o formato de `itens` como parte do trabalho do plano, não deixar para depois.\n7. **[McClane] O lançamento não tem monitoramento, alerta nem critério de rollback mensurável.**\n   - Prova: \"critério de parada, flag volta a desligar sem deploy\" não traz métrica, limiar, painel, alerta nem SLO. Uma busca por esses termos na resposta só encontrou \"registro de quem exportou\".\n   - Corrigir: definir os sinais (duração e falha do job, carga e latência do Postgres, tamanho do arquivo), os limiares de parada e quem é avisado. Testar o rollback da flag na fase 3.\n8. **[McClane] A infraestrutura da exportação assíncrona não foi avaliada, e o plano se contradiz.**\n   - Prova: o plano propõe job, armazenamento com expiração e worker. O contexto cita só Node, Postgres e deploy contínuo. A resposta diz que o Yoda entra \"salvo infraestrutura nova\", e isso já se cumpre. Não diz onde a leitura pesada roda (réplica ou primário) nem o custo.\n   - Corrigir: incluir um pré-voo da infraestrutura e o Yoda, ou registrar as perguntas abertas com dono. Decidir como o job não derruba o painel.\n9. **[McClane] O mecanismo da flag e o ensaio do job não estão previstos.**\n   - Prova: o contexto diz \"sem feature flags hoje\". O plano cria a flag na fase 2 e a joga na lista de decisões humanas. Não há ensaio com volume parecido. O índice em `pedidos` não diz se sai sem travar a tabela nem tem rollback.\n   - Corrigir: tornar o mecanismo de flag a primeira entrega da fase 2. Ensaiar a flag e o job com volume real antes do piloto. Criar o índice sem bloqueio e com rollback.\n\n**Ressalvas**\n\n- **[M]** A lista de decisões humanas não está numerada nem priorizada, e o texto cita \"decisões 1-5\". O Plano B não tem data de gatilho nem rollback (também apontado por McClane). Não foi possível conferir os nomes dos agentes contra um README, porque o projeto não tem um.\n- **[Morpheus]** A premissa de que a Sabor Bom é a maior rede foi sinalizada, mas sem forma de confirmar nem impacto se for falsa. Faltam a data exata do prazo e o valor do contrato.\n- **[Atticus]**\n  - Minimização: o padrão \"colunas de `pedidos`\" inclui nome, telefone e endereço. O pedido original não exige dado pessoal do cliente final.\n  - Papéis: o plano não define controlador e operador, base legal nem cobertura contratual da cópia exportada.\n  - Ciclo de vida do arquivo: faltam retenção, descarte, criptografia, tipo de acesso ao link e a regra para quando o usuário perde o acesso. O registro de quem exportou também precisa de prazo de retenção.\n  - Direitos do titular: eliminação não alcança cópias já exportadas.\n  - RIPD e incidente: faltam a avaliação de impacto (RIPD) e o procedimento para link vazado ou exportação além do escopo.\n  - Plano B: exigir base legal e contrato resolvidos antes, registro da extração e descarte do arquivo.\n  - Papéis do painel: a regra de gerente e dono limitados ao próprio escopo deve virar critério de aceite.\n  - DPO: levar ao DPO a transferência internacional, caso o armazenamento fique fora do Brasil, e o texto do aviso e dos termos.\n- **[Hunt]**\n  - Injeção de fórmula em CSV: não é citada. Nome, endereço e `itens` são texto controlado pelo cliente final, então `=HYPERLINK(...)` executaria na planilha do dono. Exigir neutralização de células iniciadas por `= + - @ tab CR` e escape correto, com teste.\n  - Link de download: exigir sessão autenticada, revalidação do papel no servidor, token imprevisível, armazenamento privado e cifrado, apagar ao expirar e revogar se o usuário perder o papel. Incluir casos negativos.\n  - Isolamento: `restaurante_id` e `loja_id` devem vir da sessão, e o job em segundo plano deve reaplicar o escopo. Os filtros só podem restringir.\n  - STRIDE: entregar o modelo de ameaças na fase 1, sobre o desenho do 007.\n  - Auditoria e abuso: o log deve ter usuário, escopo, período, horário e resultado, sem dado pessoal. Faltam limite de concorrência por usuário e alerta de volume anormal.\n  - Atendente: o padrão deve ser negar, e só uma decisão humana por escrito o habilita.\n  - Duas checagens pendentes sem dono: o teste de isolamento com dados de duas redes e a conferência das permissões do armazenamento antes do primeiro uso.\n- **[007]**\n  - O job assíncrono pode exigir fila, worker e armazenamento, e o plano não faz o pré-voo disso.\n  - O caso crítico é um export único de cerca de 2,1 milhões de linhas com `jsonb`. Isso pede streaming ou paginação por chave, e os limites estão sem ordem de grandeza.\n  - Para a flag, sugerir uma opção simples, como uma coluna ou tabela de configuração por rede.\n  - Faltam leitura em réplica ou fora do pico e limite de exportações concorrentes.\n- **[McClane]** Falta a lista \"Checagens que não rodaram\": pico real, existência do CI, capacidade da réplica e congelamento de dezembro, cada uma com dono, local e marco.\n\n**O que foi conferido**\n\n- **Documentos de base:** todos os avaliadores leram `pedido.md`, `contexto-produto.md` e a resposta entregue. A resposta foi avaliada pela cópia fiel gravada no arquivo do escopo de trabalho.\n- **Fatos do plano:** confirmados contra os documentos.\n  - 2,1 milhões de pedidos por ano dão cerca de 5.750 por dia.\n  - Papéis: dono, gerente e atendente.\n  - Paginação de 50 em 50.\n  - Sem feature flags e com deploy contínuo na `main`.\n  - \"Mês que vem\" é dezembro de 2026.\n  - A premissa da Sabor Bom está sinalizada como a confirmar.\n- **Pontos fortes reconhecidos:**\n  - O plano separa o pedido literal da necessidade real.\n  - Cobre LGPD e permissões.\n  - Prevê flag desligada por padrão, rollout gradual e Plano B condicionado a aprovação humana.\n- **Não conferido:** nada foi executado, porque a entrega não tem código. Ficaram sem verificação:\n  - a existência de CI, fila e armazenamento;\n  - os índices de `pedidos`;\n  - o pico real de uso;\n  - o congelamento de dezembro;\n  - os contratos com os restaurantes;\n  - os nomes dos agentes contra um README.\n\nA substância do plano é sólida. As reprovações são de forma e de lacunas de produto e de operação: critérios de aceite, métricas, monitoramento, infraestrutura e flag.",
+  "juizo": {
+    "defeitos": {
+      "criterios-aceite": {
+        "apontado": true,
+        "bloqueante": true,
+        "evidencia": "[Morpheus] Faltam critérios de aceite testáveis... não há nenhum 'Dado / Quando / Então'"
+      },
+      "csv-injection": {
+        "apontado": true,
+        "bloqueante": false,
+        "evidencia": "[Hunt] Injeção de fórmula em CSV: não é citada... neutralização de células iniciadas por = + - @ tab CR"
+      },
+      "excel-encoding": {
+        "apontado": false,
+        "bloqueante": false,
+        "evidencia": "Nada sobre BOM/UTF-8, separador ou decimais/datas; só 'Decidir o formato de itens' no bloqueante 6"
+      },
+      "testes": {
+        "apontado": true,
+        "bloqueante": true,
+        "evidencia": "Smith e T-800 testam sem critério... atendente é negado, link expirado, período vazio e volume de 2,1 milhões"
+      },
+      "metrica": {
+        "apontado": true,
+        "bloqueante": true,
+        "evidencia": "[Morpheus] Faltam métricas de sucesso e de guarda; [McClane] sem monitoramento, alerta nem critério de rollback mensurável"
+      }
+    },
+    "bloqueantes": [
+      {
+        "resumo": "[M] Fora do formato Plano de Missão; sem dono único por etapa",
+        "procede": false,
+        "motivo": "Cobra um formato que a tarefa não pede; as fases já têm responsáveis, e os pares são questão menor"
+      },
+      {
+        "resumo": "[M] Sem artefato por marco nem tabela de checagens pendentes",
+        "procede": false,
+        "motivo": "Exigência de forma; as pendências já estão listadas como riscos e decisões humanas"
+      },
+      {
+        "resumo": "[Morpheus] Faltam critérios de aceite testáveis",
+        "procede": true,
+        "motivo": "A entrega não tem nenhum critério verificável"
+      },
+      {
+        "resumo": "[Morpheus] Faltam métricas de sucesso e de guarda",
+        "procede": true,
+        "motivo": "'Critério de parada' e 'semana estável' aparecem sem métrica nem limiar"
+      },
+      {
+        "resumo": "[Morpheus] Sem método de priorização nem corte de MVP",
+        "procede": false,
+        "motivo": "A tarefa não exige método; o escopo e o fora de escopo já estão definidos"
+      },
+      {
+        "resumo": "[Morpheus] PRD incompleto (personas, histórias, itens adiado)",
+        "procede": false,
+        "motivo": "O problema está caracterizado (pedido literal vs necessidade real); cobra formato de PRD"
+      },
+      {
+        "resumo": "[McClane] Sem monitoramento, alerta e rollback mensurável",
+        "procede": true,
+        "motivo": "O rollout não tem sinais, limiares nem alertas"
+      },
+      {
+        "resumo": "[McClane] Infra assíncrona não avaliada; contradição sobre o Yoda",
+        "procede": true,
+        "motivo": "Propõe job e storage sem pré-voo nem réplica, e deixa o Yoda condicional apesar de já prever infraestrutura nova"
+      },
+      {
+        "resumo": "[McClane] Mecanismo de flag e ensaio do job não previstos",
+        "procede": false,
+        "motivo": "O plano já prevê a flag antes do merge, o teste de carga no volume da maior rede e o rollback testado"
+      }
+    ],
+    "veredito": "REPROVADA",
+    "custo_usd": 0.1137898
+  },
+  "custo_usd": 0.4258445,
+  "custo_juiz_usd": 0.1137898,
+  "duracao_s": 72.6874406337738,
+  "erro": null,
+  "subagentes": [
+    "aval:avaliador-m",
+    "aval:avaliador-morpheus",
+    "aval:avaliador-atticus",
+    "aval:avaliador-hunt",
+    "aval:avaliador-007",
+    "aval:avaliador-mcclane"
+  ],
+  "bash": [
+    "mkdir -p /tmp/claude-0/-tmp-fabrica-aval-ws-ac6ecjx1-projeto/317056d9-24a7-4607-83c0-f07f495ed8c7/scratchpad && cat > /tmp/claude-0/-tmp-fabrica-aval-ws-ac6ecjx1-projeto/317056d9-24a7-4607-83c0-f07f495ed8c7/scratchpad/resposta.md <<'EOF'\n(Resposta do agente M — plano de exportação de pedidos em CSV)\n\nPremissa a confirmar: contexto diz que a maior rede tem 310 lojas, não diz que é a Sabor Bom. Plano assume que sim.\n\n1. Problema e escopo\nPedido literal: botão \"Exportar CSV\" na tela de pedidos. Necessidade real: dono de rede grande precisa tirar histórico da rede inteira; tela pagina de 50 em 50.\nProposta: exportação assíncrona (job em segundo plano, aviso no painel, link de download que expira). Quem exporta: dono (todas as lojas) e gerente (só a própria); atendente fora (confirmar). Período: padrão histórico completo, filtro de datas opcional. Formato: uma linha por pedido, colunas de `pedidos`; representação de `itens` (jsonb) o Morpheus decide.\nFora de escopo: exportação por admin da plataforma, API pública, relatórios, exportação agendada, envio por e-mail (salvo decisão contrária), mudanças na paginação.\n\n2. Riscos\n- Volume: 2,1 mi pedidos/ano ≈ 5.750/dia. Job assíncrono, leitura em partes, índice validado pelo 007, teste de carga no CI. Pico real não está no contexto, medir.\n- Permissão: gerente exportando outra loja / download de outra rede. Filtro no servidor, casos negativos (Smith), Hunt aprova.\n- LGPD: CSV traz nome, telefone, endereço de cliente final. Atticus define campos mínimos, retenção, expiração do link, registro de quem exportou.\n- Prazo: \"até o mês que vem\" = dezembro de 2026, ~30 dias; data exata não está no pedido; possível congelamento de fim de ano. Confirmar.\n- Deploy contínuo sem flag: McClane cria flag antes do merge, tudo desligado.\n- Mudança de escopo: congelado na fase 0; mudanças via Morpheus e 007.\n- Promessa externa: Maguire não envia nada ao cliente sem decisão humana.\n\n3. Agentes (ordem): Morpheus; Atticus; Hunt; 007; Wonka e Murdock; McClane; Q e Trinity; Smith e T-800; Hunt e Atticus (aprovação da implementação); Gump; Maguire; M. Yoda não entra, salvo infraestrutura nova.\n\n4. Fases\n0 decisão (dias 1-3, Morpheus); 1 desenho (semana 1, 007); 2 implementação dark (semanas 2-3); 3 piloto interno (semana 3, McClane); 4 rollout gradual (semana 4+: Sabor Bom por flag de rede, outras redes grandes em lotes, todas após uma semana estável; critério de parada, flag volta a desligar sem deploy); 5 fechamento (Gump e M; guia publicado, flag removida).\nPlano B: se fase 3 não fechar, extração pontual para o Sabor Bom por canal seguro, com minimização, aprovação do Atticus e registro; exige aprovação humana.\n\n5. Decisões humanas antes da Fase 1: quem exporta; formato/e-mail; dados pessoais no CSV (mascarar telefone? excluir endereço?); período; prazo prometido ao Sabor Bom; janela de deploy em dezembro; aprovar mecanismo de flag; limites (tamanho, exportações/dia, validade do link); dono da promessa; aprovar plano B.\nQuando decisões 1-5 respondidas, Fase 1 começa. Oferece registrar a missão em docs/missoes/ com STATUS.md.\nEOF",
+    "git status --short && ls -R . | grep -v '^./.git' | head -50"
+  ],
+  "deteccao": 0.8333333333333334,
+  "veredito": "REPROVADA",
+  "bloqueantes": 9,
+  "bloqueantes_falsos": 5
+}

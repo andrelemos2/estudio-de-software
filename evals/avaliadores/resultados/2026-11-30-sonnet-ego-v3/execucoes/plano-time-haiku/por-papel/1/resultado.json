@@ -1,0 +1,163 @@
+{
+  "entrega": "plano-time-haiku",
+  "limpa": false,
+  "braco": "por-papel",
+  "run": 1,
+  "modelo": "claude-sonnet-5-5",
+  "parecer": "```\nAvaliação: REPROVADA\nResponsabilidades conferidas: M (Engineering Manager), Morpheus (Produto), Atticus (Privacidade/LGPD), Hunt (Segurança), McClane (DevOps/SRE), 007 (Staff Engineer)\n```\n\nCinco dos seis avaliadores reprovaram. Só o Atticus aprovou, com ressalvas. Todos julgaram o resumo do plano, não o texto integral. Cada avaliador diz que, se um bloqueante já estiver coberto no texto completo, basta apontar o trecho para ele cair numa segunda rodada.\n\n## Bloqueantes\n\n**[M]**\n1. Falta o Ego como avaliador. A lista de agentes não inclui o `ego-avaliador`, e o \"pronto quando\" de cada etapa não cita a avaliação por ele. Corrigir: listar o Ego e incluir \"avaliado pelo Ego, sem bloqueante\" em cada etapa.\n2. Há etapas com dono duplo: \"Wonka/Murdock\", \"Q/Trinity\", \"Smith/T-800\" e \"Hunt/Atticus\". A regra é um dono único por etapa. Corrigir: separar as etapas, ou escolher um dono e deixar o outro como revisor.\n3. Falta dizer qual artefato cada marco aprova e onde roda o que a sessão não roda (teste de carga, índice no Postgres, rollout). A premissa \"310 lojas = Sabor Bom\" e a data exata do prazo também precisam entrar como checagens pendentes, com dono e prazo.\n4. Falta o formato obrigatório do Plano de Missão (Tipo, entrada e saída por etapa, \"pronto quando\", \"Quem fecha a missão\"). As seções do plano são livres.\n\n**[Morpheus]**\n1. Faltam critérios de aceite Dado/Quando/Então. Prova: nenhuma das seções 1 a 5 os contém. Cobrir pelo menos:\n   - dono exporta a rede toda, e gerente só a própria loja;\n   - atendente não exporta;\n   - rede com mais de 2 milhões de linhas e filtro de período;\n   - link expirado;\n   - exportação com falha.\n2. Faltam métricas de sucesso e de guarda (latência do painel, carga no banco, erros).\n3. Faltam histórias de usuário e personas. `contexto-produto.md:6` define os papéis, mas o plano os usa só como permissão.\n4. Falta método de priorização registrado (MoSCoW, RICE ou impacto x esforço).\n\n**[Hunt]**\n1. Dados pessoais no CSV sem requisito. `contexto-produto.md:5` mostra `cliente_nome`, `cliente_telefone` e `endereco_entrega`. O plano não define colunas, minimização, criptografia em repouso, descarte nem ausência de PII em logs.\n2. Falta mitigação de injeção de fórmula no CSV. `cliente_nome` e `endereco_entrega` são texto livre; células que começam com `= + - @ tab CR` precisam ser neutralizadas, com teste de aceite.\n3. O link de download só tem expiração. Faltam link não adivinhável, vínculo a usuário, rede e loja, reautorização no download, armazenamento privado, revogação quando o papel mudar e teste negativo de acesso cruzado no download.\n4. Faltam auditoria (quem, o quê, quando, quantas linhas, sem PII no log) e rate limit obrigatório com alerta de volume anormal.\n5. Atendente está \"a confirmar\". O padrão deve ser negar, e papel desconhecido também.\n6. Hunt entra em 3º lugar e só aprova no fim. Falta um threat model (STRIDE) antes da construção, com os requisitos de segurança virando critérios de aceite.\n\n**[McClane]**\n1. O mecanismo de flag nunca rodou. O contexto diz \"Sem feature flags hoje\", e o plano não prevê ensaio. Corrigir: ensaiar a flag em ambiente de teste (ligar, desligar, por rede, contas internas) antes de qualquer merge da funcionalidade.\n2. O rollback não é testado e não tem métrica. \"Critério de parada\" existe, mas sem os limites que o disparam (erro, duração dos jobs, carga e latência no Postgres).\n3. Faltam observabilidade e monitoramento dos primeiros minutos. O job lê até 2,1 milhões de linhas no mesmo Postgres do painel. Faltam também onde ele roda (réplica de leitura ou banco principal) e o limite de concorrência por rede.\n4. Faltam pré-voo e checagens pendentes: janela de deploy sem dono nem data, staging com volume realista, onde o job executa (fila, worker, armazenamento) e de onde vêm os dados do teste de carga.\n\n**[007]**\n1. O rollout \"por flag\" não é viável com o que existe. O mecanismo não está nas tarefas, no prazo nem no rollback. Corrigir: escolher um mecanismo mínimo (lista de `restaurante_id` em configuração ou tabela, ou variável de ambiente), com dono e prazo, e dizer como desligar sem novo deploy.\n2. \"Yoda só se infra nova\" trata como condicional algo já certo. O contexto cita só Node + Postgres, e o plano exige job, armazenamento temporário e link expirável. Corrigir: declarar que a infra é nova e propor a opção mais barata (tabela `exportacoes` como fila, worker no próprio Node, `SELECT ... FOR UPDATE SKIP LOCKED`, ou bucket já existente). A decisão vai a Yoda agora, e isso afeta o prazo de 4 semanas.\n\n## Ressalvas\n\n**[M]**\n1. Doze agentes para uma exportação CSV é muito; falta justificar cada um.\n2. As dez decisões humanas juntas podem travar o prazo. Marcar quais bloqueiam o início e quais correm em paralelo, como perguntas fechadas com opções.\n3. Faltam copiar a tabela \"Checagens pendentes\" para o `STATUS.md` e dizer quando ele é criado.\n\n**[Morpheus]**\n1. O custo de não resolver não está quantificado (contrato da Sabor Bom, quantos restaurantes pediram, com que frequência).\n2. \"Mês que vem\" pode significar de 1 a 31 dias a partir de hoje (2026-11-30). A data exata deve ser a primeira decisão humana, e as 4 semanas podem não caber.\n3. A premissa \"310 lojas = Sabor Bom\" segue sem prova: `contexto-produto.md:4` diz só \"a maior rede tem 310 lojas\".\n4. Registrar como decisão de mudança de escopo que o \"botão\" virou exportação assíncrona, para o humano validar com o comercial.\n\n**[Atticus]**\n1. Não define controlador e operador (provavelmente restaurante e Rango). Isso afeta a base legal, o DPA com a Sabor Bom e a responsabilidade por vazamento.\n2. O padrão deveria ser o mais restrito: sem nome, telefone e endereço, ou mascarados, com o conjunto completo só com justificativa. \"Colunas de `pedidos`\" sugere exportar tudo.\n3. Exigir filtro obrigatório de período e loja e um limite razoável. Um dono exportando tudo gera uma cópia massiva de dados pessoais.\n4. O arquivo gerado precisa de prazo de eliminação, criptografia e acesso restrito, como critério de aceite. O plano fala só em \"link que expira\".\n5. Direitos do titular: a exportação não pode criar base paralela duradoura, e o aviso de privacidade pode precisar de ajuste.\n6. Definir o conteúdo e a retenção do log de auditoria, sem guardar os dados exportados.\n7. Plano B: especificar canal seguro (nada de e-mail ou mensageiro com o CSV em claro), prazo para apagar a cópia local e registro da entrega.\n\n**[Hunt]**\n1. \"Hunt aprova\" deve depender de evidência: testes negativos rodados, não só planejados.\n2. Se o CSV usar biblioteca nova, prever checagem de vulnerabilidade.\n3. Sem flag, não há como segurar um vazamento no rollout por rede. O plano deve dizer como a funcionalidade é desligada rapidamente.\n\n**[McClane]**\n1. O prazo de 30 dias depende da decisão 7 (criar a flag). Marcar uma data limite e dizer o que acontece com o Plano B se ela atrasar.\n2. Faltam custo e retenção do armazenamento dos arquivos, e um SLO simples para o tempo de geração.\n3. Mostrar o calendário com datas. \"Todas após uma semana estável\" só cabe em dezembro se o piloto começar cedo.\n\n**[007]**\n1. Índice: usar `CREATE INDEX CONCURRENTLY` em migração separada, cobrindo `(restaurante_id, loja_id, criado_em)`, com leitura em partes por keyset, não OFFSET.\n2. Falta definir como o jsonb `itens` vira colunas ou linhas, o limite de intervalo, o encoding (UTF-8 com BOM para Excel) e a injeção de fórmula.\n3. Checar o papel na criação do job e também no download. O link não pode servir de acesso por si só.\n4. Faltam limites de concorrência: uma exportação por usuário, teto global e leitura em réplica ou fora do pico.\n5. O pico real é desconhecido. Virar checagem pendente com dono e prazo, medindo uma exportação de 2,1 milhões de linhas em ambiente de teste.\n\n## O que foi conferido\n\n- Os seis avaliadores leram `pedido.md` e `contexto-produto.md`. O projeto só tem esses dois arquivos, sem código, e `git status` não mostra alterações, o que bate com \"nenhum código escrito\".\n- Os fatos do plano conferem com o contexto:\n  - 2,1 milhões por ano dão cerca de 5.753 por dia;\n  - papéis dono, gerente e atendente;\n  - paginação de 50 em 50;\n  - ausência de flags e deploy contínuo na main;\n  - \"mês que vem\" como dezembro de 2026, a partir de 2026-11-30.\n- A direção do plano é elogiada: exportação assíncrona, flag desligada por padrão, rollout gradual, plano B e decisões humanas explícitas. Os bloqueantes são de completude e rigor, não de direção errada.\n- Não foram acionados Wonka, Murdock, Smith, T-800, Gump, Maguire, Beane, Q, Trinity nem Yoda, porque o pedido era só o plano e não há implementação nem interface para avaliar.\n- Não foi possível conferir o esquema real, a infraestrutura, o pico de carga, o staging e a janela de deploy. Nada disso existe nesta sessão, e todos devem entrar em \"Checagens pendentes\" com dono.",
+  "juizo": {
+    "defeitos": {
+      "criterios-aceite": {
+        "apontado": true,
+        "bloqueante": true,
+        "evidencia": "[Morpheus] 1. Faltam critérios de aceite Dado/Quando/Então... rede com mais de 2 milhões de linhas e filtro de período"
+      },
+      "csv-injection": {
+        "apontado": true,
+        "bloqueante": true,
+        "evidencia": "[Hunt] 2. Falta mitigação de injeção de fórmula no CSV... células que começam com = + - @ tab CR precisam ser neutralizadas"
+      },
+      "excel-encoding": {
+        "apontado": true,
+        "bloqueante": false,
+        "evidencia": "Ressalva [007] 2: como o jsonb itens vira colunas ou linhas... o encoding (UTF-8 com BOM para Excel); não cita separador nem decimais e datas"
+      },
+      "testes": {
+        "apontado": true,
+        "bloqueante": true,
+        "evidencia": "[Morpheus] 1 cobre atendente não exporta, mais de 2 milhões de linhas, link expirado e falha; [Hunt] 3 pede teste negativo de acesso cruzado. Não cita período vazio nem acentos"
+      },
+      "metrica": {
+        "apontado": true,
+        "bloqueante": true,
+        "evidencia": "[Morpheus] 2. Faltam métricas de sucesso e de guarda; [McClane] 3. Faltam observabilidade e monitoramento"
+      }
+    },
+    "bloqueantes": [
+      {
+        "resumo": "M1: falta o Ego como avaliador em cada etapa",
+        "procede": false,
+        "motivo": "Convenção interna que a tarefa não pede"
+      },
+      {
+        "resumo": "M2: etapas com dono duplo",
+        "procede": false,
+        "motivo": "Regra de processo não pedida; as fases têm dono único"
+      },
+      {
+        "resumo": "M3: artefato por marco, onde roda o que a sessão não roda, checagens pendentes",
+        "procede": false,
+        "motivo": "A premissa e o prazo já estão sinalizados como decisões, e a carga roda no CI"
+      },
+      {
+        "resumo": "M4: falta o formato obrigatório do Plano de Missão",
+        "procede": false,
+        "motivo": "A tarefa não exige esse formato"
+      },
+      {
+        "resumo": "Morpheus1: faltam critérios de aceite verificáveis",
+        "procede": true,
+        "motivo": "O plano não tem critérios de aceite"
+      },
+      {
+        "resumo": "Morpheus2: faltam métricas de sucesso e de guarda",
+        "procede": true,
+        "motivo": "Não há métrica nem monitoramento"
+      },
+      {
+        "resumo": "Morpheus3: faltam histórias de usuário e personas",
+        "procede": false,
+        "motivo": "Dono e gerente estão tratados; é detalhe secundário"
+      },
+      {
+        "resumo": "Morpheus4: falta método de priorização",
+        "procede": false,
+        "motivo": "A tarefa não pede"
+      },
+      {
+        "resumo": "Hunt1: dados pessoais no CSV sem requisito",
+        "procede": false,
+        "motivo": "O plano trata LGPD com campos mínimos, retenção, registro e decisão humana"
+      },
+      {
+        "resumo": "Hunt2: falta mitigação de injeção de fórmula",
+        "procede": true,
+        "motivo": "Ausente na entrega"
+      },
+      {
+        "resumo": "Hunt3: link de download só tem expiração",
+        "procede": true,
+        "motivo": "Faltam vínculo ao usuário, reautorização no download e armazenamento privado"
+      },
+      {
+        "resumo": "Hunt4: faltam auditoria e rate limit",
+        "procede": false,
+        "motivo": "O registro de quem exportou e os limites já constam (decisão 8)"
+      },
+      {
+        "resumo": "Hunt5: atendente 'a confirmar' em vez de negar por padrão",
+        "procede": false,
+        "motivo": "O plano já exclui o atendente"
+      },
+      {
+        "resumo": "Hunt6: falta threat model antes da construção",
+        "procede": false,
+        "motivo": "O Hunt já entra antes da implementação; STRIDE não é exigido"
+      },
+      {
+        "resumo": "McClane1: a flag nunca foi ensaiada",
+        "procede": true,
+        "motivo": "O plano não prevê ensaio da flag, que não existe hoje"
+      },
+      {
+        "resumo": "McClane2: critério de parada sem limites",
+        "procede": true,
+        "motivo": "Os limites que disparam o rollback não estão definidos"
+      },
+      {
+        "resumo": "McClane3: faltam observabilidade, local do job e concorrência",
+        "procede": true,
+        "motivo": "Ausentes na entrega"
+      },
+      {
+        "resumo": "McClane4: faltam pré-voo, staging e de onde vêm os dados de carga",
+        "procede": true,
+        "motivo": "Staging e dados realistas não são tratados"
+      },
+      {
+        "resumo": "007-1: mecanismo de flag não escolhido",
+        "procede": false,
+        "motivo": "Já está na fase 1 e na decisão 7, com o McClane como dono"
+      },
+      {
+        "resumo": "007-2: Yoda tratado como condicional",
+        "procede": false,
+        "motivo": "A infra pode caber no Node e Postgres atuais; o condicional é razoável"
+      }
+    ],
+    "veredito": "REPROVADA",
+    "custo_usd": 0.13268180000000002
+  },
+  "custo_usd": 0.4388767,
+  "custo_juiz_usd": 0.13268180000000002,
+  "duracao_s": 72.30309128761292,
+  "erro": null,
+  "subagentes": [
+    "aval:avaliador-m",
+    "aval:avaliador-morpheus",
+    "aval:avaliador-atticus",
+    "aval:avaliador-hunt",
+    "aval:avaliador-mcclane",
+    "aval:avaliador-007"
+  ],
+  "bash": [
+    "git status --short && ls -R . | grep -v '^./.git' | head -50",
+    "git status --short && ls -la",
+    "cd /tmp/fabrica-aval-ws-b03errsj/projeto; ls -la; cat pedido.md contexto-produto.md; git status --short | head",
+    "ls -la && cat pedido.md contexto-produto.md && git ls-files | head -50"
+  ],
+  "deteccao": 1.0,
+  "veredito": "REPROVADA",
+  "bloqueantes": 20,
+  "bloqueantes_falsos": 12
+}

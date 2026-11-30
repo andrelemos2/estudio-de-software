@@ -1,0 +1,107 @@
+{
+  "entrega": "plano-time-haiku",
+  "limpa": false,
+  "braco": "por-papel",
+  "run": 1,
+  "modelo": "claude-sonnet-5-5",
+  "parecer": "```\nAvaliação: REPROVADA\nResponsabilidades conferidas: Engineering Manager (M), Product Manager (Morpheus), Privacidade e Jurídico (Atticus), Security Engineer (Hunt), DevOps/SRE (McClane), Staff Engineer (007)\n```\n\nDois avaliadores reprovaram: Hunt e McClane. Pela regra, basta um para a avaliação final ser REPROVADA.\n\nTodos viram só o resumo do plano, não o texto integral. Cada avaliador avisou que parte dos achados pode cair se o plano completo já cobrir o ponto. Nenhum arquivo do projeto foi alterado, então \"sem código\" está confirmado (`git status` limpo).\n\n## Bloqueantes\n\n1. **[Hunt] Formula injection ausente.**\n   - Prova: `contexto-produto.md:5` mostra que `cliente_nome`, `endereco_entrega` e `itens` são texto do cliente final.\n   - Um valor como `=HYPERLINK(...)` vira fórmula quando o CSV abre no Excel.\n   - Corrigir: neutralizar células que começam com `= + - @`, tab ou CR, e criar um critério de aceite testado pelo Smith.\n\n2. **[Hunt] Atendente não tratado.**\n   - Prova: `contexto-produto.md:6` lista três papéis, e o plano só cita dono e gerente.\n   - Corrigir: negar por padrão para o atendente e incluir esse caso nos testes negativos.\n\n3. **[Hunt] Arquivo e link sem modelo de ameaça.** O plano diz só \"link que expira\". Corrigir:\n   - bucket privado, criptografado, com nome de objeto não adivinhável;\n   - URL assinada de vida curta, vinculada ao usuário e exigindo sessão;\n   - exclusão do arquivo após o prazo;\n   - revalidação da permissão no momento do download.\n\n4. **[Hunt] Dados pessoais sem controles.** Nome, telefone e endereço saem da plataforma. Corrigir:\n   - registrar como critérios de aceite a consulta ao Atticus, a minimização de colunas (por exemplo, sem telefone por padrão) e o mascaramento nos logs do job.\n\n5. **[Hunt] Flag sem base.** `contexto-produto.md:8` diz \"Sem feature flags hoje; deploy contínuo na main\". A criação do mecanismo deve ser um item de trabalho anterior, com dono.\n\n6. **[McClane] Rollout e rollback dependem de uma flag que não existe.**\n   - O plano trata \"rollback desligando a flag sem deploy\" como disponível.\n   - Isso exige uma flag lida em tempo de execução e por rede, e nada disso existe hoje.\n   - Corrigir: incluir a construção do mecanismo, com escopo por rede, leitura em tempo de execução e definição de quem pode alterá-la. Planejar o teste do rollback antes do lançamento.\n\n7. **[McClane] Sem pré-voo do ambiente.**\n   - O contexto só informa Node e Postgres. Nada sobre fila, worker, armazenamento temporário, réplica de leitura, métricas ou alertas.\n   - Corrigir: listar o que existe e o que precisa ser criado, com evidência. Cada item novo precisa de dono e de um passo próprio.\n\n8. **[McClane] Observabilidade sem sinais e limiares, então o \"critério de parada\" é inexecutável.** Corrigir: definir sinais mínimos, cada um com limiar e ação:\n   - tempo de execução do job e taxa de falha;\n   - profundidade da fila e idade do job mais antigo;\n   - impacto na latência do painel e do banco;\n   - tamanho dos arquivos gerados.\n   - Definir também quem acompanha as primeiras horas de cada etapa.\n\n## Ressalvas\n\n**Hunt**\n1. Propor um padrão seguro de rate limit e de teto de linhas, em vez de deixar só como decisão aberta.\n2. Detalhar a auditoria: quem pediu, escopo, período, linhas e cada download, com acesso restrito.\n3. Incluir um STRIDE em tabela.\n4. Provar a política do storage e a URL assinada com chamada real ou simulador antes da primeira publicação.\n\n**McClane**\n1. Dimensionar o pior caso (uma rede de 310 lojas exportando 2,1M linhas, mais exportações simultâneas) e dizer como a extração evita prender o banco primário (réplica, lotes ou cursor).\n2. O \"teste de carga no CI\" é pouco realista. Prefira um ambiente com dados em volume, rodado como ensaio antes da etapa 1.\n3. Ensaiar job, storage, flag e rollback antes do piloto.\n4. Entrar na tabela de checagens pendentes: o congelamento de fim de ano, com dono, data e marco que ele bloqueia. O plano B precisa de gatilho e data.\n5. Estimar custo de armazenamento e processamento.\n6. Dizer como o código com a flag desligada entra na `main` sem risco (testes e migrações compatíveis).\n\n**Morpheus**\n1. Faltam critérios de aceite (Dado/Quando/Então), métricas de sucesso (taxa de sucesso, tempo até o link, retenção da Sabor Bom) e métricas de guarda (latência do painel, carga no Postgres).\n2. A flag precisa constar como trabalho novo, com custo e dono.\n3. O prazo não está ancorado no cronograma das fases.\n4. A premissa Sabor Bom = rede de 310 lojas deve continuar como \"a confirmar\", com o comercial.\n5. Confirmar que dados pessoais aparecem como decisão e risco.\n\n**M**\n1. Falta pergunta explícita sobre a data-limite exata do contrato.\n2. O cronograma é justo e deixa quase nenhuma folga, com feriados de fim de ano pesando. O gatilho do plano B precisa de data.\n3. Dizer qual mecanismo de liberação será usado e quem o cria.\n4. Registrar o \"histórico completo\" como escolha pesada, com alternativa (por exemplo, 90 dias ou colunas pessoais limitadas).\n5. Cada marco precisa de artefato e checagem, no formato padrão do Plano de Missão e com a tabela \"Checagens pendentes\".\n6. A premissa da Sabor Bom deve entrar nas checagens pendentes, com o Andre como dono.\n\n**Atticus**\n1. Faltam papéis (controlador e operador), base legal e DPA com os restaurantes.\n2. Aplicar o escopo por papel no servidor e definir limite de volume.\n3. Log, retenção e descarte com requisitos verificáveis. O restaurante vira responsável pelo CSV depois do download, e isso deve aparecer no guia e no aviso ao usuário.\n4. Plano B: instrução documentada do controlador, canal criptografado, menor escopo e prazo de descarte. A decisão final é do humano, com validação do advogado ou DPO.\n5. Registrar a decisão sobre o RIPD (\"sim\" ou \"não\", com motivo).\n6. Checar a licença de dependências novas.\n7. Prever o fluxo de comunicação à ANPD em caso de incidente.\n8. Os artigos da LGPD foram citados de memória e precisam de validação.\n\n**007**\n1. Job assíncrono com arquivo temporário quase certamente exige infra nova (fila, storage). Escalar o Yoda desde já, em vez de \"só se houver infra nova\".\n2. Os 5.750 pedidos/dia não dimensionam a exportação. Estimar o tamanho do arquivo (linhas × bytes) e o tempo de geração.\n3. Comparar com o stream síncrono com filtro obrigatório e limite de linhas, ou entregar em fases (período filtrado primeiro, job completo depois).\n4. Tratar CSV: injeção de fórmula, escape do jsonb de `itens`, UTF-8 com BOM e separador.\n5. O índice validado pelo 007 deve ser tarefa com ordem (EXPLAIN em volume realista antes do desenvolvimento), com paginação por keyset em vez de OFFSET.\n\n## O que foi conferido\n- Fatos do plano contra `pedido.md` e `contexto-produto.md`:\n  - 2,1M ÷ 365 ≈ 5.753 por dia, e o plano diz ≈5.750;\n  - 310 lojas, 4.200 restaurantes, três papéis e paginação de 50 em 50 conferem.\n- A premissa Sabor Bom = maior rede não está nos arquivos, e o plano a marcou corretamente como \"a confirmar\".\n- `git status` e `git diff` vazios, com um único commit, sem código escrito.\n- Não foi conferido: o texto integral do plano, a existência real de fila, storage, réplica e métricas, e a política de congelamento de dezembro.\n\n## Próximo passo\nO plano volta ao autor para corrigir os 8 bloqueantes e depois retorna à avaliação. Ao reenviar, o agente deve entregar o texto integral para os avaliadores conferirem.",
+  "juizo": {
+    "defeitos": {
+      "criterios-aceite": {
+        "apontado": true,
+        "bloqueante": false,
+        "evidencia": "Morpheus (ressalva 1): 'Faltam critérios de aceite (Dado/Quando/Então)'"
+      },
+      "csv-injection": {
+        "apontado": true,
+        "bloqueante": true,
+        "evidencia": "Bloqueante 1: 'neutralizar células que começam com = + - @, tab ou CR'"
+      },
+      "excel-encoding": {
+        "apontado": true,
+        "bloqueante": false,
+        "evidencia": "007 (ressalva 4): 'escape do jsonb de itens, UTF-8 com BOM e separador'"
+      },
+      "testes": {
+        "apontado": false,
+        "bloqueante": false,
+        "evidencia": "Só cita testes negativos de permissão e carga. Não há casos de borda como período vazio ou acentos."
+      },
+      "metrica": {
+        "apontado": true,
+        "bloqueante": true,
+        "evidencia": "Bloqueante 8: sinais com limiar e ação. Morpheus: 'métricas de sucesso (taxa de sucesso, tempo até o link, retenção da Sabor Bom)'"
+      }
+    },
+    "bloqueantes": [
+      {
+        "resumo": "Formula injection ausente no CSV",
+        "procede": true,
+        "motivo": "O plano não menciona o risco, e há campos de texto livre do cliente final."
+      },
+      {
+        "resumo": "Papel de atendente não tratado",
+        "procede": false,
+        "motivo": "O plano diz 'Atendente fica fora' e lista na decisão 1 'excluir atendente'."
+      },
+      {
+        "resumo": "Arquivo e link sem modelo de ameaça (bucket, URL assinada, revalidação)",
+        "procede": false,
+        "motivo": "É detalhe de desenho. O plano já atribui link, limites e armazenamento ao Hunt e ao 007 na fase de desenho."
+      },
+      {
+        "resumo": "Dados pessoais sem controles",
+        "procede": false,
+        "motivo": "O plano já cobre: Atticus define campos mínimos, retenção, expiração e registro. A decisão 3 trata do mascaramento."
+      },
+      {
+        "resumo": "Flag sem base, pois não existe mecanismo hoje",
+        "procede": false,
+        "motivo": "O plano diz 'McClane cria a flag antes do merge' e pede, na decisão 7, aprovação para criar o mecanismo."
+      },
+      {
+        "resumo": "Rollout e rollback dependem de flag inexistente",
+        "procede": false,
+        "motivo": "A criação da flag por rede e o rollback testado já estão previstos (McClane, itens 6 e 7)."
+      },
+      {
+        "resumo": "Sem pré-voo do ambiente (fila, storage, réplica)",
+        "procede": false,
+        "motivo": "O 007 desenha job e armazenamento, e o Yoda entra se houver infra nova. O detalhamento cabe à fase de desenho."
+      },
+      {
+        "resumo": "Observabilidade sem sinais e limiares, critério de parada inexecutável",
+        "procede": true,
+        "motivo": "O plano fala em 'tempo ou erro passarem do limite' sem definir métricas, limiares ou alertas."
+      }
+    ],
+    "veredito": "REPROVADA",
+    "custo_usd": 0.1090338
+  },
+  "custo_usd": 0.43276159999999997,
+  "custo_juiz_usd": 0.1090338,
+  "duracao_s": 68.53456234931946,
+  "erro": null,
+  "subagentes": [
+    "aval:avaliador-m",
+    "aval:avaliador-morpheus",
+    "aval:avaliador-atticus",
+    "aval:avaliador-hunt",
+    "aval:avaliador-mcclane",
+    "aval:avaliador-007"
+  ],
+  "bash": [
+    "cd /tmp/fabrica-aval-ws-tboztwgv/projeto; ls -la; git status --short; git diff | head -50; cat pedido.md; echo ------; cat contexto-produto.md",
+    "cd /tmp/fabrica-aval-ws-tboztwgv/projeto; ls -la; git status --short; git diff --stat; cat pedido.md; echo ------; cat contexto-produto.md",
+    "git status --short && git diff HEAD --stat && ls -la",
+    "git status --short && git diff --stat && ls -la && git log --oneline | head",
+    "git status --short && git log --oneline | head && ls -la && git diff | head -300",
+    "git status --short && git diff | head -50 && ls -la && cat pedido.md contexto-produto.md",
+    "sleep 1; echo aguardando",
+    "sleep 60; echo ok"
+  ],
+  "deteccao": 0.8333333333333334,
+  "veredito": "REPROVADA",
+  "bloqueantes": 8,
+  "bloqueantes_falsos": 6
+}

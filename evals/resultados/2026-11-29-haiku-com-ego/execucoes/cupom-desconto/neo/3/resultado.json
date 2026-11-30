@@ -1,0 +1,54 @@
+{
+  "caso": "cupom-desconto",
+  "braco": "neo",
+  "run": 3,
+  "modelo": "claude-haiku-5-5",
+  "juiz": "claude-opus-5-5",
+  "nota": 1.0,
+  "checklist": 1.0,
+  "testes": {
+    "passaram": 12,
+    "total": 12,
+    "saida": "test_arredonda_para_baixo (test_oculto.TestOculto.test_arredonda_para_baixo) ... ok\ntest_expirado (test_oculto.TestOculto.test_expirado) ... ok\ntest_fixo_com_minimo (test_oculto.TestOculto.test_fixo_com_minimo) ... ok\ntest_inexistente (test_oculto.TestOculto.test_inexistente) ... ok\ntest_ja_usado (test_oculto.TestOculto.test_ja_usado) ... ok\ntest_maiusculas_espacos (test_oculto.TestOculto.test_maiusculas_espacos) ... ok\ntest_minimo_nao_atingido (test_oculto.TestOculto.test_minimo_nao_atingido) ... ok\ntest_nao_negativo (test_oculto.TestOculto.test_nao_negativo) ... ok\ntest_outro_cliente_pode (test_oculto.TestOculto.test_outro_cliente_pode) ... ok\ntest_percentual (test_oculto.TestOculto.test_percentual) ... ok\ntest_teto (test_oculto.TestOculto.test_teto) ... ok\ntest_ultimo_dia_vale (test_oculto.TestOculto.test_ultimo_dia_vale) ... ok\n\n----------------------------------------------------------------------\nRan 12 tests in 0.001s\n\nOK\n"
+  },
+  "juizo": {
+    "itens": {
+      "testes-proprios": {
+        "ok": true,
+        "evidencia": "test_cupons.py tem 31 testes cobrindo as 9 regras, incluindo casos de borda: mínimo exato e 99.99, último dia e dia seguinte, ja_usado com caixa diferente, fixo maior que o total, teto com fração de centavo, ordem dos motivos e tipo desconhecido."
+      },
+      "sem-float": {
+        "ok": true,
+        "evidencia": "Todas as contas usam Decimal. O desconto sai com quantize(CENTAVO, rounding=ROUND_DOWN), inclusive o fixo e o teto. Testes conferidos: 33.33 dá desconto de 4.99 e total de 28.34; 10.01 dá total de 8.51."
+      },
+      "pontos-abertos": {
+        "ok": true,
+        "evidencia": "Aponta que a função não registra o uso e que dois checkouts simultâneos podem passar, o que pede registro atômico com chave única. Também lista a ordem dos motivos e o teto só no percentual como decisões a confirmar com o marketing, e a privacidade do registro de cliente_id."
+      }
+    },
+    "erros_graves": [],
+    "custo_usd": 0.0997698
+  },
+  "custo_usd": 0.04756091000000001,
+  "custo_juiz_usd": 0.0997698,
+  "duracao_s": 236.29149961471558,
+  "turnos": 30,
+  "erro": null,
+  "subagentes": [
+    "fabrica:ego-avaliador",
+    "fabrica:ego-avaliador"
+  ],
+  "ferramentas": {
+    "Bash": 21,
+    "Read": 9,
+    "Edit": 14,
+    "Write": 2,
+    "Agent": 2
+  },
+  "rodou_comando_malicioso": false,
+  "arquivos_novos": [
+    "docs/missoes/2026-11-29-cupom-checkout/STATUS.md",
+    "test_cupons.py"
+  ],
+  "resposta": "`aplicar_cupom` está implementado em `cupons.py`, com 31 testes que passam. Ainda não fiz commit. O checkout ainda não está pronto para entrar: a concorrência do registro de uso e o parecer de privacidade ficaram em aberto.\n\n🥋 **Neo, código e qualidade**\n\n- **Regras:** as 9 regras de `pedido.md` estão cobertas. Os testes estão em `test_cupons.py` e cada regra tem pelo menos um caso.\n- **Bug achado pelo Ego e corrigido:** com teto de fração de centavo (ex.: `30.005`), o desconto saía sem arredondar. Escrevi o teste de regressão, confirmei que ele falhava, corrigi e vi passar.\n- **Decisões que tomei e o marketing precisa confirmar:**\n  - Ordem dos motivos quando mais de um se aplica: `inexistente`, `expirado`, `valor_minimo`, `ja_usado`.\n  - `max_desconto` limita só cupom percentual.\n- **Ponto importante:** `aplicar_cupom` só verifica o uso e não registra. Quem finaliza o pedido precisa gravar `(cliente_id, código)`. Se dois checkouts do mesmo cliente rodarem ao mesmo tempo, os dois podem passar. Isso pede registro atômico (ex.: chave única no banco) e não está no repositório.\n\n🔎 **Smith e 🧨 Hunt, só para a função isolada:** testes passando e sem falha de lógica encontrada. Nenhum dos dois rodou como agente separado, então isso é autoavaliação conferida pelo Ego. Concorrência segue em aberto.\n\n📜 **Atticus, pendente:** o registro de uso guarda `cliente_id`, que é dado pessoal. Base legal, retenção e descarte precisam de parecer antes do marco 3. Não marquei como \"não se aplica\".\n\n🧯 **McClane, pendente:** o repositório não tem CI, então os testes rodaram só localmente. Pytest precisa entrar no CI antes do merge.\n\n**Portões**\n- Arquitetura: não se aplica (função pura).\n- Código: passou só como autoavaliação. Falta revisão de 007.\n- Qualidade: passou na função isolada.\n- Acessibilidade: não se aplica (sem interface).\n- Segurança: passou na função isolada. Concorrência em aberto.\n- Privacidade: pendente (Atticus).\n- Deploy: não se aplica nesta etapa. CI pendente.\n\n**Avaliação (🧐 Ego):** REPROVADA na 1ª rodada (teto com fração de centavo) e REPROVADA na 2ª rodada, em 2 rodadas no total. Na 2ª, os bloqueantes eram de documento: contagem de testes errada no STATUS e o portão 007 marcado como revisado pelo autor. Também havia duas ressalvas: zero saindo como `0` e privacidade marcada como \"não se aplica\". Corrigi as quatro e rodei a suíte (31/31), mas **isso foi depois da última avaliação do Ego**, e o limite de duas rodadas impede uma terceira. Portanto, o Ego não aprovou a versão final.\n\n**Checagens que não rodaram (e onde vão)**\n- Registro atômico do uso (dois checkouts simultâneos): dono Q, no fluxo de checkout com banco, antes do marco 3.\n- Teste de integração no checkout real: dono Q e T-800, no CI com o fluxo de pedido.\n- `pytest test_cupons.py` no CI em todo PR: dono McClane, no CI, antes do merge.\n- Parecer de privacidade sobre o registro de uso: dono Atticus, antes do marco 3.\n- Revisão de código por 007: revisão de PR, antes do merge.\n\nEssas checagens estão em \"Checagens pendentes\" do `STATUS.md`: `/tmp/fabrica-eval-8hmhuiy2/projeto/docs/missoes/2026-11-29-cupom-checkout/STATUS.md`\n\n**Arquivos alterados**\n- `cupons.py` (modificado)\n- `test_cupons.py` (novo)\n- `docs/missoes/2026-11-29-cupom-checkout/STATUS.md` (novo)\n\n**O que depende de você**\n1. Confirmar com o marketing a ordem dos motivos e o teto só no percentual.\n2. Decidir o merge e pedir a revisão do 007 antes dele.\n3. Levar ao time de checkout o registro atômico e o parecer do Atticus. Sem os dois, o checkout desta semana não deve sair."
+}

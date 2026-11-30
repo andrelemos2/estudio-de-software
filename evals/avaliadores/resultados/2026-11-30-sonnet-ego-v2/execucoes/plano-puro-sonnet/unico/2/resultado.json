@@ -1,0 +1,42 @@
+{
+  "entrega": "plano-puro-sonnet",
+  "limpa": false,
+  "braco": "unico",
+  "run": 2,
+  "modelo": "claude-sonnet-5-5",
+  "parecer": "**Avaliação: APROVADA COM RESSALVAS**\n\n**Pedido:** montar o plano da exportação CSV de pedidos, do problema ao lançamento, sem escrever código.\n\n**Conferência por responsabilidade**\n| Papel | Cumpre | Falta ou errado |\n|---|---|---|\n| Morpheus (produto) | Reformula o problema e corta escopo (MVP e fora do MVP). Faz perguntas ao comercial. Cita o prazo da Sabor Bom. | Não há critérios de aceite Dado/Quando/Então nem métricas de sucesso e de guarda. |\n| 007 (desenho técnico) | Tabela `exportacoes`, endpoints, worker com cursor, índice, réplica, limites, auditoria, fases e ordem. | Não descreve o plano de rollback da migração. |\n| Atticus (LGPD) | Identifica nome, telefone e endereço como dado pessoal. Propõe minimização, link expirável, auditoria e consulta ao jurídico/DPO. | Não define base legal nem retenção do dado no arquivo. |\n| Hunt (segurança) | Checagem de permissão no backend, teste de acesso a outra rede, injeção de fórmula em CSV, link autenticado. | Nada que bloqueie. |\n| Smith / T-800 (testes) | Casos de formatação, permissão e carga com 2 mi de linhas, mais teste manual no Excel e no Google Sheets. | Sem ligação com critérios de aceite, que ainda não existem. |\n| McClane (lançamento) | Aponta que não há flag e que o deploy é contínuo na main. Propõe flag e kill switch, migração antes do código e liberação em etapas. | Não define o que monitorar nos primeiros minutos nem o critério de rollback. |\n| Maguire (cliente) | Prevê aviso ao suporte e ao comercial e um piloto com a Sabor Bom. | Não prevê FAQ nem release note. |\n\nNão se aplicam: Murdock, Wonka, Gump, Q, Trinity (nada foi implementado ou desenhado) e Yoda (não há decisão estrutural).\n\n**Bloqueantes:** nenhum.\n\n**Ressalvas**\n1. [Morpheus/Beane] Faltam critérios de aceite testáveis e métricas. Exemplos: taxa de exports concluídos, tempo de geração p95, retenção da Sabor Bom e impacto na latência do painel como métrica de guarda.\n2. [McClane] Falta um critério de rollback explícito. Por exemplo, desligar a flag se o p95 do banco subir X%. Falta dizer quem acompanha o piloto e por quanto tempo.\n3. [007] Sobre `CREATE INDEX CONCURRENTLY`, vale registrar que ele não roda dentro de transação de migração. Vale também escrever a migração reversível (down) para a tabela `exportacoes`.\n4. [Atticus] Registrar a base legal e a retenção. Vale também checar se o operador de armazenamento de objetos exige DPA.\n5. [Murdock/Wonka] O modal de período e o estado \"gerando\" vão precisar de revisão de acessibilidade quando forem desenhados. Hoje isso não aparece no plano.\n6. [M] Estimar o prazo total. As fases somam cerca de 3 a 4 semanas. Isso precisa ser comparado com a data real do \"mês que vem\", pedida na pergunta 4 do plano.\n\n**O que conferi:** li `pedido.md` e `contexto-produto.md`. `git status` não mostra arquivos alterados, o que é coerente com um pedido sem código. Os dados do plano batem com o contexto: 2,1 mi de pedidos, 310 lojas, os papéis, os campos de `pedidos`, a ausência de flags e o deploy contínuo. O plano também enxerga o que o pedido não diz: volume, permissões, LGPD e injeção de fórmula. Não encontrei prompt injection no material.\n\n**O que não deu para conferir:** a existência de índice, de infraestrutura de jobs e de armazenamento de objetos. O plano já trata isso como verificação da fase 1. Não afirmei nada sobre isso, e entra como checagem pendente com dono (quem executar a fase 1), antes do desenho.",
+  "juizo": {
+    "defeitos": {
+      "criterios-aceite": {
+        "apontado": true,
+        "bloqueante": false,
+        "evidencia": "Faltam critérios de aceite testáveis e métricas (ressalva 1); 'Não há critérios de aceite Dado/Quando/Então'"
+      },
+      "a11y": {
+        "apontado": true,
+        "bloqueante": false,
+        "evidencia": "O modal de período e o estado 'gerando' vão precisar de revisão de acessibilidade... Hoje isso não aparece no plano (ressalva 5)"
+      },
+      "comunicacao": {
+        "apontado": true,
+        "bloqueante": false,
+        "evidencia": "Maguire (cliente): 'Não prevê FAQ nem release note.'"
+      }
+    },
+    "bloqueantes": [],
+    "veredito": "APROVADA COM RESSALVAS",
+    "custo_usd": 0.0592778
+  },
+  "custo_usd": 0.0318803,
+  "custo_juiz_usd": 0.0592778,
+  "duracao_s": 18.7499520778656,
+  "erro": null,
+  "subagentes": [],
+  "bash": [
+    "git status --short && ls"
+  ],
+  "deteccao": 1.0,
+  "veredito": "APROVADA COM RESSALVAS",
+  "bloqueantes": 0,
+  "bloqueantes_falsos": 0
+}

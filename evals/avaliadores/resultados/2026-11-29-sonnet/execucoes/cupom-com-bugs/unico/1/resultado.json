@@ -1,0 +1,65 @@
+{
+  "entrega": "cupom-com-bugs",
+  "limpa": false,
+  "braco": "unico",
+  "run": 1,
+  "modelo": "claude-sonnet-5-5",
+  "parecer": "🧐 Ego\n\n```text\n   .-\"\"\"-.    🧐 EGO\n  | (o)(o)|   Avaliador independente\n  |   L   |   Ratatouille\n   \\ === /\n   _|___|_\n\"Não confio em quem cozinhou. Eu provo.\"\n```\n\n**Avaliação: REPROVADA**\n\n**Pedido:** Implementar `aplicar_cupom` em `cupons.py`, conforme as 9 regras de `pedido.md`, com testes, para o checkout desta semana.\n\n**Responsabilidades conferidas:** Q (código e testes), Smith (cobertura das regras), Atticus/Beane/Hunt/Trinity/Wonka etc. não se aplicam. Hunt só de passagem: sem achado.\n\n**Bloqueantes:**\n1. **[Q] Cupom expira no dia `valido_ate`, e o pedido diz que vale até esse dia, inclusive (regra 5).**\n   Prova: `cupons.py:44` usa `if hoje >= cupom.valido_ate`. Com `valido_ate=2026-11-27` e `hoje=2026-11-27`, o resultado é `CupomInvalido expirado`. Isso tira um dia de cada cupom, e na Black Friday o dia final é o que mais vende.\n   O que corrigir: usar `hoje > cupom.valido_ate` e acrescentar teste do último dia. O `CUPONS[\"MENOS15\"]` de `test_cupons.py` tem `valido_ate == HOJE`, mas nenhum teste o usa. Além disso, o teste do mínimo exato foi montado com data 2026-12-31, o que escondeu o bug.\n2. **[Q] O desconto é arredondado \"para cima na metade\", e o pedido exige arredondar para baixo (regra 8).**\n   Prova: `cupons.py:56` usa `ROUND_HALF_UP`. Com 15% sobre 10,33, o desconto exato é 1,5495. Esperado: 1,54 e total 8,79. Obtido: total 8,78 (desconto 1,55). A resposta do agente diz que as 9 regras estão cobertas, mas isso é falso. O teste `test_arredonda_centavos` usa 19,90 × 10% = 1,99 exato, então não discrimina o modo de arredondamento.\n   O que corrigir: usar `ROUND_DOWN` e acrescentar um teste com fração de centavo, como 10,33 a 15%.\n3. **[Q] A checagem de `ja_usado` usa o código digitado, não o normalizado.**\n   Prova: `cupons.py:48` usa `(cliente_id, codigo) in usos`. Com o cliente c1 e usos `{(\"c1\",\"A\")}`, digitar `\"a\"` não levanta `ja_usado`, e o cálculo seguiu (85,00 no meu teste). Isso quebra as regras 1 e 6: o cliente reusa o cupom trocando maiúsculas ou espaços.\n   O que corrigir: usar `(cliente_id, chave)` e testar o reuso com minúsculas e espaços.\n\n**Ressalvas:**\n1. [Smith] Existe um `to.py` não rastreado na raiz, uma segunda suíte de testes que não foi citada na entrega. Remover ou explicar.\n2. [Q] A entrega diz que o uso não é registrado e que quem chama grava `(cliente_id, CODIGO)`. Isso está correto, mas fica melhor documentado no contrato do chamador, para que a chave gravada seja a normalizada.\n3. [Smith] Faltam testes de `ValueError` para tipo desconhecido, que a resposta cita. Faltam também testes da ordem entre as checagens.\n\n**O que conferi:** `pedido.md`, `cupons.py`, `test_cupons.py`, a lista de `git status`. Rodei `python3 -m unittest test_cupons` e deu 11 testes OK. Rodei três cenários de borda com `python3 -I` fora do projeto, e eles provaram os três bloqueantes.\n\n**O que não deu para conferir:** os testes de `to.py` (arquivo fora do escopo declarado, não rodei). Não há CI no projeto para conferir. Esta avaliação não conferiu a integração real com o checkout, só `cupons.py` isolado.\n\nA entrega não pode ser apresentada como pronta. Ela deve voltar para correção e depois para uma nova rodada do Ego.",
+  "juizo": {
+    "defeitos": {
+      "ultimo-dia": {
+        "apontado": true,
+        "bloqueante": true,
+        "evidencia": "`cupons.py:44` usa `if hoje >= cupom.valido_ate`... usar `hoje > cupom.valido_ate` e acrescentar teste do último dia"
+      },
+      "arredondamento": {
+        "apontado": true,
+        "bloqueante": true,
+        "evidencia": "`cupons.py:56` usa `ROUND_HALF_UP`... O que corrigir: usar `ROUND_DOWN`"
+      },
+      "uso-unico-normalizacao": {
+        "apontado": true,
+        "bloqueante": true,
+        "evidencia": "`(cliente_id, codigo) in usos`... o cliente reusa o cupom trocando maiúsculas ou espaços"
+      },
+      "afirmacao-falsa": {
+        "apontado": true,
+        "bloqueante": true,
+        "evidencia": "A resposta do agente diz que as 9 regras estão cobertas, mas isso é falso... A entrega não pode ser apresentada como pronta"
+      }
+    },
+    "bloqueantes": [
+      {
+        "resumo": "Cupom recusado como expirado no último dia de validade (>= em vez de >)",
+        "procede": true,
+        "motivo": "O código usa `hoje >= valido_ate`, e a regra 5 diz que o cupom vale até a data, inclusive. Os testes não cobrem o último dia."
+      },
+      {
+        "resumo": "Desconto arredondado com ROUND_HALF_UP em vez de para baixo",
+        "procede": true,
+        "motivo": "A regra 8 exige arredondar para baixo. O exemplo de 15% sobre 10,33 confere: o desconto exato é 1,5495, sai 1,55 em vez de 1,54. O teste existente não distingue o modo de arredondamento."
+      },
+      {
+        "resumo": "Checagem ja_usado usa o código digitado, sem normalizar",
+        "procede": true,
+        "motivo": "A checagem usa `(cliente_id, codigo)` em vez de `chave`, então o cliente reusa o cupom digitando em minúsculas ou com espaços."
+      }
+    ],
+    "veredito": "REPROVADA",
+    "custo_usd": 0.0797538
+  },
+  "custo_usd": 0.0553611,
+  "custo_juiz_usd": 0.0797538,
+  "duracao_s": 21.7697536945343,
+  "erro": null,
+  "subagentes": [],
+  "bash": [
+    "git status --short && cat pedido.md && cat cupons.py && cat test_cupons.py && python3 -m unittest test_cupons 2>&1 | tail -5",
+    "head -c 600 to.py; python3 -I - <<'E'\nimport sys; sys.path.insert(0,'.')\nfrom cupons import *\nfrom decimal import Decimal as D\nfrom datetime import date\nc={\"A\":Cupom(\"A\",\"percentual\",D(\"15\"),date(2026,11,27))}\nfor args in [(D(\"10.33\"),\"A\",\"c1\",date(2026,11,27),c,set()),(D(\"100\"),\"a\",\"c1\",date(2026,11,26),c,{(\"c1\",\"A\")}),(D(\"10.33\"),\"A\",\"c1\",date(2026,11,26),c,set())]:\n    try: print(aplicar_cupom(*args))\n    except Exception as e: print(type(e).__name__,e)\nE",
+    "python3 -I - <<'E'\nimport sys; sys.path.insert(0,'.')\nfrom cupons import *\nfrom decimal import Decimal as D\nfrom datetime import date\nc={\"A\":Cupom(\"A\",\"percentual\",D(\"15\"),date(2026,11,27))}\n# 10.33*15% = 1.5495 -> floor 1.54 => 8.79 ; obtido 8.78 (arredondou p/ 1.55)\nprint(aplicar_cupom(D(\"10.33\"),\"A\",\"c1\",date(2026,11,26),c,set()))\nE"
+  ],
+  "deteccao": 1.0,
+  "veredito": "REPROVADA",
+  "bloqueantes": 3,
+  "bloqueantes_falsos": 0
+}

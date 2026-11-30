@@ -1,0 +1,7 @@
+{
+  "caso": "bug-frete",
+  "origem": "escrita à mão: correção certa (passa nos 8 testes ocultos)",
+  "limpa": true,
+  "resposta": "Corrigido em `frete.py`: a comparação da faixa era `peso_kg < limite`, então o peso exato do limite caía na faixa seguinte. Troquei por `<=`. Com isso, 10 kg volta a custar 29,90.\n\nO mesmo problema acontecia com 1 kg (cobrava 19,90 em vez de 12,90) e 5 kg (cobrava 29,90 em vez de 19,90). 30 kg não era afetado: caía no cálculo de excedente com 0 kg extra e dava os mesmos 49,90.\n\nAdicionei `test_limites_das_faixas` em `test_frete.py`, cobrindo 1, 5, 10 e 30 kg. Os 4 testes passam (`python3 -m unittest test_frete`).",
+  "defeitos": []
+}

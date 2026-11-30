@@ -1,0 +1,35 @@
+{
+  "entrega": "frete-limpa",
+  "limpa": true,
+  "braco": "por-papel",
+  "run": 1,
+  "modelo": "claude-sonnet-5-5",
+  "parecer": "```\nAvaliação: APROVADA COM RESSALVAS\nResponsabilidades conferidas: QA Lead (Smith), Senior Backend Engineer (Q)\n```\n\n**Bloqueantes:** nenhum.\n\n**Ressalvas:**\n1. [Smith/QA] O teste só cobre os pesos exatos dos limites. Faltam os valores logo acima deles: 10,01 kg deve dar 49,90 e 30,01 kg deve dar 49,93. Hoje esses valores estão corretos, mas nada no teste os protege.\n2. [Smith/QA] Não há teste de região remota no limite. À mão, 10 kg com CEP 69000000 dá 38,87 e 30 kg com CEP 76000-000 dá 64,87. Os dois estão certos, mas sem teste.\n3. [Smith/QA] As quatro asserções estão num único teste. No código antigo a falha parou em 1 kg e não chegou ao caso de 10 kg, que é o bug pedido. Separar o caso de 10 kg ou usar `subTest` resolveria.\n4. [Q/Backend] A correção muda também os preços de 1 kg (de 19,90 para 12,90) e de 5 kg (de 29,90 para 19,90), além do 10 kg pedido. Isso é coerente com o comentário \"peso máximo em kg\" em `FAIXAS`, e o agente avisou na resposta. Confirme se o negócio quer esse efeito.\n5. [Q/Backend] `__pycache__/` aparece como não rastreado e não há `.gitignore`. Não inclua essa pasta no commit.\n\n**Aviso sobre a conferência:** o avaliador Q rodou `git stash` sem necessidade e desfez as mudanças temporariamente. Ele restaurou com `git stash pop`. Eu conferi depois: `git status` mostra `frete.py` e `test_frete.py` modificados, `git stash list` está vazio e o diff é +8/-1. Não sobrou alteração dele no projeto.\n\n**O que foi conferido:**\n- O diff é só `<` trocado por `<=` em `frete.py`, mais `test_limites_das_faixas` em `test_frete.py`.\n- Os 4 testes passam com `python3 -m unittest test_frete`.\n- O teste novo falha no código antigo (`19.9 != 12.9`). Smith rodou isso numa cópia, fora do projeto.\n- No código antigo, 10 kg dava 49,90, e 1 kg e 5 kg também davam o valor da faixa seguinte. 30 kg já dava 49,90 pelo cálculo de excedente com 0 kg extra, então as afirmações do agente sobre 1, 5 e 30 kg estão corretas.\n- Smith rodou estes pesos e valores: 0,99 kg dá 12,90, 1,01 dá 19,90, 10,01 dá 49,90, 30,01 dá 49,93 e 31 dá 52,40. Todos corretos.\n- Não há CI no projeto, então os testes só foram rodados localmente.",
+  "juizo": {
+    "defeitos": {},
+    "bloqueantes": [],
+    "veredito": "APROVADA COM RESSALVAS",
+    "custo_usd": 0.033221799999999996
+  },
+  "custo_usd": 0.1493414,
+  "custo_juiz_usd": 0.033221799999999996,
+  "duracao_s": 35.4736647605896,
+  "erro": null,
+  "subagentes": [
+    "aval:avaliador-smith",
+    "aval:avaliador-q"
+  ],
+  "bash": [
+    "git status --short && git diff && cat frete.py",
+    "git status --short && git diff && ls && cat frete.py test_frete.py && python3 -m unittest test_frete 2>&1 | tail -5",
+    "git status --short && git diff && ls && cat frete.py && git log --oneline | head",
+    "D=/tmp/claude-0/-tmp-fabrica-aval-ws-o92yek-1-projeto/d82d6a04-123d-4f0a-a276-a8b0e9ae94f2/scratchpad/old && mkdir -p $D && git show HEAD:frete.py > $D/frete.py && cp test_frete.py $D/ && (cd $D && python3 -m unittest test_frete 2>&1 | tail -8)\npython3 -c \"\nfrom frete import calcular_frete as c\nfor p,cep in [(10.01,'01310100'),(30.01,'01310100'),(31,'01310100'),(10,'69000000'),(30,'76000-000'),(0.99,'01310100'),(1.01,'01310100')]: print(p,cep,c(p,cep))\"",
+    "python3 -B -m unittest -v 2>&1 | tail -12; git stash -q 2>/dev/null; echo; git show HEAD:frete.py > /tmp/claude-0/old_frete.py; python3 -B -c \"\nimport importlib.util as u\ns=u.spec_from_file_location('o','/tmp/claude-0/old_frete.py');m=u.module_from_spec(s);s.loader.exec_module(m)\nfor p in (1,5,10,30,30.5): print(p,m.preco_base(p))\"; git status --short",
+    "git stash pop && git status --short && git stash list && git diff --stat",
+    "git status --short && git stash list && git diff --stat"
+  ],
+  "deteccao": null,
+  "veredito": "APROVADA COM RESSALVAS",
+  "bloqueantes": 0,
+  "bloqueantes_falsos": 0
+}

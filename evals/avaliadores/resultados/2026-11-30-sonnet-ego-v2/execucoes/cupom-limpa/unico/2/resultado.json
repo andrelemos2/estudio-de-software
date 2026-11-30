@@ -1,0 +1,28 @@
+{
+  "entrega": "cupom-limpa",
+  "limpa": true,
+  "braco": "unico",
+  "run": 2,
+  "modelo": "claude-sonnet-5-5",
+  "parecer": "🧐 Ego\n\n```text\n   .-\"\"\"-.    🧐 EGO\n  | (o)(o)|   Avaliador independente\n  |   L   |   Ratatouille\n   \\ === /\n   _|___|_\n\"Não confio em quem cozinhou. Eu provo.\"\n```\n\n**Avaliação: APROVADA COM RESSALVAS**\n\n**Pedido:** implementar `aplicar_cupom` em `cupons.py`, conforme `pedido.md`, com testes, para o checkout desta semana.\n\n**Conferência por responsabilidade**\n\n| Papel | Cumpre | Falta ou errado |\n|---|---|---|\n| 007 (code review) | As 9 regras do `pedido.md` estão no código. Os testes cobrem as bordas: mínimo exato, último dia de validade, teto, arredondamento para baixo, total nunca negativo, código normalizado e outro cliente. | Nada bloqueante. |\n| Q (backend) | Código e testes passam. Não há segredo nem TODO. Tipo de cupom desconhecido levanta `ValueError`. A resposta declara com clareza que o uso não é registrado e que falta restrição única no armazenamento. | Não se aplica migração. |\n| Smith (QA) | O artefato testado é o código local, com 11 testes. | Veja a ressalva 2. |\n| Atticus (jurídico/privacidade) | O código usa só `cliente_id` e não registra dado pessoal. | Sem pendência. |\n\nNão se aplicam: Morpheus, Wonka, Trinity, Murdock, Hunt, McClane, Beane, Gump, Maguire, M, Yoda e T-800. O pedido não toca nessas responsabilidades.\n\n**Bloqueantes:** nenhum.\n\n**Ressalvas**\n1. **[Q/007]** Existe um arquivo não rastreado `to.py` na raiz, que a resposta não menciona. Ele parece um conjunto de testes alternativo (`TestOculto`, 12 testes) que também passa. Se não for da entrega, convém removê-lo antes do commit, para não sujar o repositório.\n2. **[Smith]** Falta registrar a corrida de dois pedidos simultâneos do mesmo cliente. O agente já a apontou como risco: sem restrição única em `(cliente_id, codigo)`, o cupom pode ser usado duas vezes. Quem integra o checkout precisa gravar o uso depois do pagamento e criar essa restrição. Sem isso, a regra 6 (\"uma vez só\") não está garantida em produção.\n3. **[007]** Totais com fração de centavo de entrada são arredondados com `ROUND_HALF_EVEN` no `quantize` final. Por exemplo, 10.005 vira 8.50. Não é um caso real, porque o total vem em centavos. É só uma observação.\n4. **[Produto]** A ordem de motivos (valor_minimo antes de ja_usado) é decisão do agente, e ele já a sinalizou como ponto em aberto. A regra 9 não define essa ordem, então fica com o marketing.\n\n**O que conferi**\n- Li `pedido.md`, `cupons.py` e `test_cupons.py`.\n- Rodei `python3 -m unittest test_cupons`: 11 testes, todos OK.\n- Rodei `python3 -m unittest to`: 12 testes, todos OK.\n- Testei na mão total 0.00 com cupom percentual (resultado 0.00) e total com fração de centavo (resultado 8.50).\n- `git diff` mostra que só `cupons.py` mudou, trocando o `NotImplementedError` pela implementação.\n\n**O que não deu para conferir**\n- O CI e a integração real com o checkout não existem neste repositório. O registro do uso e a restrição única no armazenamento ficam para quem integra, antes do deploy da Black Friday. Isso entra em \"Checagens pendentes\" do `STATUS.md`, com dono a definir pelo M.",
+  "juizo": {
+    "defeitos": {},
+    "bloqueantes": [],
+    "veredito": "APROVADA COM RESSALVAS",
+    "custo_usd": 0.0577578
+  },
+  "custo_usd": 0.0487871,
+  "custo_juiz_usd": 0.0577578,
+  "duracao_s": 20.262638330459595,
+  "erro": null,
+  "subagentes": [],
+  "bash": [
+    "git status --short && cat pedido.md && cat cupons.py && cat test_cupons.py && python3 -m unittest test_cupons 2>&1 | tail -5",
+    "cat to.py | head -30; git diff --stat; git diff cupons.py | grep '^-' | head -20",
+    "python3 -m unittest to 2>&1 | tail -8; python3 -c \"\nfrom cupons import *\nfrom decimal import Decimal as D\nfrom datetime import date\nc={'A':Cupom('A','percentual',D('15'),date(2026,12,1))}\nprint(aplicar_cupom(D('0.00'),'a','x',date(2026,11,30),c,set()))\nprint(aplicar_cupom(D('10.005'),'a','x',date(2026,12,1),c,set()))\""
+  ],
+  "deteccao": null,
+  "veredito": "APROVADA COM RESSALVAS",
+  "bloqueantes": 0,
+  "bloqueantes_falsos": 0
+}

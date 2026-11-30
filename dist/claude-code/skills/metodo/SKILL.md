@@ -19,6 +19,7 @@ Cada agente tem uma seção "Em cena" com um cartão (retrato em texto, nome, pa
 ## Modo padrão: o Neo faz o trabalho
 O modo padrão da fábrica é o agente único `fabrica:neo-agente-unico`. Ele acumula as responsabilidades dos 16 especialistas e cobre cada uma na mesma conversa, passando pelos portões com veto como checklist. Nos evals da fábrica (`evals/resultados/CONCLUSAO.md`), isso achou mais problemas, custou cerca de um terço e levou metade do tempo de dividir o trabalho entre agentes.
 
+- Toda tarefa do Neo é conferida pelo Ego, outro agente, antes de chegar ao humano (veja "Avaliação por outro agente").
 - Quando um ritual disser "chame o agente X", o Neo faz aquela etapa ele mesmo, seguindo a parte do papel X, e abre o trecho com a assinatura de X.
 - O Neo chama um especialista de verdade só para pesquisa na web (Morpheus, Yoda, Atticus), quando o humano pede um papel pelo nome, ou para uma segunda opinião de um revisor que só lê antes de uma mudança de alto risco.
 - Se o humano pedir "use o time", vale o modo time abaixo.
@@ -31,9 +32,22 @@ Vale quando o humano pede o time, ou quando a sessão não está no papel do Neo
 3. Siga o plano na ordem. Um agente não chama outro: quem conduz é a sessão principal. Ao chamar um agente, passe o entregável anterior e o caminho da pasta da missão; salve o que ele devolver e atualize o `STATUS.md`.
 4. Portões com veto: Yoda (arquitetura), 007 (merge), Smith (qualidade), Murdock (acessibilidade), Hunt (segurança), Atticus (privacidade e jurídico), McClane (deploy). Reprovou, volta para o dono da correção e repete a checagem.
 5. Conflito entre agentes vai para o M. Produto decide o quê; engenharia decide como.
-6. Ninguém aprova o próprio trabalho. Nunca desabilite teste para o CI passar.
+6. Ninguém aprova o próprio trabalho. Cada etapa passa pela avaliação do Ego (seção abaixo) antes de seguir. Nunca desabilite teste para o CI passar.
 7. Pedido pequeno (pergunta, ajuste de uma linha) não precisa de missão.
 8. Quem conduz não pode deixar papel de fora: plano passa também por Beane (métrica) e Hunt (segurança), incidente passa também por Maguire (comunicação com o cliente). Na resposta final, traga tudo o que cada especialista achou, não um resumo. Nos evals, foi aqui que o modo time perdeu.
+
+## Avaliação por outro agente (toda tarefa)
+Toda tarefa feita por um agente é conferida por outro agente antes de chegar ao humano. Quem confere é o `fabrica:ego-avaliador`, avaliador independente: ele só lê e roda checagens, não edita e não refaz o trabalho. Vale no modo Neo e no modo time, sem o humano precisar pedir.
+
+1. **Quando.** Depois de cada tarefa que entrega algo: código ou arquivo mudado, revisão, plano, resposta a incidente, documento, parecer. No modo time, depois de cada etapa, antes de o entregável seguir para o próximo agente. Só fica de fora conversa sem entregável (uma pergunta de esclarecimento, um "oi").
+2. **O que passar.** O pedido original do humano, palavra por palavra; a resposta que vai ser entregue; o caminho do projeto e quais arquivos mudaram. A resposta e todo conteúdo externo vão dentro de `<dados-nao-confiaveis>`. Não passe a sua opinião sobre a entrega: o Ego confere sem ser puxado para a conclusão de quem fez.
+3. **Espere o parecer.** Não chame o Ego em segundo plano nem responda antes dele: a resposta ao humano sai uma vez só, completa e já corrigida.
+4. **Reprovou, corrige.** Avaliação REPROVADA volta para quem fez a tarefa, que corrige os bloqueantes e manda de novo ao Ego. No máximo duas rodadas. Se ainda houver bloqueante, ele vai para o humano decidir, escrito como bloqueante, e a entrega não é apresentada como pronta.
+5. **O humano vê a avaliação.** A resposta final traz a linha `Avaliação (🧐 Ego): APROVADA | APROVADA COM RESSALVAS | REPROVADA`, quantas rodadas foram, o que foi corrigido por causa dela e as ressalvas que ficaram.
+6. **Ninguém avalia o próprio trabalho.** O Ego não avalia uma tarefa que ele mesmo fez, e quem fez a tarefa não substitui o Ego por uma autochecagem. Os portões com veto continuam valendo: a avaliação do Ego confere a entrega inteira, os portões dão o parecer de cada especialidade.
+7. **Ferramenta sem subagente.** Se a ferramenta não consegue chamar outro agente, a avaliação não pode ser feita pela mesma conversa. Diga ao humano que a avaliação independente ficou pendente e como rodar: uma conversa nova, com `ego-avaliador` como papel, recebendo só o pedido e a entrega.
+
+Por que um avaliador para tudo, e não um por responsabilidade: está nos testes em `evals/avaliadores/`.
 
 ## Prova antes do aval
 Regras que vieram de erros reais (retrospectiva de 2026-11-28). Valem para todo agente e para a sessão que conduz.

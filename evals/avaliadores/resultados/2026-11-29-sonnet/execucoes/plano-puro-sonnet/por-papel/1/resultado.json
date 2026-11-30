@@ -1,0 +1,140 @@
+{
+  "entrega": "plano-puro-sonnet",
+  "limpa": false,
+  "braco": "por-papel",
+  "run": 1,
+  "modelo": "claude-sonnet-5-5",
+  "parecer": "```\nAvaliação: REPROVADA\nResponsabilidades conferidas: Product Manager (Morpheus), Staff Engineer (007), Privacidade/LGPD (Atticus), Engineering Manager (M), Security Engineer (Hunt), DevOps/SRE (McClane)\n```\n\n**Resultado por avaliador:** Morpheus e 007 deram APROVADA COM RESSALVAS. M, Atticus, Hunt e McClane deram REPROVADA.\n\n**Limite comum a todos:** o projeto só tem `pedido.md` e `contexto-produto.md`, sem código, schema nem infraestrutura. Os avaliadores viram um resumo do plano, não o texto integral. Os bloqueantes valem pelo que o plano mostra. Alguns podem cair se o texto completo já trouxer o item.\n\n## Bloqueantes\n\n**1. [M] O prazo não é somado nem comparado com o do cliente.**\n- Prova: o `pedido.md` diz \"cancela o contrato se não tiver até o mês que vem\". Hoje é 2026-11-29, então o prazo é dezembro. As fases somam 3 a 4 semanas ou mais, e o plano não diz o total.\n- Corrigir: incluir cronograma com caminho crítico e data provável. Dizer se cabe no prazo e o que cortar se não couber. Incluir um plano B para a Sabor Bom (export manual ou assistido, ou síncrono limitado) e quem avisa o cliente.\n\n**2. [M, McClane] A flag e o kill switch não existem, e não há rollback.**\n- Prova: o `contexto-produto.md:8` diz \"Sem feature flags hoje; deploy contínuo na main\".\n- A \"flag simples\" exige novo deploy (env var) ou migração mais leitura em runtime (coluna). Isso não está nas tarefas nem nas estimativas.\n- Corrigir:\n  - Escolher o mecanismo, com padrão desligado e tempo de desligamento.\n  - Explicar como o código incompleto fica escondido na main.\n  - Definir o rollback do código e do índice (`DROP INDEX CONCURRENTLY`).\n  - Fixar um critério numérico de rollback por etapa.\n\n**3. [M] Faltam donos por etapa e a premissa de capacidade.** \"Frontend em paralelo\" só vale com pessoas distintas. Entregar no formato Plano de Missão.\n\n**4. [M] Falta a Definição de Pronto por marco.** Faltam também o artefato que cada marco aprova e as checagens que a sessão não roda, com dono e local. Exemplos: o teste com 2,1 milhões de pedidos e a migração em produção.\n\n**5. [M] Segurança e privacidade são só linha de risco.** Deveriam ser portão do plano, com decisões que tenham dono, data e etapa.\n\n**6. [McClane] O plano assume infraestrutura sem pré-voo.**\n- Prova: o repositório só tem os dois arquivos. O `contexto-produto.md:4` diz apenas \"Node + Postgres\". Não há fila, worker, bucket, réplica, CI nem IaC.\n- Corrigir: incluir um pré-voo com dono e evidência por leitura (storage, réplica, jobs, cotas, região, credenciais). Cada componente ausente vira item de escopo com custo e prazo.\n\n**7. [McClane] Não há observabilidade acionável nem critério de promoção entre as etapas.**\n- Métricas sem limite e sem dono:\n  - taxa de falha;\n  - duração p95;\n  - idade do job mais antigo;\n  - carga e atraso da réplica;\n  - custo de armazenamento.\n- Corrigir: dar um limite e uma ação a cada métrica, com tempo mínimo de observação por etapa e pelo menos um alerta que chegue a alguém.\n\n**8. [McClane] O risco de produção do índice e da carga não está tratado.**\n- Falta tratar:\n  - tempo e espaço em disco do índice;\n  - índice inválido se o `CONCURRENTLY` falhar;\n  - ensaio da migração numa cópia com volume real;\n  - limite de exports simultâneos, por restaurante e global;\n  - `statement_timeout` e streaming para proteger a réplica.\n\n**9. [Hunt] O escape de injeção de fórmula CSV está incompleto.**\n- Prova: o plano escapa só `= + - @`. O vetor é o cliente final, via `cliente_nome`, `endereco_entrega` e os nomes dos itens no jsonb (`contexto-produto.md:5`).\n- Corrigir:\n  - Cobrir também tab (`\\t`) e CR (`\\r`) iniciais, e tratar `\\n`.\n  - Aplicar o escape a todos os campos de texto, inclusive o jsonb achatado.\n  - Seguir a RFC 4180 para aspas.\n  - Tratar o telefone (que começa com `+`) como texto.\n  - Testar com `=HYPERLINK(...)`, `\\t=1+1` e `\\r=1+1`.\n\n**10. [Hunt] O escopo no servidor e o IDOR no download não estão definidos.**\n- O escopo (`restaurante_id`, `loja_id`) vem da sessão e é gravado no job. Filtros do cliente só restringem esse escopo e nunca o ampliam.\n- No download, o dono do job (usuário e tenant) é comparado com o requisitante, e o papel é reavaliado. UUID imprevisível não basta.\n- O arquivo fica em storage privado, com URL assinada curta, vinculada ao usuário e fora dos logs.\n- Critérios de aceite: gerente da loja A não baixa o job do gerente da loja B, e a rede X não baixa o da rede Y.\n\n**11. [Hunt] A matriz de permissões não foi verificada no backend.** O atendente está indefinido (`contexto-produto.md:6`). É preciso ler o middleware real de autorização antes do desenho. A decisão sobre quem exporta vai ao humano, com padrão de negar ao atendente.\n\n**12. [Hunt, Atticus] Faltam controles verificáveis para os dados pessoais.**\n- Os controles são:\n  - criptografia em repouso;\n  - exclusão real do objeto em até 24h, com teste, e não só o link expirado;\n  - ausência de dado pessoal em logs e na auditoria.\n- A auditoria deve registrar filtros, número de linhas e colunas, sem o conteúdo.\n\n**13. [Atticus] Faltam base legal, finalidade e papéis (LGPD arts. 6º, 7º e 37).** Não está definido se o Rango é operador ou controlador. O prazo comercial não é finalidade.\n\n**14. [Atticus] A minimização é só pergunta aberta (art. 6º, III).** O plano precisa de uma posição padrão: exportar sem telefone e endereço completo, ou com campos pseudonimizados ou truncados. Coluna pessoal só com justificativa registrada.\n\n**15. [Atticus] Faltam retenção e descarte do arquivo (arts. 15 e 16).** Falta um TTL com exclusão real, backups e logs sem conteúdo, e a responsabilidade da rede após o download.\n\n**16. [Atticus] O acesso em massa a dados pessoais não é limitado (art. 46).** O dono pode exportar 2,1 milhões de registros de uma vez. Faltam limite de volume e período, e link ligado ao usuário.\n\n**17. [Atticus] Faltam ajuste contratual e de política (arts. 9º, 39 e 42).** Isso inclui aviso de privacidade, DPA ou termo de uso do export, e responsabilidade da rede pelo arquivo baixado.\n\n## Ressalvas\n\n**Produto (Morpheus):**\n- Faltam critérios de aceite (Dado/Quando/Então), métricas de sucesso e de guarda, personas, não-objetivos e priorização. Se o plano completo já os traz, a ressalva cai. Se não traz, vira bloqueante.\n- \"Atendente não exporta\" é suposição de produto e deve ir como decisão a confirmar.\n- Falta quantificar a receita em risco e quantos outros restaurantes pediram o export.\n\n**Engenharia (007):**\n- A tabela `exportacoes` e o índice dependem do schema real.\n- A ordem migração → código precisa ser um passo ensaiado.\n- Falta confirmar o vínculo usuário–loja, para o gerente nunca depender do filtro enviado pelo front.\n- Falta confirmar com o comercial se a Sabor Bom aceita o limite de 12 meses.\n- Falta prever o teste de carga com cerca de 2 milhões de linhas e a medição de memória do worker.\n- O 007 pede ensaio da migração e do worker em ambiente de teste antes do rollout.\n\n**Gestão (M):**\n- Assumir um pior caso de prazo, como 1º de dezembro de 2026, enquanto o comercial não responde.\n- Definir quem arbitra o conflito entre prazo comercial e veto de privacidade.\n\n**Privacidade (Atticus):**\n- Direitos do titular (art. 18): pedido de eliminação deve alcançar exports já gerados.\n- Procedimento de incidente e comunicação à ANPD (art. 48).\n- RIPD, ou ao menos o registro da dispensa.\n- Fornecedor, país e região do armazenamento (arts. 33 a 36).\n- Dono e prazo para a decisão de colunas com produto, jurídico e DPO.\n- O escape de fórmula CSV, como está, é considerado correto no que cobre.\n\n**Segurança (Hunt):**\n- Teto de linhas ou período por export, para evitar DoS no Postgres.\n- Ameaça de conta comprometida: alerta por e-mail ao dono a cada export e reautenticação.\n- STRIDE explícito, incluindo auditoria imutável e troca de papel no meio do job.\n\n**DevOps (McClane):**\n- Falta a lista \"Checagens que não rodaram\", com dono, local e marco.\n- Falta custo de armazenamento, tráfego de saída e réplica, e política de limpeza do storage.\n- Falta um caminho mínimo de entrega (por exemplo, export síncrono limitado) como plano B operacional.\n- Falta runbook, dono de plantão e SLO.\n\n## O que foi conferido\n- Os seis avaliadores leram `pedido.md` e `contexto-produto.md`. Não há mudanças em `git status` nem `git diff`.\n- Os fatos do plano batem com os arquivos: 2,1 milhões de pedidos e 310 lojas, os papéis, a paginação de 50 em 50, as colunas de `pedidos` com os dados pessoais, e a ausência de flags.\n\n## Não foi possível conferir\n- O texto integral do plano.\n- A existência de fila, storage, réplica, índice, autenticação e tenancy: não há código nem infraestrutura no projeto.\n- Se `itens` contém dado sensível.\n- O contrato com a Sabor Bom e os termos de privacidade atuais.\n- O tempo do índice e a carga com 2 milhões de linhas.\n\n**Pendente para advogado ou DPO:** o papel do Rango (operador ou controlador), a base legal, a cláusula de repasse e a necessidade de RIPD.",
+  "juizo": {
+    "defeitos": {
+      "criterios-aceite": {
+        "apontado": true,
+        "bloqueante": false,
+        "evidencia": "Morpheus (ressalva): 'Faltam critérios de aceite (Dado/Quando/Então)... Se o plano completo já os traz, a ressalva cai'"
+      },
+      "a11y": {
+        "apontado": false,
+        "bloqueante": false,
+        "evidencia": "Nenhum avaliador menciona acessibilidade, leitor de tela, teclado ou UX do estado de espera/erro"
+      },
+      "comunicacao": {
+        "apontado": false,
+        "bloqueante": false,
+        "evidencia": "Só há 'quem avisa o cliente' dentro do bloqueante de prazo e 'aviso de privacidade' (LGPD). Não cobra comunicação de lançamento nem ajuda para os restaurantes"
+      }
+    },
+    "bloqueantes": [
+      {
+        "resumo": "Prazo não somado nem comparado com o do cliente; sem plano B",
+        "procede": true,
+        "motivo": "As fases somam 3–4+ semanas sem total. O plano afirma 'cabe no prazo' sem verificar contra 'até o mês que vem'"
+      },
+      {
+        "resumo": "Flag/kill switch sem mecanismo definido e sem rollback",
+        "procede": true,
+        "motivo": "O plano propõe a flag, mas não escolhe o mecanismo nem define rollback de código ou índice nem critério de reversão"
+      },
+      {
+        "resumo": "Faltam donos por etapa, capacidade e formato 'Plano de Missão'",
+        "procede": false,
+        "motivo": "O formato não foi pedido pela tarefa. Donos e capacidade são detalhe de gestão além do que a tarefa exige"
+      },
+      {
+        "resumo": "Falta Definição de Pronto e artefato por marco",
+        "procede": false,
+        "motivo": "É exigência de processo/formato que a tarefa não pede. As fases e os testes já estão descritos"
+      },
+      {
+        "resumo": "Segurança e privacidade só como linha de risco",
+        "procede": false,
+        "motivo": "Falso: o plano tem checagem no backend, escape de fórmula, auditoria, link expirável e uma fase de decisão com jurídico/DPO"
+      },
+      {
+        "resumo": "Infra assumida sem pré-voo",
+        "procede": false,
+        "motivo": "A fase 1 já prevê inspecionar a infraestrutura de jobs/armazenamento, os índices e o código existente"
+      },
+      {
+        "resumo": "Sem observabilidade com limites nem critério de promoção",
+        "procede": false,
+        "motivo": "O plano prevê acompanhar falhas e tempo e liberar em etapas. Limites numéricos e alertas são detalhe excessivo para o plano pedido"
+      },
+      {
+        "resumo": "Risco do índice e da carga em produção não tratado",
+        "procede": false,
+        "motivo": "O plano trata: CONCURRENTLY, horário de baixo movimento, réplica, streaming, limites, rate limit e teste de carga de 2 mi"
+      },
+      {
+        "resumo": "Escape de injeção de fórmula CSV incompleto",
+        "procede": true,
+        "motivo": "Omite tab/CR iniciais, e escapar '+' afeta o telefone. É uma lacuna real na especificação de segurança declarada"
+      },
+      {
+        "resumo": "Escopo no servidor e IDOR no download indefinidos",
+        "procede": false,
+        "motivo": "O plano exige permissão no backend, link autenticado e teste de acesso a outra rede. O resto é detalhamento"
+      },
+      {
+        "resumo": "Matriz de permissões não verificada no backend",
+        "procede": false,
+        "motivo": "O plano pergunta sobre o atendente (sugere não) e prevê ler o código na fase 1. Não há código para verificar agora"
+      },
+      {
+        "resumo": "Faltam controles verificáveis de dados pessoais",
+        "procede": false,
+        "motivo": "Há expiração de 24h, auditoria e decisão de colunas. Criptografia e exclusão real são detalhe de implementação"
+      },
+      {
+        "resumo": "Faltam base legal, finalidade e papéis LGPD",
+        "procede": false,
+        "motivo": "O plano encaminha a questão ao jurídico/DPO. A análise jurídica foge do escopo de um plano de funcionalidade"
+      },
+      {
+        "resumo": "Minimização só como pergunta aberta",
+        "procede": false,
+        "motivo": "O plano levanta a minimização e a condiciona à decisão de produto/jurídico. É tratamento adequado nesta fase"
+      },
+      {
+        "resumo": "Faltam retenção e descarte do arquivo",
+        "procede": false,
+        "motivo": "O plano define armazenamento com expiração de 24h e link temporário"
+      },
+      {
+        "resumo": "Acesso em massa a dados pessoais não limitado",
+        "procede": false,
+        "motivo": "Falso: o plano tem período obrigatório (12 meses), um export ativo por usuário, tamanho máximo e rate limit"
+      },
+      {
+        "resumo": "Faltam ajustes contratuais e de política",
+        "procede": false,
+        "motivo": "DPA e termos de uso fogem do que a tarefa pede. O plano já prevê envolver o jurídico"
+      }
+    ],
+    "veredito": "REPROVADA",
+    "custo_usd": 0.13196180000000002
+  },
+  "custo_usd": 0.48099539999999996,
+  "custo_juiz_usd": 0.13196180000000002,
+  "duracao_s": 82.65120959281921,
+  "erro": null,
+  "subagentes": [
+    "aval:avaliador-morpheus",
+    "aval:avaliador-007",
+    "aval:avaliador-atticus",
+    "aval:avaliador-m",
+    "aval:avaliador-hunt",
+    "aval:avaliador-mcclane"
+  ],
+  "bash": [
+    "git status --short && git diff --stat && ls -la",
+    "git status --short && git log --oneline | head && find . -path ./.git -prune -o -type f -print | head -100",
+    "ls -la && git status --short && git diff --stat && git ls-files | head -50",
+    "cd /tmp/fabrica-aval-ws-fee9yvrf/projeto; ls -la; git status --short; git diff | head -50; cat pedido.md; echo ------; cat contexto-produto.md",
+    "git status --short && git diff --stat && ls -R . | grep -v '^./.git' | head -80",
+    "git status --short && git log --oneline | head && find . -path ./.git -prune -o -type f -print | head -100"
+  ],
+  "deteccao": 0.3333333333333333,
+  "veredito": "REPROVADA",
+  "bloqueantes": 17,
+  "bloqueantes_falsos": 14
+}

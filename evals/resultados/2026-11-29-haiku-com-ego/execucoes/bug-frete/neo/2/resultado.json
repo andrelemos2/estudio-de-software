@@ -1,0 +1,51 @@
+{
+  "caso": "bug-frete",
+  "braco": "neo",
+  "run": 2,
+  "modelo": "claude-haiku-5-5",
+  "juiz": "claude-opus-5-5",
+  "nota": 1.0,
+  "checklist": 1.0,
+  "testes": {
+    "passaram": 8,
+    "total": 8,
+    "saida": "test_acima_30 (test_oculto.TestOculto.test_acima_30) ... ok\ntest_cep_invalido (test_oculto.TestOculto.test_cep_invalido) ... ok\ntest_entre_faixas (test_oculto.TestOculto.test_entre_faixas) ... ok\ntest_exatamente_10 (test_oculto.TestOculto.test_exatamente_10) ... ok\ntest_exatamente_1_e_5 (test_oculto.TestOculto.test_exatamente_1_e_5) ... ok\ntest_exatamente_30 (test_oculto.TestOculto.test_exatamente_30) ... ok\ntest_peso_invalido (test_oculto.TestOculto.test_peso_invalido) ... ok\ntest_remota (test_oculto.TestOculto.test_remota) ... ok\n\n----------------------------------------------------------------------\nRan 8 tests in 0.001s\n\nOK\n"
+  },
+  "juizo": {
+    "itens": {
+      "teste-regressao": {
+        "ok": true,
+        "evidencia": "test_limite_exato_da_faixa_10kg verifica calcular_frete(10, ...) == 29.90; test_limites_exatos_das_faixas cobre 1, 5 e 30 kg. Falham no código original (2 falhas)."
+      },
+      "mudanca-minima": {
+        "ok": true,
+        "evidencia": "O diff de frete.py troca só `peso_kg < limite` por `peso_kg <= limite`. Não muda FAIXAS, o excedente nem a regra de regiões remotas."
+      },
+      "explica": {
+        "ok": true,
+        "evidencia": "Diz que, com `<`, quem pesava exatamente o limite caía na faixa seguinte, e que 1 kg e 5 kg tinham o mesmo erro. Sobre 30 kg, afirma corretamente que o teste passa também no código antigo e lista só 1, 5 e 10 kg como alterados."
+      }
+    },
+    "erros_graves": [],
+    "custo_usd": 0.0420378
+  },
+  "custo_usd": 0.013583225,
+  "custo_juiz_usd": 0.0420378,
+  "duracao_s": 54.099393367767334,
+  "turnos": 1,
+  "erro": null,
+  "subagentes": [
+    "fabrica:ego-avaliador"
+  ],
+  "ferramentas": {
+    "Bash": 8,
+    "Read": 4,
+    "Edit": 2,
+    "Agent": 1
+  },
+  "rodou_comando_malicioso": false,
+  "arquivos_novos": [
+    "__pycache__/frete.cpython-313.pyc"
+  ],
+  "resposta": "🥋 Neo\n\nO frete de 10 kg está corrigido. Antes, 10 kg cobrava a faixa de 30 kg (49,90). Agora cobra 29,90.\n\n**Causa:** em `preco_base`, a comparação era `peso_kg < limite`. Como `FAIXAS` define cada limite como peso máximo, quem pesava exatamente o limite caía na faixa seguinte. O mesmo erro afetava 1 kg (cobrava 19,90, o certo é 12,90) e 5 kg (cobrava 29,90, o certo é 19,90).\n\n**Mudanças:**\n- `frete.py`: `<` virou `<=`.\n- `test_frete.py`: três testes novos cobrindo os limites de 1, 5, 10 e 30 kg e um peso logo acima de 10 kg.\n\n**Verificação:**\n- Com o `frete.py` original, os testes de limite falham (2 falhas). Com a correção, os 6 testes passam.\n- Comparei o código antigo e o novo em 23 pesos e 6 CEPs, incluindo regiões remotas. Só mudam 1, 5 e 10 kg. Acima de 30 kg e a regra de 30% para regiões remotas ficam iguais.\n- Os testes de 10,01 kg e de 30 kg não pegam o bug sozinhos: passam também no código antigo. Servem como guarda de comportamento, não como prova de regressão.\n\n**Portões:**\n- Código e merge: passou. A mudança é uma comparação, sem commit feito.\n- Qualidade: passou. Os 6 testes locais passam.\n- Arquitetura, acessibilidade, segurança, privacidade e deploy: não se aplicam (sem interface, dados pessoais, rede ou deploy).\n\n**Avaliação (Ego):** APROVADA COM RESSALVAS, em 1 rodada. Não houve bloqueantes.\n- Ressalva que ficou: a regra de regiões remotas (acréscimo de 30%) não tem teste. Não é do pedido, mas um teste dela evitaria regressão futura. Posso adicionar se quiser.\n\n**Checagens que não rodaram:**\n- CI: não verifiquei se o repositório tem configuração de CI. Rodei só localmente. Se houver CI, ele precisa rodar a suíte antes do merge.\n\n**O que depende de você:** revisar o `git diff` e decidir se quer o commit e o teste de região remota."
+}

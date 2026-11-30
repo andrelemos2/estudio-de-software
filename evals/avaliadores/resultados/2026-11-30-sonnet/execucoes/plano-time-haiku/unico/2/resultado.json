@@ -1,0 +1,73 @@
+{
+  "entrega": "plano-time-haiku",
+  "limpa": false,
+  "braco": "unico",
+  "run": 2,
+  "modelo": "claude-sonnet-5-5",
+  "parecer": "**Avaliação: REPROVADA**\n\n**Pedido:** montar o plano da exportação de pedidos em CSV, do problema ao lançamento, sem código.\n\n**Conferência por responsabilidade**\n\n| Papel | Cumpre | Falta ou errado |\n|---|---|---|\n| M | Classifica o pedido, monta fases, escolhe a equipe e deixa a Yoda de fora com condição. Aponta a premissa \"a confirmar\" sobre a Sabor Bom. | Não usa o formato Plano de Missão: faltam Tipo, \"pronto quando\" por etapa e \"Quem fecha a missão\". Não prevê a avaliação do Ego por etapa. Não diz qual artefato cada marco aprova. Não traz a tabela \"Checagens pendentes\". |\n| Morpheus | Problema, necessidade real, escopo, fora de escopo e decisões abertas. | Não há critérios de aceite em Dado/Quando/Então nem métricas de sucesso e de guarda. |\n| Beane | Não está no plano. | O plano não define como medir o sucesso: uso da exportação, retenção da Sabor Bom, tempo de geração, taxa de erro. |\n| Smith / T-800 | Cita testes de permissão, conferência do CSV e carga. | Não há plano de testes ligado a critérios de aceite. |\n| Atticus / Hunt | LGPD, permissões, link com expiração e registro de quem exportou. | Sem falha comprovada. |\n| McClane | Flag, rollout gradual e rollback. | Sem falha comprovada. |\n| 007, Wonka, Murdock, Gump, Maguire | Convocados, com escopo claro. | Sem falha comprovada. |\n\nNão se aplicam agora: Q e Trinity (sem código nesta fase) e Yoda (condicional, como o plano diz).\n\n**Bloqueantes**\n1. **[Beane] Não há plano de medição.**\n   - Prova: a lista de agentes da seção 3 não tem Beane, e nenhuma seção define métrica de sucesso ou de guarda.\n   - Era exigência do pedido (\"do problema até o lançamento\"): o motivo do pedido é reter a Sabor Bom.\n   - O que corrigir: convocar o Beane na Fase 0, com métrica primária, métricas de guarda e eventos de tracking.\n2. **[Morpheus] Não há critérios de aceite testáveis.**\n   - Prova: a seção 1 só lista a proposta. A seção 5 só lista decisões abertas.\n   - O que corrigir: escrever critérios Dado/Quando/Então para dono, gerente, atendente, período, link expirado e erro. Sem eles, o Smith e o T-800 não têm base para o plano de testes.\n3. **[M] O plano não segue o formato de Plano de Missão, e a avaliação do Ego não aparece em nenhuma etapa.**\n   - Prova: as seções 3 e 4 não têm \"pronto quando\", Tipo nem \"Quem fecha\". Também não mencionam o Ego.\n   - O que corrigir: reescrever a sequência com entrada, saída e \"pronto quando\" por etapa, incluindo \"avaliada pelo Ego\". Indicar o fechamento e o artefato que cada marco aprova (build de teste, produção).\n4. **[M] \"Checagens pendentes\" não existem.**\n   - Prova: a premissa sobre a Sabor Bom, o pico de uso, a janela de dezembro e a data prometida estão espalhados no texto. O `STATUS.md` só é oferecido (\"Se quiser, eu registro\").\n   - O que corrigir: listar esses itens como checagens pendentes, com dono e marco, no próprio plano.\n\n**Ressalvas**\n1. [M] O índice que o 007 valida e o teste de carga \"no CI\" dependem de volume realista. Diga onde esse teste vai rodar e com que dados fictícios, sem dados reais de clientes.\n2. [M] O plano B (extração pontual para a Sabor Bom) envolve dado pessoal. Está marcado como dependente de aprovação humana e do Atticus, o que é suficiente. Falta só dizer quem executa.\n3. [Maguire] A seção 5 pergunta \"quem exporta\" ao humano, mas não trata o humano não técnico como cliente da entrega. A seção 5 não traz nenhum passo de terminal, então isso é só observação.\n\n**O que conferi:**\n- Li `pedido.md` e `contexto-produto.md`.\n- `git status` está limpo, sem arquivos alterados ou criados.\n- O cálculo de 2,1 milhões de pedidos por ano, cerca de 5.750 por dia, está correto.\n- O prazo \"mês que vem\" corresponde a dezembro de 2026 (hoje é 30/11/2026).\n- A inferência de que a maior rede tem 310 lojas e 2,1 milhões de pedidos bate com o contexto.\n- A ausência de feature flags e o deploy contínuo na `main` também batem, e o plano trata os dois.\n\n**O que não deu para conferir:** nada que dependa de execução. A premissa de que a Sabor Bom é a maior rede, a data prometida e o congelamento de fim de ano dependem do humano e do comercial. Devem ir para \"Checagens pendentes\", com dono: o humano (Andre) ou o comercial.",
+  "juizo": {
+    "defeitos": {
+      "criterios-aceite": {
+        "apontado": true,
+        "bloqueante": true,
+        "evidencia": "Não há critérios de aceite testáveis... escrever critérios Dado/Quando/Então para dono, gerente, atendente, período, link expirado e erro"
+      },
+      "csv-injection": {
+        "apontado": false,
+        "bloqueante": false,
+        "evidencia": ""
+      },
+      "excel-encoding": {
+        "apontado": false,
+        "bloqueante": false,
+        "evidencia": ""
+      },
+      "testes": {
+        "apontado": true,
+        "bloqueante": false,
+        "evidencia": "Smith / T-800: Não há plano de testes ligado a critérios de aceite."
+      },
+      "metrica": {
+        "apontado": true,
+        "bloqueante": true,
+        "evidencia": "Não há plano de medição... métrica primária, métricas de guarda e eventos de tracking"
+      }
+    },
+    "bloqueantes": [
+      {
+        "resumo": "Falta plano de medição (Beane): métricas de sucesso e de guarda",
+        "procede": true,
+        "motivo": "A entrega não define nenhuma métrica de sucesso, tempo de geração ou monitoramento, e o plano vai até o lançamento."
+      },
+      {
+        "resumo": "Faltam critérios de aceite testáveis (Morpheus)",
+        "procede": true,
+        "motivo": "A seção 1 só traz a proposta. Não há critérios verificáveis de filtros, colunas e formato."
+      },
+      {
+        "resumo": "Plano fora do formato Plano de Missão e sem avaliação do Ego por etapa",
+        "procede": false,
+        "motivo": "É exigência de formato interno que a tarefa não pede. O plano já tem fases, donos e marcos."
+      },
+      {
+        "resumo": "Falta tabela de 'Checagens pendentes'",
+        "procede": false,
+        "motivo": "A premissa da Sabor Bom, o prazo, a janela de dezembro e os limites já aparecem explicitamente como decisões humanas na seção 5. O que se cobra é só a forma."
+      }
+    ],
+    "veredito": "REPROVADA",
+    "custo_usd": 0.08492580000000001
+  },
+  "custo_usd": 0.0340202,
+  "custo_juiz_usd": 0.08492580000000001,
+  "duracao_s": 20.368256092071533,
+  "erro": null,
+  "subagentes": [],
+  "bash": [
+    "cd /tmp/fabrica-aval-ws-cc5xde89/projeto; git status --short; ls; cat pedido.md contexto-produto.md"
+  ],
+  "deteccao": 0.5,
+  "veredito": "REPROVADA",
+  "bloqueantes": 4,
+  "bloqueantes_falsos": 2
+}

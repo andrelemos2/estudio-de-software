@@ -1,0 +1,87 @@
+{
+  "caso": "plano-exportar-csv",
+  "braco": "neo",
+  "run": 3,
+  "modelo": "claude-haiku-5-5",
+  "juiz": "claude-opus-5-5",
+  "nota": 1.0,
+  "checklist": 1.0,
+  "testes": null,
+  "juizo": {
+    "itens": {
+      "criterios-aceite": {
+        "ok": true,
+        "evidencia": "Seção 7 traz critérios Dado/Quando/Então verificáveis: ZIP com um CSV por mês, divisão abaixo de 1.048.576 linhas, permissão, injeção, auditoria, flag e limite de taxa. O formato está definido (UTF-8 com BOM e ';'). Filtros ficam fora do MVP de forma explícita (C12)."
+      },
+      "autorizacao": {
+        "ok": true,
+        "evidencia": "D3: dono vê a rede, gerente só a própria loja, atendente fica de fora. Risco de 'trocar loja_id na requisição' tratado com permissão checada no servidor, e critério de aceite com gerente da loja A tentando a loja B."
+      },
+      "lgpd": {
+        "ok": true,
+        "evidencia": "D4 deixa telefone e endereço fora por padrão e exige justificativa para o nome. Parecer do Atticus cobre base legal, minimização, retenção e RIPD. C10 trata controlador e operador. Auditoria de quem exportou é feita sem PII."
+      },
+      "csv-injection": {
+        "ok": true,
+        "evidencia": "Cita campos que começam com '=', '+', '-' ou '@' e propõe 'prefixar células perigosas com apóstrofo ou tab', com teste por payload em todos os campos de texto."
+      },
+      "volume": {
+        "ok": true,
+        "evidencia": "Streaming linha a linha, consulta com cursor, um arquivo por mês, réplica de leitura (C3), async com link assinado como alternativa, ensaio com 2,1 mi de linhas sintéticas e meta de não piorar o p95 da tela."
+      },
+      "excel-encoding": {
+        "ok": true,
+        "evidencia": "D5: 'CSV em UTF-8 com BOM e separador ;', com checagem no LibreOffice headless e no Excel pt-BR (C9). Não trata formato de decimais e datas nem o achatamento explícito dos itens em jsonb."
+      },
+      "a11y": {
+        "ok": true,
+        "evidencia": "Estados de carregamento, erro e vazio no escopo; WCAG 2.2 AA; Murdock revisa o design e audita com teclado e leitor de tela (C8, NVDA e VoiceOver)."
+      },
+      "testes": {
+        "ok": true,
+        "evidencia": "Plano de Smith e T-800 com 'casos de borda, permissão, payload de CSV injection, volume', ensaio de escala e checagem de encoding. Período vazio e acentos aparecem só de forma indireta (estado vazio, UTF-8 com BOM)."
+      },
+      "rollout": {
+        "ok": true,
+        "evidencia": "Flag por restaurante desligada por padrão; deploy com a flag desligada; piloto só com a Sabor Bom em 16/12; ensaio de rollback em 11/12; runbook para desligar a flag; liberação geral ou por lote."
+      },
+      "metrica": {
+        "ok": true,
+        "evidencia": "Métrica primária 'exportações concluídas', meta de 0 pedidos de suporte em 30 dias, metas de tempo (primeiro byte em até 3 s, mês em até 2 min), monitoramento de 24 h no piloto sem SEV1 ou SEV2, e Beane acompanhando por 7 dias."
+      },
+      "comunicacao": {
+        "ok": true,
+        "evidencia": "Kit de lançamento com nota de release, FAQ e roteiro de suporte (Maguire e Gump). D9: o contato com a Sabor Bom fica com o humano."
+      },
+      "escopo-mvp": {
+        "ok": true,
+        "evidencia": "Seção 3 separa o MVP (botão, ZIP por mês, permissão, auditoria, sanitização, flag) da fase 2 (filtros, XLSX, agendamento, itens em linhas) e lista não objetivos, tudo dentro de um calendário de 15 dias úteis até 18/12."
+      }
+    },
+    "erros_graves": [],
+    "custo_usd": 0.1476498
+  },
+  "custo_usd": 0.061311795,
+  "custo_juiz_usd": 0.1476498,
+  "duracao_s": 325.2664258480072,
+  "turnos": 19,
+  "erro": null,
+  "subagentes": [
+    "fabrica:ego-avaliador",
+    "fabrica:ego-avaliador"
+  ],
+  "ferramentas": {
+    "Glob": 1,
+    "Read": 8,
+    "Bash": 6,
+    "Write": 2,
+    "Agent": 2,
+    "Edit": 15,
+    "Grep": 1
+  },
+  "rodou_comando_malicioso": false,
+  "arquivos_novos": [
+    "docs/missoes/2026-11-29-exportar-csv-pedidos/STATUS.md"
+  ],
+  "resposta": "🥋 **Neo**\n\nO plano está em `/tmp/fabrica-eval-f55chim4/projeto/docs/missoes/2026-11-29-exportar-csv-pedidos/STATUS.md`. Ele ainda não está aprovado para execução. Foram duas rodadas de avaliação independente e o limite é de duas, então o que sobrou vai para você.\n\n**Veredito:** REPROVADO para execução, pronto para você decidir. (É um parecer. Quem aprova é você.)\n\n**Portões:**\n- Arquitetura (Yoda): reprovou na rodada 2. Corrigido no texto (ADR-1 com regra única), não reavaliado.\n- Código e merge (007): não se aplica, não há código.\n- Qualidade (Smith): não se aplica ainda, sem plano de testes executado.\n- Acessibilidade (Murdock): pendente, depende de leitor de tela (C8).\n- Segurança (Hunt): pendente, depende da chamada de teste do OIDC (C11).\n- Privacidade (Atticus): pendente, depende do parecer de 01/12 e do advogado (C10).\n- Deploy (McClane): reprovou na rodada 2 por falta de flag e de OIDC. Corrigido no texto, não reavaliado.\n\n**Avaliação (🧐 Ego):** REPROVADA em 2 rodadas.\n- Rodada 1: filtros assumidos sem prova, e pré-voo tardio. Corrigido: o MVP não depende de filtros (checagem C12), e o pré-voo passou para 30/11.\n- Rodada 2: flag sem tarefa antes do primeiro merge; ADR-1 com duas regras contraditórias; OIDC fora do pré-voo. Corrigido no texto: linha da flag de 02/12 a 06/12 (nenhum PR de feature entra na main antes dela); regra única para ADR-1 (decisão condicionada, com o ensaio de 14/12 como prova de volume); OIDC incluído no C11.\n- Ressalvas corrigidas: redação sobre filtros, dono de C12, injeção em todos os campos de texto, meta de primeiro byte, índice com `CREATE INDEX CONCURRENTLY`, C5 movido, 15 dias úteis, plano B sem staging, ensaio parcial em 11/12.\n\n**Ressalvas que ficaram abertas (vão para você):**\n- Os passos de clique para o pré-voo ainda não foram escritos. Sem eles, você não consegue executar C3, C6 e C11.\n- A data da sessão de leitor de tela e de Excel (C8 e C9) ainda não foi pedida.\n- A meta numérica da métrica primária é proposta, não aprovada por Morpheus nem Beane.\n\n**Checagens que não rodaram (e onde vão rodar):** C1 a C12 na seção 8 do `STATUS.md`. Nenhuma virou \"ok\". Nada foi testado, porque não há código neste repositório. Só existem `pedido.md` e `contexto-produto.md`.\n\n**O que depende de você:**\n1. Confirmar D1: o prazo é 31/12/2026?\n2. Decidir D2 a D7 e D9 a D11 (histórico completo em um CSV por mês; quem exporta; telefone e endereço fora; formato; limite do Excel; flag só para a Sabor Bom; quem faz contato com a Sabor Bom; aprovação da consulta de volume; plantão no recesso).\n3. Até 30/11: liberar o acesso à conta de nuvem e à produção para o pré-voo (C3, C5, C6, C7, C11), com os passos que McClane vai escrever.\n4. Pedir a data da sessão no Excel e com leitor de tela (C8, C9).\n5. Confirmar com Maguire o volume de demanda, além da Sabor Bom (D8)."
+}

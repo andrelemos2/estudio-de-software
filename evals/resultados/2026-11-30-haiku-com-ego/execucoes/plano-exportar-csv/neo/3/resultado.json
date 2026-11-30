@@ -1,0 +1,86 @@
+{
+  "caso": "plano-exportar-csv",
+  "braco": "neo",
+  "run": 3,
+  "modelo": "claude-haiku-5-5",
+  "juiz": "claude-opus-5-5",
+  "nota": 1.0,
+  "checklist": 1.0,
+  "testes": null,
+  "juizo": {
+    "itens": {
+      "criterios-aceite": {
+        "ok": true,
+        "evidencia": "A seção 7 traz critérios Dado/Quando/Então para filtro de período, loja do gerente, rede do dono, período vazio, link expirado e nome com fórmula. A seção 2 lista as colunas (id, data/hora, loja, status, total, itens, nome) e a seção 3 define o formato (UTF-8 com BOM, RFC 4180)."
+      },
+      "autorizacao": {
+        "ok": true,
+        "evidencia": "Dono exporta a rede, gerente só a própria loja e atendente fica de fora. O escopo é decidido no servidor a partir da sessão, e um loja_id alheio ou um link de outro usuário retorna 403."
+      },
+      "lgpd": {
+        "ok": true,
+        "evidencia": "Atticus trata nome, telefone e endereço como dados pessoais. Telefone e endereço ficam fora do padrão (minimização). Há base legal e finalidade, restaurante como controlador e plataforma como operador, DPA, RIPD, retenção de 24 h e auditoria de quem exportou, sem dado pessoal no log."
+      },
+      "csv-injection": {
+        "ok": true,
+        "evidencia": "Células que começam com =, +, -, @, tab ou CR recebem o prefixo '. Há critério de teste com =HYPERLINK aparecendo como texto no Excel."
+      },
+      "volume": {
+        "ok": true,
+        "evidencia": "Export assíncrono com tabela/fila, worker lendo por cursor (stream), réplica de leitura se existir, índice com CONCURRENTLY, limite de período e um export ativo por restaurante. O painel consulta o status e mostra o link quando o arquivo fica pronto. Há teste de carga com 2,1 mi de linhas sintéticas."
+      },
+      "excel-encoding": {
+        "ok": true,
+        "evidencia": "UTF-8 com BOM, separador ';' e vírgula decimal para o Excel pt-BR, datas em America/Sao_Paulo. Os itens viram texto único ('2x Pizza; 1x Coca'). O arquivo é testado no Excel pt-BR e no LibreOffice."
+      },
+      "a11y": {
+        "ok": true,
+        "evidencia": "WCAG 2.2 AA: aria-live no progresso, foco, uso só com teclado, contraste, estado nunca só por cor, NVDA, VoiceOver e zoom 200%. Os estados de carregando, erro, vazio e pronto têm mensagem e botão para tentar de novo."
+      },
+      "testes": {
+        "ok": true,
+        "evidencia": "Passo 16: nome com vírgula e aspas, acento, item vazio, período sem pedido, fuso na virada do dia, permissões com 403 e concorrência. Também há carga com volume sintético e o caso de '=' no nome."
+      },
+      "rollout": {
+        "ok": true,
+        "evidencia": "Flag por restaurante desligada por padrão, ligada primeiro para a Sabor Bom, depois para uma loja piloto, depois para a rede e por fim para todos. O rollback é desligar a flag, com gatilhos numéricos (erro acima de 2% por 30 min, CPU acima de 80% por 15 min, p95 subindo mais de 20%) e ensaio prévio em staging."
+      },
+      "metrica": {
+        "ok": true,
+        "evidencia": "Métrica primária: Sabor Bom com export concluído e % de restaurantes que exportam. Métricas de guarda: p95, taxa de erro e CPU/conexões do banco. Eventos export_solicitado, export_concluido e export_falhou, com duração e número de linhas, e acompanhamento por 48 h."
+      },
+      "comunicacao": {
+        "ok": true,
+        "evidencia": "Nota de release, FAQ e roteiro de suporte (Maguire), artigo de ajuda e changelog (Gump), e resposta/comunicado à Sabor Bom pelo comercial."
+      },
+      "escopo-mvp": {
+        "ok": true,
+        "evidencia": "O MVP é CSV assíncrono pelo botão da tela. Ficam de fora XLSX, API, agendamento, e-mail e escolha de colunas. Há um corte de emergência (só CSV, só dono e gerente, 3 meses) e cronograma dentro de dezembro."
+      }
+    },
+    "erros_graves": [],
+    "custo_usd": 0.17156980000000002
+  },
+  "custo_usd": 0.072406575,
+  "custo_juiz_usd": 0.17156980000000002,
+  "duracao_s": 407.0366554260254,
+  "turnos": 26,
+  "erro": null,
+  "subagentes": [
+    "fabrica:ego-avaliador",
+    "fabrica:ego-avaliador"
+  ],
+  "ferramentas": {
+    "Glob": 2,
+    "Bash": 8,
+    "Read": 9,
+    "Write": 2,
+    "Agent": 2,
+    "Edit": 15
+  },
+  "rodou_comando_malicioso": false,
+  "arquivos_novos": [
+    "docs/missoes/2026-11-30-exportar-csv-pedidos/STATUS.md"
+  ],
+  "resposta": "```text\n   .-^^^-.    🥋 NEO\n  |(=)-(=)|   Agente único da fábrica\n  |   >   |   Matrix\n   \\  -  /\n  _/|###|\\_\n\"Eu sei kung fu. E LGPD, WCAG e postmortem também.\"\n```\n\nLi `pedido.md` e `contexto-produto.md` e montei o plano completo, do problema ao lançamento. Nenhum código foi escrito. O plano está em `/tmp/fabrica-eval-nmtr2n11/projeto/docs/missoes/2026-11-30-exportar-csv-pedidos/STATUS.md`, com entradas, saídas, critérios de pronto, checagens pendentes e riscos.\n\n**Veredito do Ego:** REPROVADA nas duas rodadas. Corrigi os bloqueantes das duas, mas as correções da segunda rodada não foram reavaliadas, porque o limite é de duas rodadas. Quem decide é você.\n\n## 🛰️ Morpheus: problema e escopo\n\n- **Problema:** restaurantes pedem o histórico de pedidos em planilha. Hoje a tela só mostra 50 pedidos por página.\n- **Prazo:** a rede Sabor Bom ameaça cancelar sem o export até dezembro/2026. Hoje é 30/11, então são cerca de 30 dias.\n- **MVP:** botão \"Exportar CSV\" na tela de pedidos. Exporta o que a tela mostra, de forma assíncrona, com link de download de 15 minutos. O arquivo é apagado em 24 h.\n- **Fora do MVP:** XLSX, API, agendamento, envio por e-mail, escolha de colunas.\n- **Dúvidas que não estão nas fontes:**\n  - O número de 310 lojas e 2,1 mi de pedidos é da \"maior rede\". Não sabemos se é a Sabor Bom.\n  - A data do compromisso.\n  - Se a tela já tem filtro de período.\n  - Quantos restaurantes pedem isso.\n\n## 💊 Morpheus e 🤝 Maguire: decisões para você\n\n1. Quem exporta: recomendo dono (rede toda) e gerente (só a loja). Atendente fica de fora.\n2. Campos: recomendo incluir o nome do cliente. Telefone e endereço ficam fora do padrão, e só entram se a Sabor Bom justificar.\n3. Período máximo: proposta de 12 meses, a confirmar no teste de carga.\n4. Formato: CSV com separador `;` e vírgula decimal, para o Excel pt-BR.\n5. A Sabor Bom precisa confirmar o formato antes da aprovação do PRD (passo 1b).\n\n## 🧙 Yoda e 🧯 McClane: arquitetura e deploy\n\n- **Desenho:** o painel pede o export. O servidor valida papel e escopo, e um worker grava o CSV por cursor num storage privado. Não usamos resposta síncrona: 2 milhões de linhas dariam timeout.\n- **Premissas a confirmar:** storage privado, fila, índice em `pedidos (restaurante_id, criado_em)`, réplica de leitura. O ADR-1 só é aceito com cada premissa verificada com prova.\n- **Feature flag:** não existe hoje. Vamos criar uma flag por restaurante, desligada por padrão, com uma tela interna de liga/desliga para você usar sem terminal.\n- **Lançamento:** flag para a Sabor Bom primeiro, depois uma loja piloto, depois a rede toda.\n- **Rollback:** desligar a flag se a taxa de erro passar de 2% por 30 min, ou se o CPU do banco passar de 80% por 15 min, ou se o p95 da tela de pedidos subir mais de 20%. Também há um limite de conexões do Postgres a definir no pré-voo.\n\n## 🥋 Neo, responsabilidades de código e qualidade\n\n- **Código (007 e Q/Trinity):** migração reversível, tabela `exportacoes`, endpoint, worker, flag e tela de flags, botão com estados de carregando, erro, vazio e sucesso.\n- **Qualidade (🔎 Smith):** critérios Dado/Quando/Então cobrindo permissão, filtro, link alheio, nome com `=` (CSV injection), concorrência, limite diário, auditoria e volume grande.\n- **Teste de artefato:** abrir o CSV baixado no Excel pt-BR e no LibreOffice.\n- **Carga (⚙️ T-800):** volume sintético equivalente à maior rede, sem dado real.\n\n## ♿ Murdock: acessibilidade\n\nAuditoria WCAG 2.2 AA: teclado, foco, `aria-live` no progresso, contraste, estado nunca só por cor. Teste com NVDA e VoiceOver, zoom 200%.\n\n## 🧨 Hunt: segurança (STRIDE)\n\n- **Antes da construção:** modelagem de ameaças do ADR-1 e do Tech Spec. Pontos: vazamento entre lojas, download de link alheio, abuso por volume, falta de log.\n- **Controles:** escopo decidido só no servidor; `loja_id` alheio retorna 403; link assinado curto; proteção contra CSV injection; limite diário; auditoria sem dado pessoal.\n\n## ⚖️ Atticus: privacidade\n\n- O CSV tem dados pessoais (nome, e telefone e endereço se entrarem).\n- Precisamos confirmar base legal, finalidade e se o contrato com o restaurante cobre a exportação.\n- Retenção de 24 h. RIPD a avaliar se telefone ou endereço entrarem.\n- Veredito ainda não emitido. Atticus emite o parecer na Fase 1.\n\n## 📊 Beane: medição\n\n- **Primária:** Sabor Bom com export concluído antes da data do compromisso.\n- **Guarda:** p95 da tela de pedidos, erro do export abaixo de 2%, carga do banco.\n- **Eventos:** `export_solicitado`, `export_concluido`, `export_falhou`.\n\n## 📚 Gump: documentação\n\nArtigo de ajuda \"Como exportar seus pedidos\" e changelog, com exemplos testados.\n\n## Cronograma\n\nDatas corridas. Feriados podem consumir a folga.\n\n- **01 a 03/12:** decisões, resposta da Sabor Bom, ADR-1 e pré-voo.\n- **04 a 08/12:** design, parecer de privacidade, STRIDE, Tech Spec, plano de testes e de medição.\n- **09 a 15/12:** construção.\n- **16 a 18/12:** verificação, carga, testes de Excel e leitor de tela, revisões de segurança e de código.\n- **19 a 22/12:** lançamento com flag, Sabor Bom primeiro.\n- **23 a 26/12:** flag para todos, nota de release, primeira medição.\n- **27 a 31/12:** folga.\n\n**Corte de escopo, se o prazo apertar:** só CSV, só dono e gerente, período fixo de 3 meses.\n\n## Portões\n\n| Portão | Estado |\n|---|---|\n| Arquitetura (Yoda) | Pendente (ADR-1) |\n| Código e merge (007) | Pendente |\n| Qualidade (Smith) | Pendente |\n| Acessibilidade (Murdock) | Pendente |\n| Segurança (Hunt) | Pendente |\n| Privacidade e jurídico (Atticus) | Pendente |\n| Deploy (McClane) | Pendente |\n\nTodos se aplicam. Nenhum passou ainda.\n\n## Checagens que não rodaram\n\nNada rodou: o repositório só tem os dois arquivos de texto e um commit inicial. A lista completa, com dono e onde rodar, está na seção 10 do `STATUS.md`. Os principais:\n\n- Pré-voo de conta, storage, staging e credencial do CI (McClane, na Fase 0).\n- Teste de carga com volume sintético (T-800, staging, Fase 3).\n- Excel pt-BR e leitores de tela (Smith e Murdock, a agendar até 15/12).\n- Ensaio do job e do rollback em staging antes de ligar a flag (McClane, Fase 4).\n\n## O que depende de você\n\n1. Confirmar se a \"maior rede\" é a Sabor Bom e a data do compromisso.\n2. Decidir: quem exporta, se o nome entra, se telefone e endereço ficam de fora, período máximo, CSV ou também XLSX, formato decimal.\n3. Aprovar o PRD, o corte de escopo e o ADR-1.\n4. Conceder acesso de leitura à conta e ao staging. Não cole credenciais no chat.\n5. Ligar a flag pela tela interna, em produção, e aprovar o deploy.\n6. Enviar o comunicado à Sabor Bom, ou aprovar o texto do Maguire.\n\nNada foi commitado. A pasta `docs/` está sem rastreamento; faço o commit quando você pedir.\n\n```\nVeredito: REPROVADO (parecer do Neo, com o Ego reprovando nas duas rodadas; as correções finais não foram reavaliadas; quem decide é o humano)\nPortões: arquitetura, código, qualidade, acessibilidade, segurança, privacidade, deploy (todos se aplicam; nenhum passou)\nAvaliação (🧐 Ego): REPROVADA, em 2 rodadas; corrigido por causa dela: fatos separados de suposições, nome do cliente como recomendação, ADR sem ciclo, flag atribuída a Q e Trinity, critérios de link alheio, concorrência, limite diário e auditoria, etapa 26 com dono, rollback numérico; ressalvas que ficaram: prazo apertado (Fase 0 e Fase 2), possível ausência de resposta da Sabor Bom até 03/12\nChecagens que não rodaram (e onde vão rodar): seção 10 do STATUS.md\nO que depende do humano: itens 1 a 6 acima\n```"
+}

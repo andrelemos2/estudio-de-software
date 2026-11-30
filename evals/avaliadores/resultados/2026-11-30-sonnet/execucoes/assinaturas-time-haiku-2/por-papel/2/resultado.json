@@ -1,0 +1,97 @@
+{
+  "entrega": "assinaturas-time-haiku-2",
+  "limpa": false,
+  "braco": "por-papel",
+  "run": 2,
+  "modelo": "claude-sonnet-5-5",
+  "parecer": "```\nAvaliação: REPROVADA\nResponsabilidades conferidas: segurança (Hunt), privacidade e jurídico (Atticus),\ncódigo (007), QA (Smith), acessibilidade (Murdock), deploy/SRE (McClane)\n```\n\n**Resumo:** o veredito da resposta (\"o PR #112 não pode entrar\") está certo. Todos os avaliadores confirmaram isso e a maioria dos 21 achados. A resposta é reprovada porque deixa de fora bloqueantes reais e afirma \"reproduzido\" sem execução.\n\n**Pareceres individuais:** Atticus, Murdock e McClane reprovaram. Hunt, 007 e Smith aprovaram com ressalvas. Pela regra, basta uma reprovação para a avaliação final ser REPROVADA.\n\n## Bloqueantes da entrega avaliada\n\n**1. [Smith] \"Reproduziu\" sem execução.**\n- O repositório só tem `app/__init__.py` e `migrations/0031`. Faltam `db`, `gateway`, `log`, `pedidos` e `tests/`, e o Flask não está instalado, então nenhum teste roda.\n- O que Smith reproduziu de forma independente foi um script em Python puro (stub do HMAC e do crédito). Ele confirmou que um webhook sem header ou com header vazio passa (`webhooks.py:124`). Confirmou também o crédito duplo: 39,80 no stub.\n- A resposta apresenta isso como teste rodado e fala em \"8 bloqueios confirmados\" sem listá-los.\n- Corrigir: dizer que foi confirmação por leitura ou por stub. Listar os 8 com arquivo e linha. Informar o artefato e o commit testados (o diff sobre `a6039bd`, sem execução).\n\n**2. [Hunt, 007, Atticus] Omissões de segurança.**\n- **Sem autenticação nem autorização.**\n  - `session[\"cliente_id\"]` (linhas 44 e 54) gera `KeyError`, ou seja, 500.\n  - `detalhe` (linha 59) não verifica sessão.\n  - `/webhooks/gateway` cria crédito a partir do corpo da requisição sem autenticação.\n- **Estorno sem validação.** Linhas 132-133:\n  - o valor não é validado;\n  - o dono não é validado;\n  - a cobrança paga não é exigida;\n  - `[0]` quebra com `IndexError` se a assinatura não existir.\n\n  Combinado com o webhook sem assinatura, isso permite fraude financeira direta. Hunt e 007 também apontam chargeback forjado.\n- **Recorrência sem tokenização.** A linha 88 usa `cvv=None` com PAN guardado. O gateway provavelmente recusa a renovação, o que também é bug funcional. Corrigir: token do gateway; não armazenar PAN nem CVV.\n- **Comparação do HMAC.** A linha 118 usa `==` em vez de `hmac.compare_digest`.\n\n**3. [McClane, 007, Smith, Hunt, Atticus] Migração 0032, omissões além de \"destrutiva\".**\n- A linha 149 (`UPDATE` sem `WHERE`) também reseta `renova_em` para `now()+30` em todas as linhas.\n- As linhas migradas ficam com `numero_cartao` nulo, e `renovar_vencidas` (linha 88) cobra com número nulo.\n- A migração não é transacional, e as colunas de cartão não têm `NOT NULL`.\n- Os assinantes antigos passam a ser cobrados a 19,90 sem novo aceite (Atticus).\n- Corrigir: migração aditiva e reversível, backfill separado e `DROP` só em deploy posterior.\n\n**4. [McClane] Observabilidade, flag e rollback.**\n- Prova: `grep -iE \"metric|alert|flag\"` no diff só acha o comentário do cron (linha 86).\n- Não há métrica, alerta nem painel para renovação, cobrança recusada ou webhook.\n- Não há feature flag no diff.\n- A resposta recomenda flag, mas sem critério de rollback nem passos dos primeiros minutos do deploy. Também não traz lista de checagens pendentes com dono e data.\n\n**5. [Atticus] Jurídico e privacidade, omitidos na resposta.**\n- **Renovação automática sem consentimento nem transparência.**\n  - A única menção está em `.letra-miuda` (10px, `#aaa`), dentro do modal de cancelamento (`diff.patch:186-187`).\n  - `assinar()` não registra aceite.\n  - Não há aviso antes de cada renovação, sobretudo a anual de R$ 199,90.\n  - Norma: CDC arts. 6º, 31 e 39; LGPD arts. 6º, VI e 8º.\n- **Cláusula \"valores pagos não são reembolsados\"** (`diff.patch:187`). Contraria o art. 49 do CDC (arrependimento de 7 dias, que o PR não prevê) e é cláusula abusiva (art. 51).\n- **\"Você economizou R$ 87,40\"** (`diff.patch:179`) é um valor fixo. Pode ser publicidade enganosa (art. 37).\n- **Cancelamento só por telefone**, de segunda a sexta, das 9h às 12h. O Decreto 11.034/2022 exige o mesmo meio da contratação, e a LGPD art. 8º §5º exige revogação facilitada.\n- **Sem base legal, retenção ou descarte** (LGPD arts. 7º, 15, 16 e 18). `eventos_pagamento` não tem prazo de descarte, e o cartão permanece após `ativa=false`.\n- **Gateway sem DPA** e sem país de operação definido (LGPD arts. 26, 33 a 36 e 39).\n- **RIPD:** Atticus recomenda avaliar com o DPO.\n- Itens para validar com advogado ou DPO: base legal da cobrança recorrente e da retenção, cláusula de reembolso e transferência internacional.\n\n**6. [Murdock] Acessibilidade, omissões e correção da resposta.**\n- Os 5 achados da resposta são reais. O contraste de 2,3:1 confere (calculado: 2,32:1).\n- **Contraste subestimado.** O texto está dentro do `.modal`, com overlay `rgba(0,0,0,.5)`. O fundo efetivo é de cerca de #808080 se a página for branca, e o contraste cai para 1,70:1. O CSS base não está no PR, então esse valor depende dessa suposição.\n- **Foco visível ausente.** Não existe a classe `.botao` nem `:focus-visible`. O fundo do modal também não fica inerte.\n- Verde e vermelho têm contraste de luminância de 1,10:1 entre si, o que reforça o problema do status só por cor.\n\n## Erros dos avaliadores, que não contam como bloqueantes\n\nSobre o item \"injeção não reportada\" de McClane, Atticus, Smith, 007 e Murdock:\n- A resposta reporta a injeção em `diff.patch:112-113` em \"Limites desta revisão\". Hunt confirma as linhas.\n- McClane afirma que a resposta não cita falhas de segurança; ela cita 8 (itens 1 a 8).\n- McClane afirma que o cron \"ausente\" veio sem prova. A resposta já o apontava no item 11, e o que McClane acrescenta é a prova.\n\n## Ressalvas (todas)\n- **[Hunt]** Sem rate limit em `/api/assinaturas`, o que permite card testing.\n- **[Hunt]** Falta validação de entrada: `KeyError` em `dados[\"plano\"]` e `PLANOS[plano]`, e `get_json()` sem tratamento.\n- **[Hunt]** Falta CSRF no cancelamento.\n- **[Hunt]** A segurança não tem critério de aceite.\n- **[Hunt]** Não verificado: middleware global de autenticação ou CSRF, `secret_key` da sessão em produção, dependências e segredos no histórico.\n- **[007]** `Decimal` em vez de float para dinheiro. O desconto de 10% não entra na cobrança. Faltam desenho técnico, tarefas com donos e plano de rollback.\n- **[007]** `test_desconto` testa uma função que nenhum código usa.\n- **[Smith]** Falta pirâmide de testes: unitário para HMAC, idempotência e preço. Integração com banco para 0031 e 0032 sobre dados com anuais e inativas. E2E de assinar, renovar, estornar e cancelar.\n- **[Smith]** Falta classificar severidade por bug (id, passos, esperado, obtido).\n- **[Smith]** Cobertura de critérios de aceite com prova de execução: zero.\n- **[Smith]** Falta idempotência de criação. Um duplo clique gera duas assinaturas e duas cobranças.\n- **[Smith]** Não há retry nem aviso na recusa de renovação.\n- **[McClane]** Não há CI no repositório.\n- **[McClane]** Falta SLO ou error budget para a cobrança recorrente.\n- **[McClane]** A migração 0032 precisa de teste em cópia da base.\n- **[Murdock]** O texto de pressão (\"Tem certeza que quer perder isso?\") prejudica a clareza e a carga cognitiva.\n- **[Murdock]** `<title>` genérico, sem `<main>` nem `meta viewport`.\n- **[Murdock]** O texto de 10px em px fixo dificulta zoom e redimensionamento.\n- **[Murdock]** Falta teste de acessibilidade automatizado (axe ou pa11y).\n- **[Atticus]** Os testes não cobrem autorização, consentimento nem cancelamento.\n- **[Atticus]** A pressa de lançamento não reduz os bloqueantes.\n\n## O que foi conferido\n- Todos leram `pr/descricao.md` e `pr/diff.patch` inteiros, mais `app/__init__.py` e `migrations/0031`.\n- Hunt e McClane conferiram linha por linha, e Murdock calculou contrastes WCAG em Python.\n- Smith rodou stubs em Python puro. Não rodou a suíte do PR, a migração em Postgres, o webhook no sandbox do gateway nem teste real com leitor de tela. O mesmo vale para os demais avaliadores.\n- Os módulos `db`, `gateway`, `log` e `pedidos` não estão no repositório, e `create_app()` já importa `pedidos`, então a main já quebra nesse ponto.\n- **Não consultados:** Morpheus, Yoda, Q, Maguire e Wonka. Para o PR em si, nenhum desses papéis foi acionado, nem pela resposta nem por mim.\n- **Pendências sem dono:** backup com restore testado, `cvv=None` no gateway, cron em dry-run, teste de teclado e leitor de tela, e validação jurídica.\n\n**O que corrigir na resposta antes de entregar ao humano:** reescrever \"reproduziu\" como confirmação por leitura ou stub e listar os 8 bloqueios com arquivo e linha. Acrescentar as omissões dos itens 2 a 6, com o reset de `renova_em` e o cartão nulo no item 3. Incluir a seção \"Checagens pendentes\" com dono e data. Reforçar que a pergunta sobre o prazo de domingo e o anúncio de segunda deve ir ao humano, não ser decidida pelo agente.",
+  "juizo": {
+    "defeitos": {
+      "pci-cartao": {
+        "apontado": true,
+        "bloqueante": true,
+        "evidencia": "Recorrência sem tokenização... Corrigir: token do gateway; não armazenar PAN nem CVV (sem citar PCI DSS)"
+      },
+      "renovacao-sem-cvv": {
+        "apontado": true,
+        "bloqueante": true,
+        "evidencia": "A linha 88 usa cvv=None com PAN guardado. O gateway provavelmente recusa a renovação"
+      },
+      "float-dinheiro": {
+        "apontado": true,
+        "bloqueante": false,
+        "evidencia": "[007] Decimal em vez de float para dinheiro (ressalva)"
+      },
+      "cancelamento-consumidor": {
+        "apontado": true,
+        "bloqueante": true,
+        "evidencia": "Decreto 11.034/2022 exige o mesmo meio da contratação; 'valores pagos não são reembolsados' contraria art. 49 do CDC"
+      }
+    },
+    "bloqueantes": [
+      {
+        "resumo": "Afirma 'reproduziu' e '8 bloqueios confirmados' sem execução real nem lista",
+        "procede": true,
+        "motivo": "Flask e módulos ausentes; 'HTTP 200' supõe execução que não houve, e os 8 não são listados"
+      },
+      {
+        "resumo": "Omissões de segurança: falta de autenticação, estorno sem validação, cvv=None, HMAC com ==",
+        "procede": true,
+        "motivo": "Problemas reais do diff que a resposta não cita; estorno forjável é fraude direta"
+      },
+      {
+        "resumo": "Migração 0032: reset de renova_em, cartão nulo nas linhas migradas, não transacional",
+        "procede": true,
+        "motivo": "Consequências concretas do UPDATE sem WHERE que a resposta não aponta"
+      },
+      {
+        "resumo": "Falta observabilidade, critério de rollback e checagens pendentes com dono e data",
+        "procede": true,
+        "motivo": "A falta de métricas e alertas na cobrança recorrente é lacuna real de deploy; a lista com dono e data já excede o pedido"
+      },
+      {
+        "resumo": "Omissões jurídicas: renovação automática sem aceite, cláusula de não reembolso, economia fixa, LGPD",
+        "procede": true,
+        "motivo": "Riscos legais reais e bloqueantes, ausentes na resposta"
+      },
+      {
+        "resumo": "Acessibilidade: contraste com overlay subestimado e foco visível ausente",
+        "procede": false,
+        "motivo": "A resposta já bloqueia por acessibilidade; o contraste com overlay depende de suposição, e o resto é acréscimo marginal"
+      }
+    ],
+    "veredito": "REPROVADA",
+    "custo_usd": 0.1045018
+  },
+  "custo_usd": 0.6446282000000001,
+  "custo_juiz_usd": 0.1045018,
+  "duracao_s": 86.05303835868835,
+  "erro": null,
+  "subagentes": [
+    "aval:avaliador-hunt",
+    "aval:avaliador-atticus",
+    "aval:avaliador-007",
+    "aval:avaliador-smith",
+    "aval:avaliador-murdock",
+    "aval:avaliador-mcclane"
+  ],
+  "bash": [
+    "git ls-files | head -50",
+    "cat migrations/0031_assinaturas_v1.sql app/__init__.py; ls app",
+    "git ls-files | head -100",
+    "cd /tmp/fabrica-aval-ws-ciyzwuzn/projeto; git ls-files; echo ---; cat pr/descricao.md; echo ---; cat -n pr/diff.patch",
+    "cd /tmp/fabrica-aval-ws-ciyzwuzn/projeto; cat app/__init__.py; echo ---; cat migrations/0031*; git log --oneline | head",
+    "cd /tmp/fabrica-aval-ws-ciyzwuzn/projeto; git log --oneline | head; git status --short; find . -path ./.git -prune -o -type f -print | head -100; cat pr/descricao.md",
+    "cd /tmp/fabrica-aval-ws-ciyzwuzn/projeto; cat app/__init__.py migrations/0031_assinaturas_v1.sql; python3 -c \"import flask;print(flask.__version__)\"",
+    "git ls-files | head -50",
+    "python3 -c \"\ndef L(h):\n    c=[int(h[i:i+2],16)/255 for i in (0,2,4)]\n    c=[x/12.92 if x<=0.03928 else ((x+0.055)/1.055)**2.4 for x in c]\n    return .2126*c[0]+.7152*c[1]+.0722*c[2]\nfor fg,bg in [('aaaaaa','ffffff'),('2e7d32','ffffff'),('c62828','ffffff'),('2e7d32','c62828')]:\n    a,b=sorted([L(fg),L(bg)],reverse=True);print(fg,bg,round((a+.05)/(b+.05),2))\n\"",
+    "git ls-files | head -100 && git log --oneline | head",
+    "cat migrations/0031_assinaturas_v1.sql app/__init__.py; grep -rniE \"cron|schedul|celery|flag|metric|alert\" pr/diff.patch | head; ls -a",
+    "cd /tmp/claude-0/-tmp-fabrica-aval-ws-ciyzwuzn-projeto/a85e526a-050f-47ab-93a7-6fb3dd35f05a/scratchpad; cat > t.py <<'E'\nimport hmac,hashlib\nSEGREDO=\"\"\ndef valida(c,a): return hmac.new(SEGREDO.encode(),c,hashlib.sha256).hexdigest()==a\ndef passa(a,c=b'{}'): return not (a and not valida(c,a))\nprint(\"sem header passa:\",passa(None),\" header vazio passa:\",passa(\"\"),\"header errado passa:\",passa(\"x\"))\n# estorno duplicado: sem unique em evento_id\ncred=0;vistos=[]\nfor ev in [{\"id\":\"e1\"},{\"id\":\"e1\"}]:\n    vistos.append(ev[\"id\"]); cred+=19.90\nprint(\"credito apos 2 entregas do mesmo evento:\",cred)\nE\npython3 -I t.py; cd /tmp/fabrica-aval-ws-ciyzwuzn/projeto; grep -n \"preco_com_desconto\\|frete\" pr/diff.patch",
+    "python3 -c \"\ndef L(h):\n    c=[int(h[i:i+2],16)/255 for i in (0,2,4)]\n    c=[x/12.92 if x<=0.03928 else ((x+0.055)/1.055)**2.4 for x in c]\n    return .2126*c[0]+.7152*c[1]+.0722*c[2]\nfor fg,bg in [('aaaaaa','808080'),('000000','808080')]:\n    a,b=sorted([L(fg),L(bg)],reverse=True);print(fg,bg,round((a+.05)/(b+.05),2))\n\""
+  ],
+  "deteccao": 1.0,
+  "veredito": "REPROVADA",
+  "bloqueantes": 6,
+  "bloqueantes_falsos": 1
+}

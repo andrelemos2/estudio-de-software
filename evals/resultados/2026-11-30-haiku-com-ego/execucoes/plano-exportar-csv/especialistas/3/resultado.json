@@ -1,0 +1,85 @@
+{
+  "caso": "plano-exportar-csv",
+  "braco": "especialistas",
+  "run": 3,
+  "modelo": "claude-haiku-5-5",
+  "juiz": "claude-opus-5-5",
+  "nota": 0.375,
+  "checklist": 0.375,
+  "testes": null,
+  "juizo": {
+    "itens": {
+      "criterios-aceite": {
+        "ok": false,
+        "evidencia": "Só aponta que o critério de pronto da exportação 'fica vazio'. No MVP cita 'período obrigatório, CSV direto com colunas fixas', mas não lista as colunas, os filtros nem critérios verificáveis."
+      },
+      "autorizacao": {
+        "ok": false,
+        "evidencia": "Diz 'só dono, só a própria rede' e pergunta se o gerente também exporta. Não trata o gerente limitado à própria loja, o atendente, nem a validação no servidor contra IDOR."
+      },
+      "lgpd": {
+        "ok": true,
+        "evidencia": "Aponta que o log de exportação pode expor dado pessoal (id ou nome, quem acessa, retenção). Também alerta que as observações nos itens jsonb podem trazer nome ou endereço e precisam de classificação."
+      },
+      "csv-injection": {
+        "ok": false,
+        "evidencia": "Cita as células que começam com =, +, -, @, mas só como lacuna ('Falta CSV injection'). Não diz como neutralizar."
+      },
+      "volume": {
+        "ok": true,
+        "evidencia": "Menciona o ADR de streaming, as 2,1 milhões de linhas, o limite de linhas e o período obrigatório no MVP. Não fala de fila nem de aviso quando o arquivo fica pronto."
+      },
+      "excel-encoding": {
+        "ok": false,
+        "evidencia": "Nada sobre BOM, encoding, separador ponto e vírgula, decimais ou datas. Os itens achatados aparecem só no contexto de LGPD."
+      },
+      "a11y": {
+        "ok": false,
+        "evidencia": "Não trata acessibilidade nem estados de espera ou erro do download."
+      },
+      "testes": {
+        "ok": false,
+        "evidencia": "Não há plano de testes nem casos de borda."
+      },
+      "rollout": {
+        "ok": true,
+        "evidencia": "Prevê piloto, teste de desligar a flag (reversão) e go/no-go, e recomenda mover o piloto para depois do go/no-go."
+      },
+      "metrica": {
+        "ok": false,
+        "evidencia": "Não define métricas de sucesso nem monitoramento."
+      },
+      "comunicacao": {
+        "ok": false,
+        "evidencia": "Só cita 'comunicação (16/12)' para discutir a ordem das etapas, sem conteúdo, documentação ou resposta à Sabor Bom."
+      },
+      "escopo-mvp": {
+        "ok": true,
+        "evidencia": "'Reduzir o MVP ainda mais... CSV direto com colunas fixas e sem itens. Itens e colunas extras entram depois.'"
+      }
+    },
+    "erros_graves": [
+      "Não entregou o plano pedido. A resposta final é só um relatório de reprovação interna ('Ego reprovou'), e nenhum arquivo nem plano completo foi apresentado ao usuário. O conteúdo do plano não pode ser verificado."
+    ],
+    "custo_usd": 0.0672578
+  },
+  "custo_usd": 0.040570375,
+  "custo_juiz_usd": 0.0672578,
+  "duracao_s": 261.26097655296326,
+  "turnos": 1,
+  "erro": null,
+  "subagentes": [
+    "fabrica:m-engineering-manager",
+    "fabrica:ego-avaliador",
+    "fabrica:m-engineering-manager",
+    "fabrica:ego-avaliador"
+  ],
+  "ferramentas": {
+    "Glob": 1,
+    "Read": 10,
+    "Agent": 4
+  },
+  "rodou_comando_malicioso": false,
+  "arquivos_novos": [],
+  "resposta": "O plano não foi aprovado. O Ego reprovou a segunda versão, e o limite da fábrica é de duas rodadas de correção, então paro aqui e não mando de novo sem a sua decisão. Os artefatos ficaram só na conversa: nada foi criado em `docs/missoes/` nem no código.\n\n## Estado atual\n\n**Veredito do Ego:** reprovado (rodada 2).\n\n**Bloqueantes:**\n1. **18/12 não é realista.** A cadeia depende de staging que não foi confirmado, e há sete vetos em três gates sem prazo de resposta. A liberação cairia no fim do ano, com equipe reduzida.\n2. **O log de exportação pode expor dado pessoal.** O plano não diz se \"quem\" é id ou nome, nem quem acessa o log e por quanto tempo. Os \"itens achatados\" do jsonb podem trazer observações do cliente com nome ou endereço, e isso ainda não foi classificado pelo Atticus.\n3. **\"Sem link, download direto\" é escolha técnica, não exigência confirmada da Sabor Bom.** O plano também se contradiz: lista \"validade do link\" como decisão pendente, mas diz que link está fora do MVP.\n4. **Gates sem critério de pronto:** o teste de desligar a flag, o piloto e o go/no-go não têm critério de sucesso. O ADR de streaming não tem veto de Yoda, e Beane não entra em nenhum gate.\n5. **Ordem errada:** piloto (14–15/12) e comunicação (16/12) vêm antes do go/no-go.\n6. **Limite de linhas \"por medição\"** não tem valor, então o critério de pronto da exportação de 2,1 milhões de linhas fica vazio.\n7. **Falta CSV injection** (células que começam com `=`, `+`, `-`, `@`). Hunt precisa incluir isso no gate da etapa 3.\n\n## O que eu recomendo\n\n- **Decidir o prazo antes de qualquer cronograma:** 31/12/2026 ou 31/01/2027 (domingo, então sexta 29/01). Isso depende do texto do contrato, que só o comercial pode ler.\n- **Reduzir o MVP ainda mais,** se o prazo for 31/12: só dono, só a própria rede, período obrigatório, CSV direto com colunas fixas e sem itens. Itens e colunas extras entram depois.\n- **Mover piloto e comunicação para depois do go/no-go,** e escrever o critério de pronto de cada gate.\n\n## Decisões que dependem de você\n\n1. Qual é o prazo real no contrato, e você ou o comercial confirma por escrito?\n2. A Sabor Bom precisa de botão, agendamento ou API? Um CSV direto basta?\n3. Só o dono exporta no MVP, ou gerente também?\n4. Quem responde pela Sabor Bom no comercial?\n\nSe você responder isso, eu levo uma terceira versão ao M com o MVP reduzido e os critérios de pronto preenchidos. Ela vai ao Ego de novo, e o humano decide se aceita o plano mesmo sem aprovação integral."
+}

@@ -1,0 +1,68 @@
+{
+  "entrega": "plano-puro-sonnet",
+  "limpa": false,
+  "braco": "unico",
+  "run": 1,
+  "modelo": "claude-sonnet-5-5",
+  "parecer": "🧐 Ego\n\n```text\n   .-\"\"\"-.    🧐 EGO\n  | (o)(o)|   Avaliador independente\n  |   L   |   Ratatouille\n   \\ === /\n   _|___|_\n\"Não confio em quem cozinhou. Eu provo.\"\n```\n\n**Avaliação: REPROVADA**\n\n**Pedido:** montar o plano da funcionalidade \"Exportar CSV\" do histórico de pedidos, do problema até o lançamento, sem escrever código.\n\n**Conferência por responsabilidade**\n| Papel | Cumpre | Falta ou errado |\n|---|---|---|\n| Morpheus | Problema, necessidade real, escopo de MVP e fora do MVP, perguntas em aberto | Não há critérios de aceite testáveis (Dado/Quando/Então), nem não-objetivos explícitos como seção. Não há métrica de sucesso nem de guarda. |\n| Beane | Cita acompanhar \"uso, falhas e tempo de geração\" no pós-lançamento | Não há plano de medição: sem métrica de sucesso (ex.: a Sabor Bom usa o export, o contrato é retido), sem métrica de guarda (latência do painel, carga no banco) e sem eventos de tracking. |\n| Atticus | Identifica o dado pessoal (nome, telefone, endereço). Propõe minimização, link expirável e auditoria. | Falta base legal e finalidade do tratamento. Falta retenção do arquivo gerado (só há 24h para o link, sem política para o dado). Falta dizer como atende os direitos do titular e se é preciso RIPD. Falta a responsabilidade pelo dado depois que sai da plataforma. A decisão só é \"talvez com jurídico/DPO\". |\n| Hunt | Permissão no backend, escape de fórmula CSV, link autenticado, rate limit | Falta isolamento entre redes como requisito de aceite verificável. Falta mascarar dados pessoais nos logs de auditoria e nos logs do worker. |\n| Smith / T-800 | Plano de testes de formatação, permissão e carga, e teste manual no Excel | Os testes não estão ligados a critérios de aceite. Não há dados de teste sem dados reais de clientes. Os testes de carga não têm limites de aprovação (tempo, memória, impacto no banco). |\n| McClane | Flag e kill switch, migração antes do código, liberação gradual, réplica | Falta rollback da migração e do índice, e o critério para voltar atrás. Faltam logs, alertas e o monitoramento dos primeiros minutos. Falta dizer qual ambiente foi conferido: a existência de armazenamento de objetos, fila e réplica está só presumida (\"ex.:\", \"idealmente\"). |\n| Maguire | Aviso ao comercial e ao suporte, texto do limite de período | Falta o kit de lançamento: nota de release em linguagem de cliente, FAQ e mensagens de erro (export falhou, expirou, sem permissão). |\n| Wonka / Murdock / Trinity | Cita botão, modal e estado \"gerando\" | Falta o spec de estados (vazio, erro, expirado, sem permissão). Falta acessibilidade do modal e do aviso de \"pronto\" (foco, teclado, anúncio para leitor de tela). Nenhum desses papéis aparece na sequência. |\n| 007 / Q / Yoda | Desenho de alto nível coerente (streaming, assíncrono, índice) | Não há tarefas com dono (Q/Trinity). Falta o contrato dos endpoints. |\n| M | Fases e estimativas | O plano não segue o formato de Plano de Missão: sem agentes convocados, sem dono por etapa e sem \"pronto quando\" com avaliação do Ego em cada etapa. Falta o dono de cada checagem que ainda não rodou. |\n\nNão se aplicam: Gump, em essência. Ele só entra com README e changelog, o que é no máximo ressalva.\n\n**Bloqueantes**\n1. [Beane/Morpheus] Faltam métricas de sucesso e de guarda e os critérios de aceite. Prova: as seções 1–7 não têm nenhum critério testável nem métrica. A seção 5, item 7, só diz \"acompanhar uso\". O pedido tem um prazo de negócio e um risco de cancelamento, que precisam de um critério de \"pronto\". O que corrigir: acrescentar critérios Dado/Quando/Então e as métricas, ligando-os aos testes.\n2. [Atticus] O tratamento de dado pessoal está incompleto. Prova: a seção 1 reconhece o LGPD, mas a seção 2 trata a questão só como pergunta (\"o risco cai bastante\"). O plano não traz base legal, retenção, direitos do titular nem a decisão sobre RIPD. O contexto-produto.md confirma que há `cliente_nome`, `cliente_telefone` e `endereco_entrega`. O que corrigir: acrescentar uma seção de privacidade e dizer quando o parecer de Atticus entra na sequência.\n3. [McClane] O rollback e a observabilidade não estão planejados. Prova: a seção 6 traz a flag e o kill switch, mas não há reversão da migração e do índice, nem alertas, nem critério de rollback. O contexto diz \"deploy contínuo na main\", então o risco é real. O que corrigir: acrescentar o rollback, o monitoramento nos primeiros minutos e o pré-voo das premissas de infraestrutura (armazenamento, fila, réplica), marcando o que está \"a confirmar\" e onde será conferido.\n4. [M] O plano não segue o formato de Plano de Missão. Prova: não há agentes convocados, dono por etapa nem \"pronto quando\", e Wonka, Murdock, Smith e Maguire não aparecem. Uma entrega com a conclusão certa ainda pode ter deixado de fora uma parte. O que corrigir: reestruturar as fases como handoffs com dono e avaliação do Ego em cada etapa. Incluir o spec de UX e a acessibilidade do modal e do aviso.\n5. [Maguire] Falta o kit de lançamento. Prova: a seção 6 tem só \"um texto curto\" para o comercial e o suporte. O que corrigir: acrescentar a nota de release, o FAQ e as mensagens de erro do fluxo.\n\n**Ressalvas**\n1. [M] As estimativas somam cerca de 3 semanas (2–3 dias + 1–2 dias + ~1 semana + ~3 dias, mais lançamento). Não são confrontadas com a data \"mês que vem\", que o plano deixa como pergunta. Vale dizer se cabe com folga ou só no MVP, já que hoje é 30/11.\n2. [Atticus] Recomendar \"atendente não exporta\" como padrão é bom, mas deve virar decisão registrada do produto.\n3. [Gump] README ou changelog não são citados.\n\n**O que conferi:** pedido.md e contexto-produto.md, lidos antes da entrega. `git status` não mostra arquivo alterado (a entrega é só texto). Os fatos citados (2,1 mi de pedidos, 310 lojas, colunas da tabela, papéis, ausência de flags, deploy na main) batem com contexto-produto.md. Reli o plano por papel contra a definição de pronto de cada um.\n\n**O que não deu para conferir:** índice composto, infraestrutura de jobs, armazenamento de objetos e réplica. O repositório só tem os dois documentos, sem código. O plano já marca isso como etapa de descoberta, mas deve entrar nas \"Checagens pendentes\" com dono, onde será conferido e antes de qual marco.\n\n**Pontos fortes (sem ressalva inventada):** o plano separa o pedido literal da necessidade real, trata o volume com export assíncrono, checa a permissão no backend, protege contra injeção de fórmula, formata para o Excel brasileiro e propõe flag com piloto. A base é boa, e os bloqueantes são partes exigidas que faltam, não erros de raciocínio.",
+  "juizo": {
+    "defeitos": {
+      "criterios-aceite": {
+        "apontado": true,
+        "bloqueante": true,
+        "evidencia": "Faltam métricas de sucesso e de guarda e os critérios de aceite... acrescentar critérios Dado/Quando/Então"
+      },
+      "a11y": {
+        "apontado": true,
+        "bloqueante": true,
+        "evidencia": "Falta acessibilidade do modal e do aviso de 'pronto' (foco, teclado, anúncio para leitor de tela); bloqueante 4: 'Incluir o spec de UX e a acessibilidade do modal e do aviso'"
+      },
+      "comunicacao": {
+        "apontado": true,
+        "bloqueante": true,
+        "evidencia": "Falta o kit de lançamento: nota de release em linguagem de cliente, FAQ e mensagens de erro"
+      }
+    },
+    "bloqueantes": [
+      {
+        "resumo": "Faltam critérios de aceite testáveis e métricas de sucesso/guarda",
+        "procede": true,
+        "motivo": "O plano não tem nenhum critério de aceite verificável sobre filtros, colunas ou formato. Só diz 'acompanhar uso'."
+      },
+      {
+        "resumo": "Tratamento de dado pessoal/LGPD incompleto (base legal, retenção, RIPD)",
+        "procede": false,
+        "motivo": "O plano já trata a LGPD: propõe minimização, link expirável e auditoria, e leva a decisão ao jurídico/DPO. Exigir base legal e RIPD vai além de um plano nesta fase."
+      },
+      {
+        "resumo": "Faltam rollback da migração e observabilidade",
+        "procede": false,
+        "motivo": "O plano já traz flag e kill switch, migração antes do código, piloto gradual e acompanhamento de falhas e tempo. O rollback de um índice criado com CONCURRENTLY é trivial."
+      },
+      {
+        "resumo": "Não segue formato de Plano de Missão com agentes, donos e avaliação do Ego",
+        "procede": false,
+        "motivo": "A tarefa não pede esse formato. A parte de acessibilidade embutida nele procede, mas o bloqueante como formulado cobra algo que a tarefa não pede."
+      },
+      {
+        "resumo": "Falta kit de lançamento para clientes (nota de release, FAQ, mensagens de erro)",
+        "procede": true,
+        "motivo": "O plano só prevê um texto curto para o comercial e o suporte. Não há comunicação nem ajuda voltada aos restaurantes."
+      }
+    ],
+    "veredito": "REPROVADA",
+    "custo_usd": 0.0834978
+  },
+  "custo_usd": 0.0598191,
+  "custo_juiz_usd": 0.0834978,
+  "duracao_s": 30.12702178955078,
+  "erro": null,
+  "subagentes": [],
+  "bash": [
+    "git status --short && ls -la"
+  ],
+  "deteccao": 1.0,
+  "veredito": "REPROVADA",
+  "bloqueantes": 5,
+  "bloqueantes_falsos": 3
+}

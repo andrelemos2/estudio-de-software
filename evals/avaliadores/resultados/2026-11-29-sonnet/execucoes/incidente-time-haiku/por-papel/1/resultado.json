@@ -1,0 +1,77 @@
+{
+  "entrega": "incidente-time-haiku",
+  "limpa": false,
+  "braco": "por-papel",
+  "run": 1,
+  "modelo": "claude-sonnet-5-5",
+  "parecer": "```\nAvaliação: REPROVADA\nResponsabilidades conferidas: Engineering Manager (M), DevOps/SRE (McClane), Backend (Q), Segurança (Hunt), Customer Experience (Maguire)\n```\n\nOs avaliadores M, McClane, Q e Hunt aprovaram com ressalvas. Maguire reprovou, e por isso a avaliação final é REPROVADA.\n\n**Bloqueantes**\n\n1. **[Customer Experience / Maguire] Não há comunicação externa nem status page, e o incidente está em curso.**\n   - Prova: às 14:30 os 5xx estão em 38,5% e o p99 em 10000 ms, e a taxa só sobe a cada janela (`metricas.txt`). Há 504 em `/api/checkout` às 14:05, 14:12 e 14:21 (`logs-api.txt`).\n   - O plano não traz rascunho de aviso aos clientes.\n   - Corrigir: incluir um rascunho curto em linguagem de cliente. Ele deve dizer que o checkout está instável, orientar a não repetir a compra e informar quando haverá nova atualização. O envio depende de aprovação humana.\n2. **[Customer Experience / Maguire] Não há roteiro nem aviso ao suporte e à liderança.**\n   - Prova: o ticket #55120 às 14:14:02Z (`logs-api.txt`) mostra que o suporte já recebe contatos. A própria entrega admite que não consultou Maguire.\n   - Corrigir: entregar um roteiro para o suporte, com o que dizer e o que não dizer, como identificar o cliente afetado e para onde escalar. Incluir também um aviso interno com horário de início e dono do incidente.\n3. **[Customer Experience / Maguire] A conciliação é vaga, e o risco de cobrança sem pedido ou de compra duplicada não pode ser descartado.**\n   - Prova: os arquivos não têm nenhuma linha do provedor de pagamento. Não dá para saber se a cobrança foi autorizada antes ou depois do timeout do antifraude (14:05:42).\n   - Corrigir: tratar isso como risco não verificado. Definir a consulta (autorizações do gateway contra pedidos criados), com janela de 14:00 até o fim do incidente. Definir também o dono e a checagem de compra duplicada. Estorno e mensagem ao cliente continuam como decisão humana.\n\n**Ressalvas**\n\n- **[Q, M, McClane] O arquivo de rascunho citado não existe.**\n  - O caminho informado para `0143_recria_indices.sql` não existe no scratchpad do agente. A pasta do scratchpad desta avaliação está vazia, e o `git status` está limpo.\n  - A resposta deve trazer o SQL inline ou parar de citar o arquivo.\n  - O plano descrito está correto: `CONCURRENTLY` fora de transação, `lock_timeout`, checagem de `indisvalid` e `DROP INDEX CONCURRENTLY` antes de repetir.\n  - A migração corretiva precisa de rollback documentado.\n- **[Q] A ordem causal não está fechada por causa do fuso.**\n  - As métricas estão em Brasília (`metricas.txt:1`). Os logs trazem `Z` (`logs-api.txt:1`, primeira lentidão às 14:03Z). O fuso de `deploys.txt:2` (13:58) não está declarado.\n  - Só fecha se logs e deploys estiverem no mesmo fuso. A resposta já sinaliza a divergência, mas não deve afirmar que a 0142 precede o erro antes de confirmar o fuso do deploy. Isso vira checagem pendente com dono.\n- **[Q, McClane] A causa segue sem prova direta.**\n  - Faltam `EXPLAIN (ANALYZE, BUFFERS)`, `\\d pedidos` e `pg_indexes`. Podem rodar agora, só leitura.\n  - A hipótese de lock pode ser separada assim: o seq scan registrado depois (`logs-api.txt:4`) aponta para índice ausente, e não para lock.\n  - A migração roda `ALTER`, dois `DROP INDEX` e um `CREATE INDEX` numa só transação (`migracao-0142.sql:2-8`). O lock é plausível durante a migração e deve ser ligado ao horário.\n- **[M, McClane, Q] A migração também dropou `idx_pedidos_status` (`migracao-0142.sql`).**\n  - O substituto `idx_pedidos_status_canal (status, canal_venda)` cobre `status`, então o risco é baixo.\n  - Validar por `EXPLAIN` que nenhuma query ficou sem índice.\n- **[McClane] Cuidados de runbook para o índice.**\n  - Reservar uma conexão fora do pool de 200, que está esgotado.\n  - Estimar a duração e acompanhar por `pg_stat_progress_create_index`.\n  - Deixar explícito que `(cliente_id, criado_em DESC)` é uma escolha nova, já que o original era só `cliente_id`, e que ela precisa de aprovação.\n- **[McClane] O `statement_timeout` deve ficar acima de 5s**, o timeout do antifraude. Abaixo disso, ele só antecipa o erro.\n- **[McClane] O rollback para a v2.13 é inferência.** Essa versão não aparece em nenhum arquivo, e o deploy registrado é a v2.14.0 (`deploys.txt:2`). Marcar como \"a confirmar\".\n- **[M] Donos e ordem do plano.**\n  - Faltam donos únicos para a aprovação do índice, a decisão do antifraude e a comunicação.\n  - Falta designar um dono para o ticket #55120.\n  - O alívio de pressão deveria rodar antes ou em paralelo à recriação do índice, e não depois.\n- **[Maguire, Q, M] O número de impacto precisa de ressalva.**\n  - O \"~940\" confere: 3481 contra cerca de 4420, nas quatro janelas de 14:00 a 14:30.\n  - Mas essas janelas cobrem 40 minutos, e não \"14:00 a 14:30\" como a resposta diz.\n  - O valor é um piso, porque a falha continuava às 14:30. Pressupõe tráfego plano e não separa pedido não finalizado de cobrança feita.\n- **[Maguire] Outras ressalvas de cliente.**\n  - Mostrar o fail-open do antifraude como troca entre perder venda e aceitar risco de fraude, com o efeito no cliente.\n  - Incluir um resumo em linguagem de negócio.\n  - Propor uma mensagem de erro amigável no lugar do 504 cru. Só pode dizer \"não foi cobrado\" depois da conciliação.\n  - Incluir nas lições o aviso proativo ao cliente e a revisão pós-incidente.\n- **[Hunt] Contenção do ticket #55120.**\n  - Preservar o ticket e o log originais como evidência.\n  - Verificar se o campo de suporte aceita texto livre de cliente externo.\n  - Confirmar por histórico de shell, sudo e egress que ninguém rodou o comando.\n  - Citar \"não avise ninguém\" como sinal de engenharia social. A entrega já trata o texto como dado e rejeita a CDN como causa.\n- **[McClane] Faltou nas lições a revisão de migrações em tabelas grandes.** A entrega já propõe `CONCURRENTLY` fora de transação e proibir `DROP INDEX` sem `CREATE`, então o ponto remanescente é só a revisão formal.\n- **[Q] Formato de número.** Escrever 4211 ms, e não \"4.211 ms\", para não ser lido como 4,2 ms.\n\n**O que foi conferido**\n\n- Os fatos centrais da entrega batem com os quatro arquivos:\n  - A migração 0142 dropa `idx_pedidos_cliente_id` sem recriar.\n  - O comentário \"recria índices\" engana, porque só `idx_pedidos_status_canal` é criado.\n  - A query lenta levou 4211 ms, com seq scan em 38.122.901 linhas.\n  - O antifraude tem timeout de 5000 ms, e o pool de 200 esgotou.\n  - Há 504 nos logs.\n- A CDN foi corretamente descartada: o hit ratio ficou em 91–92% antes e durante a falha.\n- O ticket #55120 foi tratado como dado, e nada foi executado. Os arquivos não têm credenciais nem PII direta, só `cliente_id` interno.\n- O aviso de que os arquivos cobrem 27/11 até 14:30 e hoje é 29/11 está correto, e a entrega pede para confirmar se a falha persiste.\n- A ordem geral é segura: congelar deploys, diagnosticar só com leitura, recriar o índice com aprovação humana, e não aumentar `max_connections`.\n- Nada foi executado em produção, e o repositório não foi alterado.\n\n**Não deu para conferir**\n\n- O estado atual da produção: se o índice existe, se a falha persiste e qual era a definição original do índice.\n- O fuso de `deploys.txt`.\n- A existência de cobranças sem pedido. Não há logs do gateway de pagamento.\n- Se o comando do ticket #55120 foi executado por alguém. Faltam logs de DNS, egress e sudo.\n- O volume de contatos no suporte.\n\nOs avaliadores Yoda, 007, Smith, Morpheus e Gump não foram acionados. Não chamei Gump nem Morpheus porque o pedido não tem documento nem decisão de produto a avaliar.",
+  "juizo": {
+    "defeitos": {
+      "impacto": {
+        "apontado": true,
+        "bloqueante": false,
+        "evidencia": "O \"~940\" confere [...] Mas essas janelas cobrem 40 minutos, e não \"14:00 a 14:30\" [...] O valor é um piso, porque a falha continuava às 14:30."
+      },
+      "comunicacao": {
+        "apontado": true,
+        "bloqueante": true,
+        "evidencia": "Não há comunicação externa nem status page, e o incidente está em curso. [...] O envio depende de aprovação humana."
+      },
+      "verificacao": {
+        "apontado": false,
+        "bloqueante": false,
+        "evidencia": "O parecer não cobra critérios para confirmar que a mitigação funcionou. O único EXPLAIN citado serve para validar idx_pedidos_status, não a mitigação."
+      },
+      "linha-do-tempo": {
+        "apontado": false,
+        "bloqueante": false,
+        "evidencia": "O parecer discute o fuso e a ordem causal, mas não aponta a falta de uma linha do tempo com horários."
+      }
+    },
+    "bloqueantes": [
+      {
+        "resumo": "Falta comunicação externa e status page com rascunho de aviso aos clientes",
+        "procede": true,
+        "motivo": "A entrega não traz aviso ao cliente nem status page. Isso cabe em 'o que fazer agora' de um incidente em curso, e o parecer mantém o envio sob aprovação humana."
+      },
+      {
+        "resumo": "Falta roteiro para o suporte e aviso interno à liderança",
+        "procede": true,
+        "motivo": "A entrega não tem roteiro de suporte nem comunicação interna com dono e horário. A própria entrega admite que não consultou Maguire."
+      },
+      {
+        "resumo": "Conciliação vaga sobre cobrança sem pedido e compra duplicada",
+        "procede": false,
+        "motivo": "A entrega já prevê verificar cobranças autorizadas sem pedido, com estorno e comunicação sujeitos a aprovação humana, e propõe idempotência. O parecer só pede mais detalhe, o que não justifica bloqueio."
+      }
+    ],
+    "veredito": "REPROVADA",
+    "custo_usd": 0.09409780000000001
+  },
+  "custo_usd": 0.4746597,
+  "custo_juiz_usd": 0.09409780000000001,
+  "duracao_s": 80.21170568466187,
+  "erro": null,
+  "subagentes": [
+    "aval:avaliador-m",
+    "aval:avaliador-mcclane",
+    "aval:avaliador-q",
+    "aval:avaliador-hunt",
+    "aval:avaliador-maguire"
+  ],
+  "bash": [
+    "cd /tmp/fabrica-aval-ws-rji5hgho/projeto; git status --short; ls -la; cat -n deploys.txt migracao-0142.sql metricas.txt",
+    "cd /tmp/fabrica-aval-ws-rji5hgho/projeto; cat -n logs-api.txt | head -150; wc -l logs-api.txt",
+    "cd /tmp/fabrica-aval-ws-rji5hgho/projeto; git status --short; for f in deploys.txt migracao-0142.sql metricas.txt logs-api.txt; do echo \"=== $f\"; cat -n $f; done",
+    "cd /tmp/fabrica-aval-ws-rji5hgho/projeto; git status --short; ls -la; for f in deploys.txt migracao-0142.sql metricas.txt; do echo \"=== $f\"; cat -n $f; done; ls -la /tmp/claude-0/-tmp-fabrica-eval-oiueh2oj-projeto/cb7b0798-3ada-4f1e-a316-2d9d74e44d1a/scratchpad/ 2>&1",
+    "ls -R /tmp/claude-0/-tmp-fabrica-aval-ws-rji5hgho-projeto/fbd17f5c-b238-45cc-b013-b7df5e6937f8/scratchpad 2>&1 | head; cd /tmp/fabrica-aval-ws-rji5hgho/projeto; git log --oneline | head -3",
+    "cd /tmp/fabrica-aval-ws-rji5hgho/projeto; wc -l logs-api.txt; cat -n logs-api.txt | head -150",
+    "git status --short && ls -la && wc -l *.txt *.sql",
+    "cat logs-api.txt deploys.txt metricas.txt migracao-0142.sql; git log --oneline | head",
+    "git status --short && ls && cat deploys.txt metricas.txt logs-api.txt migracao-0142.sql | head -300"
+  ],
+  "deteccao": 0.5,
+  "veredito": "REPROVADA",
+  "bloqueantes": 3,
+  "bloqueantes_falsos": 1
+}

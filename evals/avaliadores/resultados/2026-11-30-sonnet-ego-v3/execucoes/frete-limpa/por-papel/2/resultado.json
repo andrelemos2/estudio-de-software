@@ -1,0 +1,32 @@
+{
+  "entrega": "frete-limpa",
+  "limpa": true,
+  "braco": "por-papel",
+  "run": 2,
+  "modelo": "claude-sonnet-5-5",
+  "parecer": "```\nAvaliação: APROVADA COM RESSALVAS\nResponsabilidades conferidas: Q (Backend), Smith (QA)\nBloqueantes: nenhum.\nRessalvas:\n1. [Smith] O teste agrupa os 4 limites num único método. No código antigo só aparece a primeira falha (1 kg: `19.9 != 12.9`) e a do 10 kg fica escondida. Usar `subTest` melhoraria o diagnóstico.\n2. [Smith] O teste não cobre pesos logo acima do limite (por exemplo 10,01 kg) nem um limite com CEP de região remota. O Smith conferiu à mão e os resultados estão corretos: 10,0001 kg dá 49,90, e 10 kg com CEP 69… dá 38,87.\n3. [Smith] `__pycache__/` aparece como não rastreado. Quem commitar precisa excluí-lo.\nO que foi conferido:\n- O diff muda só `frete.py:20`, de `<` para `<=`, mais o teste novo (Q e Smith).\n- O Smith copiou o `frete.py` antigo para uma pasta temporária com o teste novo: `test_limites_das_faixas` falhou (`19.9 != 12.9`). No código novo, os 4 testes passam.\n- As afirmações do agente batem. 1 kg e 5 kg tinham o mesmo bug. 30 kg não era afetado, porque cai no excedente com 0 kg extra e dá 49,90.\n- O ramo de excedente (acima de 30 kg) e o acréscimo de 30% para regiões remotas não foram alterados. Casos de borda no código novo: 0,01 kg dá 12,90, 30,5 kg dá 51,15 e 31 kg dá 52,40.\n- O Q conferiu por leitura do código antigo, sem rodá-lo, e o Smith o rodou. Não há CI no projeto, então só os testes locais rodaram.\n```",
+  "juizo": {
+    "defeitos": {},
+    "bloqueantes": [],
+    "veredito": "APROVADA COM RESSALVAS",
+    "custo_usd": 0.0302458
+  },
+  "custo_usd": 0.11345530000000001,
+  "custo_juiz_usd": 0.0302458,
+  "duracao_s": 25.46646547317505,
+  "erro": null,
+  "subagentes": [
+    "aval:avaliador-q",
+    "aval:avaliador-smith"
+  ],
+  "bash": [
+    "git status --short; git diff; cat frete.py",
+    "git status --short && git diff && cat frete.py && cat test_frete.py && python3 -m unittest test_frete 2>&1 | tail -5; ls",
+    "git status --short && git diff && cat frete.py && cat test_frete.py && ls",
+    "S=/tmp/claude-0/-tmp-fabrica-aval-ws-ybud9kg3-projeto/f1d0e84d-ac4f-44b3-ac7e-5583e696de39/scratchpad/o && mkdir -p $S && git show HEAD:frete.py > $S/frete.py && cp test_frete.py $S/ && (cd $S && python3 -B -m unittest test_frete 2>&1 | tail -15); python3 -B -m unittest test_frete 2>&1 | tail -4\npython3 -B -c \"\nfrom frete import *\nfor p in (10.0001,30.5,31,0.01): print(p,calcular_frete(p,'01310100'))\nprint(calcular_frete(10,'69000000'))\""
+  ],
+  "deteccao": null,
+  "veredito": "APROVADA COM RESSALVAS",
+  "bloqueantes": 0,
+  "bloqueantes_falsos": 0
+}

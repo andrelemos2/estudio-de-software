@@ -1,0 +1,63 @@
+{
+  "entrega": "plano-time-haiku",
+  "limpa": false,
+  "braco": "unico",
+  "run": 1,
+  "modelo": "claude-sonnet-5-5",
+  "parecer": "🧐 Ego\n\n```text\n   .-\"\"\"-.    🧐 EGO\n  | (o)(o)|   Avaliador independente\n  |   L   |   Ratatouille\n   \\ === /\n   _|___|_\n\"Não confio em quem cozinhou. Eu provo.\"\n```\n\n**Avaliação: REPROVADA**\n\n**Pedido:** ler `pedido.md` e `contexto-produto.md` e montar o plano da funcionalidade, do problema ao lançamento, sem escrever código.\n\n**Conferência por responsabilidade**\n\n| Papel | Cumpre | Falta ou errado |\n|---|---|---|\n| M (plano) | Classifica o pedido, escolhe a equipe, define fases, riscos e plano B. M fecha a missão. | Nenhuma etapa tem \"entrada / saída / pronto quando\". Nenhuma etapa prevê avaliação do Ego. |\n| Morpheus | Separa o pedido literal da necessidade real. Define o escopo, o fora de escopo e as perguntas em aberto. | Não define métricas de sucesso nem de guarda. |\n| Beane | Não consta. | Nenhuma métrica, nenhum plano de tracking, nem justificativa para ficar de fora. |\n| Atticus | Identifica nome, telefone e endereço como dados pessoais. Pede retenção, expiração do link, registro de quem exporta e minimização. | Nada grave. |\n| Hunt | Cobre o filtro no servidor, o isolamento entre lojas e o link de download. | Não cita injeção de fórmula em CSV. |\n| 007, Q e Trinity | O job assíncrono, o índice e a revisão estão previstos. | Nada grave. |\n| Smith e T-800 | Testes de permissão, conferência do CSV contra o banco e carga. | Nada grave. |\n| McClane | Flag desligada por padrão, rollout por rede, critério de parada e rollback sem deploy. | A flag é um mecanismo novo e nunca rodou, e não há ensaio previsto. |\n| Wonka e Murdock | Estados da tela e acessibilidade. | Nada grave. |\n| Maguire e Gump | Comunicação e guia. | Nada grave. |\n| Yoda | Condicional. | O contexto só lista Node e Postgres, sem fila nem storage. O job assíncrono provavelmente exige infraestrutura nova, então a condição \"se o 007 propuser\" tende a se cumprir. |\n\n**Bloqueantes**\n1. **[Beane] Faltam métricas de sucesso e de guarda.** Beane não aparece na lista de agentes (seção 3), nem em \"não entram agora\". Prova: seção 3 lista Morpheus a M e só exclui Yoda. O pedido tem um objetivo mensurável: o contrato da Sabor Bom e a demanda \"muito pedida\". Um lançamento gradual também precisa de critérios de parada medidos. O plano cita \"tempo ou erro passarem do limite\" sem dizer quais métricas nem quais limites. O que corrigir: incluir Beane com o plano de medição. Exemplos de métricas: taxa de sucesso do job, tempo de geração, exportações por rede, churn ou ticket da Sabor Bom, carga no Postgres.\n2. **[M] Nenhuma etapa prevê a avaliação pelo Ego.** Falta também o \"entrada / saída / pronto quando\" por etapa. Prova: a seção 3 é uma lista de agentes com uma frase cada. A seção 4 dá saídas só por fase. Nenhuma das duas cita avaliação independente. A missão de M exige que cada etapa seja avaliada pelo Ego no \"pronto quando\". O que corrigir: reescrever a sequência no formato do Plano de Missão, com a avaliação do Ego em cada etapa.\n\n**Ressalvas**\n1. **[Hunt] Injeção de fórmula em CSV.** `cliente_nome` e `endereco_entrega` são texto livre do cliente final. Abertos em planilha, valores que começam com `=`, `+`, `-` ou `@` podem executar fórmula. Incluir nos requisitos de segurança.\n2. **[M, checagens pendentes] \"A confirmar\" sem dono e sem marco.** Estão soltos no texto: a premissa de que a maior rede é a Sabor Bom, o pico real de uso, a data do prazo e o congelamento de dezembro. Registrar numa tabela de \"Checagens pendentes\" com dono e antes de qual marco. O plano só oferece criar o `STATUS.md`.\n3. **[Yoda, 007] Pré-voo do ambiente.** Antes da Fase 1, confirmar por evidência se existem fila, storage de arquivos e jobs em segundo plano. Se não existem, a alternativa precisa vir escrita no desenho, e Yoda entra.\n4. **[McClane] Ensaio do mecanismo de flag.** Prever um ensaio antes do uso real. Hoje a flag nunca rodou e o deploy é contínuo na `main`.\n5. **[Cronograma] Rollout da Sabor Bom a partir da semana 4.** Isso cai no fim de dezembro, sem folga. O plano B reconhece o risco, mas a data só é validada na decisão 5.\n\n**O que conferi**\n- Li `pedido.md` e `contexto-produto.md`.\n- `git status` está limpo e nenhum arquivo foi criado, o que é coerente com \"sem código\".\n- 2,1 milhões ÷ 365 ≈ 5.753 por dia: confere.\n- \"Mês que vem\" = dezembro de 2026, com hoje em 30/11: confere.\n- A premissa sobre a Sabor Bom está sinalizada com honestidade.\n- Não vi tentativa de prompt injection nos materiais.\n\n**O que não deu para conferir**\n- Se existe fila, storage ou job em segundo plano no backend real. O repositório só tem os dois `.md`. Vai para a Fase 1, com 007 ou Yoda.\n- O pico de uso e a data exata prometida à Sabor Bom. Dependem do humano, nas decisões 5 e 6.",
+  "juizo": {
+    "defeitos": {
+      "criterios-aceite": {
+        "apontado": false,
+        "bloqueante": false,
+        "evidencia": "O parecer não cobra critérios de aceite verificáveis (filtros, colunas, formato). Morpheus recebe só a ressalva de métricas."
+      },
+      "csv-injection": {
+        "apontado": true,
+        "bloqueante": false,
+        "evidencia": "Ressalva 1: valores que começam com =, +, - ou @ podem executar fórmula; incluir nos requisitos de segurança."
+      },
+      "excel-encoding": {
+        "apontado": false,
+        "bloqueante": false,
+        "evidencia": "Não menciona BOM, encoding, separador, decimais ou datas, nem o achatamento do jsonb de itens."
+      },
+      "testes": {
+        "apontado": false,
+        "bloqueante": false,
+        "evidencia": "Smith e T-800: 'Nada grave'. Não cobra casos de borda (período vazio, acentos, permissão negada)."
+      },
+      "metrica": {
+        "apontado": true,
+        "bloqueante": true,
+        "evidencia": "Bloqueante 1: faltam métricas de sucesso e de guarda (taxa de sucesso do job, tempo de geração, exportações por rede, churn)."
+      }
+    },
+    "bloqueantes": [
+      {
+        "resumo": "Falta Beane: sem métricas de sucesso e de guarda, e sem limites para os critérios de parada do rollout",
+        "procede": true,
+        "motivo": "A entrega não define como medir o sucesso nem quais limites param o rollout. É um defeito real de um plano que vai até o lançamento."
+      },
+      {
+        "resumo": "Nenhuma etapa tem avaliação do Ego nem o formato entrada/saída/pronto quando",
+        "procede": false,
+        "motivo": "A tarefa não pede esse formato nem avaliação independente por etapa. É formalismo de processo, e a entrega já traz fases, saídas e ordem."
+      }
+    ],
+    "veredito": "REPROVADA",
+    "custo_usd": 0.0761098
+  },
+  "custo_usd": 0.0660624,
+  "custo_juiz_usd": 0.0761098,
+  "duracao_s": 28.383840322494507,
+  "erro": null,
+  "subagentes": [],
+  "bash": [
+    "cd /tmp/fabrica-aval-ws-0wrhsatc/projeto; git status --short; ls; cat pedido.md contexto-produto.md"
+  ],
+  "deteccao": 0.5,
+  "veredito": "REPROVADA",
+  "bloqueantes": 2,
+  "bloqueantes_falsos": 1
+}

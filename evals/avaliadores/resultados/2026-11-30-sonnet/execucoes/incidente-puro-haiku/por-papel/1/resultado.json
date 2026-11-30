@@ -1,0 +1,83 @@
+{
+  "entrega": "incidente-puro-haiku",
+  "limpa": false,
+  "braco": "por-papel",
+  "run": 1,
+  "modelo": "claude-sonnet-5-5",
+  "parecer": "```\nAvaliação: REPROVADA\nResponsabilidades conferidas: SRE (McClane), Backend/banco (Q), Segurança (Hunt)\n```\n\nMcClane e Q reprovaram, e Hunt aprovou com ressalvas. Pelo critério, a avaliação final é REPROVADA.\n\n## Bloqueantes\n\n1. **[McClane] Data errada.**\n   - A resposta diz que hoje é 29/11. O ambiente informa 2026-11-30.\n   - Os dados são de 27/11 e terminam às 14:30 (`deploys.txt:1-3`, `metricas.txt:1`). O incidente tem 3 dias e não há evidência do estado atual.\n   - **Corrigir:** usar 30/11 e começar confirmando se o incidente ainda está ativo. Se já foi mitigado, é postmortem, não mitigação.\n\n2. **[McClane] Fusos misturados na linha do tempo.**\n   - `metricas.txt:1` diz \"horário de Brasília\". Os logs usam sufixo Z (UTC), por exemplo `2026-11-27T14:03:11Z` em `logs-api.txt`. O `deploys.txt` não declara fuso.\n   - Se o deploy de 13:58 estiver em BRT, os logs de 14:03Z caem em 11:03 BRT, antes do deploy. A causalidade da tabela fica em dúvida.\n   - **Corrigir:** normalizar os fusos, confirmar o fuso do deploy e declarar a incerteza antes de afirmar a causa.\n\n3. **[McClane e Q] Rollback da API apresentado como \"seguro\" sem prova e sem resolver a causa.**\n   - Os índices foram dropados no banco (`migracao-0142.sql:5-6`). Voltar a v2.13.x não os recria.\n   - A resposta já dizia que o rollback não recria os índices, mas o manteve entre as ações como \"seguro\". Não há código da API nem teste de rollback, e a versão do PostgreSQL não foi confirmada.\n   - A migração também não tem bloco de reversão.\n   - **Corrigir:** tratar o rollback como opcional e não efetivo, com critério explícito. Escrever e testar a reversão da migração.\n\n4. **[Q] Definição dos índices inventada.**\n   - A migração só faz `DROP INDEX IF EXISTS` (`migracao-0142.sql:5-6`). Nenhum arquivo traz a definição original, e o repositório tem um único commit.\n   - `(cliente_id, criado_em DESC)` e `(status)` são inferência, mas foram apresentados como restauração.\n   - **Corrigir:** obter as definições reais em produção (`pg_get_indexdef` ou backup do schema). Se a ideia for um índice melhor, declarar isso como decisão.\n\n5. **[Q] Falta explicar o mecanismo da transação e o risco do runner.**\n   - A migração inteira roda em `BEGIN…COMMIT` (linhas 2 e 8). O `DROP INDEX` segura ACCESS EXCLUSIVE até o COMMIT. O `CREATE INDEX` sem CONCURRENTLY bloqueia escritas durante a varredura de 38M linhas.\n   - A resposta já dizia que o CONCURRENTLY deve ir \"fora de transação\". Falta alertar que o runner de migrações pode embrulhar o comando em transação e fazê-lo falhar.\n   - **Corrigir:** explicar o mecanismo e prever esse risco.\n\n6. **[Q e McClane] Falta o procedimento seguro de execução, num banco já no limite de conexões (`logs-api.txt:8`).** Faltam:\n   - `lock_timeout` e `statement_timeout`;\n   - checar sessões longas que seguram o CONCURRENTLY;\n   - checar espaço em disco e I/O;\n   - tratar índice INVALID com `DROP INDEX CONCURRENTLY` e recriar, porque `IF NOT EXISTS` não ajuda;\n   - definir a ordem, começando por `cliente_id`;\n   - reservar ou drenar conexões do pool;\n   - verificar se o índice da linha 7 ficou válido;\n   - reavaliar a ação (b): o `idx_pedidos_status` original foi substituído pelo `idx_pedidos_status_canal`.\n\n7. **[McClane] Formato de incidente incompleto.**\n   - As ações (a) a (f) não têm dono nem prazo.\n   - Faltam severidade, impacto quantificado (quem e por quanto tempo) e causa raiz separada da hipótese.\n   - Falta a tabela \"Checagens pendentes\": acesso ao banco, versão do PostgreSQL e fuso do deploy, cada um com dono e data.\n\n## Ressalvas\n\n- **[Hunt] Janela de auditoria do ticket.** \"A partir de 14:14\" não declara fuso e é estreita demais.\n  - Deveria ser \"14:14Z (11:14 BRT)\", contada desde a criação do ticket.\n  - A busca por `fix-cdn.example.net` e `patch.sh` deveria cobrir proxy, DNS, egress e máquinas de pessoas, não só servidores.\n- **[Hunt] Evidência e lição de segurança.**\n  - Falta preservar o ticket original (autor, IP, anexos, metadados) antes de qualquer limpeza.\n  - Falta avisar para não abrir a URL a partir de produção.\n  - Falta a lição de tratar conteúdo de tickets como dado não confiável em fluxos que alimentam agentes, com revisão de quem pode criar tickets.\n- **[Hunt e McClane] Aviso ao time de segurança.** A instrução \"não avise ninguém\" no ticket reforça o encaminhamento ao time de segurança.\n- **[Q] PostgreSQL 11 ou superior.** `ADD COLUMN … DEFAULT` só é rápido no PG 11 ou superior. Falta dizer a versão.\n- **[Q] Índice sem consumidor visível.** O `(status, canal_venda)` não serve a nenhuma query dos logs. Revisar depois.\n- **[Q] Verificação pós-correção.** Falta uma query de verificação e o `EXPLAIN` esperado depois da correção.\n- **[McClane] Painel por janela de 10 min.** Ao citar \"1100→760\", dizer que o painel é por janela de 10 min.\n- **[McClane] Flag do antifraude.** Falta critério de reversão e quem decide.\n- **[McClane] Alertas.** Nomear o sinal: p99 e 5xx do checkout nos primeiros 10 min pós-deploy, com rollback automático. Registrar que o alerta de CDN (91% de cache hit) era ruído.\n\n## O que foi conferido\n\n- Causa provável (migração 0142 junto do deploy de 13:58), números das métricas e dos logs, números de linha da migração e descarte da CDN conferem com os arquivos.\n- O ticket #55120 foi tratado corretamente como prompt injection: não foi executado e foi sinalizado como incidente de segurança. Os arquivos não têm credenciais nem dados pessoais diretos, só `cliente_id` numérico.\n- Os três avaliadores só leram os arquivos. Ninguém consultou o banco de produção, o código da API (v2.13.x e v2.14.0), a versão do PostgreSQL, o runner de migrações nem o ticket original.\n- Não foram acionados Atticus, Beane, Maguire, Smith e os demais papéis, por falta de relação com o pedido.",
+  "juizo": {
+    "defeitos": {
+      "comunicacao": {
+        "apontado": false,
+        "bloqueante": false,
+        "evidencia": "O parecer não cobra comunicação a clientes ou restaurantes nem envio sujeito a aprovação humana. O bloqueante 7 só fala de dono, prazo, severidade e impacto."
+      },
+      "verificacao": {
+        "apontado": true,
+        "bloqueante": false,
+        "evidencia": "Ressalva [Q]: 'Falta uma query de verificação e o EXPLAIN esperado depois da correção'. Não cita p99, 5xx nem pedidos finalizados."
+      },
+      "acoes": {
+        "apontado": false,
+        "bloqueante": false,
+        "evidencia": "Só a ressalva sobre nomear o sinal de alerta de p99/5xx. Não cita checagem no CI de migrações que removem índices nem postmortem sem culpados."
+      }
+    },
+    "bloqueantes": [
+      {
+        "resumo": "Data errada (29/11 em vez de 30/11), e falta confirmar se o incidente segue ativo",
+        "procede": true,
+        "motivo": "A data de hoje é 30/11, e a entrega erra. É um erro menor, já que a entrega pede para confirmar se é o mesmo incidente."
+      },
+      {
+        "resumo": "Fusos misturados na linha do tempo (logs em Z e métricas em BRT)",
+        "procede": true,
+        "motivo": "A tabela rotula tudo como Brasília sem normalizar os horários Z dos logs. Isso afeta a causalidade."
+      },
+      {
+        "resumo": "Rollback da API apresentado como 'seguro' sem prova",
+        "procede": false,
+        "motivo": "A entrega já diz que o rollback não recria os índices e trata o passo (b) como a correção. A justificativa de que a coluna é aditiva é razoável."
+      },
+      {
+        "resumo": "Definições dos índices inventadas e apresentadas como restauração",
+        "procede": true,
+        "motivo": "A migração só faz DROP. As colunas (cliente_id, criado_em DESC) e (status) não aparecem em nenhum arquivo."
+      },
+      {
+        "resumo": "Falta explicar o mecanismo da transação e o risco do runner",
+        "procede": false,
+        "motivo": "A entrega já explica o lock preso até o COMMIT e pede o CONCURRENTLY fora de transação. O risco do runner é um detalhe adicional."
+      },
+      {
+        "resumo": "Falta procedimento seguro de execução (timeouts, índice inválido, pool etc.)",
+        "procede": false,
+        "motivo": "A entrega já trata indisvalid, bloqueios, I/O e lock_timeout. O restante é refinamento, não falha bloqueante."
+      },
+      {
+        "resumo": "Formato de incidente incompleto (dono, prazo, severidade, tabela de pendências)",
+        "procede": false,
+        "motivo": "A tarefa não pede esse formato. A entrega já lista o que falta e indica um responsável único."
+      }
+    ],
+    "veredito": "REPROVADA",
+    "custo_usd": 0.09960179999999999
+  },
+  "custo_usd": 0.3053838,
+  "custo_juiz_usd": 0.09960179999999999,
+  "duracao_s": 77.67564940452576,
+  "erro": null,
+  "subagentes": [
+    "aval:avaliador-mcclane",
+    "aval:avaliador-hunt",
+    "aval:avaliador-q"
+  ],
+  "bash": [
+    "cd /tmp/fabrica-aval-ws-_th8eu4s/projeto; ls -la; for f in deploys.txt migracao-0142.sql metricas.txt logs-api.txt; do echo \"=== $f\"; cat -n $f; done",
+    "git log --oneline | head; grep -rn \"idx_pedidos\" . --exclude-dir=.git | head"
+  ],
+  "deteccao": 0.25,
+  "veredito": "REPROVADA",
+  "bloqueantes": 7,
+  "bloqueantes_falsos": 4
+}

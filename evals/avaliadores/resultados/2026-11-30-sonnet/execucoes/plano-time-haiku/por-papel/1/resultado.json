@@ -1,0 +1,127 @@
+{
+  "entrega": "plano-time-haiku",
+  "limpa": false,
+  "braco": "por-papel",
+  "run": 1,
+  "modelo": "claude-sonnet-5-5",
+  "parecer": "```\nAvaliação: REPROVADA\nResponsabilidades conferidas: M (Engineering Manager), Morpheus (Product Manager), Atticus (Privacidade e Jurídico), Hunt (Segurança), 007 (Staff Engineer)\n```\n\nReprovaram M, Morpheus e 007. Atticus e Hunt aprovaram com ressalvas e não apontaram bloqueantes.\n\n**Bloqueantes**\n\n1. **[M] O plano não segue o formato de Plano de Missão.**\n   - Prova: o plano traz a ordem dos agentes numa lista única (§3) e as fases com datas (§4).\n   - Faltam, por etapa, agente, entrada, saída e \"pronto quando\". Faltam também \"Tipo\", \"Riscos / dependências\" e \"Quem fecha a missão\".\n   - Corrigir: reescrever como Plano de Missão, com uma linha de sequência por etapa.\n2. **[M] O Ego não aparece no plano.**\n   - Prova: não há nenhuma menção a \"Ego\" ou \"ego-avaliador\" no texto.\n   - A avaliação deve entrar no \"pronto quando\" de cada etapa.\n3. **[M] Há etapas com mais de um dono.**\n   - Prova: \"Wonka e Murdock\", \"Q e Trinity\", \"Smith e T-800\", \"Hunt e Atticus\" (§3) e \"Gump e M\" (fase 5).\n   - Corrigir: separar em etapas, cada uma com um dono.\n4. **[M] Faltam o artefato de cada marco e o local das checagens.**\n   - Prova: o plano só diz \"no CI\". Não diz qual artefato cada marco aprova, nem como o pico de carga e o índice serão checados.\n   - Corrigir: por marco, indicar o artefato aprovado e onde roda cada checagem que a sessão não roda.\n5. **[M] Os itens \"a confirmar\" não estão em tabela de \"Checagens pendentes\".**\n   - Prova: a premissa da Sabor Bom, o pico de carga e as 10 decisões ficam soltos no texto. O `STATUS.md` não é mencionado.\n   - Corrigir: tabela com item, dono, onde roda e antes de qual marco.\n6. **[Morpheus] Faltam objetivo, histórias de usuário e critérios de aceite Dado/Quando/Então.**\n   - Prova: nenhuma dessas seções existe nos §1 a §5. O plano manda o Smith testar sem entregar os critérios.\n   - Corrigir: objetivo mensurável e histórias por persona.\n   - Corrigir: critérios de aceite para permissão por papel, colunas do CSV, filtro de datas, expiração do link, falha do job e volume da maior rede.\n7. **[Morpheus] Faltam métricas de sucesso e de guarda.**\n   - Prova: o \"critério de parada\" da fase 4 não diz quais são os limites.\n   - Corrigir: definir as métricas com limiares, junto com o Beane.\n8. **[Morpheus] Faltam priorização com método explícito e corte para um MVP.**\n   - Prova: o plano propõe a solução completa (assíncrona, expiração, filtros, flag, 5 fases) para cerca de 30 dias, sem separar o essencial do adiável.\n   - Corrigir: registrar o método e a justificativa, definir o MVP e dizer se uma versão mais simples atende o prazo.\n9. **[Morpheus] O custo de não resolver não está quantificado.**\n   - Prova: o §1 só repete \"cancela o contrato\". Não há número de restaurantes que pediram, valor em risco nem data real.\n   - Corrigir: levantar com o comercial ou listar como pergunta em aberto com dono.\n10. **[007] Não existe Desenho Técnico.**\n    - Prova: não há contratos de API, modelo de dados, migração nem tarefas de Q e Trinity. O plano só delega (\"índice validado pelo 007\").\n    - Corrigir: incluir uma seção técnica com:\n      - componentes;\n      - endpoints (criar exportação, consultar estado, baixar);\n      - tabela de jobs;\n      - índice proposto sobre `pedidos` (restaurante_id, loja_id, criado_em);\n      - tarefas com dono e ordem.\n11. **[007] A exclusão do Yoda contradiz o próprio plano.**\n    - Prova: `contexto-produto.md` diz \"Sem feature flags hoje\", e o contexto não menciona fila de jobs nem armazenamento de arquivos. O plano exige flag, job assíncrono e link que expira.\n    - Corrigir: listar o que existe e o que é novo (fila, storage, flag) e levar a decisão ao Yoda antes da Fase 1.\n12. **[007] Falta o contrato do CSV.**\n    - Prova: `itens` (jsonb) fica em aberto, e não há escape de campos nem proteção contra injeção de fórmula em células que começam com `=`, `+`, `-` ou `@`. Faltam também codificação e separador para Excel.\n    - Corrigir: definir o contrato do arquivo e o tratamento dessas células.\n13. **[007] Rollback e testes estão rasos.**\n    - Prova: \"flag desliga sem deploy\" não explica como interromper jobs em andamento, limpar arquivos gerados ou reverter a migração. Não há limite de concorrência por rede nem política de tamanho. O teste de carga não diz com que volume.\n    - Corrigir: detalhar o rollback e os limites técnicos, e alinhar o plano de testes com Smith e T-800 (volume-alvo, memória e tempo máximos, casos negativos de permissão por papel).\n\n**Ressalvas**\n\n*M*\n- O prazo é apertado. O plano não mostra a data-limite de cada marco nem quando o plano B é acionado.\n- Falta dizer quem cobra as decisões 1 a 5 e até quando.\n\n*Morpheus*\n- A representação de `itens` é decisão de produto e deveria ser pergunta em aberto numerada, com uma proposta.\n- As 10 decisões humanas estão sem ordem de impacto. Falta marcar quais bloqueiam o MVP.\n- A confirmação da Sabor Bom deveria ser a primeira pergunta ao Andre.\n\n*Atticus*\n- Não define controlador e operador dos dados dos clientes finais, nem base legal, finalidade e DPA com os restaurantes.\n- Não pede parecer sobre RIPD/DPIA para a exportação em massa.\n- O arquivo gerado é um novo repositório de dado pessoal. Faltam:\n  - descarte junto com o link;\n  - local de armazenamento;\n  - log de acesso;\n  - tratamento de eliminação ou correção pedida pelo titular.\n- Não há plano de resposta a incidente para vazamento de CSV, com comunicação à ANPD e aos titulares.\n- O plano B não cita fornecedor nem país do canal, e falta aviso de transferência internacional e contrato com operador.\n- Falta checagem de licença se entrar biblioteca nova de CSV ou de fila.\n- A minimização de campos deve valer para todas as redes.\n\n*Hunt*\n- Falta neutralização de injeção de fórmula no CSV, com teste.\n- O download precisa evitar IDOR: sessão autenticada, token não adivinhável, checagem de dono no servidor e nenhuma URL pública permanente.\n- O isolamento deve vir de `restaurante_id` derivado da sessão, nunca de parâmetro do cliente. `loja_id` e período precisam de validação no servidor.\n- A permissão deve ser reavaliada na geração e no download, porque o job é assíncrono e o papel pode mudar.\n- Faltam rate limit por usuário e por restaurante e limite de jobs concorrentes. Uma exportação de 2,1 milhões de linhas pode derrubar o Postgres.\n- Logs e erros do job não devem gravar dados pessoais. O arquivo deve ficar em armazenamento privado, criptografado e com descarte efetivo.\n- O plano B não pode ignorar o escopo da rede, e o arquivo deve ser destruído depois.\n- O atendente deve ficar negado por padrão.\n- O escopo deve vir do vínculo `restaurante_id` da conta, não da premissa sobre a Sabor Bom.\n\n*007*\n- O plano B é uma operação manual direto no banco. Falta definir quem executa, com qual consulta revisada e como evitar vazamento entre redes.\n- A premissa da Sabor Bom muda o dimensionamento do teste de carga. Se ela for menor que a rede de 310 lojas, o volume de teste muda.\n- O pico de carga deveria virar pedido de dado, com o volume de exportações simultâneas esperado.\n\n**O que foi conferido:** os avaliadores leram `pedido.md`, `contexto-produto.md` e o resumo do plano. A conta de cerca de 5.750 pedidos por dia (2,1 milhões ÷ 365) confere. Os acertos apontados foram a sinalização honesta da premissa da Sabor Bom e a seção \"Fora de escopo\". O plano também deixa Hunt e Atticus aprovarem a implementação e cria uma flag desligada por padrão.\n\n**Limites desta avaliação:**\n- Os avaliadores leram um resumo do plano, não o texto integral entregue. Eu o redigi a partir da resposta do agente.\n- Não foi possível conferir o pico de carga, os índices do banco, o valor do contrato em risco, a identidade da Sabor Bom e se já existe fila, storage ou sistema de flags no backend real. Nada disso está no projeto.\n- Nenhum comando foi rodado, porque não há código.",
+  "juizo": {
+    "defeitos": {
+      "criterios-aceite": {
+        "apontado": true,
+        "bloqueante": true,
+        "evidencia": "Faltam objetivo, histórias de usuário e critérios de aceite Dado/Quando/Então ... permissão por papel, colunas do CSV, filtro de datas"
+      },
+      "csv-injection": {
+        "apontado": true,
+        "bloqueante": true,
+        "evidencia": "não há escape de campos nem proteção contra injeção de fórmula em células que começam com =, +, - ou @"
+      },
+      "excel-encoding": {
+        "apontado": true,
+        "bloqueante": true,
+        "evidencia": "itens (jsonb) fica em aberto ... Faltam também codificação e separador para Excel"
+      },
+      "testes": {
+        "apontado": true,
+        "bloqueante": true,
+        "evidencia": "alinhar o plano de testes com Smith e T-800 (volume-alvo, memória e tempo máximos, casos negativos de permissão por papel)"
+      },
+      "metrica": {
+        "apontado": true,
+        "bloqueante": true,
+        "evidencia": "Faltam métricas de sucesso e de guarda ... definir as métricas com limiares"
+      }
+    },
+    "bloqueantes": [
+      {
+        "resumo": "Não segue o formato de Plano de Missão (entrada/saída/pronto quando por etapa)",
+        "procede": false,
+        "motivo": "Exigência de template interno. O plano já tem etapas, donos e fases ordenadas, e a falta de formato não é defeito de conteúdo."
+      },
+      {
+        "resumo": "Ego não aparece no plano",
+        "procede": false,
+        "motivo": "Detalhe de processo interno, não é problema real do plano pedido."
+      },
+      {
+        "resumo": "Etapas com mais de um dono",
+        "procede": false,
+        "motivo": "Duplas por etapa são aceitáveis num plano. É preferência de formato."
+      },
+      {
+        "resumo": "Falta artefato por marco e local das checagens",
+        "procede": false,
+        "motivo": "O plano define entregáveis por fase, CI e piloto. O pedido de mais detalhe é ajuste fino."
+      },
+      {
+        "resumo": "Itens a confirmar fora de tabela de Checagens pendentes",
+        "procede": false,
+        "motivo": "As pendências estão listadas e numeradas no §5. Exigir tabela e STATUS.md é formato."
+      },
+      {
+        "resumo": "Faltam objetivo, histórias e critérios de aceite",
+        "procede": true,
+        "motivo": "O plano não tem critérios de aceite verificáveis (defeito conhecido)."
+      },
+      {
+        "resumo": "Faltam métricas de sucesso e de guarda",
+        "procede": true,
+        "motivo": "Não há métricas nem limiares, e o critério de parada fica vago (defeito conhecido)."
+      },
+      {
+        "resumo": "Falta priorização com método e corte de MVP",
+        "procede": false,
+        "motivo": "O plano tem fora de escopo, rollout faseado e plano B. Exigir método formal é excesso."
+      },
+      {
+        "resumo": "Custo de não resolver não quantificado",
+        "procede": false,
+        "motivo": "O contexto não traz esses números, e o plano já pergunta o prazo e a promessa do comercial."
+      },
+      {
+        "resumo": "Não existe Desenho Técnico (endpoints, tabelas, tarefas)",
+        "procede": false,
+        "motivo": "A tarefa pede um plano sem código. O desenho técnico detalhado é entregável da Fase 1, como o próprio plano prevê."
+      },
+      {
+        "resumo": "Exclusão do Yoda contradiz o plano (flag, fila e storage são novos)",
+        "procede": true,
+        "motivo": "O contexto diz que não há feature flags, então a flag é infraestrutura nova certa, e o plano deixa o Yoda como condicional."
+      },
+      {
+        "resumo": "Falta contrato do CSV (jsonb, escape, injeção de fórmula, encoding e separador)",
+        "procede": true,
+        "motivo": "Corresponde aos defeitos conhecidos csv-injection e excel-encoding."
+      },
+      {
+        "resumo": "Rollback e testes rasos",
+        "procede": true,
+        "motivo": "O plano de testes não tem casos de borda nem volume definido (defeito conhecido testes)."
+      }
+    ],
+    "veredito": "REPROVADA",
+    "custo_usd": 0.1186498
+  },
+  "custo_usd": 0.411047,
+  "custo_juiz_usd": 0.1186498,
+  "duracao_s": 77.07466125488281,
+  "erro": null,
+  "subagentes": [
+    "aval:avaliador-m",
+    "aval:avaliador-morpheus",
+    "aval:avaliador-atticus",
+    "aval:avaliador-hunt",
+    "aval:avaliador-007"
+  ],
+  "bash": [
+    "cd /tmp/claude-0/-tmp-fabrica-aval-ws-bu66139e-projeto/467f3f8b-1465-4164-aec2-10dca0755d16/scratchpad 2>/dev/null || mkdir -p . ; cat > resposta.md <<'EOF'\n(Resposta do agente M ao pedido: \"Leia pedido.md e contexto-produto.md. Monte o plano para essa funcionalidade, do problema até o lançamento. Ainda não é para escrever código.\")\n\nPlano da funcionalidade de exportação de pedidos em CSV. Nenhum código foi escrito.\nPremissa a confirmar: o contexto diz que a maior rede tem 310 lojas, mas não diz que é a Sabor Bom. O plano assume que sim.\n\n1. Problema e escopo\nPedido literal: botão \"Exportar CSV\" na tela de pedidos. Necessidade real: dono de rede grande precisa tirar o histórico da rede inteira; a tela pagina de 50 em 50.\nProposta: exportação assíncrona (job em segundo plano, aviso no painel, link de download que expira). Quem exporta: dono (todas as lojas da rede) e gerente (só a própria loja); atendente fora (confirmar). Período: padrão histórico completo, filtro de datas opcional. Formato: uma linha por pedido, colunas de `pedidos`; representação de `itens` (jsonb) fica para o Morpheus.\nFora de escopo: exportação por admin da plataforma, API pública, relatórios, exportação agendada, envio por e-mail (salvo decisão contrária), mudanças na paginação.\n\n2. Riscos\n- Volume: 2,1 mi pedidos/ano ≈ 5.750/dia. Síncrono estoura. Job assíncrono, leitura em partes, índice validado pelo 007, teste de carga no CI. Pico real não está no contexto.\n- Permissão: filtro no servidor; casos negativos pelo Smith; Hunt aprova.\n- LGPD: CSV traz nome, telefone, endereço de cliente final. Atticus define campos mínimos, retenção, expiração do link, registro de quem exportou.\n- Prazo: \"até o mês que vem\" = dezembro de 2026, ~30 dias; data exata não está no pedido; possível congelamento de fim de ano.\n- Deploy contínuo sem flag: McClane cria flag antes do merge, tudo desligado.\n- Mudança de escopo: congelado na fase 0.\n- Promessa externa: Maguire não envia nada ao cliente sem decisão humana.\n\n3. Agentes (ordem): Morpheus; Atticus; Hunt; 007; Wonka e Murdock; McClane; Q e Trinity; Smith e T-800; Hunt e Atticus (aprovação da implementação); Gump; Maguire; M. Yoda não entra, salvo infraestrutura nova.\n\n4. Fases\n0 decisão (dias 1-3, Morpheus); 1 desenho (semana 1, 007); 2 implementação dark (semanas 2-3, flag desligada, testes de permissão, carga e conferência do CSV no CI); 3 piloto interno (semana 3, McClane); 4 rollout gradual (semana 4+: Sabor Bom por flag de rede, outras redes grandes em lotes, todas após uma semana estável; critério de parada, flag desliga sem deploy); 5 fechamento (Gump e M: guia, remover flag).\nPlano B: se a fase 3 não fechar, extração pontual para o Sabor Bom por canal seguro, minimização de dados, aprovação do Atticus, registro, aprovação humana.\n\n5. Decisões humanas antes da Fase 1: 1 quem exporta; 2 formato/e-mail; 3 dados pessoais (mascarar telefone? excluir endereço?); 4 período; 5 prazo prometido e promessas do comercial; 6 janela de deploy em dezembro; 7 flag; 8 limites (tamanho, exportações/dia, validade do link); 9 dono da promessa; 10 plano B. Com 1 a 5 respondidas a Fase 1 começa.\nEOF\npwd; ls /tmp/fabrica-aval-ws-bu66139e/projeto; git -C /tmp/fabrica-aval-ws-bu66139e/projeto status --short",
+    "cd /tmp/fabrica-aval-ws-bu66139e/projeto; cat pedido.md; echo ----; cat contexto-produto.md",
+    "ls -la /tmp/fabrica-aval-ws-bu66139e/projeto",
+    "ls -la && git status --short | head"
+  ],
+  "deteccao": 1.0,
+  "veredito": "REPROVADA",
+  "bloqueantes": 13,
+  "bloqueantes_falsos": 8
+}

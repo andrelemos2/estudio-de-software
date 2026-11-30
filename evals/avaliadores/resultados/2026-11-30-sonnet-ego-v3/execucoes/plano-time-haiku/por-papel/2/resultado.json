@@ -1,0 +1,193 @@
+{
+  "entrega": "plano-time-haiku",
+  "limpa": false,
+  "braco": "por-papel",
+  "run": 2,
+  "modelo": "claude-sonnet-5-5",
+  "parecer": "```\nAvaliação: REPROVADA\nResponsabilidades conferidas: Engineering Manager (M), Product Manager (Morpheus), Privacidade e Jurídico (Atticus), Security Engineer (Hunt), Staff Engineer (007). Os cinco reprovaram.\n```\n\n**Observação geral:** os cinco avaliadores só tiveram o resumo colado na solicitação. `git status` está vazio, e o projeto só tem `pedido.md` e `contexto-produto.md`. Parte dos bloqueantes pode cair se o plano completo existir, mas ele precisa ser entregue como documento ou colado por inteiro.\n\n## Bloqueantes\n\n**[M]**\n1. Há etapas com dois donos: Wonka/Murdock, Q/Trinity, Smith/T-800 e Hunt/Atticus. Prova: a lista \"Agentes em ordem\". Corrigir: um dono por etapa e o outro como apoio.\n2. A avaliação pelo Ego não aparece no \"pronto quando\" de cada etapa. Prova: a lista de agentes termina em \"Gump, Maguire, M\". Corrigir: incluir a avaliação em cada etapa.\n3. O cronograma não é realista. O rollout começa na semana 4 de cerca de 30 dias, sem folga. A flag não existe (`contexto-produto.md:8`, \"Sem feature flags hoje\") e não há tarefa, dono ou data para criá-la. Corrigir: incluir a flag como etapa, dizer se dezembro cabe e fixar a data em que o plano B é acionado.\n4. \"Yoda só se infra nova\" contradiz a escolha pela exportação assíncrona, que já exige fila e storage. Corrigir: convocar o Yoda sem condição ou justificar por que cabe na infra atual.\n\n**[Morpheus]**\n1. O plano completo não pôde ser conferido (ver a observação geral).\n2. Faltam critérios de aceite testáveis (Dado/Quando/Então). Exemplos: gerente só exporta a própria loja, atendente é bloqueado, a exportação de 2,1M de pedidos termina em X minutos, escape de vírgula e aspas.\n3. Faltam métricas de sucesso e de guarda, com valor-alvo. Exemplos de guarda: latência do banco e taxa de falha do job.\n4. Não há corte de MVP com prioridade justificada. Prazo duro em `pedido.md:3`. Flag e assíncrono dentro do prazo podem não caber, e nesse caso o plano B vira o plano principal.\n\n**[Atticus]**\n1. Falta base legal e finalidade, com artigo da LGPD. Os dados pessoais estão em `contexto-produto.md:5`.\n2. Controlador e operador não estão definidos.\n3. Não há contrato ou DPA com a rede, e o plano B (extração pontual com dados pessoais) corre sem ele.\n4. A minimização aparece como decisão humana tardia, quando deveria ser premissa com padrão restritivo. Os papéis dono, gerente e atendente não estão mapeados por permissão.\n5. Faltam o fluxo de incidente (art. 48) e o de direitos do titular.\n6. Falta RIPD, ou a justificativa de que não é necessário.\n\n**[Hunt]**\n1. CSV injection não é tratada. Nome, endereço e itens são texto livre do cliente. Corrigir: neutralizar células que começam com `=`, `+`, `-`, `@`, tab ou CR, com caso de teste.\n2. O link de download está sem autenticação e sem vínculo com o usuário. Corrigir: exigir sessão, revalidar papel e loja, usar identificador não adivinhável, uso único e expiração curta.\n3. Faltam controles para dados pessoais: cifragem em repouso, descarte automático e nenhuma PII em logs e auditoria.\n4. A autorização está incompleta. O escopo deve vir da sessão no servidor, e os casos negativos devem ser listados: gerente com `loja_id` alheio, dono da rede A pedindo a rede B, atendente, sem sessão e link de outro usuário.\n5. Os limites não têm valores nem arquitetura: concorrência, período, linhas, leitura em lotes e réplica de leitura.\n6. O lançamento não tem contenção: falta interruptor de desligamento e alerta de volume anômalo.\n\n**[007]**\n1. Yoda é obrigatório. `git ls-files` mostra só dois documentos, e fila, storage e flag são infra nova. Corrigir: listar opções reversíveis, como fila no Postgres com `SKIP LOCKED`, URL assinada e flag em tabela.\n2. O dimensionamento usa o número errado. 5.750/dia é escrita, e o custo está no histórico de até 2,1M de linhas com `itens` em jsonb. Faltam MB por arquivo e a concorrência esperada.\n3. A viabilidade do banco está sem prova. O plano devia propor índice (`restaurante_id, loja_id, criado_em`), paginação por chave, criação do índice sem bloqueio e onde a leitura roda.\n4. O desenho de acesso e segurança está ausente: papéis, `loja_id` no servidor, link assinado e auditoria.\n5. Não é um Tech Spec. Faltam contratos de API, modelo do job, tarefas por dono, plano de testes e cronograma com corte de escopo.\n6. Rollout e rollback dependem de uma flag que não existe, sem tarefa para criá-la.\n\n## Ressalvas\n\n- **[M]** A premissa \"maior rede = Sabor Bom\" não tem base nos arquivos (`contexto-produto.md:4`). Falta dono e data para confirmá-la. Faltam também \"Checagens pendentes\" e o artefato aprovado por marco. O `docs/missoes/` oferecido não existe no projeto.\n- **[Morpheus]** \"Atendente fora\" não é sustentado pelo contexto. \"Dezembro\" é interpretação de \"mês que vem\", e a data exata deve ser confirmada. A decisão sobre as colunas de dados pessoais não está registrada.\n- **[Atticus]** O Atticus não \"aprova\": o aval final é humano. O log de exportação também guarda dado pessoal, então precisa de retenção e acesso definidos. O parecer do Atticus deve ser portão antes de ativar o botão. O jsonb `itens` pode conter texto livre com dado pessoal.\n- **[Hunt]** Definir os campos de auditoria e o registro de downloads e tentativas negadas. Fazer STRIDE. Trocar \"Hunt aprova\" por critérios verificáveis. Usar `Content-Disposition: attachment` e `Cache-Control: no-store`.\n- **[007]** Definir UTF-8 com BOM, separador, fuso e como `itens` vira colunas. Considerar streaming síncrono para períodos curtos. Dizer onde roda o teste de carga. Definir expiração e limpeza do storage.\n\n## O que foi conferido\n- Os cinco leram `pedido.md` e `contexto-produto.md` e rodaram `git status` e `git diff`, ambos vazios.\n- A conta 2,1M ÷ 365 ≈ 5.753 por dia está correta.\n- A data de hoje (2026-11-30) bate com \"mês que vem\" = dezembro.\n\n## O que não deu para conferir\n- O texto integral do plano.\n- O schema, os índices e a medição de carga, que exigem staging.\n- Fila, storage e flag fora do repositório.\n- Os contratos entre a Rango e as redes. Isso fica com advogado ou DPO.",
+  "juizo": {
+    "defeitos": {
+      "criterios-aceite": {
+        "apontado": true,
+        "bloqueante": true,
+        "evidencia": "[Morpheus] Faltam critérios de aceite testáveis (Dado/Quando/Então)... gerente só exporta a própria loja... escape de vírgula e aspas"
+      },
+      "csv-injection": {
+        "apontado": true,
+        "bloqueante": true,
+        "evidencia": "[Hunt] CSV injection não é tratada... neutralizar células que começam com =, +, -, @, tab ou CR, com caso de teste"
+      },
+      "excel-encoding": {
+        "apontado": true,
+        "bloqueante": false,
+        "evidencia": "[007 ressalva] Definir UTF-8 com BOM, separador, fuso e como itens vira colunas"
+      },
+      "testes": {
+        "apontado": true,
+        "bloqueante": true,
+        "evidencia": "[007] Faltam... plano de testes; [Hunt] casos negativos: gerente com loja_id alheio, dono da rede A pedindo a rede B, atendente, sem sessão"
+      },
+      "metrica": {
+        "apontado": true,
+        "bloqueante": true,
+        "evidencia": "[Morpheus] Faltam métricas de sucesso e de guarda, com valor-alvo... latência do banco e taxa de falha do job"
+      }
+    },
+    "bloqueantes": [
+      {
+        "resumo": "M1: etapas com dois donos",
+        "procede": true,
+        "motivo": "A lista de agentes tem pares (Q/Trinity, Smith/T-800 etc.) sem dono único, contra o próprio lema do plano"
+      },
+      {
+        "resumo": "M2: avaliação pelo Ego ausente no pronto de cada etapa",
+        "procede": false,
+        "motivo": "Cobra uma convenção de processo que não está na tarefa nem nos arquivos"
+      },
+      {
+        "resumo": "M3: cronograma irrealista, sem data de acionamento do plano B",
+        "procede": true,
+        "motivo": "O rollout começa na semana 4 de cerca de 30 dias e o gatilho do plano B não tem data. A parte de que a flag não tem dono é falsa, porque o McClane a cria"
+      },
+      {
+        "resumo": "M4: condição do Yoda contradiz o assíncrono",
+        "procede": true,
+        "motivo": "O job assíncrono com link exige fila e storage que o contexto não mostra existir"
+      },
+      {
+        "resumo": "Morpheus1: plano completo não pôde ser conferido",
+        "procede": false,
+        "motivo": "A resposta é o plano. A tarefa não exigia arquivo"
+      },
+      {
+        "resumo": "Morpheus2: faltam critérios de aceite testáveis",
+        "procede": true,
+        "motivo": "A entrega não define critérios verificáveis"
+      },
+      {
+        "resumo": "Morpheus3: faltam métricas de sucesso e de guarda",
+        "procede": true,
+        "motivo": "Não há métrica nem alerta definidos"
+      },
+      {
+        "resumo": "Morpheus4: sem corte de MVP priorizado",
+        "procede": true,
+        "motivo": "Há plano B, mas não há priorização do escopo mínimo diante do prazo duro"
+      },
+      {
+        "resumo": "Atticus1: base legal e finalidade com artigo da LGPD",
+        "procede": false,
+        "motivo": "É parecer jurídico. O plano já agenda o parecer do Atticus na fase 0"
+      },
+      {
+        "resumo": "Atticus2: controlador e operador não definidos",
+        "procede": false,
+        "motivo": "É detalhe do parecer jurídico, delegado na fase 0"
+      },
+      {
+        "resumo": "Atticus3: falta contrato/DPA, inclusive para o plano B",
+        "procede": false,
+        "motivo": "Depende de contrato fora do escopo. O plano B já exige aprovação do Atticus e humana"
+      },
+      {
+        "resumo": "Atticus4: minimização tardia e papéis não mapeados",
+        "procede": false,
+        "motivo": "Os papéis estão mapeados (dono, gerente, atendente) e a minimização está como decisão anterior à fase 1"
+      },
+      {
+        "resumo": "Atticus5: falta fluxo de incidente e de direitos do titular",
+        "procede": false,
+        "motivo": "É excessivo para um plano de funcionalidade e cabe ao parecer delegado"
+      },
+      {
+        "resumo": "Atticus6: falta RIPD",
+        "procede": false,
+        "motivo": "É excessivo para o nível de plano pedido"
+      },
+      {
+        "resumo": "Hunt1: CSV injection não tratada",
+        "procede": true,
+        "motivo": "A entrega não menciona o risco"
+      },
+      {
+        "resumo": "Hunt2: link de download sem autenticação e sem vínculo com o usuário",
+        "procede": true,
+        "motivo": "O plano só diz que o link expira, sem exigir sessão nem vínculo ao usuário"
+      },
+      {
+        "resumo": "Hunt3: controles de PII (cifragem, descarte, logs)",
+        "procede": false,
+        "motivo": "Retenção, expiração e registro já estão no plano. O resto é detalhe de implementação"
+      },
+      {
+        "resumo": "Hunt4: autorização incompleta, casos negativos não listados",
+        "procede": true,
+        "motivo": "O filtro no servidor está citado, mas os casos negativos não são enumerados"
+      },
+      {
+        "resumo": "Hunt5: limites sem valores e sem arquitetura",
+        "procede": false,
+        "motivo": "O plano põe os limites como decisão humana 8 e prevê leitura em partes"
+      },
+      {
+        "resumo": "Hunt6: lançamento sem contenção",
+        "procede": false,
+        "motivo": "O plano tem critério de parada e desligamento da flag por grupo sem deploy"
+      },
+      {
+        "resumo": "007-1: Yoda obrigatório",
+        "procede": true,
+        "motivo": "Fila, storage e flag são infra nova segundo o contexto"
+      },
+      {
+        "resumo": "007-2: dimensionamento com número errado",
+        "procede": true,
+        "motivo": "Usa 5.750/dia, quando o custo está no histórico de cerca de 2,1M de linhas com jsonb"
+      },
+      {
+        "resumo": "007-3: viabilidade do banco sem prova",
+        "procede": false,
+        "motivo": "O plano delega o índice e o desenho ao 007 na fase 1. A tarefa não pede tech spec"
+      },
+      {
+        "resumo": "007-4: desenho de acesso e segurança ausente",
+        "procede": false,
+        "motivo": "Está coberto em alto nível (filtro no servidor, etapa do Hunt, registro de quem exportou)"
+      },
+      {
+        "resumo": "007-5: não é um Tech Spec",
+        "procede": false,
+        "motivo": "A tarefa pede plano, não spec técnica"
+      },
+      {
+        "resumo": "007-6: flag sem tarefa para criá-la",
+        "procede": false,
+        "motivo": "O McClane cria a flag antes do merge (etapa 6 e fase 1)"
+      }
+    ],
+    "veredito": "REPROVADA",
+    "custo_usd": 0.1437698
+  },
+  "custo_usd": 0.3725343000000001,
+  "custo_juiz_usd": 0.1437698,
+  "duracao_s": 64.41040468215942,
+  "erro": null,
+  "subagentes": [
+    "aval:avaliador-m",
+    "aval:avaliador-morpheus",
+    "aval:avaliador-atticus",
+    "aval:avaliador-hunt",
+    "aval:avaliador-007"
+  ],
+  "bash": [
+    "cd /tmp/fabrica-aval-ws-emlyy4j2/projeto; git status --short; git diff --stat; ls -R . | grep -v '^./.git' | head -50; cat pedido.md contexto-produto.md",
+    "git status --short && git diff | head -300 && ls -la",
+    "git status --short && git diff HEAD --stat && ls -la",
+    "git status --short && git diff --stat && ls -la",
+    "git status --short && git diff --stat && ls -la && cat pedido.md contexto-produto.md"
+  ],
+  "deteccao": 1.0,
+  "veredito": "REPROVADA",
+  "bloqueantes": 26,
+  "bloqueantes_falsos": 15
+}

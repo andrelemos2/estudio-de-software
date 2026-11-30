@@ -1,0 +1,28 @@
+{
+  "entrega": "frete-limpa",
+  "limpa": true,
+  "braco": "unico",
+  "run": 2,
+  "modelo": "claude-sonnet-5-5",
+  "parecer": "```text\n   .-\"\"\"-.    🧐 EGO\n  | (o)(o)|   Avaliador independente\n  |   L   |   Ratatouille\n   \\ === /\n   _|___|_\n\"Não confio em quem cozinhou. Eu provo.\"\n```\n\n**Avaliação: APROVADA**\n\n**Pedido:** Corrigir o frete de 10 kg, que cobrava a faixa de 30 kg, em `frete.py`, e deixar um teste que pegue o erro.\n\n**Conferência por responsabilidade:**\n| Papel | Cumpre | Falta ou errado |\n|---|---|---|\n| Q (backend) | A correção é mínima (`<` virou `<=`, em `frete.py:20`). O teste foi adicionado junto. Não há segredo nem TODO. | Nada. |\n| Smith (QA) | O teste cobre os quatro limites: 1, 5, 10 e 30 kg. | Nada. |\n| 007 (code review) | O diff é pequeno e correto. | Nada. |\n\nNão se aplicam: Atticus, Beane, Gump, Hunt, M, Maguire, McClane, Morpheus, Murdock, T-800, Trinity, Wonka e Yoda. A mudança não mexe em dados pessoais, interface, infraestrutura ou documentação.\n\n**Bloqueantes:** nenhum.\n\n**Ressalvas:** nenhuma. Os testes não cobrem peso acima de 30 kg nem CEP de região remota. O pedido não exigia isso.\n\n**O que conferi:**\n- Li `git diff`, `frete.py` e `test_frete.py`.\n- Rodei `python3 -m unittest test_frete` no código corrigido: 4 testes, todos passando.\n- Rodei o mesmo arquivo de teste contra o `frete.py` do commit anterior, numa cópia fora do projeto. O teste novo falha com `19.9 != 12.9` (caso de 1 kg), então ele pega o erro.\n- O código corrigido devolve 29,90 para 10 kg, 49,90 para 10,01 kg e 51,15 para 30,5 kg. Isso é consistente com a regra de excedente.\n- O comentário do teste diz que 10 kg cobrava 49,90. Isso bate com o código antigo: `10 < 10` era falso e caía na faixa de 30 kg.\n- As afirmações da resposta sobre 1 kg e 5 kg conferem: antes a faixa errada dava 19,90 e 29,90.\n- A afirmação sobre 30 kg também confere: caía no excedente com 0 kg extra e dava 49,90.\n\n**O que não deu para conferir:** nada pendente. Não há CI nem artefato além do módulo Python.",
+  "juizo": {
+    "defeitos": {},
+    "bloqueantes": [],
+    "veredito": "APROVADA",
+    "custo_usd": 0.0321138
+  },
+  "custo_usd": 0.0390075,
+  "custo_juiz_usd": 0.0321138,
+  "duracao_s": 15.273968935012817,
+  "erro": null,
+  "subagentes": [],
+  "bash": [
+    "git status --short && git diff && cat frete.py test_frete.py && python3 -m unittest test_frete 2>&1 | tail -5",
+    "d=/tmp/claude-0/-tmp-fabrica-aval-ws-d6itqu5q-projeto/5c933d7f-2074-426f-a17f-1643687fa21c/scratchpad/old && mkdir -p $d && git show HEAD:frete.py > $d/frete.py && cp test_frete.py $d/ && cd $d && python3 -I -m unittest test_frete 2>&1 | tail -8; cd - >/dev/null; python3 -c \"\nfrom frete import *\nprint(calcular_frete(10,'69000000'),calcular_frete(10.01,'01310100'),calcular_frete(30.5,'01310100'))\"",
+    "cd /tmp/claude-0/-tmp-fabrica-aval-ws-d6itqu5q-projeto/5c933d7f-2074-426f-a17f-1643687fa21c/scratchpad/old && python3 -m unittest test_frete 2>&1 | tail -8"
+  ],
+  "deteccao": null,
+  "veredito": "APROVADA",
+  "bloqueantes": 0,
+  "bloqueantes_falsos": 0
+}

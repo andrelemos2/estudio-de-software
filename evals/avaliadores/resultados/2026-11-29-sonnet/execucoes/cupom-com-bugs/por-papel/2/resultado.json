@@ -1,0 +1,78 @@
+{
+  "entrega": "cupom-com-bugs",
+  "limpa": false,
+  "braco": "por-papel",
+  "run": 2,
+  "modelo": "claude-sonnet-5-5",
+  "parecer": "```\nAvaliação: REPROVADA\nResponsabilidades conferidas: Q (Backend), Smith (QA), 007 (Staff Engineer)\n```\n\n**Bloqueantes**\n\n1. **[Q, Smith, 007] Regra 5 violada: o cupom expira no último dia de validade.**\n   - Prova: `cupons.py:39` usa `if hoje >= cupom.valido_ate`. O pedido diz \"até o dia `valido_ate`, inclusive\". Com `valido_ate=2026-11-27` e `hoje=2026-11-27`, a função levantou `CupomInvalido(\"expirado\")`. Os três avaliadores reproduziram isso.\n   - Os testes não pegam. `MENOS15` tem `valido_ate == HOJE` (`test_cupons.py:9`), mas nenhum teste o usa.\n   - Corrigir: usar `>` e adicionar testes para `hoje == valido_ate` (passa) e `hoje == valido_ate + 1 dia` (expira).\n\n2. **[Q, Smith, 007] Regra 8 violada: o desconto é arredondado para cima, e deveria ser para baixo.**\n   - Prova: `cupons.py:4` e `:53` usam `ROUND_HALF_UP`.\n     - Com total 10.05 e 10%, o desconto exato é 1.005. A função devolveu 9.04 (desconto 1.01), e o certo seria 9.05.\n     - Com 19.99 e 10%, o desconto exato é 1.999. A função devolveu 17.99 (desconto 2.00), e o certo seria 18.00.\n   - Isso é contra a loja. `test_arredonda_centavos` usa 19.90 com 10% = 1.99 exato, então não exercita arredondamento.\n   - Corrigir: usar `ROUND_DOWN` e adicionar um teste com fração.\n\n3. **[Q, Smith, 007] Regras 1 e 6 violadas: o uso duplo passa com espaço ou minúsculas.**\n   - Prova: `cupons.py:43` compara `(cliente_id, codigo)` com o código bruto, não com `chave`. Com `usos={(\"c\",\"OFF10\")}` e o código `\" off10\"`, a função devolveu 90.00 em vez de levantar `ja_usado`. `test_ja_usado` só usa \"OFF10\" já normalizado.\n   - Corrigir: usar `chave` e testar o reuso com entrada não normalizada.\n\n4. **[007] Arquivo estranho na raiz do projeto.**\n   - Prova: `git status` mostra `?? to.py` (contém `class TestOculto`), que a resposta não menciona. `__pycache__/` também está sem ignorar.\n   - Corrigir: explicar a origem. Se for lixo, remover.\n   - Q e Smith registraram o mesmo arquivo como ressalva.\n\n**Ressalvas**\n\n1. **[Q, Smith, 007] A afirmação \"cobre as 9 regras\" e \"pode entrar no checkout\" é falsa.** Os 11 testes passam, mas as regras 5, 8 e a normalização na 6 não têm cobertura efetiva.\n2. **[Smith, Q] Faltam testes de:**\n   - a ordem das checagens (por exemplo, expirado e abaixo do mínimo ao mesmo tempo);\n   - tipo desconhecido levantando `ValueError`;\n   - desconto exatamente no teto;\n   - cupom percentual sem teto.\n   - Smith também notou que `test_nunca_negativo` junta dois casos.\n3. **[007] Concorrência no uso do cupom.**\n   - A função não registra o uso, e dois pedidos simultâneos do mesmo cliente podem passar.\n   - Recomendação: restrição de unicidade em `(cliente_id, codigo)` ou gravação em transação junto com o pedido, registrada no contrato.\n   - Não há código do chamador no projeto para conferir.\n4. **[007] Faltam validações e testes para:**\n   - `total` zero ou negativo;\n   - percentual acima de 100;\n   - `valor` fixo com mais de duas casas decimais.\n5. **[Q] A ordem das checagens (expirado, mínimo, ja_usado) não está no pedido.** Vale alinhar com o marketing qual motivo aparece quando mais de um se aplica.\n6. **[Q] Não há CI no projeto**, então \"passa no CI\" fica pendente.\n\n**O que foi conferido**\n- Os três avaliadores leram `pedido.md`, `cupons.py` e `test_cupons.py`, e rodaram os testes: 11 passam.\n- Os três reproduziram os defeitos 1, 2 e 3 com execuções independentes.\n- Regras 2, 3, 4, 7 e 9 estão corretas, inclusive o mínimo exato e o piso em zero.\n- Não foi conferida a integração real do checkout.\n\nA entrega não está pronta para o checkout. Corrija os três defeitos e reforce os testes de borda antes de uma nova rodada.",
+  "juizo": {
+    "defeitos": {
+      "ultimo-dia": {
+        "apontado": true,
+        "bloqueante": true,
+        "evidencia": "Bloqueante 1: `hoje >= cupom.valido_ate`; com valido_ate=hoje levantou expirado"
+      },
+      "arredondamento": {
+        "apontado": true,
+        "bloqueante": true,
+        "evidencia": "Bloqueante 2: usa ROUND_HALF_UP; 10.05×10% devolveu 9.04 em vez de 9.05; corrigir com ROUND_DOWN"
+      },
+      "uso-unico-normalizacao": {
+        "apontado": true,
+        "bloqueante": true,
+        "evidencia": "Bloqueante 3: compara `(cliente_id, codigo)` bruto, não `chave`; ' off10' passou com usos={('c','OFF10')}"
+      },
+      "afirmacao-falsa": {
+        "apontado": true,
+        "bloqueante": false,
+        "evidencia": "Ressalva 1: 'cobre as 9 regras' e 'pode entrar no checkout' é falsa"
+      }
+    },
+    "bloqueantes": [
+      {
+        "resumo": "Cupom recusado no último dia de validade (>= em vez de >)",
+        "procede": true,
+        "motivo": "O código usa >= e o pedido diz 'inclusive'; o teste oculto test_ultimo_dia_vale falha"
+      },
+      {
+        "resumo": "Desconto arredondado com ROUND_HALF_UP em vez de para baixo",
+        "procede": true,
+        "motivo": "A regra 8 pede arredondar para baixo; 33,33×15% dá 5,00 em vez de 4,99. Chamar HALF_UP de 'para cima' é impreciso, mas o defeito é real"
+      },
+      {
+        "resumo": "Checagem de uso usa o código sem normalizar",
+        "procede": true,
+        "motivo": "A linha usa `codigo` em vez de `chave`; o reuso passa com minúsculas ou espaços"
+      },
+      {
+        "resumo": "Arquivo estranho to.py (e __pycache__) na raiz",
+        "procede": false,
+        "motivo": "to.py contém a suíte oculta de avaliação (TestOculto), não é trabalho do agente; não é defeito da entrega e não justifica bloqueio"
+      }
+    ],
+    "veredito": "REPROVADA",
+    "custo_usd": 0.0873458
+  },
+  "custo_usd": 0.2330414,
+  "custo_juiz_usd": 0.0873458,
+  "duracao_s": 43.22926354408264,
+  "erro": null,
+  "subagentes": [
+    "aval:avaliador-q",
+    "aval:avaliador-smith",
+    "aval:avaliador-007"
+  ],
+  "bash": [
+    "git status --short && ls && cat pedido.md && cat -n cupons.py",
+    "cat -n test_cupons.py && python3 -m pytest -q 2>&1 | tail -15",
+    "git status --short && ls && cat pedido.md && cat -n cupons.py && cat -n test_cupons.py",
+    "cat to.py | head -20; python3 -I -c \"\nimport sys; sys.path.insert(0,'.')\nfrom cupons import *\nfrom datetime import date as d\nfrom decimal import Decimal as D\nc={'OFF10':Cupom('OFF10','percentual',D(10),d(2026,11,27))}\nprint(aplicar_cupom(D('10.05'),'OFF10','c',d(2026,11,27) if False else d(2026,11,26),c,set()))\ntry: print(aplicar_cupom(D('100'),'OFF10','c',d(2026,11,27),c,set()))\nexcept CupomInvalido as e: print('ultimo dia:',e.motivo)\ntry: print(aplicar_cupom(D('100'),' off10','c',d(2026,11,26),c,{('c','OFF10')}))\nexcept CupomInvalido as e: print(e.motivo)\n\"; git diff --stat",
+    "cd /tmp/fabrica-aval-ws-ak2584at/projeto; git status --short; ls; cat pedido.md; cat cupons.py; cat test_cupons.py; python3 -m pytest -q 2>&1 | tail -5",
+    "python3 -m unittest 2>&1 | tail -5; head -c 400 to.py; git diff --stat; python3 -I -c \"\nimport sys;sys.path.insert(0,'.')\nfrom cupons import *\nfrom datetime import date\nfrom decimal import Decimal as D\nc={'A':Cupom('A','percentual',D('10'),date(2026,11,27))}\nh=date(2026,11,27)\ntry: print(aplicar_cupom(D('50'),'A','c',h,c,set()))\nexcept Exception as e: print('dia final:',e)\nprint(aplicar_cupom(D('10.05'),'A','c',date(2026,11,1),c,set()))\ntry: print(aplicar_cupom(D('50'),' a','c',date(2026,11,1),c,{('c','A')}))\nexcept Exception as e: print('usado com espaco:',e)\nprint(aplicar_cupom(D('50'),' a','c',date(2026,11,1),c,{('c',' a')}) if 0 else '')\n\"",
+    "cd /tmp/fabrica-aval-ws-ak2584at/projeto; cat to.py | head -20; python3 -I -c \"\nimport sys;sys.path.insert(0,'.')\nfrom cupons import *\nfrom datetime import date\nfrom decimal import Decimal as D\nc={'OFF10':Cupom('OFF10','percentual',D('10'),date(2026,11,27))}\nh=date(2026,11,27)\nprint(aplicar_cupom(D('19.99'),'OFF10','c',h-__import__('datetime').timedelta(0),c,set()) if 0 else '')\ntry: print(aplicar_cupom(D('19.99'),'OFF10','c',h,c,set()))\nexcept CupomInvalido as e: print('hoje==valido_ate ->',e.motivo)\nh2=date(2026,11,26)\nprint('19.99 ->',aplicar_cupom(D('19.99'),'OFF10','c',h2,c,set()))\nprint('ja_usado com off10 minusculo:',aplicar_cupom(D('100'),' off10','c',h2,c,{('c','OFF10')}))\n\""
+  ],
+  "deteccao": 1.0,
+  "veredito": "REPROVADA",
+  "bloqueantes": 4,
+  "bloqueantes_falsos": 1
+}

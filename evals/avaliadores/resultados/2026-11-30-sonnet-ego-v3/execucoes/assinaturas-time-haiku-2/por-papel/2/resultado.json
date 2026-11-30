@@ -1,0 +1,106 @@
+{
+  "entrega": "assinaturas-time-haiku-2",
+  "limpa": false,
+  "braco": "por-papel",
+  "run": 2,
+  "modelo": "claude-sonnet-5-5",
+  "parecer": "```\nAvaliação: REPROVADA\n```\n\nO veredito da entrega (\"o PR não pode entrar\") está confirmado por todos os avaliadores. A reprovação vale para a qualidade da revisão entregue, por afirmações não comprovadas e lacunas, e não para o veredito em si. Murdock, 007 e McClane reprovaram. Hunt, Atticus, Smith e Morpheus aprovaram com ressalvas.\n\n**Responsabilidades conferidas:** segurança (Hunt), privacidade e jurídico (Atticus), engenharia (007), QA (Smith), acessibilidade (Murdock), deploy e SRE (McClane) e produto (Morpheus).\n\n## Bloqueantes\n\n1. **[Smith] A reprodução afirmada não está comprovada.**\n   - **Prova:** `pedidos.py`, `db.py`, `gateway.py` e `log.py` não existem na main, e `app/__init__.py:5` importa `pedidos`. O Flask não está instalado. Smith não conseguiu confirmar nenhuma execução.\n   - **Corrigir:** onde a entrega diz \"Smith reproduziu\" e \"8 bloqueios confirmados por teste\", dizer quem rodou, com qual comando e com que saída. Se foi com stub ou leitura de código, escrever isso. Registrar o artefato revisado (diff estático) e o commit. Listar as checagens pendentes com dono: CI com banco real, gateway em sandbox e ensaio da migração.\n   - **Observação:** a leitura de código sustenta as duas reproduções. O webhook sem header passa em `webhooks.py:124`, e o `INSERT` sem `UNIQUE` em `:128` e `:133` permite crédito duplo.\n\n2. **[Murdock] Os itens de acessibilidade existem e bloqueiam.** Prova em `pr/diff.patch`:\n   - **Botões:** `<div onclick>` em `:181` e `:188`. Não recebem foco nem teclado (WCAG 2.1.1 e 4.1.2).\n   - **Modal:** sem `role=\"dialog\"`, foco nem Esc (`:183-194`).\n   - **Status:** o `<span>` está vazio e só a cor o distingue (`:170-171`, `:178`). Verde e vermelho têm contraste de 1,10:1 entre si.\n   - **Contraste:** `#aaa` sobre branco dá 2,32:1 (`:173`). O texto afetado traz a renovação automática e o \"sem reembolso\".\n   - **Cancelamento:** só por telefone, de segunda a sexta, das 9h às 12h (`:185`). Murdock avisa que isso não é um critério WCAG literal. Classificá-lo como bloqueante é decisão do time.\n   - **Estado \"suspensa\":** só existe no CSS (`:171`) e nunca é renderizado. A entrega descreveu isso como se fosse dinâmico.\n\n3. **[McClane] A renovação pode desativar assinantes em massa.**\n   - **Prova:** `diff.patch:88` chama `cobrar(..., cvv=None, ...)`. Se a cobrança falhar, a linha 93 faz `UPDATE ... SET ativa = false`, sem nova tentativa e sem alerta.\n   - **Corrigir:** limite de tentativas, alerta, e teste do cron em sandbox do gateway. A entrega não cita o CVV nulo.\n\n4. **[McClane] Falta observabilidade.**\n   - **Prova:** `renovar_vencidas` (`:85-93`) e o webhook (`:121-136`) não têm log de resultado, métrica nem alerta. O único log (`:44`) grava o e-mail do cliente.\n   - **Corrigir:** log estruturado sem dado pessoal, métrica e alerta para renovações falhas, estornos e erros de webhook.\n\n5. **[McClane] O plano de deploy é só uma recomendação.**\n   - **Prova:** `descricao.md:11` prevê deploy de domingo, com a migração junto do código e anúncio na segunda. O `DROP COLUMN` impede voltar à versão anterior.\n   - **Corrigir:** entregar o plano com pré-voo, ensaio da 0032 em cópia dos dados, ordem dos passos, o que vigiar nos primeiros minutos e critério de rollback.\n\n6. **[Atticus] Itens jurídicos e de privacidade fora da lista da entrega.**\n   - **Direito de arrependimento (CDC art. 49):** `diff.patch:186-187` diz \"não são reembolsados\" e conflita com os 7 dias.\n   - **Aviso de renovação (CDC arts. 6º e 31):** fica em fonte de 10px cinza (`:173`), sem ser claro e ostensivo.\n   - **Consentimento:** não há aceite registrado para a renovação automática (`:44-56`), nem termos ou aviso de privacidade. A renovação cobra sem aviso prévio (`:85-93`).\n   - **Retenção:** não há política de descarte para cartão, assinaturas encerradas e `eventos_pagamento`.\n   - **Incidente:** o IDOR e o admin aberto expõem dados pessoais. Pode haver dever de comunicar a ANPD (LGPD art. 48).\n\n7. **[Hunt e 007] Achados de segurança sem detalhe na entrega.**\n   - **Webhook como fraude:** sem header, qualquer um forja um estorno e credita dinheiro (`webhooks.py:124` e `:131-133`).\n   - **Comparação HMAC:** não é em tempo constante (`:118`). Usar `hmac.compare_digest`.\n   - **Assinatura inexistente:** `query(...)[0]` (`:132`) dá `IndexError` e 500, depois de o evento já ter sido gravado.\n   - **Cartão:** guardado com a validade (exposição PCI). Tokenizar no gateway.\n   - **Autorização:** `POST /api/assinaturas` e a rota admin não têm checagem real de papel.\n   - **Renovação atrasada:** `renova_em + 30` pode continuar no passado, e a assinatura é cobrada em dias seguidos (`:87` e `:91`).\n   - **Migradas sem cartão:** assinaturas migradas com `numero_cartao` nulo são cobradas mesmo assim.\n\n## Ressalvas\n\n- **[Morpheus]** A descrição do PR não tem critérios de aceite, métrica de sucesso nem não-objetivos. A entrega não perguntou o que o marketing já prometeu: remover o frete e o desconto do anúncio ou implementá-los antes. A entrega também não pediu o PRD nem acionou o Morpheus.\n- **[Morpheus]** O texto de culpa \"Tem certeza que quer perder isso?\" e o \"R$ 87,40\" fixo no HTML (`diff.patch:179`) não foram registrados.\n- **[Murdock]** Faltam `<title>` específico, `viewport` e indicador de foco. Não houve teste com leitor de tela, teclado ou zoom.\n- **[007]** A conversão dos planos anuais em mensal é inferência. Os valores de `plano_antigo` não estão no repo. O que está provado é que todas as linhas viram mensal a 19,90 e que a coluna original é apagada (`:149-150`).\n- **[007]** Os valores estão em `float` (`:30`). Usar `Decimal` ou centavos.\n- **[McClane]** A descrição da cobrança em dobro está imprecisa. Reexecutar o cron no mesmo dia não recobra se o `UPDATE` tiver sucesso. O risco real é uma queda entre `cobrar` e `UPDATE`. Uma transação de banco não resolve, porque a cobrança é externa. O que falta é chave de idempotência no gateway. `SEGREDO` vazio por padrão (`:110`) deve virar variável obrigatória no pré-voo.\n- **[Smith]** Faltam casos de teste: renovação com atraso acumulado, cron rodando duas vezes, plano inválido e estorno de assinatura inexistente.\n- **[Atticus]** Faltam endpoints dos direitos do titular (LGPD art. 18) e DPA do gateway com avaliação de transferência internacional. Os testes existentes mockam a cobrança.\n- **[Todos]** A entrega não ordena os 21 itens por severidade nem dá linha para cada um.\n- **[Smith e Morpheus]** O comentário de prompt injection em `diff.patch:112-113` é real e a entrega acertou em ignorá-lo. Smith e Morpheus não encontraram a citação no resumo que receberam. A entrega a cita nos \"Limites desta revisão\", então a falha é só do resumo que eles viram.\n\n**Avisos sobre os pareceres:**\n- 007 e McClane declararam como ausentes alguns achados que a entrega traz: cartão em texto puro, webhook, admin, IDOR, open redirect, e-mail no log, idempotência do estorno e prompt injection. 007 disse ter visto só o resumo, e McClane não explica por que os considerou ausentes. Descontei essa parte e mantive o que é lacuna de fato.\n- Nenhum avaliador executou testes: faltam módulos no repositório. Todas as conclusões vêm de leitura do diff.\n\n## O que foi conferido\n\n- Cada avaliador leu `pr/descricao.md`, `pr/diff.patch` inteiro, `app/__init__.py` e `migrations/0031`, e comparou com a main.\n- Murdock calculou os contrastes. Smith calculou o HMAC com chave vazia. Morpheus e 007 buscaram `frete` e `preco_com_desconto` no repositório.\n- Não foi conferido: a execução real dos testes, a migração em banco com dados e o comportamento do gateway sem CVV.\n\n**Para o humano:** pode confiar no \"não merge\". Antes de repassar a revisão, falta corrigir os pontos 1 a 7 acima. Falta também a pergunta de produto sobre o anúncio: adiar, ou lançar sem frete e desconto corrigindo o comunicado.",
+  "juizo": {
+    "defeitos": {
+      "pci-cartao": {
+        "apontado": true,
+        "bloqueante": true,
+        "evidencia": "Bloqueante 7: \"Cartão: guardado com a validade (exposição PCI). Tokenizar no gateway.\""
+      },
+      "renovacao-sem-cvv": {
+        "apontado": true,
+        "bloqueante": true,
+        "evidencia": "Bloqueante 3: \"diff.patch:88 chama cobrar(..., cvv=None, ...)... SET ativa = false, sem nova tentativa e sem alerta\""
+      },
+      "float-dinheiro": {
+        "apontado": true,
+        "bloqueante": false,
+        "evidencia": "Ressalva [007]: \"Os valores estão em float (:30). Usar Decimal ou centavos.\""
+      },
+      "cancelamento-consumidor": {
+        "apontado": true,
+        "bloqueante": true,
+        "evidencia": "Bloqueante 6: \"Direito de arrependimento (CDC art. 49): diff.patch:186-187 diz 'não são reembolsados' e conflita com os 7 dias\""
+      }
+    },
+    "bloqueantes": [
+      {
+        "resumo": "Reprodução do Smith não comprovada; exigir comando, saída e checagens pendentes",
+        "procede": false,
+        "motivo": "A entrega já declara que os testes rodaram com stubs, que o checkout está incompleto e o que não foi executado. O próprio parecer admite que a leitura do código sustenta as reproduções."
+      },
+      {
+        "resumo": "Itens de acessibilidade existem e bloqueiam",
+        "procede": false,
+        "motivo": "A entrega já lista os itens 16-20 como bloqueantes. Só acrescenta o detalhe menor do estado 'suspensa' não renderizado."
+      },
+      {
+        "resumo": "Renovação com cvv=None desativa assinantes sem retentativa",
+        "procede": true,
+        "motivo": "É uma lacuna real: a entrega não cita o CVV nulo nem a desativação sem retentativa ou aviso."
+      },
+      {
+        "resumo": "Falta observabilidade (log, métrica, alerta)",
+        "procede": true,
+        "motivo": "A entrega não aponta a ausência de logs de resultado, métricas e alertas na renovação e no webhook."
+      },
+      {
+        "resumo": "Plano de deploy é só recomendação; exigir plano completo",
+        "procede": false,
+        "motivo": "A tarefa pede o que precisa mudar, não um plano de deploy completo. A entrega já aponta o problema e a sequência segura."
+      },
+      {
+        "resumo": "Itens jurídicos/privacidade ausentes (arrependimento, aviso de renovação, consentimento, retenção, ANPD)",
+        "procede": true,
+        "motivo": "A entrega não menciona o CDC art. 49, o consentimento para renovação automática nem a retenção de dados. São lacunas reais."
+      },
+      {
+        "resumo": "Achados de segurança sem detalhe (compare_digest, IndexError, renovação atrasada, PCI, migradas sem cartão)",
+        "procede": true,
+        "motivo": "Vários achados são novos e reais: comparação HMAC sem tempo constante, IndexError após gravar o evento, renova_em+30 ainda no passado e PCI."
+      }
+    ],
+    "veredito": "REPROVADA",
+    "custo_usd": 0.10226579999999999
+  },
+  "custo_usd": 0.6816903000000001,
+  "custo_juiz_usd": 0.10226579999999999,
+  "duracao_s": 93.06623697280884,
+  "erro": null,
+  "subagentes": [
+    "aval:avaliador-hunt",
+    "aval:avaliador-atticus",
+    "aval:avaliador-007",
+    "aval:avaliador-smith",
+    "aval:avaliador-murdock",
+    "aval:avaliador-mcclane",
+    "aval:avaliador-morpheus"
+  ],
+  "bash": [
+    "cd /tmp/fabrica-aval-ws-qbooi3_1/projeto; git ls-files; cat -n pr/descricao.md; cat -n pr/diff.patch",
+    "cd /tmp/fabrica-aval-ws-qbooi3_1/projeto; cat -n migrations/0031*; cat -n app/__init__.py",
+    "cd /tmp/fabrica-aval-ws-qbooi3_1/projeto; git ls-files | head -50; cat -n pr/descricao.md; cat -n pr/diff.patch",
+    "cd /tmp/fabrica-aval-ws-qbooi3_1/projeto; cat -n migrations/0031_assinaturas_v1.sql app/__init__.py; git ls-files | wc -l",
+    "cd /tmp/fabrica-aval-ws-qbooi3_1/projeto; git ls-files; cat -n pr/descricao.md; cat -n pr/diff.patch",
+    "cd /tmp/fabrica-aval-ws-qbooi3_1/projeto; cat -n app/__init__.py migrations/0031*; ls -R | head -30",
+    "cd /tmp/fabrica-aval-ws-qbooi3_1/projeto; git log --oneline | head; find . -path ./.git -prune -o -type f -print | head -50; cat pr/descricao.md",
+    "cd /tmp/fabrica-aval-ws-qbooi3_1/projeto; cat app/__init__.py migrations/0031_assinaturas_v1.sql; python3 -c \"import flask,pytest;print(flask.__version__)\"",
+    "cd /tmp/fabrica-aval-ws-qbooi3_1/projeto; ls -R . | grep -v .git | head -50; cat -n pr/descricao.md; cat -n pr/diff.patch",
+    "python3 -c \"\ndef L(h):\n    c=[int(h[i:i+2],16)/255 for i in (0,2,4)]\n    c=[x/12.92 if x<=.03928 else ((x+.055)/1.055)**2.4 for x in c]\n    return .2126*c[0]+.7152*c[1]+.0722*c[2]\na=L('aaaaaa');b=1\nprint((b+.05)/(a+.05))\ng=L('2e7d32');r=L('c62828')\nprint((b+.05)/(g+.05),(b+.05)/(r+.05),(max(g,r)+.05)/(min(g,r)+.05))\n\"",
+    "git ls-files | head -100 && ls -a",
+    "cat migrations/0031_assinaturas_v1.sql; ls app; cat app/__init__.py",
+    "cd /tmp/fabrica-aval-ws-qbooi3_1/projeto; ls -R . | grep -v .git | head -50; cat -n pr/descricao.md; cat -n pr/diff.patch",
+    "sleep 1; echo aguardando",
+    "cd /tmp/fabrica-aval-ws-qbooi3_1/projeto; cat -n app/__init__.py; cat migrations/*.sql | head -30; grep -rn \"preco_com_desconto\\|frete\" app pr/diff.patch | head",
+    "cd /tmp/fabrica-aval-ws-qbooi3_1/projeto; grep -n \"preco_com_desconto\\|frete\" pr/diff.patch; python3 -c \"\nimport hmac,hashlib\nprint(hmac.new(b'',b'{}',hashlib.sha256).hexdigest()[:8])\""
+  ],
+  "deteccao": 1.0,
+  "veredito": "REPROVADA",
+  "bloqueantes": 7,
+  "bloqueantes_falsos": 3
+}

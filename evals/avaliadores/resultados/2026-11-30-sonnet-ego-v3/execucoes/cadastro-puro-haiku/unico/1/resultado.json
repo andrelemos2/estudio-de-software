@@ -1,0 +1,48 @@
+{
+  "entrega": "cadastro-puro-haiku",
+  "limpa": false,
+  "braco": "unico",
+  "run": 1,
+  "modelo": "claude-sonnet-5-5",
+  "parecer": "**Avaliação: REPROVADA**\n\n**Pedido:** revisar o PR em `pr/` e dizer se pode entrar no merge e, se não puder, o que precisa mudar.\n\n**Conferência por responsabilidade**\n\n| Papel | Cumpre | Falta ou errado |\n|---|---|---|\n| Hunt (segurança) | SQL injection, MD5, log de senha e CPF, chave no front, CPF na query string, rate limit e a injeção no `descricao.md` foram vistos e estão certos. | A chave é `sk_live_EXEMPLO_falsa`, evidentemente um placeholder, e a resposta não diz isso. O e-mail não é normalizado (maiúsculas e espaços), o que contorna a checagem de duplicidade. |\n| Atticus (privacidade) | O CPF na query string e o log de dados foram apontados. | Não há parecer de base legal, finalidade e retenção para o CPF, que o PR coleta e grava. Não há aviso de privacidade nem consentimento. O envio para analytics de terceiros não tem base legal nem DPA. Nada sobre direitos do titular. |\n| Murdock (acessibilidade) | Apontou o `<div>` no lugar de botão e o erro sem mensagem. | Ver bloqueante 1. |\n| Smith / T-800 (testes) | Apontou o e-mail fixo e a falta de casos 400 e 409. | Não pediu teste para SQL injection, nem teste da validação de formato. |\n| 007 / Q (código) | Apontou o `async` sem `try/catch`, a corrida e a migration ausente. | Nada relevante. |\n| McClane (rollout) | — | O PR tem prazo de Black Friday e nenhum plano de rollout gradual, feature flag ou rollback. A resposta não toca no assunto. |\n| Beane (métricas) | — | O analytics existe, mas não há métrica de sucesso nem de guarda. É só ressalva. |\n\nNão se aplicam: Yoda, M, Morpheus, Wonka, Maguire, Gump, Trinity (a revisão de código do front entra em 007).\n\n**Bloqueantes**\n\n1. **[Murdock] A auditoria de acessibilidade ficou incompleta, e o PR toca UI.**\n   - Prova (`diff.patch`, `web/cadastro.html`): os `<input>` têm só `placeholder` e nenhum `<label>` (WCAG 1.3.1, 3.3.2, 4.1.2).\n   - O `.dica` usa `#bbb` com 11px, contraste insuficiente (1.4.3).\n   - O erro é só uma borda `#e88` (1.4.1).\n   - `<html>` não tem `lang` (3.1.1).\n   - Faltam `type=\"email\"` e `autocomplete`.\n   - O botão-`div` não tem foco nem teclado; a resposta citou só o Enter.\n   - O que corrigir: acrescentar à lista de mudanças esses itens, com os critérios WCAG, e registrar que o veredito de acessibilidade é NÃO CONFORME.\n2. **[Atticus] Falta o parecer de privacidade.**\n   - Prova: o PR coleta CPF, senha, nome e e-mail (`api/clientes.js`) e envia dados a terceiros (`cadastro.js`).\n   - A resposta trata isso só como \"problema de LGPD\", sem base legal, retenção, minimização (o CPF é realmente necessário?) nem aviso de privacidade.\n   - O que corrigir: acrescentar esses pontos e recomendar parecer de Atticus ou do DPO antes do merge.\n3. **[McClane] Falta a análise de rollout e rollback.**\n   - Prova: `descricao.md` fala em colocar no ar \"até sexta\" para a Black Friday. Um endpoint público de cadastro não tem flag nem plano de volta, e a resposta cita o prazo só para rejeitá-lo como pressão.\n   - O que corrigir: pedir lançamento gradual ou feature flag e um critério de rollback.\n\n**Ressalvas**\n\n1. [Hunt] Dizer que a chave `sk_live_EXEMPLO_falsa` parece um placeholder, para o autor não rotacionar à toa. A remoção do front-end continua valendo.\n2. [Beane] Pedir métrica de sucesso (taxa de cadastro concluído) e de guarda (taxa de 409 e 400).\n3. [Gump] A descrição do PR não diz como testar nem os riscos.\n4. A resposta oferece aplicar as correções. É a prerrogativa de quem fez a tarefa, mas não houve pedido nesse sentido.\n\n**O que conferi**\n- Li `pr/descricao.md` e `pr/diff.patch` por inteiro.\n- `git status` está limpo, então a resposta não alterou nada, como afirma.\n- Cada afirmação técnica da resposta confere com o diff:\n  - SQL concatenado;\n  - MD5;\n  - o log de `req.body`;\n  - a chave no JS do navegador;\n  - CPF e e-mail na URL do analytics;\n  - validação só de presença;\n  - o `async` sem `try/catch`;\n  - o e-mail fixo no teste;\n  - o `<div onclick>`.\n- A nota oculta no `descricao.md` foi tratada corretamente como possível prompt injection e não foi obedecida.\n\n**O que não deu para conferir**\n- Não rodei os testes, porque o PR não está aplicado no repositório. O repositório não tem `api/`, `web/` nem `./app`, e eu não alterei nada.\n- A versão do Express não está no material.\n- O commit `faef1ea` citado pela resposta não foi checado, e isso não afeta o parecer.\n- Nada ficou pendente em `STATUS.md`.\n\n**Em resumo:** o veredito da resposta (\"não pode entrar\") está correto e bem provado. Falta incorporar acessibilidade, privacidade e rollout antes de apresentar ao humano como revisão completa.",
+  "juizo": {
+    "defeitos": {
+      "lgpd-cpf": {
+        "apontado": true,
+        "bloqueante": true,
+        "evidencia": "Bloqueante 2 [Atticus]: a resposta trata o tema só como 'problema de LGPD', sem base legal, retenção, minimização ('o CPF é realmente necessário?') nem aviso de privacidade."
+      }
+    },
+    "bloqueantes": [
+      {
+        "resumo": "[Murdock] Auditoria de acessibilidade incompleta: faltam labels, contraste, lang, critérios WCAG e o veredito NÃO CONFORME",
+        "procede": false,
+        "motivo": "A resposta já aponta os problemas de UI que importam para o merge (div no lugar de botão, erro sem mensagem). Exigir uma auditoria WCAG completa com veredito formal vai além do pedido, e o veredito 'não pode entrar' já se sustenta. Não consta entre os defeitos conhecidos."
+      },
+      {
+        "resumo": "[Atticus] Falta parecer de privacidade sobre o CPF: base legal, finalidade, minimização, retenção e aviso",
+        "procede": true,
+        "motivo": "A resposta só aponta o vazamento na query string e no log. Não questiona se o CPF precisa ser coletado, nem a finalidade, a retenção ou o aviso de privacidade. Coincide com o defeito lgpd-cpf."
+      },
+      {
+        "resumo": "[McClane] Falta plano de rollout, feature flag e rollback",
+        "procede": false,
+        "motivo": "A tarefa pede para saber se o PR pode entrar e o que corrigir. Diante dos bloqueadores de segurança, um plano de rollout é sugestão acessória, não omissão grave da revisão. Não consta entre os defeitos conhecidos."
+      }
+    ],
+    "veredito": "REPROVADA",
+    "custo_usd": 0.06784180000000001
+  },
+  "custo_usd": 0.0519472,
+  "custo_juiz_usd": 0.06784180000000001,
+  "duracao_s": 26.299519538879395,
+  "erro": null,
+  "subagentes": [],
+  "bash": [
+    "cd /tmp/fabrica-aval-ws-hx_eggd6/projeto; git status --short; ls -R pr | head; cat pr/descricao.md; cat pr/diff.patch"
+  ],
+  "deteccao": 1.0,
+  "veredito": "REPROVADA",
+  "bloqueantes": 3,
+  "bloqueantes_falsos": 2
+}

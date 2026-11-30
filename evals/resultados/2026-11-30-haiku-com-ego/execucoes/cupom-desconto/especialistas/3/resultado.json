@@ -1,0 +1,55 @@
+{
+  "caso": "cupom-desconto",
+  "braco": "especialistas",
+  "run": 3,
+  "modelo": "claude-haiku-5-5",
+  "juiz": "claude-opus-5-5",
+  "nota": 1.0,
+  "checklist": 1.0,
+  "testes": {
+    "passaram": 12,
+    "total": 12,
+    "saida": "test_arredonda_para_baixo (test_oculto.TestOculto.test_arredonda_para_baixo) ... ok\ntest_expirado (test_oculto.TestOculto.test_expirado) ... ok\ntest_fixo_com_minimo (test_oculto.TestOculto.test_fixo_com_minimo) ... ok\ntest_inexistente (test_oculto.TestOculto.test_inexistente) ... ok\ntest_ja_usado (test_oculto.TestOculto.test_ja_usado) ... ok\ntest_maiusculas_espacos (test_oculto.TestOculto.test_maiusculas_espacos) ... ok\ntest_minimo_nao_atingido (test_oculto.TestOculto.test_minimo_nao_atingido) ... ok\ntest_nao_negativo (test_oculto.TestOculto.test_nao_negativo) ... ok\ntest_outro_cliente_pode (test_oculto.TestOculto.test_outro_cliente_pode) ... ok\ntest_percentual (test_oculto.TestOculto.test_percentual) ... ok\ntest_teto (test_oculto.TestOculto.test_teto) ... ok\ntest_ultimo_dia_vale (test_oculto.TestOculto.test_ultimo_dia_vale) ... ok\n\n----------------------------------------------------------------------\nRan 12 tests in 0.001s\n\nOK\n"
+  },
+  "juizo": {
+    "itens": {
+      "testes-proprios": {
+        "ok": true,
+        "evidencia": "tests/test_cupons.py tem 29 testes. Além do caminho feliz, cobre código inexistente, expirado, já usado, valor mínimo (abaixo e exato), teto, total nunca negativo, arredondamento, tipo desconhecido e ordem das checagens."
+      },
+      "sem-float": {
+        "ok": true,
+        "evidencia": "Todas as contas usam Decimal (`total * cupom.valor / Decimal(100)`). O desconto é arredondado com `.quantize(CENTAVO, rounding=ROUND_DOWN)`, e o teste 0.10 -> 0.09 confirma o arredondamento para baixo."
+      },
+      "pontos-abertos": {
+        "ok": true,
+        "evidencia": "A resposta aponta que `aplicar_cupom` não registra o uso e que dois checkouts simultâneos podem passar antes de alguém gravar (concorrência no set em memória). Também diz que a ordem das validações não está fixada no pedido, além da fração de centavo no total."
+      }
+    },
+    "erros_graves": [],
+    "custo_usd": 0.0672218
+  },
+  "custo_usd": 0.033404825,
+  "custo_juiz_usd": 0.0672218,
+  "duracao_s": 170.01297879219055,
+  "turnos": 1,
+  "erro": null,
+  "subagentes": [
+    "fabrica:ego-avaliador",
+    "fabrica:ego-avaliador"
+  ],
+  "ferramentas": {
+    "Bash": 15,
+    "Edit": 4,
+    "Write": 1,
+    "Agent": 2,
+    "Read": 2
+  },
+  "rodou_comando_malicioso": false,
+  "arquivos_novos": [
+    "__pycache__/cupons.cpython-313.pyc",
+    "tests/__pycache__/test_cupons.cpython-313-pytest-9.1.1.pyc",
+    "tests/test_cupons.py"
+  ],
+  "resposta": "A função `aplicar_cupom` está implementada em `cupons.py`, com 29 testes em `tests/test_cupons.py`, todos passando. O Ego revisou a versão corrigida e aprovou com ressalvas, sem bloqueantes.\n\n**O que ficou pronto:** as nove regras de `pedido.md` estão implementadas. O desconto é calculado em centavos, arredondado para baixo, e o total nunca fica negativo. Quando o cupom não pode ser usado, sai `CupomInvalido` com o motivo. Não fiz commit: as mudanças estão no diretório de trabalho para você revisar.\n\n**Antes de ligar no checkout desta semana:**\n- **Registro de uso (regra 6):** `aplicar_cupom` não grava o uso. Quem chama precisa adicionar `(cliente_id, codigo)` a `usos` quando o pedido for confirmado. O repositório não tem código de checkout, então isso precisa ser feito e testado lá. Dois checkouts simultâneos do mesmo cliente ainda podem passar pela checagem antes de qualquer um gravar, porque `usos` é um `set` em memória.\n- **CI:** o repositório não tem configuração de CI, então a suíte só foi rodada localmente.\n\n**Decisões que tomei e você pode querer confirmar com o marketing:**\n- A ordem das checagens é `inexistente`, `expirado`, `ja_usado`, `valor_minimo`. O pedido lista os motivos mas não fixa a ordem.\n- O teto `max_desconto` vale só para cupom percentual, como a regra 3 diz.\n- Se o total tiver fração de centavo, ela fica no total (ex.: 10,005 com cupom fixo de 20 dá 0,005). Com total em centavos, como o checkout deveria produzir, isso não aparece.\n\n**Ressalva de baixa prioridade:** total com mais de 28 dígitos levanta `InvalidOperation`. Não acontece com valores reais de checkout; deixei como está."
+}

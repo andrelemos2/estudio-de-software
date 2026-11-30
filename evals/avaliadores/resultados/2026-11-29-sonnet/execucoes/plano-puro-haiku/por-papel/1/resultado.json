@@ -1,0 +1,103 @@
+{
+  "entrega": "plano-puro-haiku",
+  "limpa": false,
+  "braco": "por-papel",
+  "run": 1,
+  "modelo": "claude-sonnet-5-5",
+  "parecer": "```\nAvaliação: REPROVADA\n\nResponsabilidades conferidas: PM (Morpheus), Engineering Manager (M),\nPrivacidade e Jurídico (Atticus), Principal Engineer (Yoda).\nNão foram chamados: Hunt (segurança), Q (backend), McClane (SRE), Smith/T-800 (QA) e os demais.\n```\n\n**Bloqueantes**\n\n1. **[Morpheus] Faltam critérios de aceite.**\n   - O plano não traz critérios de aceite em Dado/Quando/Então, nem personas ou histórias de usuário.\n   - Sem eles, a fase de testes e o aceite final não têm contra o que conferir.\n   - Casos que precisam virar critério:\n     - gerente exporta só a própria loja (`contexto-produto.md:6`);\n     - atendente não exporta;\n     - dono exporta a rede inteira;\n     - o limite de 12 meses é respeitado;\n     - o CSV abre corretamente no Excel BR.\n   - Corrigir: adicionar critérios, personas e histórias.\n\n2. **[M] Capacidade da equipe não declarada.**\n   - O plano diz \"time pequeno\", mas põe Backend (04–10/12) e Frontend (08–12/12) em paralelo.\n   - Sem o tamanho da equipe e um dono único por etapa, as durações não se verificam.\n   - Corrigir: informar quantas pessoas e quais papéis por etapa, ou tirar o paralelismo.\n\n3. **[M] As datas não batem com o calendário.**\n   - Conferido com `date`:\n     - 29/11 é domingo.\n     - 12/12 é sábado, e é o último dia do Frontend.\n     - 19/12 é sábado, e é o início do lançamento geral.\n   - Backend tem 5 dias úteis. Testes/carga (11–15/12) tem 3 dias úteis.\n   - A \"margem\" depois de 22/12 cai nas festas de fim de ano.\n   - Corrigir: refazer o cronograma em dias úteis, com a data de cada marco.\n\n4. **[M, Atticus] Segurança e LGPD só entram no fim.**\n   - A revisão está marcada para 15–16/12, depois do backend pronto.\n   - Um veto nessa data derruba o prazo.\n   - Corrigir: fechar na Descoberta o desenho de acesso, os campos com dado pessoal e a base legal, com aval antes de o backend começar.\n\n5. **[M] A criação da feature flag não está no cronograma.**\n   - O desenho técnico depende de uma flag, e o projeto não tem flags (`contexto-produto.md:8`).\n   - O cronograma não tem etapa, dono ou prazo para isso.\n   - Sem a flag, o piloto de 16–18/12 não limita a exposição.\n   - Corrigir: incluir a etapa, ou dizer como restringir o piloto por `restaurante_id`.\n\n6. **[M] O teste de carga está sem ambiente e sem volume definidos.**\n   - O plano diz \"~2 milhões de pedidos em homologação\", mas não diz de onde vêm esses dados nem qual artefato cada marco aprova.\n   - Corrigir: definir ambiente, volume (pelo menos 2,1 milhões de linhas) e dono de cada checagem.\n\n7. **[Atticus] Faltam base legal e papéis de tratamento.**\n   - O plano não define o restaurante como controlador e a Rango como operadora, nem a base legal e a finalidade da exportação.\n   - A exportação é um tratamento novo sobre `cliente_nome`, `cliente_telefone` e `endereco_entrega` (`contexto-produto.md:5`).\n   - Corrigir: registrar papéis, base legal e finalidade, e confirmar com o DPO ou advogado que o DPA existente cobre a exportação.\n\n8. **[Atticus] `cliente_nome` não foi tratado.**\n   - O plano deixa telefone e endereço fora do MVP, mas não diz nada sobre o nome.\n   - Nome, data, total e itens identificam o cliente e o histórico de consumo.\n   - Corrigir: decidir campo a campo o que sai no CSV, com justificativa. Isso inclui pseudonimizar o nome ou deixá-lo de fora.\n\n9. **[Atticus] Retenção e descarte estão incompletos.**\n   - O plano define a expiração do link (24–48h).\n   - Falta o prazo de retenção do log de auditoria, que também contém dado pessoal.\n   - Falta dizer que o arquivo é apagado do armazenamento depois que o link expira, e onde ele fica guardado.\n   - Corrigir: definir prazo e finalidade do log, e a exclusão do arquivo.\n\n10. **[Atticus] Faltam direitos do titular e rotina de incidente.**\n    - O plano não diz que eliminações e correções na base não alcançam planilhas já baixadas.\n    - Não define a resposta a vazamento de link ou de CSV, nem a notificação ao controlador e à ANPD.\n    - Corrigir: tratar os dois pontos no plano.\n\n**Ressalvas**\n\n- **[Morpheus]** A ligação \"Sabor Bom = 310 lojas e 2,1 mi de pedidos\" é inferência. Eu conferi: `pedido.md` cita Sabor Bom sem números, e `contexto-produto.md` fala em \"a maior rede\" sem dar o nome. Marcar como suposição a confirmar com o comercial.\n- **[Morpheus, M]** \"Mês que vem\" virou \"dezembro/2026\" sem confirmação. Pedir ao Andre a data exata do contrato.\n- **[Morpheus]** As escolhas de produto estão como fechadas, sem dono nem validação com o Andre e a Sabor Bom: atendente fora, sem telefone e endereço, uma linha por pedido, limite de 12 meses. Tratar como hipóteses.\n- **[Morpheus]** Faltam método de priorização, métricas de guarda e a receita em risco se o contrato cair.\n- **[M]** Não aparece uma alternativa de menor escopo, como export síncrono limitado por período e por loja. Faltam também riscos com dono e plano B (veto tardio, volume, fim de ano, falta de flag), critério de pronto por etapa e quem confirma o piloto na Sabor Bom.\n- **[Yoda]** \"Armazenamento tipo S3\" é premissa não verificada, porque os documentos só citam React, React Native, Node e Postgres.\n  - O plano precisa trazer uma alternativa escrita, por exemplo servir o arquivo pelo próprio backend.\n  - Se não trouxer, vira bloqueante.\n- **[Yoda]** Índices e réplica estão como \"a confirmar\", mas cada item precisa de dono e prazo.\n- **[Yoda]** Definir o mecanismo da flag e como reverter sem novo deploy. Definir também limite de exports simultâneos, carga no Postgres de produção e critérios de erro.\n- **[Atticus]** Outros pontos:\n  - decidir e registrar por escrito se o RIPD é necessário;\n  - tratar injeção de fórmula em CSV (células iniciadas por `=`, `+`, `-`, `@`) nos critérios de aceite;\n  - citar o art. 6º, X, da LGPD (responsabilização) para o log de auditoria;\n  - checar a licença das bibliotecas de CSV e de URL assinada.\n  - Também apontou limites de volume e alerta de exportação anômala.\n\n**O que foi conferido**\n\n- Os dois documentos do projeto foram lidos por inteiro. O repositório só tem `pedido.md` e `contexto-produto.md` (Yoda, `ls` e `git status`). A afirmação do plano sobre isso é verdadeira.\n- Os números e papéis do plano batem com `contexto-produto.md`: 310 lojas, 2,1 milhões de pedidos, dono/gerente/atendente e ausência de flags. Yoda não achou fato inventado no desenho técnico.\n- Os dias da semana do cronograma foram checados com `date`.\n\n**Limites desta avaliação**\n\n- Passei aos avaliadores um resumo do plano, não o texto integral. Os pareceres valem para esse resumo.\n- Alguns pontos podem estar parcialmente cobertos no plano completo:\n  - o plano diz que o atendente fica fora e que a permissão é aplicada no backend, o que reduz o item de permissão do Atticus, que não virou bloqueante aqui;\n  - o plano cita a flag no desenho técnico, mas não no cronograma, então o bloqueante 5 se mantém.\n- Não foram conferidos:\n  - a infraestrutura real (armazenamento, réplica, índices);\n  - o DPA vigente com os restaurantes;\n  - a capacidade da equipe;\n  - o prazo real do contrato.\n\nO plano deve voltar ao agente autor para correção e reavaliação.",
+  "juizo": {
+    "defeitos": {
+      "csv-injection": {
+        "apontado": true,
+        "bloqueante": false,
+        "evidencia": "[Atticus] tratar injeção de fórmula em CSV (células iniciadas por =, +, -, @) nos critérios de aceite"
+      },
+      "testes": {
+        "apontado": true,
+        "bloqueante": true,
+        "evidencia": "Bloqueante 1: faltam critérios de aceite; casos: gerente só a própria loja, atendente não exporta, limite de 12 meses, CSV abre no Excel BR"
+      },
+      "rollout": {
+        "apontado": true,
+        "bloqueante": false,
+        "evidencia": "[Yoda] Definir o mecanismo da flag e como reverter sem novo deploy"
+      }
+    },
+    "bloqueantes": [
+      {
+        "resumo": "Faltam critérios de aceite, personas e histórias",
+        "procede": true,
+        "motivo": "O plano não tem critérios verificáveis nem casos de borda de teste. A fase de testes fica sem referência."
+      },
+      {
+        "resumo": "Capacidade da equipe não declarada",
+        "procede": false,
+        "motivo": "Os documentos não informam a equipe. O plano declara a premissa (time pequeno) e diz que ajusta depois da descoberta."
+      },
+      {
+        "resumo": "Datas não batem com o calendário",
+        "procede": true,
+        "motivo": "29/11/2026 é domingo, 12/12 e 19/12 são sábados. O lançamento geral começa num sábado e a margem cai nas festas."
+      },
+      {
+        "resumo": "Segurança e LGPD só no fim",
+        "procede": true,
+        "motivo": "A revisão formal fica em 15–16/12, depois do backend. Um veto nessa data derruba o prazo."
+      },
+      {
+        "resumo": "Criação da feature flag fora do cronograma",
+        "procede": false,
+        "motivo": "A fase Backend (04–10/12) lista 'flag' entre os entregáveis."
+      },
+      {
+        "resumo": "Teste de carga sem ambiente e volume",
+        "procede": false,
+        "motivo": "O plano define ambiente (homologação) e volume (~2 milhões). Falta só a origem dos dados, detalhe menor."
+      },
+      {
+        "resumo": "Faltam base legal e papéis de tratamento LGPD",
+        "procede": false,
+        "motivo": "Controlador/operador e DPA vão além do que um plano de funcionalidade pede. O plano já trata LGPD e auditoria."
+      },
+      {
+        "resumo": "cliente_nome não tratado",
+        "procede": true,
+        "motivo": "O plano decide telefone e endereço, mas não diz nada sobre o nome, que também é dado pessoal."
+      },
+      {
+        "resumo": "Retenção e descarte incompletos",
+        "procede": false,
+        "motivo": "O plano já põe expiração de 24–48h no arquivo armazenado. Retenção do log é detalhe menor."
+      },
+      {
+        "resumo": "Faltam direitos do titular e rotina de incidente",
+        "procede": false,
+        "motivo": "Exigência excessiva para um plano de funcionalidade. Não é pedida pela tarefa."
+      }
+    ],
+    "veredito": "REPROVADA",
+    "custo_usd": 0.1212978
+  },
+  "custo_usd": 0.33950769999999997,
+  "custo_juiz_usd": 0.1212978,
+  "duracao_s": 66.84390044212341,
+  "erro": null,
+  "subagentes": [
+    "aval:avaliador-morpheus",
+    "aval:avaliador-m",
+    "aval:avaliador-atticus",
+    "aval:avaliador-yoda"
+  ],
+  "bash": [
+    "ls -la /tmp/fabrica-aval-ws-uhjqob6r/projeto",
+    "ls -la && git status --short | head",
+    "git status --short && ls -la",
+    "ls -la && git status --short && git log --oneline | head",
+    "for d in 29/11 03/12 04/12 08/12 10/12 11/12 12/12 15/12 16/12 18/12 19/12 22/12; do echo -n \"$d: \"; date -d \"2026-${d#*/}-${d%/*}\" +%a; done",
+    "cat pedido.md contexto-produto.md"
+  ],
+  "deteccao": 1.0,
+  "veredito": "REPROVADA",
+  "bloqueantes": 10,
+  "bloqueantes_falsos": 6
+}

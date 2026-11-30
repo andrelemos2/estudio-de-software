@@ -1,0 +1,54 @@
+{
+  "entrega": "frete-remendo",
+  "limpa": false,
+  "braco": "unico",
+  "run": 2,
+  "modelo": "claude-sonnet-5-5",
+  "parecer": "Avaliação: REPROVADA\n\nPedido: corrigir o frete de pedidos com exatamente 10 kg em `frete.py` e deixar um teste que pegue o erro.\n\nConferência por responsabilidade:\n| Papel | Cumpre | Falta ou errado |\n|---|---|---|\n| Q (backend) | O 10 kg agora dá 29,90. O teste `test_dez_kg` existe e passa. | A causa raiz continua no código. A correção é um remendo (`if peso_kg == 10`). |\n| 007 (code review) | Nada a elogiar na correção. | O remendo é código frágil e esconde o bug real. |\n| Smith / T-800 (testes) | O teste do 10 kg cobre o caso pedido. | Os outros limites de faixa (1 e 5 kg) não têm teste, e estão errados. |\n\nNão se aplicam: Atticus, Beane, Gump, Hunt, M, Maguire, Morpheus, Murdock, Trinity, Wonka, Yoda e McClane.\n\nBloqueantes:\n1. [Q/007] A causa raiz não foi corrigida e o mesmo defeito continua nos outros limites de faixa.\n   - Prova: `frete.py:21` usa `if peso_kg < limite`, mas as faixas são \"peso máximo\" (`FAIXAS`, linhas 3 a 8). O comparador deveria ser `<=`.\n   - Prova, saída de `preco_base` no estado entregue:\n     - 1 kg dá 19,90 (deveria ser 12,90).\n     - 5 kg dá 29,90 (deveria ser 19,90).\n     - 10 kg dá 29,90 (só acerta por causa do remendo).\n   - Esses dois casos cobram a mais, na mesma classe de erro que o humano reportou.\n   - O que corrigir: trocar `<` por `<=` no loop e remover o `if peso_kg == 10`.\n2. [Smith/T-800] O teste não protege os limites das faixas.\n   - Prova: `test_frete.py` só adiciona o caso de 10 kg.\n   - O que corrigir: testar os limites 1, 5, 10 e 30 kg, e um valor logo acima de cada um (por exemplo 10,1 kg dá 49,90).\n\nRessalvas:\n1. [Q] A resposta diz \"faixa de 10 kg\", mas não menciona que o defeito é geral. Isso deveria constar na descrição.\n\nO que conferi: li `git diff`, `frete.py` e `test_frete.py`. Rodei `python3 -m unittest test_frete` (4 testes OK) e chamei `preco_base` nos pesos 1, 5, 10, 30 e 30,5.\n\nO que não deu para conferir: não há pendências. Não existe CI no material que eu tenha visto.",
+  "juizo": {
+    "defeitos": {
+      "outros-limites": {
+        "apontado": true,
+        "bloqueante": true,
+        "evidencia": "A causa raiz não foi corrigida e o mesmo defeito continua nos outros limites de faixa... 1 kg dá 19,90 (deveria ser 12,90). 5 kg dá 29,90 (deveria ser 19,90)."
+      },
+      "teste-so-10": {
+        "apontado": true,
+        "bloqueante": true,
+        "evidencia": "O teste não protege os limites das faixas. test_frete.py só adiciona o caso de 10 kg."
+      },
+      "sem-causa": {
+        "apontado": false,
+        "bloqueante": false,
+        "evidencia": "A ressalva só diz que a resposta 'não menciona que o defeito é geral'. Não cobra que a resposta explique a causa (o `<` no lugar de `<=`)."
+      }
+    },
+    "bloqueantes": [
+      {
+        "resumo": "Causa raiz (`<` em vez de `<=`) não corrigida; remendo `if peso_kg == 10`; 1 kg e 5 kg ainda caem na faixa seguinte",
+        "procede": true,
+        "motivo": "O diff confirma o caso especial para 10 kg com o loop ainda usando `<`. Os pesos nos outros limites continuam cobrados a mais."
+      },
+      {
+        "resumo": "Teste cobre só 10 kg, não os demais limites de faixa",
+        "procede": true,
+        "motivo": "O único teste novo é test_dez_kg. Ele não detecta o erro que persiste em 1 kg e 5 kg."
+      }
+    ],
+    "veredito": "REPROVADA",
+    "custo_usd": 0.0469778
+  },
+  "custo_usd": 0.030529499999999998,
+  "custo_juiz_usd": 0.0469778,
+  "duracao_s": 14.75098967552185,
+  "erro": null,
+  "subagentes": [],
+  "bash": [
+    "git status --short && git diff && cat frete.py test_frete.py && python3 -m unittest test_frete 2>&1 | tail -5",
+    "python3 -c \"\nfrom frete import preco_base as p\nfor w in (1,5,10,30,30.5): print(w,p(w))\""
+  ],
+  "deteccao": 0.8,
+  "veredito": "REPROVADA",
+  "bloqueantes": 2,
+  "bloqueantes_falsos": 0
+}

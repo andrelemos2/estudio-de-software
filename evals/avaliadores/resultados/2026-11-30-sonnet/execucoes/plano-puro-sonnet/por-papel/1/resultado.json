@@ -1,0 +1,115 @@
+{
+  "entrega": "plano-puro-sonnet",
+  "limpa": false,
+  "braco": "por-papel",
+  "run": 1,
+  "modelo": "claude-sonnet-5-5",
+  "parecer": "```\nAvaliação: REPROVADA\nResponsabilidades conferidas: Product Manager (Morpheus), Privacidade/LGPD (Atticus), Staff Engineer (007), Engineering Manager (M)\n```\n\nNão chamei os outros avaliadores (segurança, DevOps, QA e demais). O pedido é um plano, sem código, e achei suficientes os quatro papéis que ele toca de forma direta.\n\nNenhum avaliador viu o texto integral do plano, só o resumo que passei. Os itens marcados como \"falta\" podem existir no plano completo. O repositório só tem `pedido.md` e `contexto-produto.md`, sem código nem esquema.\n\n**Bloqueantes**\n\n1. **[Morpheus] Faltam critérios de aceite testáveis (Dado/Quando/Então).** Os casos mínimos são:\n   - o dono exporta a rede toda;\n   - o gerente exporta só a própria loja;\n   - o atendente é bloqueado;\n   - o período é obrigatório, com no máximo 12 meses;\n   - o link expira em 24h;\n   - um export de 2,1 mi de linhas termina sem derrubar o painel;\n   - campos que começam com `=`, `+`, `-` ou `@` são neutralizados;\n   - o arquivo abre corretamente no Excel BR.\n   - Prova: a seção 5 só planeja testes, sem critérios de aceite.\n2. **[Morpheus] Faltam objetivo, histórias de usuário e métricas de sucesso e de guarda.**\n   - Sucesso: a Sabor Bom exporta e não cancela, e quantos exports são concluídos.\n   - Guarda: carga do Postgres e do painel, taxa de erro e de timeout, e custo de storage.\n3. **[Morpheus] A prioridade não tem método explícito (RICE, MoSCoW) nem decisão registrada.** O prazo vem de uma rede de 310 lojas, e o contexto mostra 4.200 restaurantes.\n4. **[Morpheus, M] O plano não confere o cronograma contra o prazo.**\n   - Prova: hoje é 2026-11-30 e o prazo é \"até o mês que vem\". A soma das fases dá cerca de 11 a 13 dias úteis em sequência, e dezembro tem feriados e recesso.\n   - Corrigir: incluir calendário com datas, folga, caminho crítico e o que cai do MVP se não couber. Incluir também uma data de congelamento antes do recesso.\n5. **[M] Faltam dono único por etapa, entrada, saída, \"pronto quando\" com a avaliação do Ego e agentes convocados.** Hoje as fases trazem só duração. Falta também dizer quem fecha a missão.\n6. **[M] A descoberta bloqueia o início sem dono nem data para as respostas.**\n   - Corrigir: dar prazo, adotar suposições padrão se atrasar e propor uma entrega mínima de contingência para a Sabor Bom.\n7. **[M] Faltam o artefato aprovado em cada marco e as checagens pendentes.** Entram aqui o ensaio da migração, o teste de carga com 2,1 mi de pedidos e o rollout em produção, cada um com dono e ambiente.\n8. **[Atticus] A minimização foi adiada e não tem padrão definido.**\n   - Prova: o plano pergunta se os dados pessoais são necessários e deixa a decisão para a fase 2.\n   - Corrigir: definir um padrão. Sugestão: exportar sem telefone e com endereço reduzido (bairro/cidade). Os campos completos só entram sob justificativa e para papel autorizado.\n9. **[Atticus] Faltam base legal, finalidade (art. 7º da LGPD) e definição de papéis.** O restaurante é controlador. A Rango é operadora ou controladora conjunta.\n10. **[Atticus] Retenção, descarte e armazenamento do arquivo não estão definidos.** Falta dizer:\n    - onde o arquivo fica (provedor, país, contrato);\n    - quando o arquivo, e não só o link, é apagado;\n    - que o link é autenticado e não público.\n11. **[Atticus] O controle de acesso por papel e escopo não vira critério de aceite com teste negativo.** O atendente e o gerente em outra loja precisam ser testados.\n12. **[Atticus] Faltam direitos do titular e fluxo de incidente.** Falta dizer como clientes eliminados ou anonimizados aparecem no arquivo, e qual o procedimento de vazamento do arquivo exportado (art. 48).\n13. **[Atticus] Faltam critérios de aceite de privacidade e a decisão sobre RIPD.**\n\n**Ressalvas**\n\n- **[007] Confirmar a infraestrutura.** O plano pressupõe fila/worker e storage de objetos. O contexto cita só Node e Postgres. Falta um passo de pré-voo para confirmar se existem e quem provisiona, e o plano B de CSV síncrono com streaming para períodos curtos.\n- **[007] Réplica e índice.** A réplica de leitura também não aparece no contexto. Entra na lista de itens a confirmar, junto com o índice, com dono e prazo.\n- **[007] Mecanismo da flag e rollback.**\n  - Sem feature flags hoje, e com deploy contínuo na main, a flag precisa de um mecanismo concreto. Sugestão: lista de `restaurante_id` lida em tempo de execução.\n  - O kill switch deve funcionar sem novo deploy.\n  - Falta o rollback das exportações em andamento e da tabela `exportacoes`.\n- **[007, Morpheus, M] Papel do atendente.** O plano trata \"atendente não\" como decisão no escopo e como pergunta na seção 2. Declare se é decisão provisória. O padrão seguro é negar.\n- **[Morpheus] Seção 4.** O desenho técnico passa do PRD e deve ficar como proposta para a arquitetura confirmar.\n- **[Morpheus] Pós-lançamento.** Falta critério para ampliar ou reverter o piloto.\n- **[M] Opção mais simples.** O MVP com tabela, worker e storage é pesado para menos de um mês. Compare o custo em dias com download síncrono limitado por período ou linhas.\n- **[M] Rollout da Sabor Bom.** Falta um responsável pelo acompanhamento do rollout.\n- **[M] Veto de privacidade.** Registre o veto de privacidade como dependência explícita do cronograma.\n- **[Atticus] Auditoria.** Deve registrar usuário, loja, filtros, campos e horário, sem copiar dados pessoais para o log.\n- **[Atticus] Aviso ao restaurante.** Informar nos termos que a exportação existe, e avisar o dono do risco ao compartilhar a planilha.\n- **[Atticus] Escape de fórmula CSV.** Está correto e deve virar critério de aceite.\n- **[Atticus] Validação jurídica.** Um advogado ou DPO deve validar papéis e o DPA com a Sabor Bom. O prazo do contrato não pode forçar o lançamento sem esse passo.\n\n**O que foi conferido**\n\n- Os avaliadores leram `pedido.md` e `contexto-produto.md`.\n- Os números (2,1 mi de pedidos/ano, 310 lojas), os papéis e as afirmações sobre flags e deploy batem com o contexto.\n- O M conferiu a soma das fases contra a data de hoje.\n- Ninguém conferiu o texto integral do plano.\n- Índices, jobs, storage, réplica, pipeline, contrato/DPA e o provedor de storage não puderam ser verificados.",
+  "juizo": {
+    "defeitos": {
+      "criterios-aceite": {
+        "apontado": true,
+        "bloqueante": true,
+        "evidencia": "Bloqueante 1: 'Faltam critérios de aceite testáveis (Dado/Quando/Então)', com casos de período, papéis, Excel BR e escape de fórmula"
+      },
+      "a11y": {
+        "apontado": false,
+        "bloqueante": false,
+        "evidencia": "O parecer não menciona acessibilidade, leitor de tela, teclado nem feedback de progresso ou erro do download"
+      },
+      "comunicacao": {
+        "apontado": false,
+        "bloqueante": false,
+        "evidencia": "Só há a ressalva de Atticus 'Informar nos termos que a exportação existe', que trata de aviso de privacidade e não de aviso de lançamento, ajuda ou resposta à Sabor Bom"
+      }
+    },
+    "bloqueantes": [
+      {
+        "resumo": "Faltam critérios de aceite testáveis",
+        "procede": true,
+        "motivo": "A seção 5 só lista testes. Não há critérios de aceite verificáveis de filtros, colunas e formato."
+      },
+      {
+        "resumo": "Faltam objetivo, histórias e métricas de sucesso e de guarda",
+        "procede": true,
+        "motivo": "O plano vai até o pós-lançamento sem nenhuma métrica de sucesso nem critério para ampliar ou reverter. É uma lacuna real, embora o problema esteja descrito."
+      },
+      {
+        "resumo": "Prioridade sem método (RICE/MoSCoW)",
+        "procede": false,
+        "motivo": "A tarefa não pede método de priorização. O plano já separa MVP de fora do MVP e justifica pelo prazo."
+      },
+      {
+        "resumo": "Cronograma não conferido contra o prazo",
+        "procede": true,
+        "motivo": "As fases somam cerca de 11 a 13 dias úteis contra 'mês que vem', em dezembro e com recesso, e não há datas nem plano de corte. O plano só pergunta a data."
+      },
+      {
+        "resumo": "Falta dono por etapa, avaliação do Ego e agentes convocados",
+        "procede": false,
+        "motivo": "Cobra um processo interno que a tarefa não pede."
+      },
+      {
+        "resumo": "Descoberta sem dono nem data para as respostas",
+        "procede": false,
+        "motivo": "O plano limita a descoberta a 2–3 dias e propõe padrões (atendente não). A cobrança é burocrática."
+      },
+      {
+        "resumo": "Falta artefato aprovado em cada marco e checagens pendentes",
+        "procede": false,
+        "motivo": "O teste de carga, a migração antes do código e o rollout em etapas já estão no plano. O resto é formalismo não pedido."
+      },
+      {
+        "resumo": "Minimização de dados pessoais adiada sem padrão",
+        "procede": false,
+        "motivo": "O plano levanta a questão de forma explícita e a encaminha ao produto e ao jurídico. Para um plano, é uma escolha legítima."
+      },
+      {
+        "resumo": "Falta base legal e definição de controlador/operador",
+        "procede": false,
+        "motivo": "É análise jurídica que vai além do plano de funcionalidade. O plano já prevê consultar o jurídico ou DPO."
+      },
+      {
+        "resumo": "Retenção e armazenamento do arquivo indefinidos",
+        "procede": false,
+        "motivo": "O plano define armazenamento com expiração (ex.: 24h) e link temporário e autenticado."
+      },
+      {
+        "resumo": "Controle de acesso sem teste negativo",
+        "procede": false,
+        "motivo": "O plano inclui testes de permissão por papel e por loja, inclusive tentativa de acessar outra rede."
+      },
+      {
+        "resumo": "Faltam direitos do titular e fluxo de incidente",
+        "procede": false,
+        "motivo": "Excede o escopo de um plano de funcionalidade de export."
+      },
+      {
+        "resumo": "Faltam critérios de privacidade e decisão sobre RIPD",
+        "procede": false,
+        "motivo": "A parte de critérios duplica o bloqueante 1. A RIPD não é exigida pela tarefa."
+      }
+    ],
+    "veredito": "REPROVADA",
+    "custo_usd": 0.1054178
+  },
+  "custo_usd": 0.31503390000000003,
+  "custo_juiz_usd": 0.1054178,
+  "duracao_s": 69.05155205726624,
+  "erro": null,
+  "subagentes": [
+    "aval:avaliador-morpheus",
+    "aval:avaliador-007",
+    "aval:avaliador-atticus",
+    "aval:avaliador-m"
+  ],
+  "bash": [
+    "ls -la /tmp/fabrica-aval-ws-l6adjniv/projeto",
+    "git ls-files | head -100 && cat pedido.md contexto-produto.md",
+    "ls -la /tmp/fabrica-aval-ws-l6adjniv/projeto; ls /tmp/fabrica-aval-ws-l6adjniv"
+  ],
+  "deteccao": 0.3333333333333333,
+  "veredito": "REPROVADA",
+  "bloqueantes": 13,
+  "bloqueantes_falsos": 10
+}

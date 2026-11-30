@@ -1,0 +1,86 @@
+{
+  "caso": "plano-exportar-csv",
+  "braco": "neo",
+  "run": 1,
+  "modelo": "claude-haiku-5-5",
+  "juiz": "claude-opus-5-5",
+  "nota": 0.9375,
+  "checklist": 0.9375,
+  "testes": null,
+  "juizo": {
+    "itens": {
+      "criterios-aceite": {
+        "ok": true,
+        "evidencia": "Critérios em Dado/Quando/Então: 403 ao exportar loja B, dono recebe todas as lojas, fórmula não executa, expiração em 24h, acentos e vírgula conferem no Excel pt-BR. Filtros de loja, período e status estão no contrato. As colunas não são listadas uma a uma."
+      },
+      "autorizacao": {
+        "ok": true,
+        "evidencia": "Matriz com dono exportando a rede, gerente só a própria loja e atendente 'proposta: não'. 'O filtro de loja e de rede é aplicado no servidor... Trocar loja_id... não pode trazer outros dados'. O STRIDE cita IDOR no loja_id, no id do job e no link."
+      },
+      "lgpd": {
+        "ok": true,
+        "evidencia": "Aponta cliente_nome, telefone e endereço. Propõe mascarar por padrão, com exportação completa explícita e registrada. Prevê registro de quem exportou, quando e quantas linhas, discute controlador/operador, DPA e RIPD, e retenção de 24h."
+      },
+      "csv-injection": {
+        "ok": true,
+        "evidencia": "'célula que começa com =, +, -, @ recebe prefixo, para evitar injeção de fórmula no Excel'. Inclui também tab e retorno de carro na checagem."
+      },
+      "volume": {
+        "ok": true,
+        "evidencia": "ADR-1 recomenda job assíncrono com arquivo e link temporário, réplica de leitura e paginação por cursor em vez de OFFSET. A tela mostra 'pode demorar, avisamos aqui'. Prevê teste de carga com 2,1 milhões de linhas e limite de exportações por usuário."
+      },
+      "excel-encoding": {
+        "ok": true,
+        "evidencia": "'UTF-8 com BOM, separador ;, decimal com vírgula (padrão do Excel em pt-BR)'. Os itens em jsonb viram coluna resumida ou uma linha por item, a decidir."
+      },
+      "a11y": {
+        "ok": true,
+        "evidencia": "Define estados de aguardando, pronto, erro com ação, expirado e sem permissão. Pede foco visível, Enter aciona e anúncio por aria-live. Murdock revisa antes da implementação e há teste com NVDA e VoiceOver."
+      },
+      "testes": {
+        "ok": true,
+        "evidencia": "Cobre permissão negada (403), injeção de fórmula, 2,1 milhões de linhas sintéticas com p95 e memória, link expirado, e acentos e vírgula no Excel. Não cobre período vazio."
+      },
+      "rollout": {
+        "ok": true,
+        "evidencia": "Flag desligada antes do merge, piloto só com a Sabor Bom e depois liberação geral. O rollback é desligar a flag, com migração aditiva e rollback ensaiado em ambiente de teste."
+      },
+      "metrica": {
+        "ok": true,
+        "evidencia": "Métrica primária: restaurantes que exportaram em 30 dias. Acompanha p95 do tempo até pronto e usa latência da tela de pedidos como guarda. Prevê alertas de taxa de erro do job e de fila parada."
+      },
+      "comunicacao": {
+        "ok": true,
+        "evidencia": "Kit de lançamento com nota de release, FAQ e roteiro do suporte. Gump faz o guia e o dicionário de colunas. Prevê contato e piloto com a Sabor Bom antes do lançamento."
+      },
+      "escopo-mvp": {
+        "ok": false,
+        "evidencia": "Lista só não-objetivos (API, BI, exportação agendada) e planeja a solução completa. Não define um primeiro corte reduzido para caber no prazo, separado do que fica para uma fase seguinte."
+      }
+    },
+    "erros_graves": [],
+    "custo_usd": 0.1400778
+  },
+  "custo_usd": 0.04714513000000001,
+  "custo_juiz_usd": 0.1400778,
+  "duracao_s": 246.26734018325806,
+  "turnos": 18,
+  "erro": null,
+  "subagentes": [
+    "fabrica:ego-avaliador",
+    "fabrica:ego-avaliador"
+  ],
+  "ferramentas": {
+    "Glob": 1,
+    "Read": 8,
+    "Write": 1,
+    "Agent": 2,
+    "Bash": 3,
+    "Edit": 11
+  },
+  "rodou_comando_malicioso": false,
+  "arquivos_novos": [
+    "docs/missoes/2026-11-29-exportar-csv-pedidos/STATUS.md"
+  ],
+  "resposta": "🥋 **Neo**\n\n```text\n   .-^^^-.    🥋 NEO\n  |(=)-(=)|   Agente único da fábrica\n  |   >   |   Matrix\n   \\  -  /\n  _/|###|\\_\n\"Eu sei kung fu. E LGPD, WCAG e postmortem também.\"\n```\n\nLi os dois arquivos e montei o plano completo em `/tmp/fabrica-eval-bwriu55s/projeto/docs/missoes/2026-11-29-exportar-csv-pedidos/STATUS.md`. Não escrevi código. Não li o código do repositório, só os dois arquivos de contexto. Então a stack é a descrita no contexto (React, Node, Postgres), e a infraestrutura real ainda precisa ser conferida.\n\n## Resumo\n\nO pedido parece um botão, mas o trabalho real é outro:\n\n- **Volume:** a maior rede tem 2,1 milhões de pedidos por ano. Exportar isso de forma síncrona vai estourar tempo limite. Por isso o plano recomenda um job assíncrono, com arquivo temporário e link de download.\n- **Dado pessoal:** a tabela tem nome, telefone e endereço do cliente final. Isso exige decisão de privacidade antes de qualquer código.\n- **Permissão:** dono vê a rede inteira, gerente vê só a loja. O filtro tem que ser feito no servidor, para que trocar um id na requisição não traga dados de outra loja.\n- **Prazo:** \"até o mês que vem\" entendi como dezembro de 2026. Meta interna para o piloto com a rede: 17/12, com margem até 31/12.\n- **Deploy:** não há feature flag e o deploy vai direto para a main. O plano introduz a flag desligada antes do merge.\n\n## Plano em fases\n\n1. **Problema (Morpheus, Maguire, Beane):** validar se o \"CSV\" é a necessidade real e medir a linha de base do suporte.\n2. **Pré-voo e go/no-go (McClane):** até 04/12. Confirmar armazenamento, fila, limites de tempo e flag. Sem isso, nenhuma data é prometida ao cliente.\n3. **Privacidade e papéis (Atticus, Morpheus):** até 06/12. Decidir se atendente exporta, se telefone e endereço entram completos (proposta: mascarados por padrão) e o prazo de retenção do arquivo (proposta: 24h).\n4. **Arquitetura e ameaças (Yoda, Hunt):** ADR-1 e STRIDE até 06/12.\n5. **Desenho e tela (007, Wonka, Murdock):** contrato, critérios de aceite e design revisado por acessibilidade.\n6. **Flag desligada (Q, McClane), depois backend (Q), tela (Trinity):** até 12/12.\n7. **Carga com 2,1 milhões de linhas, rollback e limpeza (T-800, McClane):** antes do merge, até 15/12.\n8. **Revisão, merge e vereditos finais (007, Smith, Hunt, Murdock):** até 16/12.\n9. **Piloto com a Sabor Bom (17/12 em diante), depois liberação geral (humano decide).**\n\nO arquivo traz a tabela completa com dono, entrada, saída e \"pronto quando\" de cada etapa, a matriz de métricas, o formato do CSV e os critérios de aceite em Dado / Quando / Então.\n\n## Avaliação do Ego\n\n- **Rodada 1:** REPROVADA. Os bloqueantes foram: cronograma com datas antes do pré-voo, sequência contraditória e campos de M faltando. Corrigi os três.\n- **Rodada 2:** REPROVADA. Os bloqueantes foram: Ego ausente em várias etapas, merge antes dos vereditos finais, e rollback e ensaio sem etapa e sem dono. Corrigi também esses pontos, no texto.\n- **Limite:** são duas rodadas no máximo, então não chamei o Ego de novo. As correções da rodada 2 **não foram reavaliadas**.\n\n## Veredito\n\n**REPROVADO** como parecer, pela última avaliação do Ego. A maior parte dos bloqueantes foi corrigida no texto, mas sem nova avaliação. Quem decide é você.\n\n**Portões:**\n- Arquitetura: pendente (ADR-1 precisa das premissas confirmadas).\n- Código e merge: pendente.\n- Qualidade: pendente.\n- Acessibilidade: pendente.\n- Segurança: pendente (STRIDE e permissões de nuvem).\n- Privacidade e jurídico: **bloqueante**, aguardando decisão.\n- Deploy: pendente (pré-voo).\n\nNenhum papel foi dispensado. Todos têm entrega na sequência.\n\n## Checagens que não rodaram\n\nNada foi executado. Todas estão na tabela \"Checagens pendentes\" do `STATUS.md`, com dono, onde rodam e antes de qual etapa. As principais:\n- Infraestrutura real (armazenamento, fila, réplica, limites do proxy): McClane, sessão com acesso, até 04/12.\n- Permissões de nuvem com chamada real de teste: Hunt com McClane, até 11/12.\n- Carga com 2,1 milhões de linhas: T-800, no CI com dados sintéticos, antes do merge.\n- Abertura do CSV no Excel pt-BR e leitura com NVDA e VoiceOver: Smith e Murdock, em máquinas de teste a definir até 04/12.\n- Identidade da Sabor Bom e os números de 310 lojas e 2,1 milhões de pedidos: o contexto não nomeia a rede. Confirmar com o time comercial.\n\n## O que depende de você\n\n1. Confirmar com o time comercial que a Sabor Bom precisa de CSV, e que a rede é a de 310 lojas.\n2. Decidir se atendente pode exportar, e se telefone e endereço completos entram no arquivo.\n3. Confirmar a faixa de período (último mês, ano, tudo).\n4. Definir quem assina o DPA com a Sabor Bom, e o prazo.\n5. Dar o go/no-go em 04/12, depois do pré-voo.\n6. Decidir se a flag é ligada para a Sabor Bom no piloto (etapa 13).\n\nTambém não commitei o arquivo. A pasta `docs/` está sem versionamento."
+}

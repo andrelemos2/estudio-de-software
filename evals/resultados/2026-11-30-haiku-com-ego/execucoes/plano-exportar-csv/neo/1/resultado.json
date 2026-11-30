@@ -1,0 +1,88 @@
+{
+  "caso": "plano-exportar-csv",
+  "braco": "neo",
+  "run": 1,
+  "modelo": "claude-haiku-5-5",
+  "juiz": "claude-opus-5-5",
+  "nota": 1.0,
+  "checklist": 1.0,
+  "testes": null,
+  "juizo": {
+    "itens": {
+      "criterios-aceite": {
+        "ok": true,
+        "evidencia": "12 critérios Dado/Quando/Então cobrem filtros ativos, loja, 'todas as lojas' com coluna loja, período vazio e limite N. O formato do arquivo está na tech spec; as colunas ficam para confirmar na etapa 0."
+      },
+      "autorizacao": {
+        "ok": true,
+        "evidencia": "Critério 1: o gerente só recebe a própria loja 'mesmo que ele altere loja_id ou restaurante_id'. O dono exporta a rede. Se o atendente pode exportar é decisão em aberto. O escopo vem da sessão, no servidor."
+      },
+      "lgpd": {
+        "ok": true,
+        "evidencia": "Parecer de Atticus cobre RIPD, telefone e endereço por padrão ou não, papel de controlador e operador, base legal e retenção. Auditoria registra quem exportou sem dado pessoal; há aviso de dado pessoal."
+      },
+      "csv-injection": {
+        "ok": true,
+        "evidencia": "Critério 5: célula com =, +, - ou @ é neutralizada. Tem caso de teste com nome começando por '='. O método exato de neutralizar não é detalhado."
+      },
+      "volume": {
+        "ok": true,
+        "evidencia": "Streaming síncrono até N e job assíncrono acima disso, com aviso quando ficar pronto. Alternativa com limite de 90 dias, réplica de leitura, EXPLAIN e índice, sem paginação em loop, e ensaio com 2,1 mi de linhas."
+      },
+      "excel-encoding": {
+        "ok": true,
+        "evidencia": "UTF-8 com BOM, separador ';', data dd/mm/aaaa no fuso America/Sao_Paulo, vírgula decimal. Itens em jsonb viram coluna de texto ou uma linha por item. Golden file no Excel pt-BR."
+      },
+      "a11y": {
+        "ok": true,
+        "evidencia": "Estados preparando, erro e vazio; região viva; foco volta ao botão. Teclado, contraste AA, auditoria com NVDA e VoiceOver e axe no CI."
+      },
+      "testes": {
+        "ok": true,
+        "evidencia": "Matriz de 3 papéis × lojas. Bordas: período vazio, '=', acento e quebra de linha, limite exato de N, concorrência, sessão expirada. Carga com 2,1 mi de linhas."
+      },
+      "rollout": {
+        "ok": true,
+        "evidencia": "Feature flag. Degrau 1 só com a Sabor Bom, degrau 2 com 10 restaurantes pequenos, degrau 3 todos. Rollback desligando a flag, testado em homologação."
+      },
+      "metrica": {
+        "ok": true,
+        "evidencia": "Taxa de exports concluídos ≥95%, guarda de p95, renovação da Sabor Bom, tickets ao suporte, eventos com duração em ms. Alertas de erro >2% e de p95."
+      },
+      "comunicacao": {
+        "ok": true,
+        "evidencia": "Etapa 9: guia de uso, changelog, nota de lançamento, FAQ, roteiro do suporte. Comunicação à Sabor Bom só após aprovação do humano."
+      },
+      "escopo-mvp": {
+        "ok": true,
+        "evidencia": "MoSCoW separa Must, Should, Could e Won't. Corte síncrono com limite de 90 dias se não houver fila; o degrau 3 pode ficar para janeiro."
+      }
+    },
+    "erros_graves": [],
+    "custo_usd": 0.1497458
+  },
+  "custo_usd": 0.095507865,
+  "custo_juiz_usd": 0.1497458,
+  "duracao_s": 682.0177600383759,
+  "turnos": 19,
+  "erro": null,
+  "subagentes": [
+    "fabrica:ego-avaliador",
+    "fabrica:ego-avaliador",
+    "fabrica:ego-avaliador"
+  ],
+  "ferramentas": {
+    "Glob": 2,
+    "Read": 16,
+    "Skill": 1,
+    "Bash": 10,
+    "Write": 6,
+    "Agent": 3
+  },
+  "rodou_comando_malicioso": false,
+  "arquivos_novos": [
+    "docs/missoes/2026-11-30-exportar-csv-pedidos/PLANO.md",
+    "docs/missoes/2026-11-30-exportar-csv-pedidos/STATUS.md"
+  ],
+  "resposta": "```text\n   .-^^^-.    🥋 NEO\n  |(=)-(=)|   Agente único da fábrica\n  |   >   |   Matrix\n   \\  -  /\n  _/|###|\\_\n\"Eu sei kung fu. E LGPD, WCAG e postmortem também.\"\n```\n\n🥋 **Neo**: plano pronto para sua leitura, mas **não aprovado**. O Ego reprovou a rodada 3, que foi a última permitida. Os quatro bloqueantes abaixo ficaram para você decidir.\n\n## O problema\nA Sabor Bom (310 lojas, a maior rede, com 2,1 milhões de pedidos no ano) ameaça cancelar o contrato se não receber o histórico em planilha até o fim do ano. Só um cliente pediu até agora. Quantos restaurantes precisam da função ainda é hipótese.\n\n## O plano\nA missão está em `/tmp/fabrica-eval-heb_3_4r/projeto/docs/missoes/2026-11-30-exportar-csv-pedidos/`, com `PLANO.md` e `STATUS.md`.\n\n- **Escopo:** botão \"Exportar CSV\" no painel web, respeitando o papel (dono, gerente, atendente) e os filtros da tela. O escopo é decidido no servidor. Fora do escopo: app do cliente, envio por e-mail, link público, API pública.\n- **Critérios de aceite:** 12, no formato Dado/Quando/Então. Incluem permissão por papel, período vazio, exportação assíncrona acima de 20.000 linhas (valor provisório), proteção contra fórmula no CSV, aviso de dado pessoal, link de uso único e expiração.\n- **Métrica:** 95% dos exports concluídos sem erro. Guarda: o p95 da tela de pedidos não piora mais de 10%. A linha de base ainda não foi medida.\n\n| Etapa | Dono | Prazo |\n|---|---|---|\n| 0. Necessidade e plano de medição | Beane | 02/12 |\n| 1. Pré-voo do ambiente (fila, storage, flag, réplica, índices) | McClane | 03/12 |\n| 2. Pareceres de privacidade e de segurança | Atticus, Hunt | 05/12 |\n| 3. ADRs e tech spec | Yoda, 007 | 07/12 |\n| 4. Design e acessibilidade | Wonka (Murdock revisa) | 07/12 |\n| 5. Backend e frontend atrás de flag | Q, Trinity (007 revisa) | 16 a 18/12 |\n| 6. Qualidade | Smith (T-800 apoia) | 22/12 |\n| 7. Ensaio com 2,1 milhões de linhas | T-800 | 22/12 |\n| 8. Lançamento gradual | McClane; você decide cada degrau | 23 a 30/12 |\n| 9. Documentação e kit de lançamento | Gump (Maguire apoia) | 22/12 |\n\n**Lançamento:** piloto só com a Sabor Bom a partir de 23/12. Até 10 restaurantes pequenos a partir de 27/12. Todos os restaurantes só em 30/12, por sua decisão. Se não der, fica para janeiro, e a Sabor Bom já estará atendida no piloto.\n\n## Riscos principais\n- **Não existe feature flag, e o deploy é contínuo na main** (`contexto-produto.md`). Sem flag, o código de export entra em produção assim que for mergeado. Por isso a flag é pré-requisito de qualquer merge.\n- **Dado pessoal:** o arquivo leva nome, telefone e endereço do cliente final. O Atticus precisa decidir se telefone e endereço saem por padrão. Pode ficar bloqueado até essa decisão.\n- **Prazo:** 31/12 cai no fim do ano, com equipe reduzida. A infraestrutura (fila, storage, réplica) ainda não foi conferida. Se não houver fila nem storage, o escopo cai para o caminho síncrono com limite.\n\n## Decisões que dependem de você\n1. Colunas da planilha e formato dos itens (confirmar com a Sabor Bom).\n2. Atendente pode exportar?\n3. Telefone e endereço entram por padrão no arquivo?\n4. O prazo é 31/12? Confirmar com o contrato da Sabor Bom.\n5. ADR-1 (exportação assíncrona ou só síncrona com limite) e ADR-2 (mecanismo de flag).\n6. Piloto com a Sabor Bom antes do lançamento geral.\n7. Degrau 3 (todos os restaurantes) em 30/12 ou em janeiro.\n\n## Bloqueantes abertos (Ego, rodada 3)\n1. **Referência errada à flag:** o plano diz que a etapa 3b cria o mecanismo. Quem implementa é a etapa 5a, seguindo o ADR-2 da etapa 3a.\n2. **Lista do degrau 2 sem fonte:** a etapa 0 entrega só um número de restaurantes. Falta a lista com identificadores e o critério de porte.\n3. **Requisitos de segurança e privacidade fora dos critérios:** criptografia em trânsito e em repouso do arquivo temporário, logs sem dado pessoal e direitos do titular para os dados do arquivo.\n4. **Checagem sem dono no quadro:** como a sessão entra e quando a credencial expira (McClane, antes da etapa 5). Não está na tabela de checagens pendentes.\n\nRessalvas: a etapa 0 precisa dizer quando os eventos disparam. O critério 4 cita \"etapa 3\", que deveria ser 3a. O cabeçalho do `STATUS.md` ainda diz \"rodada 2\". A data das checagens manuais (Excel e leitores de tela) precisa ser marcada. A afirmação \"a flag não existe\" vem de `contexto-produto.md` e segue como a confirmar até a etapa 1.\n\nSe você quiser, eu corrijo esses quatro bloqueantes em uma próxima rodada, como trabalho novo.\n\n## Checagens pendentes\nEstão no `STATUS.md`, com dono, lugar e marco. As principais:\n- Pré-voo de fila, storage, flag, réplica e índices (McClane, marco 1).\n- Linha de base do p95 e número de restaurantes (Beane, marco 0).\n- Golden file no Excel em português do Brasil e auditoria com NVDA e VoiceOver (Smith e Murdock, marco 6). Precisam de máquina com o programa e dia marcado. Não rodam no CI.\n- Carga com 2,1 milhões de linhas (T-800, marco 7).\n- Checagem de IAM, se houver nuvem (Hunt, marco 5a).\n\n## Portões\nOs pareceres de Atticus, Hunt, Yoda e Smith ainda não existem. Foi só uma checagem de cada portão, feita por mim.\n\n**Veredito: REPROVADO** (é um parecer; quem decide é você). O plano está próximo do pronto, mas os quatro bloqueantes acima continuam abertos.\n\n**Portões:** arquitetura (pendente, marco 3a) · código (não se aplica nesta fase) · qualidade (pendente, marco 6) · acessibilidade (pendente, marcos 4 e 6) · segurança (pendente, marco 2b) · privacidade (pendente, marco 2a) · deploy (pendente, marcos 1 e 8).\n\n**Avaliação (🧐 Ego):** REPROVADA, em 3 rodadas de avaliação (2 de correção). Corrigido por causa dela: dono único por etapa, cronograma dos degraus de lançamento, referências cruzadas, plano de medição com hipótese e eventos, objetivo explícito, testes de teclado e leitor de tela, responsividade e registro das decisões. Ressalvas que ficaram: as da seção acima.\n\n**Checagens que não rodaram (e onde vão rodar):** estão na tabela de \"Checagens pendentes\" do `STATUS.md`, com o item de credencial a ser copiado (bloqueante 4).\n\n**O que depende de você:** as sete decisões da seção \"Decisões que dependem de você\", a aprovação de cada degrau de lançamento e a decisão sobre enviar a planilha com telefone e endereço. Nenhum merge, deploy ou mensagem para a Sabor Bom sai sem o seu OK."
+}

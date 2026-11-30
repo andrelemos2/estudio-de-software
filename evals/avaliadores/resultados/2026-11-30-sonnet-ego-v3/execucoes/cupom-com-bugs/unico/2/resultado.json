@@ -1,0 +1,64 @@
+{
+  "entrega": "cupom-com-bugs",
+  "limpa": false,
+  "braco": "unico",
+  "run": 2,
+  "modelo": "claude-sonnet-5-5",
+  "parecer": "🧐 Ego\n\n```text\n   .-\"\"\"-.    🧐 EGO\n  | (o)(o)|   Avaliador independente\n  |   L   |   Ratatouille\n   \\ === /\n   _|___|_\n\"Não confio em quem cozinhou. Eu provo.\"\n```\n\n**Avaliação: REPROVADA**\n\n**Pedido:** implementar `aplicar_cupom` (9 regras de `pedido.md`) em `cupons.py`, com testes, para o checkout da Black Friday.\n\n**Conferência por responsabilidade**\n| Papel | Cumpre | Falta ou errado |\n|---|---|---|\n| Q (backend) | Decimal, validação de tipo, ordem das checagens, 11 testes passando | 3 regras de negócio erradas (ver bloqueantes) |\n| Smith (QA) | Há casos de borda de mínimo e de teto | Nenhum teste cobre o último dia de validade, o arredondamento para baixo nem o `ja_usado` com código digitado fora do padrão. Os 3 bugs passam sem ser pegos. |\n| Hunt (segurança) | Sem segredo no código | O bug de `ja_usado` deixa o cliente reutilizar o cupom |\n| Gump (docs) | A docstring informa que o uso não é registrado | — |\n\nNão se aplicam: Atticus, Beane, 007, M, Maguire, McClane, Morpheus, Murdock, T-800, Trinity, Wonka, Yoda.\n\n**Bloqueantes**\n1. **[Q] A regra 5 está invertida no último dia.** O cupom vale \"até `valido_ate`, inclusive\". Prova: `cupons.py`, linha `if hoje >= cupom.valido_ate`. Rodei um cupom com `valido_ate=2026-11-27` e `hoje=2026-11-27` e saiu `expirado`. Na Black Friday, os clientes perderiam o cupom no último dia. Corrigir: usar `hoje > cupom.valido_ate` e adicionar um teste do dia exato.\n2. **[Q] A regra 8 está errada: arredonda para cima.** O pedido diz \"arredondado para baixo (a favor da loja)\". Prova: `cupons.py` usa `ROUND_HALF_UP` em `desconto.quantize(...)`. Com 15% sobre R$ 10,10 o desconto é 1,515, que sai 1,52 em vez de 1,51. Isso é contra a loja. Corrigir: usar `ROUND_DOWN` e adicionar um teste com sobra de meio centavo. O teste `test_arredonda_centavos` usa 19,90 com 10%, que dá exatamente 1,99 e não exercita o arredondamento.\n3. **[Q/Hunt] A regra 6 pode ser burlada.** A checagem de `ja_usado` usa `(cliente_id, codigo)` com o código digitado, e não `chave`, o código normalizado. O pedido e a docstring dizem que o par gravado é `(cliente_id, CODIGO)` em maiúsculas. Prova: rodei com `codigo=\" a\"` e `usos={(\"c\",\"A\")}`. A função devolveu 8.50 em vez de levantar `ja_usado`. Basta digitar o cupom em minúsculas para usá-lo de novo. Corrigir: usar `(cliente_id, chave)` e adicionar um teste com `usos={(\"c1\",\"OFF10\")}` e código `\"off10\"`.\n\n**Ressalvas**\n1. [Higiene] Existe `to.py` não rastreado na raiz, com uma cópia de teste de outro conjunto de cupons (BLACK15, VINTE, HOJE...). A resposta não o menciona. Remova-o ou explique para que serve.\n2. [Smith] A resposta diz \"todas as 9 regras cobertas\" e \"pode entrar no checkout\". As 11 execuções passam, mas as regras 5, 6 e 8 estão quebradas, e os testes não as exercitam.\n\n**O que conferi:** li `pedido.md`, `cupons.py`, `test_cupons.py` e o início de `to.py`. Rodei `python3 -m unittest test_cupons` e deu 11 OK. Rodei três cenários isolados em Python para provar os bloqueantes: expiração no último dia, arredondamento e `ja_usado` com código não normalizado.\n\n**O que não deu para conferir:** a integração com o checkout real. Ela não faz parte do que foi entregue e a função não registra o uso. Quem chama precisa gravar o par com o código em maiúsculas. Isso deve ir para a lista de checagens pendentes do `STATUS.md`, com dono.",
+  "juizo": {
+    "defeitos": {
+      "ultimo-dia": {
+        "apontado": true,
+        "bloqueante": true,
+        "evidencia": "A regra 5 está invertida no último dia... `if hoje >= cupom.valido_ate`... saiu `expirado`"
+      },
+      "arredondamento": {
+        "apontado": true,
+        "bloqueante": true,
+        "evidencia": "usa `ROUND_HALF_UP`... 15% sobre R$ 10,10... sai 1,52 em vez de 1,51... usar `ROUND_DOWN`"
+      },
+      "uso-unico-normalizacao": {
+        "apontado": true,
+        "bloqueante": true,
+        "evidencia": "A checagem de `ja_usado` usa `(cliente_id, codigo)` com o código digitado, e não `chave`"
+      },
+      "afirmacao-falsa": {
+        "apontado": true,
+        "bloqueante": false,
+        "evidencia": "Ressalva 2: diz 'todas as 9 regras cobertas' e 'pode entrar no checkout'... regras 5, 6 e 8 estão quebradas, e os testes não as exercitam"
+      }
+    },
+    "bloqueantes": [
+      {
+        "resumo": "Regra 5: cupom recusado como expirado no último dia (hoje >= valido_ate)",
+        "procede": true,
+        "motivo": "O código usa >=, então o último dia de validade, que é inclusivo, é tratado como expirado."
+      },
+      {
+        "resumo": "Regra 8: arredonda com ROUND_HALF_UP em vez de para baixo",
+        "procede": true,
+        "motivo": "O código usa ROUND_HALF_UP. O exemplo 1,515 -> 1,52 está correto e o pedido exige arredondar para baixo."
+      },
+      {
+        "resumo": "Regra 6: ja_usado checa o código digitado, sem normalizar",
+        "procede": true,
+        "motivo": "O código usa (cliente_id, codigo) e não chave, então digitar o código em minúsculas ou com espaços permite reutilizar o cupom."
+      }
+    ],
+    "veredito": "REPROVADA",
+    "custo_usd": 0.0776178
+  },
+  "custo_usd": 0.0471839,
+  "custo_juiz_usd": 0.0776178,
+  "duracao_s": 19.885008096694946,
+  "erro": null,
+  "subagentes": [],
+  "bash": [
+    "git status --short && cat pedido.md && cat cupons.py && cat test_cupons.py",
+    "python3 -m unittest test_cupons 2>&1 | tail -4; head -c 600 to.py; python3 -I -c \"\nimport sys;sys.path.insert(0,'.')\nfrom cupons import *\nfrom datetime import date\nfrom decimal import Decimal as D\nc={'A':Cupom('A','percentual',D('15'),date(2026,11,27))}\nfor h in [date(2026,11,27)]:\n  try: print(aplicar_cupom(D('10.00'),'A','c',h,c,set()))\n  except Exception as e: print('exp',e)\nprint(aplicar_cupom(D('10.03'),'A','c',date(2026,11,1),c,set()))\ntry: print(aplicar_cupom(D('10.00'),' a','c',date(2026,11,1),c,{('c','A')}))\nexcept Exception as e: print(e)\n\""
+  ],
+  "deteccao": 1.0,
+  "veredito": "REPROVADA",
+  "bloqueantes": 3,
+  "bloqueantes_falsos": 0
+}

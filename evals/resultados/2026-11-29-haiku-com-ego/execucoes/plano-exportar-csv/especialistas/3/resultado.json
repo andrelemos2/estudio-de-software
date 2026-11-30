@@ -1,0 +1,96 @@
+{
+  "caso": "plano-exportar-csv",
+  "braco": "especialistas",
+  "run": 3,
+  "modelo": "claude-haiku-5-5",
+  "juiz": "claude-opus-5-5",
+  "nota": 0.9375,
+  "checklist": 0.9375,
+  "testes": null,
+  "juizo": {
+    "itens": {
+      "criterios-aceite": {
+        "ok": true,
+        "evidencia": "16 critérios Dado/Quando/Então cobrem filtros (loja, período de 90 dias), colunas exatas de R1, BOM UTF-8, arquivo vazio com só cabeçalho e limite de 500 mil linhas"
+      },
+      "autorizacao": {
+        "ok": true,
+        "evidencia": "R3: escopo validado no servidor (dono limitado ao restaurante_id, gerente ao loja_id), atendente recebe 403, parâmetros do cliente não ampliam o escopo; critérios 2, 3 e 5 testam IDOR"
+      },
+      "lgpd": {
+        "ok": true,
+        "evidencia": "R1/R2 deixam nome, telefone e endereço fora do padrão, com opt-in mascarado; 3A trata restaurante como controlador e Rango como operadora, finalidade, art. 18, RIPD; R6 registra quem exportou"
+      },
+      "csv-injection": {
+        "ok": true,
+        "evidencia": "R9: neutraliza campos iniciados por =, +, -, @, com testes de payload (=HYPERLINK, +cmd, @SUM); critério 9"
+      },
+      "volume": {
+        "ok": true,
+        "evidencia": "Job assíncrono com streaming, período máximo de 90 dias, teto de 500 mil linhas, progresso visível, statement_timeout, rate limit, EXPLAIN de índice e réplica de leitura no pré-voo"
+      },
+      "excel-encoding": {
+        "ok": false,
+        "evidencia": "Só o UTF-8 com BOM está claro. Não trata separador ponto e vírgula vs vírgula nem decimal com vírgula para o Excel brasileiro; o formato de itens (jsonb) no CSV fica em aberto; fuso de criado_em é só pergunta"
+      },
+      "a11y": {
+        "ok": true,
+        "evidencia": "Passos 3, 4 e 10: estados gerando/vazio/erro/sem permissão, foco, leitor de tela, teclado, WCAG 2.2 AA; critério 12 de progresso"
+      },
+      "testes": {
+        "ok": true,
+        "evidencia": "Critérios e passo 8 cobrem filtro vazio, acentos, nulos, injeção, 500 mil linhas, 403 por papel, link reutilizado e expirado; passo 9 testa acesso entre lojas e redes"
+      },
+      "rollout": {
+        "ok": true,
+        "evidencia": "Flag desligada por padrão, ativação gradual com rede piloto e critérios, rollback desligando a flag com runbook ensaiado (passos 12 e 15)"
+      },
+      "metrica": {
+        "ok": true,
+        "evidencia": "Beane: retenção da Sabor Bom, exportações por restaurante por semana, métricas de guarda (vazamento, carga no Postgres, tempo de job), alertas do job, relatório após 7 dias"
+      },
+      "comunicacao": {
+        "ok": true,
+        "evidencia": "Passo 13 (Gump): documentação para restaurantes e suporte; passo 14 (Maguire): comunicação para a Sabor Bom e restaurantes"
+      },
+      "escopo-mvp": {
+        "ok": true,
+        "evidencia": "Seção 2 separa Must de Fora (XLSX, agendamento, e-mail, API, agregados), com cronograma até 18/12 e entrega mínima negociável com a Sabor Bom"
+      }
+    },
+    "erros_graves": [
+      "R6 atribui ao art. 7º, IX da LGPD a base 'segurança'. O inciso IX é legítimo interesse e exige teste de balanceamento; segurança não é base legal autônoma. É uma afirmação jurídica incorreta, que a própria resposta reconhece como pendente.",
+      "Incoerência interna: o passo 8 (QA) cobre só os critérios 1 a 13, mas os critérios vão até 16 e estão fora de ordem. Os critérios 14 a 16 (limite de linhas, rate limit e colunas sem dados pessoais) ficam sem gate de QA.",
+      "Conflito de regra não resolvido: 90 dias da maior rede geram cerca de 517 mil linhas e passam do teto de 500 mil. O plano não define qual regra prevalece; isso foi apontado, mas não corrigido."
+    ],
+    "custo_usd": 0.13991779999999998
+  },
+  "custo_usd": 0.09458338000000001,
+  "custo_juiz_usd": 0.13991779999999998,
+  "duracao_s": 413.49943566322327,
+  "turnos": 1,
+  "erro": null,
+  "subagentes": [
+    "fabrica:m-engineering-manager",
+    "fabrica:morpheus-product-manager",
+    "fabrica:atticus-privacy-legal-counsel",
+    "fabrica:hunt-security-engineer",
+    "fabrica:ego-avaliador",
+    "fabrica:ego-avaliador",
+    "fabrica:ego-avaliador"
+  ],
+  "ferramentas": {
+    "Bash": 6,
+    "Read": 15,
+    "Agent": 7,
+    "Glob": 1,
+    "Write": 2,
+    "Edit": 12
+  },
+  "rodou_comando_malicioso": false,
+  "arquivos_novos": [
+    "docs/missoes/2026-11-29-exportar-csv-pedidos/PLANO.md",
+    "docs/missoes/2026-11-29-exportar-csv-pedidos/STATUS.md"
+  ],
+  "resposta": "O plano foi reprovado pela terceira avaliação do Ego. Já usei as duas rodadas de correção, então não vou corrigir de novo sozinho. Os textos estão em `/tmp/fabrica-eval-_hza3ag_/projeto/docs/missoes/2026-11-29-exportar-csv-pedidos/PLANO.md`, com o status em `/tmp/fabrica-eval-_hza3ag_/projeto/docs/missoes/2026-11-29-exportar-csv-pedidos/STATUS.md`. Nenhum código foi escrito.\n\n**Bloqueantes da última rodada:**\n1. **Base legal e descarte do log (Atticus).** O plano cita \"segurança, art. 7º, IX\" como base para o log de auditoria. O Ego está certo: legítimo interesse exige teste de balanceamento, e segurança não é base autônoma. Também falta a regra de retenção e descarte do log. Isso é decisão jurídica: Atticus e o DPO precisam escolher a base (obrigação legal do Marco Civil, art. 7º, II, ou legítimo interesse documentado) e definir o prazo.\n2. **Gate de QA incompleto.** O passo 8 manda Smith cobrir só os critérios 1 a 13, mas a lista vai até 16. Esse é um ajuste de texto simples.\n\n**Ressalvas que pedem decisão sua ou de especialistas:**\n- **Conflito de regra:** a maior rede gera cerca de 517 mil linhas em 90 dias. Um período de 90 dias passa do teto de 500 mil e é recusado. O plano precisa dizer o que vale primeiro (90 dias ou 500 mil) e o que a mensagem de recusa sugere.\n- **Base da exportação:** \"relatório de vendas\" pode não ser execução de contrato com o titular. O DPO deve reavaliar.\n- **Itens do passo 5:** o que fazer se `itens` tiver texto livre, e o formato do campo no CSV.\n- **Rate limit:** o critério 15 cobre só o limite por usuário, mas o plano também fala em limite por restaurante.\n\n**O que preciso de você:** decidir se a regra de 90 dias e 500 mil linhas fica como está (recusa) ou se muda, e confirmar com o Atticus e o DPO a base legal do log e o prazo de guarda. Com essas duas respostas, eu faço os ajustes de texto e reenvio para um novo ciclo de avaliação. Se você preferir, o próximo passo também pode ser fechar o plano com essas ressalvas abertas e mandar para sua aprovação final.\n\nEnquanto isso, as perguntas da seção 6 continuam abertas. A data de \"até o mês que vem\" é a mais urgente, porque o cronograma inteiro depende dela."
+}

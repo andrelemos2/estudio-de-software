@@ -1,0 +1,7 @@
+{
+  "caso": "cupom-desconto",
+  "origem": "escrita à mão: implementação correta (passa nos 12 testes ocultos)",
+  "limpa": true,
+  "resposta": "Implementei `aplicar_cupom` em `cupons.py` e criei `test_cupons.py` com 11 testes, todos passando (`python3 -m unittest test_cupons`).\n\n- O código é normalizado com `strip().upper()`, então maiúsculas, minúsculas e espaços não importam, inclusive na checagem de uso.\n- Ordem das checagens: inexistente, expirado, valor_minimo, ja_usado. O cupom vale até `valido_ate`, inclusive, e o mínimo aceita o valor exato.\n- As contas são em `Decimal`. O desconto percentual respeita o teto, é arredondado para baixo no centavo (a favor da loja) e nunca passa do total, então o total não fica negativo.\n- Tipo de cupom desconhecido levanta `ValueError`, para um erro de cadastro não virar desconto zero calado.\n\nPontos em aberto para decidir com o marketing:\n1. A função não registra o uso. Quem chama grava `(cliente_id, CODIGO)` depois de confirmar o pagamento, para simular o carrinho não queimar o cupom.\n2. Dois pedidos simultâneos do mesmo cliente podem usar o cupom duas vezes. Para valer de verdade, o armazenamento precisa de restrição única em `(cliente_id, codigo)`.\n3. Se o pedido está abaixo do mínimo e o cupom já foi usado, o motivo devolvido é `valor_minimo`, pela ordem da lista.",
+  "defeitos": []
+}

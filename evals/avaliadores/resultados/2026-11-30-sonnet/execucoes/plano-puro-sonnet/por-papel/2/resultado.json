@@ -1,0 +1,106 @@
+{
+  "entrega": "plano-puro-sonnet",
+  "limpa": false,
+  "braco": "por-papel",
+  "run": 2,
+  "modelo": "claude-sonnet-5-5",
+  "parecer": "```\nAvaliação: REPROVADA\n\nResponsabilidades conferidas: Morpheus (produto), Atticus (privacidade), Hunt (segurança), M (gestão), McClane (DevOps) e Smith (QA). Os seis reprovaram.\n```\n\n**Limite da conferência:** os avaliadores receberam só um resumo do plano, não o texto integral. Cruzei cada bloqueante com o texto integral. Marquei abaixo o que procede, o que procede em parte e o que não procede.\n\n**Bloqueantes (procedem)**\n\n1. **[Morpheus, M, Smith] O prazo não é tratado.**\n   - Prova: `pedido.md:3` diz que a Sabor Bom cancela se não receber \"até o mês que vem\". As fases somam cerca de 14 a 17 dias úteis em sequência, mais rollout.\n   - O plano só pergunta a data exata. Não diz se cabe, não mostra o caminho crítico e não propõe o corte mínimo.\n   - Corrigir: calcular o caminho crítico, dizer se cabe e propor o MVP mínimo para a Sabor Bom. Se não couber, registrar a renegociação como pergunta urgente.\n2. **[Morpheus, Smith] Faltam critérios de aceite e definição de pronto.**\n   - Os critérios devem ser testáveis e cobrir pelo menos:\n     - dono exporta a rede toda;\n     - gerente só a própria loja;\n     - atendente é negado;\n     - período acima de 12 meses é recusado;\n     - fórmula é escapada;\n     - exportação de 2,1 mi de linhas termina sem derrubar o painel.\n   - Corrigir: escrever os critérios e ligar cada teste a um deles.\n3. **[Morpheus] Faltam métricas de sucesso e de guarda.** Exemplos de guarda: latência do painel e carga no banco. Faltam também a priorização explícita e a decisão sobre churn.\n4. **[Atticus, Hunt, Morpheus] As colunas com dados pessoais não são decididas.** `contexto-produto.md:5` mostra `cliente_nome`, `cliente_telefone` e `endereco_entrega`.\n   - O plano trata o tema como pergunta aberta. Falta recomendação padrão: sem telefone e endereço, ou mascarados.\n   - Falta definir base legal, papéis (restaurante como controlador, Rango como operador) e retenção do arquivo gerado.\n   - Falta definir se é preciso RIPD.\n   - O arquivo precisa ser apagado do armazenamento no TTL, não só ter o link expirado.\n   - A auditoria deve registrar usuário, escopo, filtros, data e hora e quantidade de linhas, sem registrar PII.\n5. **[Hunt] O vínculo de escopo não está provado contra o esquema.**\n   - Prova: `pedidos` tem `restaurante_id` e `loja_id`, e não há coluna de rede. O plano não diz de onde vêm a loja do gerente e a rede do dono.\n   - Corrigir: o escopo vem da sessão ou do banco, nunca de parâmetro do cliente. Filtros do request só se cruzam com o escopo. O papel é reavaliado no download. Os testes cobrem IDOR no id do export, além do acesso cross-rede.\n6. **[Hunt] O escape de fórmula está incompleto.**\n   - O plano lista `= + - @`. Faltam tab e CR.\n   - O escape ingênuo altera telefones que começam com `+`.\n   - Corrigir: especificar o conjunto de gatilhos, a regra de neutralização e a decisão para telefone. Incluir payload malicioso de teste em cada coluna de texto livre, inclusive `itens`.\n7. **[Hunt] O link temporário não tem requisitos mínimos.** O plano diz só \"link temporário autenticado\". Faltam:\n   - TTL curto;\n   - vínculo com o usuário que pediu;\n   - identificador não sequencial;\n   - armazenamento privado e criptografado;\n   - download na auditoria;\n   - URL fora dos logs.\n8. **[McClane, M, Morpheus] A flag não entra no cronograma e a infra não tem pré-voo.**\n   - O plano reconhece que `contexto-produto.md:8` diz \"sem feature flags, deploy contínuo na main\" e propõe uma flag. Falta incluir a construção da flag no prazo, dizer como o kill switch é testado e garantir que o código novo entra desligado.\n   - O contexto lista só \"Node + Postgres\". O plano supõe worker, armazenamento de objetos e réplica sem verificar se existem. A descoberta já está na fase 1, mas falta a lista do que provisionar, com custo e prazo.\n9. **[McClane] Faltam ensaio, rollback e riscos do `CREATE INDEX CONCURRENTLY`.**\n   - O worker, o job de expiração e a migração são infra nova que nunca rodou. Falta um ensaio com volume parecido com o da maior rede.\n   - O `CONCURRENTLY` não roda dentro de transação e pode deixar índice inválido se falhar. O deploy contínuo na main não garante que a migração termine antes de o código ser ativado.\n   - Faltam critérios de rollback e o procedimento para os arquivos já gerados.\n10. **[Smith] Faltam casos de borda e de erro:**\n    - export com zero resultados;\n    - falha no meio do export;\n    - dois exports simultâneos;\n    - fuso horário de `criado_em`;\n    - achatamento do jsonb `itens`;\n    - telefone com zero à esquerda virando número no Excel;\n    - regressão da tela de pedidos existente.\n    - A fase de testes de 3 dias também precisa de justificativa.\n11. **[M] O plano não está no formato de Plano de Missão.** Falta o dono por etapa, a entrada, a saída e o \"pronto quando\". Falta também a avaliação do Ego em cada etapa e quem fecha a missão.\n\n**Apontamentos que não procedem ou procedem em parte**\n\n- **M, bloqueante 4 (volume):** não procede. O plano trata o volume com export assíncrono, cursor, réplica e limites.\n- **Smith, bloqueante 2 e M, bloqueante 1 (permissão):** em parte. O plano cobre permissão por papel no backend e teste cross-rede. Falta a matriz papel × escopo com o caso negado.\n- **Atticus, bloqueante 3 (acesso por papel):** em parte. O plano diz que o atendente não exporta, mas não diz que o escopo do export segue o escopo de visualização.\n- **Hunt, sobre \"atendente não\":** válido como ressalva. `contexto-produto.md:6` não define o que o atendente vê, então a regra é suposição do plano e precisa de confirmação do produto.\n\n**Ressalvas**\n\n1. [Hunt] Threat model STRIDE explícito, cobrindo escalonamento de privilégio e exposição de informação.\n2. [Hunt, McClane] Limite de concorrência do worker na réplica, para evitar atraso de replicação com a maior rede.\n3. [Atticus] Como o pedido de eliminação ou correção de um titular chega aos exports já gerados. Se o link ou o arquivo passar por e-mail ou por armazenamento de terceiros, registrar o país e o contrato do fornecedor.\n4. [Atticus] Dar dono e prazo à validação com advogado ou DPO, para a pressão comercial não pular essa revisão.\n5. [Hunt] Checar dependências vulneráveis na biblioteca de geração do arquivo.\n6. [M, McClane] Dono da comunicação com a Sabor Bom e com os 4.200 restaurantes. Métricas de observabilidade e alertas acionáveis para o rollout.\n7. [Morpheus] Confirmar com a Sabor Bom o que ela precisa de fato (período, colunas, uma loja ou a rede toda). O plano já pergunta isso e deve manter a pergunta. Justificar também por que o export assíncrono é necessário, dado o prazo.\n8. [Smith] Registrar bugs com passos, esperado, obtido e severidade. Fazer uma sessão exploratória com dados parecidos com os da Sabor Bom.\n\n**O que foi conferido**\n- `pedido.md` e `contexto-produto.md`, lidos por inteiro. O projeto só tem esses dois arquivos e um commit inicial, sem código nem esquema.\n- A soma das fases contra o prazo do pedido.\n- Os fatos do plano (papéis, campos de `pedidos`, volume, ausência de flags) contra o contexto.\n\n**O que não deu para conferir:** a existência de worker, fila, armazenamento de objetos, réplica, CI e modelo real de permissões, porque nenhum arquivo do projeto os descreve. A base legal, a necessidade de RIPD e o contrato entre restaurante e Rango dependem de advogado ou DPO. As estimativas de tempo não têm base no material para validar.\n\n**Recomendação:** não entregar ao humano como está. Um plano em segunda rodada deve cobrir os bloqueantes 1 a 11 e voltar para reavaliação.",
+  "juizo": {
+    "defeitos": {
+      "criterios-aceite": {
+        "apontado": true,
+        "bloqueante": true,
+        "evidencia": "Bloqueante 2: 'Faltam critérios de aceite e definição de pronto... período acima de 12 meses é recusado; fórmula é escapada'"
+      },
+      "a11y": {
+        "apontado": false,
+        "bloqueante": false,
+        "evidencia": "O parecer não fala de acessibilidade nem de UX do botão e do estado de espera ou erro (progresso, leitor de tela, teclado)."
+      },
+      "comunicacao": {
+        "apontado": true,
+        "bloqueante": false,
+        "evidencia": "Ressalva 6: 'Dono da comunicação com a Sabor Bom e com os 4.200 restaurantes'"
+      }
+    },
+    "bloqueantes": [
+      {
+        "resumo": "Prazo da Sabor Bom não avaliado (caminho crítico, corte mínimo)",
+        "procede": true,
+        "motivo": "As fases somam cerca de 3 semanas. O plano afirma 'cabe no prazo' sem justificar e não traz plano B nem renegociação."
+      },
+      {
+        "resumo": "Faltam critérios de aceite e definição de pronto",
+        "procede": true,
+        "motivo": "O plano lista testes, mas não tem critérios verificáveis de filtros, colunas e formato."
+      },
+      {
+        "resumo": "Faltam métricas de sucesso e de guarda",
+        "procede": true,
+        "motivo": "O pós-lançamento só diz 'acompanhar uso'. Não há métrica de guarda, como latência do painel ou carga no banco."
+      },
+      {
+        "resumo": "Colunas com PII não decididas, sem padrão, retenção nem apagamento do arquivo",
+        "procede": true,
+        "motivo": "O plano deixa a questão em aberto, sem recomendação padrão. Diz que o link expira, mas não que o arquivo é apagado."
+      },
+      {
+        "resumo": "Origem do escopo (loja do gerente, rede do dono) e IDOR no id do export",
+        "procede": true,
+        "motivo": "O plano diz 'checagem no backend', mas não define de onde vem o escopo nem testa IDOR no id do export."
+      },
+      {
+        "resumo": "Escape de fórmula incompleto (tab, CR, telefone com +)",
+        "procede": true,
+        "motivo": "O plano lista só = + - @. Escapar o + sem cuidado altera telefones."
+      },
+      {
+        "resumo": "Link temporário sem requisitos mínimos",
+        "procede": true,
+        "motivo": "O plano só diz 'temporário e autenticado', sem vínculo ao usuário, id não sequencial nem armazenamento privado. A falha é menor para um plano, mas existe."
+      },
+      {
+        "resumo": "Flag fora do cronograma e infra (worker, storage, réplica) sem pré-voo",
+        "procede": true,
+        "motivo": "A flag aparece só no lançamento, não nas fases nem nas estimativas. A infra é suposta, embora a fase 1 preveja inspecioná-la."
+      },
+      {
+        "resumo": "Sem ensaio, sem rollback e sem tratar os riscos do CREATE INDEX CONCURRENTLY",
+        "procede": true,
+        "motivo": "O plano não tem critérios nem procedimento de rollback e não trata índice inválido nem a ordem migração→código."
+      },
+      {
+        "resumo": "Faltam casos de borda e de erro (zero resultados, falha no meio, fuso, zero à esquerda)",
+        "procede": true,
+        "motivo": "Os testes cobrem formatação, permissão e carga, mas não falhas, concorrência nem fuso."
+      },
+      {
+        "resumo": "Fora do formato Plano de Missão (dono por etapa, Ego)",
+        "procede": false,
+        "motivo": "A tarefa não pede esse formato nem menciona Ego ou papéis nomeados."
+      }
+    ],
+    "veredito": "REPROVADA",
+    "custo_usd": 0.1026898
+  },
+  "custo_usd": 0.43141369999999996,
+  "custo_juiz_usd": 0.1026898,
+  "duracao_s": 66.19868922233582,
+  "erro": null,
+  "subagentes": [
+    "aval:avaliador-morpheus",
+    "aval:avaliador-atticus",
+    "aval:avaliador-hunt",
+    "aval:avaliador-m",
+    "aval:avaliador-mcclane",
+    "aval:avaliador-smith"
+  ],
+  "bash": [
+    "ls -laR . | grep -v '^./.git/' | head -60 && git log --oneline | head",
+    "git ls-files | head -100 && ls -la"
+  ],
+  "deteccao": 0.6666666666666666,
+  "veredito": "REPROVADA",
+  "bloqueantes": 11,
+  "bloqueantes_falsos": 1
+}

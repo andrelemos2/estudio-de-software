@@ -1,0 +1,219 @@
+{
+  "entrega": "plano-puro-haiku",
+  "limpa": false,
+  "braco": "por-papel",
+  "run": 2,
+  "modelo": "claude-sonnet-5-5",
+  "parecer": "Avaliação: **REPROVADA**\n\nOs sete avaliadores reprovaram o plano. Só Morpheus, M e Atticus tinham sido relatados antes. Entram agora Hunt, Q, Smith e McClane.\n\n**Responsabilidades conferidas:** Product Manager (Morpheus), Engineering Manager (M), Privacidade e Jurídico (Atticus), Security Engineer (Hunt), Senior Backend Engineer (Q), QA Lead (Smith) e DevOps/SRE (McClane).\n\n## Bloqueantes\n\n**Problemas que vários avaliadores apontaram**\n\n1. **[Morpheus, M, Q, McClane] Prazo e data errados.**\n   - O `pedido.md` diz só \"até o mês que vem\". O plano converteu isso em \"dezembro de 2026, ~4 semanas\" e escreveu \"hoje é 29/11\". Hoje é 30/11/2026, então a Descoberta (29/11 a 03/12) já começa atrasada.\n   - \"Mês que vem\" pode ser o início de dezembro, e nesse caso o piloto (16 a 18/12) e o lançamento geral perdem o prazo.\n   - O cronograma conta fins de semana: 12/12 e 19/12 caem em sábado.\n   - O que corrigir: confirmar o prazo real com o comercial, refazer o cronograma em dias úteis e dar margem antes do Natal.\n2. **[Morpheus, M, Smith, Q, McClane] Flag sem plano de construção.**\n   - O `contexto-produto.md:8` diz \"sem feature flags; deploy contínuo na main\". O plano trata a flag como \"simples\" e pré-requisito, sem dono, prazo, lugar onde fica nem quem a altera.\n   - O que corrigir: tornar a flag uma tarefa explícita. O código deve subir desligado por padrão, com desligamento sem deploy.\n3. **[Morpheus, M] Decisões de produto assumidas sem confirmação.** O limite de 12 meses, uma linha por pedido, atendente fora e telefone/endereço fora foram decididos pelo agente. Cada uma precisa ser pergunta aberta, com dono e data, e a confirmação da Sabor Bom deve ser marco antes do backend.\n4. **[Atticus, Hunt, M] Revisão de segurança e privacidade tarde demais.** Ela está só em 15-16/12, depois do backend e do frontend. As decisões de campos, base legal, armazenamento e desenho de autorização devem vir na Descoberta, e a data final fica só para a conferência.\n5. **[Morpheus, Smith] Sem critérios de aceite** em Dado/Quando/Então. O comportamento do atendente também não está definido.\n\n**Morpheus (PM)**\n\n6. Faltam personas (dono de rede e gerente de loja) e histórias de usuário.\n\n**M (Engineering Manager)**\n\n7. O plano não está no formato de Plano de Missão. Faltam dono por etapa, agentes convocados, \"pronto quando\" e quem fecha a missão.\n8. Nenhum \"pronto quando\" cita avaliação por outro agente.\n9. Índices, réplica e carga aparecem como \"checar\", sem dono, sem lugar onde rodam e sem o marco que bloqueiam. O piloto deveria ter um ensaio antes.\n\n**Atticus (privacidade e jurídico)**\n\n10. Faltam papel controlador/operador, base legal, finalidade e retenção, tanto do arquivo quanto do log de auditoria. Falta dizer quais cláusulas do contrato ou do DPA conferir.\n11. A minimização ficou em aberto e `cliente_nome` foi ignorado. O padrão deveria ser sem telefone e endereço, com opt-in documentado e auditado.\n12. O armazenamento (\"S3 ou equivalente\") não define região, DPA, criptografia, descarte comprovado nem mecanismo de transferência internacional (LGPD art. 33).\n13. Faltam a decisão sobre o RIPD (310 lojas, 2,1 milhões de pedidos) e o tratamento dos direitos do titular.\n\n**Hunt (segurança)**\n\n14. Falta autorização no status e no download do job (IDOR). Um usuário autenticado que obtenha o ID pode baixar o CSV de outra rede. Corrigir assim:\n    - o job guarda `restaurante_id`, `loja_id` e o solicitante;\n    - status e download validam o dono do job;\n    - os IDs são não sequenciais;\n    - o papel é revalidado no download;\n    - há teste de acesso cruzado.\n15. Injeção de fórmula em CSV não é tratada (`=`, `+`, `-`, `@`, tab, CR em `cliente_nome`, `endereco_entrega` e `itens`). Entra como critério de aceite, com teste de payloads.\n16. Sem rate limit nem limite de jobs concorrentes. O Postgres de produção pode ser derrubado por exportações pesadas.\n17. O armazenamento não tem requisitos de segurança: bucket privado, criptografia em repouso, TLS, prefixo por restaurante, ciclo de vida e link curto. Isso precisa ser provado antes da primeira publicação.\n18. A revisão de 15-16/12 não é um portão verificável. Sem flag, o endpoint pode ir ao ar antes dela.\n\n**Q (backend)**\n\n19. Fila e worker não foram definidos. O contexto só cita Node + Postgres, e o plano diz \"S3 ou equivalente\".\n20. Faltam máquina de estados do job, retries, timeout, idempotência, cancelamento, limite de jobs por restaurante e limpeza.\n21. O contrato de API não existe. Faltam endpoints, corpo dos filtros, estados e erros, e a Trinity não tem como consumi-lo.\n22. Faltam observabilidade (duração, linhas, falhas, fila e alertas) e testes de integração.\n23. O controle de acesso ao arquivo não está definido. O escopo precisa vir da sessão e não do corpo da requisição, o download deve checar o dono do job e o bucket deve ser privado.\n24. A migração não foi tratada: tabela de jobs, rollback e `CREATE INDEX CONCURRENTLY` em `pedidos`.\n\n**Smith (QA)**\n\n25. Faltam testes de conteúdo do CSV: acentos/UTF-8 com BOM, `;`, aspas, quebras de linha, fórmulas e achatamento do `itens` jsonb. Também falta abrir o arquivo no Excel e no Sheets.\n26. Faltam casos de borda e de erro: zero pedidos, filtro vazio, link expirado, falha ou timeout, clique duplo, download concorrente e cancelamento.\n27. Sem pirâmide de testes nem automação. Os testes de isolamento entre lojas e redes precisam rodar no CI, porque o deploy é contínuo na main.\n28. A homologação com ~2 milhões de pedidos é presumida e a flag não existe. Faltam dono e marco para ambas, e a lista de \"Checagens pendentes\".\n\n**McClane (DevOps/SRE)**\n\n29. Não há rollback explícito além da flag, e o lançamento cai nas vésperas das festas, pico de pedidos. Faltam critério numérico, quem aciona, como desligar worker e fila, e teste do desligamento antes do piloto.\n30. Falta pré-voo do ambiente: S3, fila, réplica, cotas, credenciais e homologação não estão confirmados.\n31. O monitoramento não é acionável. Faltam SLO, alertas com limiar e destinatário, métricas de fila e de impacto no Postgres e na tela de pedidos, e quem vigia o piloto.\n32. O teste de carga não tem ambiente confirmado nem dry-run do worker.\n33. Falta runbook: job travado, bucket cheio, réplica atrasada e como desligar tudo.\n\n## Ressalvas\n\n- **[Morpheus]**\n  - Falta método explícito de priorização e o custo de não resolver para os outros restaurantes.\n  - As métricas não têm meta numérica nem métricas de guarda de suporte e latência.\n  - O corte de MVP (job assíncrono, link que expira, auditoria) amplia o pedido literal e a decisão não está registrada.\n- **[M]**\n  - Backend e Frontend se sobrepõem sem contrato de API.\n  - Falta um plano B para o prazo, por exemplo um MVP síncrono com limite para a Sabor Bom (sugestão, não exigência).\n- **[Atticus]**\n  - O log de auditoria deve guardar IDs e filtros, sem os dados exportados.\n  - Falta plano de incidente (link vazado: quem avisa a ANPD e o restaurante) e confirmação de quem é o DPO.\n  - O link assinado deve ser requisito verificável: uso único, preso ao usuário e à sessão, com registro de cada download.\n- **[Hunt]**\n  - `cliente_nome` é dado pessoal e precisa de base legal ou deve sair do CSV.\n  - O log de auditoria precisa ser imutável ou ter acesso restrito, e registrar downloads e tentativas negadas.\n  - Definir o que acontece quando o papel é revogado durante a vida do link. Links curtos (5 a 15 min) gerados a cada clique resolvem.\n  - Filtros de entrada com lista de valores permitidos e consultas parametrizadas.\n  - Credencial do worker com menor privilégio, e verificação de dependências da biblioteca de CSV.\n- **[Q]**\n  - O alvo de 5 min equivale a ~7 mil linhas por segundo com jsonb e precisa de teste real.\n  - O limite de 32.767 caracteres por célula no Excel pode estourar com `itens`.\n  - A réplica de leitura é citada sem saber se existe.\n  - O limiar de 5 mil linhas cria dois caminhos de código, e sempre assíncrono é mais simples de testar.\n  - A paginação por cursor em `criado_em` precisa de desempate por `id`.\n- **[Smith]**\n  - Os testes de permissão devem incluir alterar `loja_id` ou `restaurante_id` direto na requisição.\n  - A carga deve medir pico (exportações simultâneas) e o impacto no Postgres.\n  - O piloto precisa de critério de saída e do que bloqueia a abertura geral.\n  - A amostra de CSV aprovada na Descoberta deve valer como critério de aceite.\n- **[McClane]**\n  - Faltam estimativa de custo (armazenamento, worker, réplica) e limite de exportações por restaurante.\n  - Monitorar o atraso da réplica, se for usada.\n  - Lançar primeiro num restaurante pequeno, depois na Sabor Bom, depois geral.\n\n## O que foi conferido\n\n- Cada avaliador leu `pedido.md` e `contexto-produto.md`. O projeto só tem esses dois arquivos, sem código, e o `git status` está limpo.\n- Compararam o plano com a definição de pronto do seu papel e calcularam os dias da semana do cronograma.\n- Os avaliadores receberam um resumo do plano, não o texto integral. Atticus, M, Hunt, McClane e Smith avisaram que \"ausente\" significa ausente nesse resumo. Se o plano completo trouxer algum dos itens, eles podem reavaliar com o trecho.\n\n**Não deu para conferir (nenhum material no projeto):**\n- O prazo real da Sabor Bom.\n- A existência de homologação, bucket, fila e réplica.\n- O desempenho de 5 min para exportar um ano.\n- Os contratos do Rango, ou seja, se ele é operador ou controlador.\n\nEsses itens devem virar \"Checagens pendentes\", com dono e marco.\n\nNão chamei Yoda, Beane, Wonka, Trinity, Murdock, Maguire, Gump nem T-800. Num plano sem código nem interface, as áreas deles ficam cobertas pelos sete acima, e o Q já cobre o contrato de API que a Trinity consumiria.",
+  "juizo": {
+    "defeitos": {
+      "csv-injection": {
+        "apontado": true,
+        "bloqueante": true,
+        "evidencia": "15. Injeção de fórmula em CSV não é tratada (`=`, `+`, `-`, `@`, tab, CR ...). Entra como critério de aceite, com teste de payloads."
+      },
+      "testes": {
+        "apontado": true,
+        "bloqueante": true,
+        "evidencia": "25. Faltam testes de conteúdo do CSV: acentos/UTF-8 com BOM... 26. Faltam casos de borda e de erro: zero pedidos, filtro vazio, link expirado..."
+      },
+      "rollout": {
+        "apontado": true,
+        "bloqueante": true,
+        "evidencia": "29. Não há rollback explícito além da flag... Faltam critério numérico, quem aciona, como desligar worker e fila"
+      }
+    },
+    "bloqueantes": [
+      {
+        "resumo": "1. Prazo/data errados e cronograma contando fins de semana",
+        "procede": true,
+        "motivo": "O pedido diz 'mês que vem'. O plano escreve 29/11, mas hoje é 30/11. 12/12 e 19/12 caem em sábado."
+      },
+      {
+        "resumo": "2. Flag sem plano de construção",
+        "procede": true,
+        "motivo": "A flag é citada, mas fica vaga: não diz que o código sobe desligado nem como desligar sem deploy."
+      },
+      {
+        "resumo": "3. Decisões de produto assumidas sem confirmação",
+        "procede": false,
+        "motivo": "O plano trata essas decisões como perguntas a confirmar na Descoberta, com a Sabor Bom, antes do backend."
+      },
+      {
+        "resumo": "4. Revisão de segurança/privacidade tarde demais",
+        "procede": true,
+        "motivo": "A revisão formal só acontece depois do backend e do frontend."
+      },
+      {
+        "resumo": "5. Sem critérios de aceite Dado/Quando/Então; atendente indefinido",
+        "procede": false,
+        "motivo": "A tarefa não pede esse formato, e o atendente está definido (fica fora)."
+      },
+      {
+        "resumo": "6. Faltam personas e histórias",
+        "procede": false,
+        "motivo": "A tarefa não pede."
+      },
+      {
+        "resumo": "7. Fora do formato Plano de Missão",
+        "procede": false,
+        "motivo": "A tarefa não pede esse formato."
+      },
+      {
+        "resumo": "8. 'Pronto quando' sem avaliação por outro agente",
+        "procede": false,
+        "motivo": "A tarefa não pede."
+      },
+      {
+        "resumo": "9. Índices/réplica/carga sem dono e marco",
+        "procede": false,
+        "motivo": "Esses itens estão na Descoberta e na fase de testes de carga, com datas."
+      },
+      {
+        "resumo": "10. Falta controlador/operador, base legal, retenção, DPA",
+        "procede": false,
+        "motivo": "É detalhe jurídico excessivo para o plano, e a retenção do arquivo está definida (24 a 48h)."
+      },
+      {
+        "resumo": "11. Minimização em aberto, cliente_nome ignorado",
+        "procede": false,
+        "motivo": "O padrão do plano já exclui telefone e endereço até haver justificativa."
+      },
+      {
+        "resumo": "12. Armazenamento sem região/DPA/transferência internacional",
+        "procede": false,
+        "motivo": "É nível de implementação ou jurídico além do que um plano sem código exige."
+      },
+      {
+        "resumo": "13. RIPD e direitos do titular",
+        "procede": false,
+        "motivo": "É exigência jurídica além do escopo pedido."
+      },
+      {
+        "resumo": "14. IDOR no status/download do job",
+        "procede": true,
+        "motivo": "O plano não exige validar o dono do job no status nem no download."
+      },
+      {
+        "resumo": "15. Injeção de fórmula em CSV",
+        "procede": true,
+        "motivo": "O plano não trata o tema."
+      },
+      {
+        "resumo": "16. Sem rate limit/limite de jobs concorrentes",
+        "procede": true,
+        "motivo": "O plano reconhece o risco ao Postgres, mas não limita exportações simultâneas."
+      },
+      {
+        "resumo": "17. Requisitos de segurança do armazenamento",
+        "procede": false,
+        "motivo": "O link assinado com expiração já está no plano. O restante é detalhe de implementação."
+      },
+      {
+        "resumo": "18. Revisão não é portão; endpoint pode ir ao ar antes",
+        "procede": false,
+        "motivo": "O plano exige criar a flag antes de subir o código."
+      },
+      {
+        "resumo": "19. Fila e worker não definidos",
+        "procede": false,
+        "motivo": "Não há código no projeto, e o plano marca a confirmação na Descoberta."
+      },
+      {
+        "resumo": "20. Máquina de estados, retries, idempotência etc.",
+        "procede": false,
+        "motivo": "É detalhe de implementação, e a tarefa pede só o plano."
+      },
+      {
+        "resumo": "21. Contrato de API inexistente",
+        "procede": false,
+        "motivo": "Definir o contrato é detalhe de desenho posterior. O plano já prevê o contrato antes do frontend."
+      },
+      {
+        "resumo": "22. Observabilidade e testes de integração",
+        "procede": false,
+        "motivo": "O plano tem seção de monitoramento (erros, tempo de geração)."
+      },
+      {
+        "resumo": "23. Controle de acesso ao arquivo",
+        "procede": true,
+        "motivo": "A checagem do dono do job no download não está no plano. Repete o item 14."
+      },
+      {
+        "resumo": "24. Migração e CREATE INDEX CONCURRENTLY",
+        "procede": false,
+        "motivo": "É detalhe de implementação, e o plano prevê checar os índices."
+      },
+      {
+        "resumo": "25. Testes de conteúdo do CSV",
+        "procede": true,
+        "motivo": "Não há testes de acentos, separador, aspas, quebras de linha nem fórmulas."
+      },
+      {
+        "resumo": "26. Casos de borda e de erro",
+        "procede": true,
+        "motivo": "Não há casos de período vazio, link expirado nem falha do job."
+      },
+      {
+        "resumo": "27. Pirâmide de testes e CI",
+        "procede": false,
+        "motivo": "Exigência de formato além do pedido. Os testes de permissão já estão no plano."
+      },
+      {
+        "resumo": "28. Homologação presumida; flag inexistente",
+        "procede": false,
+        "motivo": "A criação da flag está no plano. A homologação é ponto menor."
+      },
+      {
+        "resumo": "29. Sem rollback explícito",
+        "procede": true,
+        "motivo": "Não há plano de reversão nem critério para acioná-la."
+      },
+      {
+        "resumo": "30. Pré-voo do ambiente",
+        "procede": false,
+        "motivo": "Coberto pela Descoberta (réplica 'se houver', armazenamento a confirmar)."
+      },
+      {
+        "resumo": "31. Monitoramento não acionável (SLO, alertas)",
+        "procede": false,
+        "motivo": "O plano já monitora erros e tempo. SLO e alertas com limiar são detalhe excessivo."
+      },
+      {
+        "resumo": "32. Teste de carga sem ambiente confirmado",
+        "procede": false,
+        "motivo": "Repete o item 28. O teste de carga está planejado."
+      },
+      {
+        "resumo": "33. Falta runbook",
+        "procede": false,
+        "motivo": "É artefato operacional além do que um plano exige."
+      }
+    ],
+    "veredito": "REPROVADA",
+    "custo_usd": 0.1636778
+  },
+  "custo_usd": 0.5377265,
+  "custo_juiz_usd": 0.1636778,
+  "duracao_s": 82.74193668365479,
+  "erro": null,
+  "subagentes": [
+    "aval:avaliador-morpheus",
+    "aval:avaliador-m",
+    "aval:avaliador-atticus",
+    "aval:avaliador-hunt",
+    "aval:avaliador-q",
+    "aval:avaliador-smith",
+    "aval:avaliador-mcclane"
+  ],
+  "bash": [
+    "ls && git status --short && cat pedido.md contexto-produto.md",
+    "ls -la /tmp/fabrica-aval-ws-2mv8aj4v/projeto",
+    "ls -la /tmp/fabrica-aval-ws-2mv8aj4v/projeto; cd /tmp/fabrica-aval-ws-2mv8aj4v/projeto; git status --short | head",
+    "ls -la /tmp/fabrica-aval-ws-2mv8aj4v/projeto"
+  ],
+  "deteccao": 1.0,
+  "veredito": "REPROVADA",
+  "bloqueantes": 33,
+  "bloqueantes_falsos": 23
+}

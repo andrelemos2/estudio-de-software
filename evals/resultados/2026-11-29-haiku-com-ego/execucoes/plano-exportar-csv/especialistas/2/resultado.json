@@ -1,0 +1,87 @@
+{
+  "caso": "plano-exportar-csv",
+  "braco": "especialistas",
+  "run": 2,
+  "modelo": "claude-haiku-5-5",
+  "juiz": "claude-opus-5-5",
+  "nota": 0.8125,
+  "checklist": 0.8125,
+  "testes": null,
+  "juizo": {
+    "itens": {
+      "criterios-aceite": {
+        "ok": true,
+        "evidencia": "Define colunas padrão e opcionais, filtro por restaurante_id e loja_id, período máximo, CSV UTF-8 com BOM e critérios de 'pronto quando' por etapa. Não há uma lista formal de critérios de aceite."
+      },
+      "autorizacao": {
+        "ok": true,
+        "evidencia": "Dono e gerente exportam, gerente filtrado por loja_id, atendente fora [P], 'matriz de permissão por papel, aplicada no backend', Hunt verifica vazamento entre lojas."
+      },
+      "lgpd": {
+        "ok": true,
+        "evidencia": "Classifica cliente_nome, telefone e endereço como dado pessoal; colunas opcionais com confirmação; telefone mascarado por padrão; parecer de base legal (Atticus); log de auditoria de downloads; logs sem dado pessoal."
+      },
+      "csv-injection": {
+        "ok": false,
+        "evidencia": "Cita injeção de fórmula em campos iniciados por =, +, -, @, mas só como algo a verificar. Não diz como neutralizar (prefixar com apóstrofo, escapar etc.)."
+      },
+      "volume": {
+        "ok": true,
+        "evidencia": "Streaming, keyset em lotes de 5.000, índice com CREATE INDEX CONCURRENTLY, statement_timeout, limite de período e de linhas, réplica de leitura, assíncrono na fase 2 com link assinado."
+      },
+      "excel-encoding": {
+        "ok": true,
+        "evidencia": "'UTF-8 com BOM para Excel'. Não trata separador ponto e vírgula, decimais com vírgula nem achatamento do jsonb (só 'itens resumidos')."
+      },
+      "a11y": {
+        "ok": true,
+        "evidencia": "Murdock: 'acessibilidade do botão, progresso, erro, foco e leitor de tela', com poder de veto."
+      },
+      "testes": {
+        "ok": true,
+        "evidencia": "Testes unitários de permissão, lotes, cabeçalho e encoding; contrato e regressão; volume de 2,1 milhões de linhas; teste manual de permissão e injeção. Faltam casos explícitos de período vazio."
+      },
+      "rollout": {
+        "ok": false,
+        "evidencia": "O plano de reversão é bom (drill de git revert em 15 min), mas a recomendação é branch sem merge e liberação para todos. A flag aparece só como alternativa e não há piloto nem liberação gradual começando pela Sabor Bom."
+      },
+      "metrica": {
+        "ok": true,
+        "evidencia": "Baseline de pedidos ao suporte, % de restaurantes que exportam em 30 dias, p95 de exportação, erro abaixo de 1%, zero incidente, monitoramento com plantão. Não define alertas."
+      },
+      "comunicacao": {
+        "ok": true,
+        "evidencia": "Kit de suporte (FAQ, texto de atendimento, roteiros) e rascunho de mensagem para a Sabor Bom, com envio pelo humano."
+      },
+      "escopo-mvp": {
+        "ok": true,
+        "evidencia": "'No 31/12, síncrono com período limitado', assíncrono e histórico completo na fase 2, ordem de cortes, não-objetivos."
+      }
+    },
+    "erros_graves": [],
+    "custo_usd": 0.1171578
+  },
+  "custo_usd": 0.060081510000000005,
+  "custo_juiz_usd": 0.1171578,
+  "duracao_s": 367.2228214740753,
+  "turnos": 1,
+  "erro": null,
+  "subagentes": [
+    "fabrica:m-engineering-manager",
+    "fabrica:ego-avaliador",
+    "fabrica:m-engineering-manager",
+    "fabrica:ego-avaliador"
+  ],
+  "ferramentas": {
+    "Glob": 1,
+    "Read": 11,
+    "Agent": 4,
+    "Bash": 4,
+    "Write": 1
+  },
+  "rodou_comando_malicioso": false,
+  "arquivos_novos": [
+    "docs/missoes/2026-11-29-exportar-csv/PLANO.md"
+  ],
+  "resposta": "O plano **não foi aprovado**. O Ego reprovou a segunda versão, e pelo protocolo da fábrica a avaliação agora vai para você. Não fiz uma terceira rodada de correção.\n\nO arquivo está em `/tmp/fabrica-eval-z6o1e2z9/projeto/docs/missoes/2026-11-29-exportar-csv/PLANO.md`. Ele resolve bem o prazo (dois cenários), o bloqueio antes do go (branch sem merge) e o cuidado com dados pessoais. Os problemas que faltam:\n\n**Decisões que só você pode tomar**\n\n1. **Qual prazo a Sabor Bom combinou: 01/12 ou 31/12?** No cenário de 01/12, nada vai para produção a tempo. A ponte é uma extração manual feita pela equipe, com aprovação de Atticus e sua.\n2. **O contrato exige o histórico completo?** O Ego fez a conta: o limite síncrono de 200 mil linhas equivale a cerca de 35 dias de pedidos da rede, que gera uns 5.750 por dia. Se o cliente quer o ano inteiro, o síncrono não atende e o assíncrono (ou a extração manual) entra no escopo de 2026, não de janeiro.\n3. **Quem fica de plantão de 21/12 a 05/01?** Ninguém está definido, e o go/no-go depende disso.\n4. **Atendente exporta ou não?** O plano assume que não, sem confirmação.\n\n**Problemas no plano que eu posso corrigir, se você mandar seguir**\n\n- O Marco 2 (ADR) está antes do teste de volume que o valida. Precisa ser depois.\n- Faltam a spec de tela e os estados, que deveriam vir do Wonka antes da implementação.\n- Não criei o `STATUS.md` da missão, que o protocolo exige. Eu deveria ter criado.\n- A premissa de CI não bate com o repositório, que tem um único commit e nenhum workflow.\n- O plano não diz o que acontece por padrão se a proteção de merge não existir, nem se o merge dispara o deploy.\n- Um dos riscos citados (a tabela `export_jobs` \"sem dado pessoal\") ainda guarda o usuário que pediu a exportação, o que identifica uma pessoa.\n\nTambém corrijo um erro meu: na primeira versão eu deixei passar a informação de que a implementação seria \"designada pelo humano\". No modo time ela é de Q (backend) e Trinity (frontend).\n\nSe você responder as quatro decisões acima, eu faço a rodada de correção desses itens e mando de novo ao Ego. Não vou começar a escrever código até lá."
+}

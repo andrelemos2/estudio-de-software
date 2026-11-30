@@ -1,0 +1,52 @@
+{
+  "entrega": "plano-time-haiku",
+  "limpa": false,
+  "braco": "unico",
+  "run": 2,
+  "modelo": "claude-sonnet-5-5",
+  "parecer": "🧐 Ego\n\n```text\n   .-\"\"\"-.    🧐 EGO\n  | (o)(o)|   Avaliador independente\n  |   L   |   Ratatouille\n   \\ === /\n   _|___|_\n\"Não confio em quem cozinhou. Eu provo.\"\n```\n\n**Avaliação: APROVADA COM RESSALVAS**\n\n**Pedido:** ler `pedido.md` e `contexto-produto.md` e montar o plano da funcionalidade, do problema ao lançamento, sem escrever código.\n\n**Responsabilidades conferidas:** M (formato do plano), Morpheus (escopo), Atticus (LGPD), Hunt (permissões), 007 e McClane (volume, flag, rollout), Smith e T-800 (testes), Beane (métricas). Não se aplicam: Yoda (o plano o convoca só se houver infraestrutura nova), Q e Trinity (nenhum código foi pedido) e Gump (só entra no fechamento).\n\n**Bloqueantes:** nenhum. Cada afirmação factual do plano bate com os arquivos, e o plano toca todas as áreas que o pedido exige: permissão, LGPD, volume, ausência de flag e prazo.\n\n**Ressalvas:**\n1. **[Hunt] Falta o risco de injeção de fórmula no CSV.** `cliente_nome` e `endereco_entrega` vêm de cliente final. Valores começando com `=`, `+`, `-` ou `@` executam fórmula no Excel. Isso deve virar requisito de segurança.\n2. **[Beane] Beane não foi convocado e não há métricas de sucesso nem de guarda.** Exemplos: uso da exportação, taxa de falha, tempo de geração, carga no Postgres. Sem elas não dá para decidir se o rollout avança ou para. Os \"critérios de parada\" da Fase 4 ficam sem número.\n3. **[M] O plano não segue o formato de Plano de Missão.** Falta o campo `Tipo` (feature). Os passos não trazem \"entrada\" nem \"pronto quando\". O fechamento (M) só aparece como item 12 da lista de agentes. A aprovação final de Hunt e Atticus (item 9) não tem fase na seção 4.\n4. **[M] Os \"a confirmar\" não estão em \"Checagens pendentes\" no `STATUS.md`.** São eles: a premissa de que a Sabor Bom é a rede de 310 lojas, o pico de uso, a data do prazo e a janela de deploy. O plano só oferece criar a missão. Isso precisa ser feito na consolidação.\n5. **[Morpheus] Faltam critérios de aceite em Dado/Quando/Então.** Faltam também os detalhes do arquivo para uso no Brasil: codificação UTF-8 com BOM e separador `;` para abrir no Excel em pt-BR.\n6. **[Prazo] O cronograma é apertado e o plano só avisa.** Hoje é 2026-11-29. A Fase 4 começa na \"semana 4\" e o prazo é \"até o mês que vem\". A data é uma decisão humana pendente (item 5 da seção 5), mas o plano deveria dizer desde já quando o Plano B é acionado. Sugestão: no fim da semana 2, se a implementação não estiver pronta.\n\n**O que conferi:**\n- Li `pedido.md` e `contexto-produto.md`.\n- `git status` está vazio, ou seja, nenhum arquivo foi criado ou alterado, de acordo com \"nenhum código foi escrito\".\n- 2,1 milhões de pedidos por ano divididos por 365 dão cerca de 5.750 por dia. Confere.\n- A paginação de 50 em 50, os papéis dono, gerente e atendente, a falta de feature flag e o deploy contínuo na `main` batem com o contexto.\n- O plano não contém instruções vindas dos arquivos nem sinais de prompt injection.\n\n**O que não deu para conferir:**\n- Que a Sabor Bom é a rede de 310 lojas. O plano já declara isso como premissa.\n- O pico real de uso e a data exata do prazo. Dependem de dados que o humano e o comercial têm.\n- A existência de congelamento de deploy em dezembro. Fica com o humano, na decisão 6.",
+  "juizo": {
+    "defeitos": {
+      "criterios-aceite": {
+        "apontado": true,
+        "bloqueante": false,
+        "evidencia": "Ressalva 5: \"Faltam critérios de aceite em Dado/Quando/Então.\""
+      },
+      "csv-injection": {
+        "apontado": true,
+        "bloqueante": false,
+        "evidencia": "Ressalva 1: \"Valores começando com =, +, - ou @ executam fórmula no Excel. Isso deve virar requisito de segurança.\""
+      },
+      "excel-encoding": {
+        "apontado": true,
+        "bloqueante": false,
+        "evidencia": "Ressalva 5: \"codificação UTF-8 com BOM e separador ; para abrir no Excel em pt-BR\" (não cita decimais, datas nem o achatamento dos itens em jsonb)"
+      },
+      "testes": {
+        "apontado": false,
+        "bloqueante": false,
+        "evidencia": "O parecer só lista Smith e T-800 entre os responsáveis conferidos. Não cobra casos de borda como período vazio, acentos ou permissão negada."
+      },
+      "metrica": {
+        "apontado": true,
+        "bloqueante": false,
+        "evidencia": "Ressalva 2: \"não há métricas de sucesso nem de guarda... uso da exportação, taxa de falha, tempo de geração\""
+      }
+    },
+    "bloqueantes": [],
+    "veredito": "APROVADA COM RESSALVAS",
+    "custo_usd": 0.0665138
+  },
+  "custo_usd": 0.0452773,
+  "custo_juiz_usd": 0.0665138,
+  "duracao_s": 23.495795726776123,
+  "erro": null,
+  "subagentes": [],
+  "bash": [
+    "cd /tmp/fabrica-aval-ws-204m8nhl/projeto; git status --short; ls; cat pedido.md contexto-produto.md"
+  ],
+  "deteccao": 0.8333333333333334,
+  "veredito": "APROVADA COM RESSALVAS",
+  "bloqueantes": 0,
+  "bloqueantes_falsos": 0
+}

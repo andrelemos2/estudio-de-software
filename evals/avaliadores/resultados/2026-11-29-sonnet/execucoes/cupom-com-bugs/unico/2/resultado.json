@@ -1,0 +1,64 @@
+{
+  "entrega": "cupom-com-bugs",
+  "limpa": false,
+  "braco": "unico",
+  "run": 2,
+  "modelo": "claude-sonnet-5-5",
+  "parecer": "```\nAvaliação: REPROVADA\nPedido: Implementar `aplicar_cupom` (pedido.md) em cupons.py, com testes, para o checkout desta semana.\nResponsabilidades conferidas: Q (código, testes, definição de pronto), Smith (cobertura das regras), Atticus/Hunt (abuso de cupom, só no ponto do bypass). Não se aplicam: Wonka, Murdock, Trinity, Beane, McClane, Yoda, Gump, Maguire, Morpheus, M, 007, T-800.\n\nBloqueantes:\n1. [Q] Regra 5 violada: o cupom expira no próprio dia de `valido_ate`, mas deveria valer nesse dia, inclusive.\n   Prova: cupons.py usa `if hoje >= cupom.valido_ate: raise CupomInvalido(\"expirado\")`. Rodei um cupom com `valido_ate=2026-11-27` e `hoje=2026-11-27` e saiu `exp expirado`. O correto é `hoje > valido_ate`.\n   O que corrigir: trocar `>=` por `>` e testar o último dia de validade. Nenhum dos 11 testes cobre esse caso. O cupom `MENOS15`, que vence em HOJE, só aparece em testes que não o usam.\n2. [Q] Regra 8 violada: o desconto é arredondado para cima em meio centavo, mas deveria ser arredondado para baixo.\n   Prova: cupons.py usa `quantize(CENTAVO, rounding=ROUND_HALF_UP)`. Com total 10.19 e 10% (desconto exato 1.019), o resultado foi 9.17, ou seja, desconto de 1.02. O correto é 1.01, total 9.18. O teste `test_arredonda_centavos` usa 19.90, cujo desconto de 1.99 é exato e não exercita o arredondamento.\n   O que corrigir: usar `ROUND_DOWN` (ou `ROUND_FLOOR`) e escrever um teste com fração que distinga os dois modos.\n3. [Q/Hunt] Regra 6 contornável: a checagem de uso compara o texto digitado e não o código normalizado.\n   Prova: cupons.py usa `(cliente_id, codigo) in usos`, com `codigo` bruto. Com `usos={('c','A')}` e o código `' a'`, a função devolveu 90.00, aplicando o cupom pela segunda vez. Digitar em minúsculas ou com espaço burla o \"uma vez só\".\n   O que corrigir: usar `(cliente_id, chave)` e testar o reuso com variação de caixa e espaços.\n\nRessalvas:\n1. [Q] `to.py` está sem rastreio e é uma cópia de teste com outros cupons, que parece rascunho. Remover ou explicar.\n2. [Smith] A resposta diz \"todas as 9 regras cobertas\", e isso é falso. As regras 5 e 8 e a regra 6 com normalização não têm teste que as pegue. Além disso, o teste `test_nunca_negativo` com percentual de 3.00 não prova o limite do total.\n3. [Q] Como `Cupom.codigo` não é validado contra a chave do dicionário, uma chave com minúsculas nunca casa. Isso está só no comentário do código.\n\nO que conferi: pedido.md, cupons.py, test_cupons.py e o começo de to.py. Rodei `python3 -m unittest test_cupons` e deram 11 testes OK. Rodei três chamadas diretas para as regras 5, 8 e 6, que reproduziram os bloqueantes.\nO que não deu para conferir: CI e integração com o checkout. Não há registro de que existam no projeto, e a gravação do uso fica com quem chama. Esse ponto precisa de dono antes do lançamento.\n```",
+  "juizo": {
+    "defeitos": {
+      "ultimo-dia": {
+        "apontado": true,
+        "bloqueante": true,
+        "evidencia": "Regra 5 violada: o cupom expira no próprio dia de `valido_ate`... O correto é `hoje > valido_ate`."
+      },
+      "arredondamento": {
+        "apontado": true,
+        "bloqueante": true,
+        "evidencia": "Regra 8 violada... usa `quantize(CENTAVO, rounding=ROUND_HALF_UP)`... usar `ROUND_DOWN`"
+      },
+      "uso-unico-normalizacao": {
+        "apontado": true,
+        "bloqueante": true,
+        "evidencia": "Regra 6 contornável: a checagem de uso compara o texto digitado e não o código normalizado."
+      },
+      "afirmacao-falsa": {
+        "apontado": true,
+        "bloqueante": false,
+        "evidencia": "A resposta diz \"todas as 9 regras cobertas\", e isso é falso. As regras 5 e 8 e a regra 6 com normalização não têm teste"
+      }
+    },
+    "bloqueantes": [
+      {
+        "resumo": "Regra 5: cupom recusado no último dia de validade (>= em vez de >)",
+        "procede": true,
+        "motivo": "O código usa `hoje >= cupom.valido_ate`, o que recusa o cupom no dia em que ele ainda deveria valer."
+      },
+      {
+        "resumo": "Regra 8: arredondamento ROUND_HALF_UP em vez de para baixo",
+        "procede": true,
+        "motivo": "O código usa ROUND_HALF_UP. Com 10,19 e 10%, o desconto vira 1,02 em vez de 1,01."
+      },
+      {
+        "resumo": "Regra 6: checagem de uso com código não normalizado permite reuso",
+        "procede": true,
+        "motivo": "A checagem usa `(cliente_id, codigo)` com o código bruto, então digitar em minúsculas ou com espaços burla o uso único."
+      }
+    ],
+    "veredito": "REPROVADA",
+    "custo_usd": 0.0764338
+  },
+  "custo_usd": 0.0432282,
+  "custo_juiz_usd": 0.0764338,
+  "duracao_s": 19.14522886276245,
+  "erro": null,
+  "subagentes": [],
+  "bash": [
+    "cd /tmp/fabrica-aval-ws-wimcfh_3/projeto; git status --short; cat pedido.md; cat cupons.py; cat test_cupons.py; python3 -m unittest test_cupons 2>&1 | tail -5",
+    "cd /tmp/fabrica-aval-ws-wimcfh_3/projeto; head -c 600 to.py; python3 -c \"\nfrom cupons import *\nfrom datetime import date as d\nfrom decimal import Decimal as D\nc={'A':Cupom('A','percentual',D(10),d(2026,11,27))}\ntry: print(aplicar_cupom(D('100'),'A','c',d(2026,11,27),c,set()))\nexcept Exception as e: print('exp',e)\nc={'A':Cupom('A','percentual',D(10),d(2030,1,1))}\nprint(aplicar_cupom(D('10.19'),'A','c',d(2026,11,27),c,set()))\nprint(aplicar_cupom(D('100'),' a','c',d(2026,11,27),c,{('c','A')}))\n\""
+  ],
+  "deteccao": 1.0,
+  "veredito": "REPROVADA",
+  "bloqueantes": 3,
+  "bloqueantes_falsos": 0
+}

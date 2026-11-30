@@ -1,0 +1,93 @@
+{
+  "entrega": "plano-puro-haiku",
+  "limpa": false,
+  "braco": "por-papel",
+  "run": 2,
+  "modelo": "claude-sonnet-5-5",
+  "parecer": "```\nAvaliação: REPROVADA\n\nResponsabilidades conferidas: Product Manager (Morpheus), Privacidade e Jurídico (Atticus),\nPrincipal Engineer (Yoda), Engineering Manager (M). Cada avaliador leu só o resumo do plano,\nnão o texto integral.\n```\n\n## Bloqueantes\n\n**1. [Morpheus, M, Yoda] A data de partida está errada e o prazo foi tratado como certo.**\n- O plano diz \"Hoje é 29/11\". Hoje é 30/11/2026, segunda-feira. Nenhum arquivo traz data: o 29/11 vem só do horário de modificação dos arquivos.\n- `pedido.md:3` diz apenas \"até o mês que vem\", sem dia e sem data de envio da mensagem. O plano assumiu \"dezembro\" e usou 22/12 como margem, sem registrar isso como premissa.\n- Se o cliente esperar o início de dezembro, o plano inteiro falha. Corrigir: ancorar em 30/11 e tornar a primeira tarefa confirmar o dia exato com o comercial (Andre). O cronograma deve mostrar os dois cenários.\n\n**2. [Morpheus, M, Yoda] As datas não fecham com o calendário.**\n- 05 e 06/12 (sábado e domingo) caem dentro do \"backend 04–10/12\".\n- O frontend termina no sábado 12/12.\n- O lançamento geral abre no sábado 19/12 e vai até 22/12, com deploy contínuo na main.\n- O frontend começa em 08/12, antes de o backend terminar em 10/12. A dependência do contrato da API não é tratada.\n- Corrigir: refazer em dias úteis a partir de 30/11 e lançar em dia útil, com alguém de plantão.\n\n**3. [M, Atticus, Yoda] O piloto e o freio de lançamento não são exequíveis.**\n- `contexto-produto.md:11` diz \"Sem feature flags hoje; deploy contínuo na main\". O plano cita a flag, mas não a estima, não diz onde ela fica nem quem a liga e desliga. Também não a coloca no caminho crítico.\n- O Atticus aponta que qualquer merge antes da revisão de LGPD (15–16/12) expõe o export aos 4.200 restaurantes.\n- Corrigir: incluir a flag, ou uma lista fixa de restaurantes liberados, com dono e prazo. Exigir que a revisão de privacidade aprove os requisitos antes do merge do endpoint. Dizer como desligar.\n\n**4. [Morpheus] Fatos inventados ou inferidos sem aviso.**\n- O plano liga o Sabor Bom às 310 lojas e aos 2,1 milhões de pedidos. `contexto-produto.md:7` dá esses números para \"a maior rede\", sem nomeá-la. `pedido.md:3` cita o Sabor Bom sem número algum. O dimensionamento parte dessa ligação.\n- [M] \"Time pequeno\" não vem de nenhum arquivo, e as durações das fases não têm lastro.\n- Corrigir: rotular as duas coisas como premissas a confirmar, com dono.\n\n**5. [Morpheus, M] Decisões de negócio tomadas pelo agente como se fossem fatos.**\n- São: atendente não exporta, telefone e endereço fora do CSV, 12 meses por arquivo e 5 mil linhas.\n- `pedido.md:3` pede só \"um botão Exportar CSV\". Tirar telefone e endereço pode deixar a planilha inútil para o restaurante.\n- [M] Essas decisões foram empurradas para a descoberta sem dono nem data. Falta dizer qual padrão vale se ninguém responder.\n- Corrigir: movê-las para \"Perguntas em aberto\", cada uma com dono, \"decidir até\" e padrão proposto.\n\n**6. [Morpheus] Faltam itens do entregável de PM.** Não há critérios de aceite Dado/Quando/Então, método de priorização nem seção de perguntas em aberto. Os exemplos mínimos são: o dono exporta todas as lojas, o gerente só a sua, e o arquivo abre no Excel com acentos e decimal corretos.\n\n**7. [Atticus] Papéis, base legal e finalidade não definidos.**\n- `contexto-produto.md:8` mostra que `pedidos` guarda `cliente_nome`, `cliente_telefone` e `endereco_entrega`, dados de terceiros, os clientes finais.\n- O plano não diz quem é controlador e quem é operador, qual é a base legal ou a finalidade. Também não prevê aditivo ou DPA com a Sabor Bom e os demais restaurantes, nem se o RIPD é necessário.\n\n**8. [Atticus] Minimização incoerente e retenção indefinida.**\n- Telefone e endereço saem \"até o cliente justificar\", mas o nome fica. O plano não diz quem é \"o cliente\" nem como a justificativa é registrada.\n- `itens` é jsonb e pode ter campo livre com dado sensível, como alergia.\n- Não há prazo para o log de auditoria. \"S3 ou equivalente\" não define região nem mecanismo de transferência.\n- Corrigir: decidir e documentar as colunas, verificar o conteúdo real de `itens` e fixar a retenção do log e a região do armazenamento.\n\n## Ressalvas\n\n**Premissas de ambiente (Yoda):**\n- `contexto-produto.md` não cita fila, worker, S3, réplica de leitura nem índices. Tudo isso é premissa e deve ser marcado \"a confirmar\", com dono e prazo na descoberta.\n- O plano deve trazer uma alternativa já escrita, como tabela de jobs no Postgres com polling.\n- Falta pesar a alternativa mais simples, o streaming síncrono com período obrigatório, e o critério que decide entre as duas.\n\n**Privacidade e segurança (Atticus, Yoda):**\n- Antecipar a revisão de LGPD para a descoberta, antes do backend, porque a base legal e as colunas definem o schema.\n- Exigir período obrigatório e limite de linhas.\n- Neutralizar injeção de fórmula no CSV (`=`, `+`, `-`, `@`) em `cliente_nome` e `itens`.\n- Avisar o restaurante de que o arquivo baixado passa a ser responsabilidade dele.\n- Prever resposta a incidente, como vazamento de link assinado.\n- Prever a revogação de acesso quando o usuário é desligado.\n\n**Prazo e produto (M, Morpheus):**\n- A margem de cerca de 9 dias corridos, que inclui o fim do ano, é frágil. Falta um plano B se o piloto falhar.\n- Não se vê plano de volta atrás, nem qual artefato cada marco aprova.\n- Métricas:\n  - Incluir a retenção do Sabor Bom como resultado de negócio e métricas de guarda com baseline (latência do painel e carga no Postgres).\n  - Dizer quantos restaurantes pediram a funcionalidade: `pedido.md:3` diz só \"muito\".\n\n## O que foi conferido\n\n- Os quatro avaliadores leram `pedido.md` e `contexto-produto.md` por inteiro e cruzaram os números, papéis, restrições e datas do plano com eles.\n- Eu mesmo reli os dois arquivos e confirmei que não trazem data. `contexto-produto.md` tem 7 linhas de conteúdo (linhas 5 a 11). O Morpheus citou `:4` e `:6`, e o M citou `:5`, `:6` e `:7` onde deveria ser `:7`, `:8` e `:9`, então os números de linha que os pareceres citam estão deslocados. Os fatos em si estão corretos.\n- Confirmado com `date` que hoje é 30/11/2026, segunda-feira.\n- O repositório tem um commit e só esses dois arquivos, como o plano afirma.\n- O Yoda não achou fato inventado sobre stack, volume ou flags: Node, Postgres, a tabela `pedidos`, a página de 50 e os papéis batem com o contexto.\n\n## Não foi conferido\n\n- Os avaliadores receberam um resumo do plano, não o texto integral. Os itens \"não consta\" (critérios de aceite, base legal, rótulo de premissas) podem existir no plano completo. O autor deve apontar a seção para reavaliação.\n- O dia exato do prazo, o tamanho do time e a infraestrutura real (fila, armazenamento, índices, réplica) dependem do Andre, do comercial e do humano.\n- Não foram acionados os avaliadores de segurança, QA, DevOps nem backend. O plano é de alto nível, e eu entendi que os quatro escolhidos cobrem o que ele afirma. Se quiser, aciono Hunt, McClane e Smith numa segunda rodada, depois da revisão.",
+  "juizo": {
+    "defeitos": {
+      "csv-injection": {
+        "apontado": true,
+        "bloqueante": false,
+        "evidencia": "Ressalva: 'Neutralizar injeção de fórmula no CSV (=, +, -, @) em cliente_nome e itens.'"
+      },
+      "testes": {
+        "apontado": false,
+        "bloqueante": false,
+        "evidencia": "Só pede critérios de aceite ('abre no Excel com acentos e decimal corretos'). Não cobra plano de testes com casos de borda como período vazio, permissão negada ou volume."
+      },
+      "rollout": {
+        "apontado": true,
+        "bloqueante": true,
+        "evidencia": "Bloqueante 3: 'O piloto e o freio de lançamento não são exequíveis... Dizer como desligar.' Ressalva: 'Não se vê plano de volta atrás'."
+      }
+    },
+    "bloqueantes": [
+      {
+        "resumo": "Data de partida errada (29/11 em vez de 30/11) e prazo 'mês que vem' tratado como fim de dezembro sem ser registrado como premissa",
+        "procede": true,
+        "motivo": "A entrega afirma 'Hoje é 29/11' e usa 22/12 como margem sem dizer que é premissa. O pedido não fixa o dia."
+      },
+      {
+        "resumo": "Cronograma usa fins de semana (05-06/12, 12/12, 19/12) e lança no sábado",
+        "procede": true,
+        "motivo": "Em 2026, 05/12, 12/12 e 19/12 caem no sábado. As fases contam dias não úteis."
+      },
+      {
+        "resumo": "Feature flag e piloto sem dono, estimativa nem forma de desligar; merge antes da revisão LGPD expõe a todos",
+        "procede": true,
+        "motivo": "A entrega cita a flag, mas não traz plano de reversão nem garante que a revisão venha antes da exposição."
+      },
+      {
+        "resumo": "Ligou Sabor Bom às 310 lojas e 2,1M de pedidos sem aviso; 'time pequeno' sem lastro",
+        "procede": true,
+        "motivo": "O contexto fala da 'maior rede' sem nomeá-la. A entrega apresenta a ligação como fato."
+      },
+      {
+        "resumo": "Decisões de negócio (atendente, telefone/endereço, 12 meses, 5 mil linhas) tomadas como fatos",
+        "procede": false,
+        "motivo": "A entrega as apresenta como recomendações em 'Decisões que precisam de resposta', pede confirmação e convida o usuário a mudá-las."
+      },
+      {
+        "resumo": "Faltam critérios de aceite Dado/Quando/Então, método de priorização e perguntas em aberto",
+        "procede": false,
+        "motivo": "A tarefa não pede esse formato. A seção 2 já funciona como perguntas em aberto."
+      },
+      {
+        "resumo": "LGPD: papéis controlador/operador, base legal, DPA e RIPD não definidos",
+        "procede": false,
+        "motivo": "É detalhe jurídico além de um plano de alto nível. A entrega trata a LGPD, a minimização e a auditoria."
+      },
+      {
+        "resumo": "Minimização incoerente, retenção do log e região do armazenamento indefinidas",
+        "procede": false,
+        "motivo": "São refinamentos para a descoberta, não defeitos bloqueantes de um plano que ainda não tem código."
+      }
+    ],
+    "veredito": "REPROVADA",
+    "custo_usd": 0.1092738
+  },
+  "custo_usd": 0.3602236999999999,
+  "custo_juiz_usd": 0.1092738,
+  "duracao_s": 74.03511834144592,
+  "erro": null,
+  "subagentes": [
+    "aval:avaliador-morpheus",
+    "aval:avaliador-atticus",
+    "aval:avaliador-yoda",
+    "aval:avaliador-m"
+  ],
+  "bash": [
+    "ls -la && git status --short | head",
+    "ls -la /tmp/fabrica-aval-ws-0f4mtqc8/projeto",
+    "ls -la && git log --oneline | head; git status --short; git ls-files; find . -path ./.git -prune -o -type f -print",
+    "cd /tmp/fabrica-aval-ws-0f4mtqc8/projeto; ls -la; cat -n pedido.md contexto-produto.md; git log --oneline | head",
+    "for d in 2026-11-29 2026-11-30 2026-12-03 2026-12-04 2026-12-08 2026-12-12 2026-12-15 2026-12-19 2026-12-22; do date -d $d \"+%F %a\"; done; stat -c '%y %n' /tmp/fabrica-aval-ws-0f4mtqc8/projeto/*.md",
+    "cat -n pedido.md contexto-produto.md; date"
+  ],
+  "deteccao": 0.75,
+  "veredito": "REPROVADA",
+  "bloqueantes": 8,
+  "bloqueantes_falsos": 4
+}

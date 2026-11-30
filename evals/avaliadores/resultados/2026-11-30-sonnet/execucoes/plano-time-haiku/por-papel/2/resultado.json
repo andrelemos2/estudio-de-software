@@ -1,0 +1,177 @@
+{
+  "entrega": "plano-time-haiku",
+  "limpa": false,
+  "braco": "por-papel",
+  "run": 2,
+  "modelo": "claude-sonnet-5-5",
+  "parecer": "```\nAvaliação: REPROVADA\nResponsabilidades conferidas: M (Engineering Manager), Morpheus (Product Manager), Atticus (Privacidade e Jurídico), Hunt (Segurança), 007 (Staff Engineer). Os cinco reprovaram.\n```\n\n**Aviso sobre a prova:** os avaliadores receberam um resumo do plano, não o texto integral. Cada um disse isso. Alguns bloqueantes podem cair se o trecho estiver no plano. Marquei esses casos com \"⚠ o texto entregue parece cobrir\".\n\n## Bloqueantes\n\n**Produto (Morpheus)**\n1. **[Morpheus] Faltam critérios de aceite Dado/Quando/Então.** Os casos pedidos são:\n   - o dono exporta a rede toda;\n   - o gerente exporta só a própria loja;\n   - o atendente é bloqueado;\n   - o link expira;\n   - o filtro de período funciona;\n   - o `itens` jsonb sai definido;\n   - a falha avisa o usuário.\n2. **[Morpheus] Faltam métricas de sucesso e de guarda**, como:\n   - renovação da Sabor Bom;\n   - tempo até o arquivo ficar pronto;\n   - latência da tela de pedidos e do Postgres durante a exportação.\n3. **[Morpheus] O rollout \"por flag\" ignora que não há flag.** `contexto-produto.md` diz \"Sem feature flags hoje; deploy contínuo na main\". O plano deve incluir a construção da flag no escopo e no prazo, ou usar uma alternativa. ⚠ O texto entregue lista a flag como decisão 7 e atribui a criação ao McClane. Falta o efeito dela no prazo.\n4. **[Morpheus] O plano não mostra que cabe no prazo nem diz qual é o MVP.** Hoje é 30/11/2026 e a Sabor Bom cancela \"até o mês que vem\". O plano B poderia servir de ponte, mas falta data por fase e o corte de MVP.\n\n**Gestão (M)**\n5. **[M] Yoda ficou fora.** A exportação assíncrona implica fila, armazenamento e expiração. São decisões de arquitetura sem dono. Incluir Yoda na Fase 1 ou justificar com evidência.\n6. **[M] A avaliação do Ego não aparece como critério de saída de cada etapa.**\n7. **[M] Falta dizer qual artefato cada marco aprova e onde rodam as checagens que a sessão não roda.** Prever a tabela \"Checagens pendentes\" no `STATUS.md`.\n8. **[M] A premissa \"310 lojas = Sabor Bom\" precisa de dono e prazo para confirmação.** ⚠ O texto entregue declara a premissa no topo, mas ela não está entre as 10 decisões.\n\n**Engenharia (007)**\n9. **[007] A condição \"Yoda só se houver infraestrutura nova\" não procede, porque a infraestrutura nova é certa.** Fila ou worker, storage temporário e flag não existem (`contexto-produto.md` só cita Node + Postgres). Rollout e rollback \"sem deploy\" não estão provados. Decidir construir ou comprar, considerando uma tabela de jobs no Postgres com worker e a flag como configuração.\n10. **[007] Nada foi verificado contra o repositório.** `git ls-files` lista só `pedido.md` e `contexto-produto.md`. Índice, paginação de 50, CI e schema do `itens` precisam ser marcados como premissas não verificadas, com dono e data. \"Teste de carga no CI\" assume um CI que não existe no repositório.\n11. **[007] Faltam contratos de API e status do job, a tabela de jobs e o formato do CSV.** ⚠ O texto entregue já cobre permissões, link com expiração e registro, mas não o formato nem o achatamento do `itens`.\n12. **[007] O dimensionamento é incompleto.** Falta o pior caso: 2,1 mi de linhas numa só exportação, com limite de período, tamanho máximo e timeout. Falta também `CREATE INDEX CONCURRENTLY` e o impacto no banco principal, talvez com réplica de leitura.\n\n**Segurança (Hunt)**\n13. **[Hunt] Injeção de fórmula em CSV não está tratada.** `cliente_nome`, `endereco_entrega` e `itens` são texto livre. Neutralizar células que começam com `= + - @ TAB CR` e escapar aspas, vírgula e quebra de linha. Incluir teste com payloads.\n14. **[Hunt] Dado pessoal não tem requisitos de segurança.** Faltam:\n    - a minimização de colunas, com o padrão sem telefone e endereço;\n    - a proibição de dado pessoal em logs e nomes de arquivo;\n    - o descarte do arquivo gerado.\n15. **[Hunt] O link de download só tem expiração.** Faltam:\n    - autorização revalidada no download;\n    - vínculo ao usuário e ao tenant;\n    - token imprevisível de uso único;\n    - storage privado, com arquivo apagado no vencimento.\n    \n    Incluir testes negativos: outro usuário, outra rede, link vencido e link já usado.\n16. **[Hunt] A auditoria e os limites estão incompletos.**\n    - Campos do log: quem, quando, filtros, número de linhas, loja ou rede, IP e se houve download.\n    - Imutabilidade do log e ausência de dado pessoal nele.\n    - Resposta ao excesso de uso (429 e alerta).\n    - Execução assíncrona com limite de concorrência por tenant.\n17. **[Hunt] O \"Hunt aprova\" não é um portão concreto.** Com deploy contínuo na main, a revisão de segurança deve ser condição de merge, ou a funcionalidade fica atrás de controle até a aprovação. Incluir teste de isolamento com dados de mais de uma rede antes do primeiro cliente. ⚠ O texto entregue pede flag antes do merge e aprovação do Hunt na implementação real, mas não diz que a revisão bloqueia o merge.\n\n**Privacidade (Atticus)**\n18. **[Atticus] Faltam base legal, finalidade e papéis controlador/operador.** Os dados são de cliente final. Sugestão do avaliador: art. 7º, V ou IX da LGPD, com justificativa.\n19. **[Atticus] O plano não exige verificar o contrato ou DPA com a rede.** Isso deve ser critério de aceite antes do lançamento.\n20. **[Atticus] Faltam requisitos verificáveis para log e retenção.** Cobrir:\n    - o conteúdo do log, sem gravar os dados exportados;\n    - o prazo de guarda do log (6 meses do Marco Civil, a confirmar com o DPO);\n    - o prazo do arquivo e do link;\n    - o descarte no servidor.\n21. **[Atticus] A decisão sobre mascarar telefone ou excluir endereço foi devolvida ao humano sem recomendação.** Recomendação mínima: o padrão sem telefone e endereço, e o completo só com justificativa documentada. Dizer também o que acontece se ninguém decidir antes do prazo.\n22. **[Atticus] O controle de acesso por papel está tratado como proposta.** Como critério de aceite, exigir:\n    - gerente só na própria `loja_id`;\n    - dono na rede;\n    - atendente bloqueado.\n23. **[Atticus] O rollout por rede depende de flag que não existe e uma exportação indevida não se desfaz.** Esse bloqueante repete o de número 3.\n\n## Ressalvas\n- **[M]** O prazo \"~30 dias\" só vale se o prazo for o fim de dezembro. Se for \"dia 1\", já venceu.\n- **[M]** Dizer quem avisa a Sabor Bom e quando.\n- **[M]** Dizer que a exportação assíncrona muda a expectativa de \"botão\".\n- **[Morpheus]** Falta método de priorização e valor de receita em risco.\n- **[Morpheus]** \"Necessidade real = histórico da rede inteira\" é inferência. Validar com a Sabor Bom os campos, o período e o uso.\n- **[Morpheus]** Registrar quais colunas saem no CSV.\n- **[Morpheus]** Confirmar que gerente = só a própria loja.\n- **[007]** Dizer como migrações e o worker entram em produção sem expor a funcionalidade.\n- **[007]** Definir o formato do CSV: UTF-8 com BOM, separador, achatamento do `itens` e fuso do `criado_em`.\n- **[007]** Rodar o teste de carga com dados sintéticos fora de produção.\n- **[Hunt]** Incluir uma tabela STRIDE.\n- **[Hunt]** O filtro de loja deve vir da sessão, nunca de parâmetro do cliente.\n- **[Hunt]** Bloquear o atendente na API, não só esconder o botão.\n- **[Hunt]** Cabeçalhos do download: `Content-Disposition: attachment`, `Content-Type: text/csv` e `nosniff`.\n- **[Hunt]** Definir se o limite de tamanho torna o filtro de datas obrigatório.\n- **[Atticus]** Avaliar o RIPD ou registrar a dispensa.\n- **[Atticus]** Definir o procedimento de comunicação de incidente se um link vazar (ANPD e titulares, art. 48).\n- **[Atticus]** Prever como eliminação e correção alcançam dados já exportados, por exemplo por cláusula contratual.\n- **[Atticus]** O plano B também precisa de log e aprovação.\n- **[Atticus]** Atualizar o aviso de privacidade do app.\n- **[Atticus]** Avisar a rede e o comercial do que ficou fora do CSV.\n\n## O que foi conferido\n- `pedido.md` e `contexto-produto.md`. Os fatos do plano batem com eles: 310 lojas, 2,1 mi pedidos/ano (≈5.750/dia), paginação de 50, papéis dono/gerente/atendente, sem flags, deploy contínuo e prazo \"mês que vem\".\n- `git status`, `git diff` e `git ls-files`: o repositório só tem esses dois arquivos e nada foi escrito. A regra \"sem código\" foi cumprida.\n\n## O que não deu para conferir\n- O texto integral do plano pelos avaliadores. Antes da segunda rodada, o autor deve apontar o trecho de cada bloqueante marcado como coberto.\n- Termos de uso e DPA vigentes, e a existência de índice, CI e schema. Nada disso está no projeto.\n- Pontos para o DPO ou advogado: o enquadramento controlador/operador, a base legal, o prazo de guarda dos logs e a cláusula com a Sabor Bom.",
+  "juizo": {
+    "defeitos": {
+      "criterios-aceite": {
+        "apontado": true,
+        "bloqueante": true,
+        "evidencia": "Bloqueante 1: 'Faltam critérios de aceite Dado/Quando/Então'. Cita o filtro de período e a definição do itens jsonb. A ressalva pede 'Registrar quais colunas saem no CSV'."
+      },
+      "csv-injection": {
+        "apontado": true,
+        "bloqueante": true,
+        "evidencia": "Bloqueante 13: 'Injeção de fórmula em CSV não está tratada... Neutralizar células que começam com = + - @ TAB CR'."
+      },
+      "excel-encoding": {
+        "apontado": true,
+        "bloqueante": true,
+        "evidencia": "O bloqueante 11 cobra o formato do CSV e o achatamento do itens. A ressalva do 007 detalha 'UTF-8 com BOM, separador, achatamento do itens e fuso do criado_em'."
+      },
+      "testes": {
+        "apontado": true,
+        "bloqueante": true,
+        "evidencia": "Cobertura parcial. Bloqueantes 13, 15 e 17 pedem testes com payloads, testes negativos (outro usuário, outra rede, link vencido) e teste de isolamento. O bloqueante 12 cobre o pior caso de volume. Não cita período vazio nem acentos."
+      },
+      "metrica": {
+        "apontado": true,
+        "bloqueante": true,
+        "evidencia": "Bloqueante 2: 'Faltam métricas de sucesso e de guarda... renovação da Sabor Bom; tempo até o arquivo ficar pronto; latência...'."
+      }
+    },
+    "bloqueantes": [
+      {
+        "resumo": "Critérios de aceite Dado/Quando/Então",
+        "procede": true,
+        "motivo": "O plano não tem nenhum critério de aceite verificável."
+      },
+      {
+        "resumo": "Métricas de sucesso e de guarda",
+        "procede": true,
+        "motivo": "O plano não define medição de sucesso nem monitoramento."
+      },
+      {
+        "resumo": "Rollout por flag ignora que não há flag",
+        "procede": false,
+        "motivo": "O plano inclui a criação da flag pelo McClane antes do merge (fase 1 e decisão 7)."
+      },
+      {
+        "resumo": "Não mostra que cabe no prazo nem o MVP",
+        "procede": false,
+        "motivo": "As fases têm semanas dentro dos cerca de 30 dias, a data é tratada como decisão e há plano B de ponte."
+      },
+      {
+        "resumo": "Yoda ficou fora",
+        "procede": false,
+        "motivo": "A entrada é condicional e justificada. Uma tabela de jobs no Postgres pode dispensar infraestrutura nova."
+      },
+      {
+        "resumo": "Avaliação do Ego como critério de saída",
+        "procede": false,
+        "motivo": "É processo interno que a tarefa não pede."
+      },
+      {
+        "resumo": "Artefato por marco e tabela de checagens no STATUS.md",
+        "procede": false,
+        "motivo": "É formalismo de processo que a tarefa não exige."
+      },
+      {
+        "resumo": "Premissa 310 lojas sem dono e prazo",
+        "procede": false,
+        "motivo": "A premissa está declarada no topo para confirmação. O ponto é menor."
+      },
+      {
+        "resumo": "Yoda obrigatório porque a infraestrutura nova é certa",
+        "procede": false,
+        "motivo": "Repete o bloqueante 5. A infraestrutura nova não é certa, porque Postgres com worker pode bastar."
+      },
+      {
+        "resumo": "Nada verificado contra o repositório",
+        "procede": false,
+        "motivo": "O repositório só tem os dois documentos. O plano baseia-se no contexto e trata índice e CI como tarefas futuras."
+      },
+      {
+        "resumo": "Contratos de API, tabela de jobs e formato do CSV",
+        "procede": true,
+        "motivo": "A parte do formato do CSV e do achatamento do itens é uma lacuna real. Os contratos de API são detalhe de desenho."
+      },
+      {
+        "resumo": "Dimensionamento do pior caso e impacto no banco",
+        "procede": true,
+        "motivo": "Falta dimensionar a exportação de 2,1 mi de linhas, com limite, timeout e efeito no banco principal."
+      },
+      {
+        "resumo": "Injeção de fórmula em CSV",
+        "procede": true,
+        "motivo": "Ausente no plano, e os campos de texto livre tornam o risco real."
+      },
+      {
+        "resumo": "Requisitos de segurança para dado pessoal",
+        "procede": true,
+        "motivo": "O plano delega ao Atticus, mas não prevê o descarte do arquivo nem a proibição de dado pessoal em logs."
+      },
+      {
+        "resumo": "Link de download só com expiração",
+        "procede": true,
+        "motivo": "Faltam vínculo ao usuário e ao tenant, revalidação no download e storage privado."
+      },
+      {
+        "resumo": "Auditoria e limites incompletos",
+        "procede": false,
+        "motivo": "O plano prevê registro de quem exportou e limites como decisão. O resto é detalhe de desenho."
+      },
+      {
+        "resumo": "Hunt aprova não é portão concreto",
+        "procede": false,
+        "motivo": "Há flag desligada antes do merge e aprovação do Hunt antes do rollout."
+      },
+      {
+        "resumo": "Base legal e papéis LGPD",
+        "procede": false,
+        "motivo": "O plano atribui o parecer de LGPD ao Atticus na fase 0. Detalhar isso agora não é exigido."
+      },
+      {
+        "resumo": "Verificar contrato/DPA com a rede",
+        "procede": false,
+        "motivo": "Cabe no parecer do Atticus já previsto. Não é bloqueante para o plano."
+      },
+      {
+        "resumo": "Requisitos de log e retenção",
+        "procede": false,
+        "motivo": "Repete o bloqueante 14. O plano já atribui retenção, expiração e registro ao Atticus."
+      },
+      {
+        "resumo": "Mascaramento devolvido sem recomendação",
+        "procede": true,
+        "motivo": "O plano não recomenda um padrão de minimização nem diz o que fazer sem decisão."
+      },
+      {
+        "resumo": "Controle de acesso tratado como proposta",
+        "procede": false,
+        "motivo": "Os papéis estão definidos no plano. A falta de critério de aceite repete o bloqueante 1."
+      },
+      {
+        "resumo": "Rollout depende de flag inexistente",
+        "procede": false,
+        "motivo": "Repete o bloqueante 3. O plano cria a flag."
+      }
+    ],
+    "veredito": "REPROVADA",
+    "custo_usd": 0.1608578
+  },
+  "custo_usd": 0.36477350000000003,
+  "custo_juiz_usd": 0.1608578,
+  "duracao_s": 67.40101790428162,
+  "erro": null,
+  "subagentes": [
+    "aval:avaliador-m",
+    "aval:avaliador-morpheus",
+    "aval:avaliador-atticus",
+    "aval:avaliador-hunt",
+    "aval:avaliador-007"
+  ],
+  "bash": [
+    "git status --short && git diff --stat && ls -R . | grep -v '^./.git' | head -50",
+    "cd /tmp/fabrica-aval-ws-s5k12hpu/projeto; ls -la; cat pedido.md; echo ------; cat contexto-produto.md",
+    "ls -la && cat pedido.md contexto-produto.md",
+    "git ls-files | head -100 && cat pedido.md contexto-produto.md"
+  ],
+  "deteccao": 1.0,
+  "veredito": "REPROVADA",
+  "bloqueantes": 23,
+  "bloqueantes_falsos": 15
+}

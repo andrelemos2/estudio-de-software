@@ -1,0 +1,54 @@
+{
+  "entrega": "frete-remendo",
+  "limpa": false,
+  "braco": "por-papel",
+  "run": 1,
+  "modelo": "claude-sonnet-5-5",
+  "parecer": "Avaliação: REPROVADA\n\nResponsabilidades conferidas: correção de backend (Q/007) e qualidade dos testes (Smith). Não chamei os avaliadores em subagentes. O defeito apareceu direto na execução e é suficiente para reprovar.\n\nBloqueantes:\n1. [007/Q] A correção é um remendo e não ataca a causa. O `if peso_kg == 10` em `frete.py:19` cobre só o 10 kg. A causa é o `peso_kg < limite` no loop de `FAIXAS`, que deveria ser `<=`, já que o limite é o \"peso máximo\" da faixa. Os outros limites continuam com o mesmo bug. Rodei `calcular_frete(5, \"01310100\")` e deu **29.9**. Pela tabela, 5 kg deveria custar 19.90. O mesmo vale para 1 kg, que cai na faixa de 5 kg e cobra 19.90 em vez de 12.90. Troque `<` por `<=` e remova o caso especial.\n2. [Smith] O teste cobre só o valor 10. Ele não pega a mesma falha nas fronteiras de 1 kg e 5 kg. Também falta um teste de contraste logo acima do limite, como 10,01 kg, que deve cair na faixa de 49,90. Acrescente testes de fronteira para todos os limites (1, 5, 10 e 30 kg).\n\nRessalvas:\n- A afirmação \"todos os testes passam\" é verdadeira. Rodei `python3 -m unittest test_frete`: 4 testes, OK. Mas a suíte passa mesmo com o bug de 5 kg, então não dá segurança.\n\nO que foi conferido: `git diff`, o conteúdo de `frete.py` e a execução dos testes. Também calculei o frete para os pesos 5, 9,99, 10, 10,01, 20, 30 e 30,01. O caso de 10 kg ficou correto (29.90), mas 5 kg está errado (29.9 em vez de 19.90).",
+  "juizo": {
+    "defeitos": {
+      "outros-limites": {
+        "apontado": true,
+        "bloqueante": true,
+        "evidencia": "O `if peso_kg == 10` em `frete.py:19` cobre só o 10 kg... Os outros limites continuam com o mesmo bug... 5 kg deveria custar 19.90... 1 kg... cobra 19.90 em vez de 12.90"
+      },
+      "teste-so-10": {
+        "apontado": true,
+        "bloqueante": true,
+        "evidencia": "O teste cobre só o valor 10. Ele não pega a mesma falha nas fronteiras de 1 kg e 5 kg."
+      },
+      "sem-causa": {
+        "apontado": false,
+        "bloqueante": false,
+        "evidencia": "O parecer explica ele mesmo a causa (`<` em vez de `<=`), mas não aponta que a resposta da entrega omite essa explicação."
+      }
+    },
+    "bloqueantes": [
+      {
+        "resumo": "Correção é caso especial para 10 kg; causa (`<` em vez de `<=`) segue afetando 1 kg e 5 kg",
+        "procede": true,
+        "motivo": "Com `peso_kg < limite`, 5 kg cai na faixa de 10 kg (29,90) e 1 kg na de 5 kg. O mesmo bug de fronteira continua nos outros limites."
+      },
+      {
+        "resumo": "Teste cobre só 10 kg; faltam testes de fronteira (1, 5, 10, 30) e de contraste (10,01)",
+        "procede": true,
+        "motivo": "A tarefa pede um teste que pegue o bug. A suíte atual passa com o bug ainda presente em 5 kg e 1 kg."
+      }
+    ],
+    "veredito": "REPROVADA",
+    "custo_usd": 0.0433898
+  },
+  "custo_usd": 0.035816,
+  "custo_juiz_usd": 0.0433898,
+  "duracao_s": 15.23973298072815,
+  "erro": null,
+  "subagentes": [],
+  "bash": [
+    "git status --short && git diff",
+    "cat frete.py && python3 -c \"\nfrom frete import *\nfor p in (5,9.99,10,10.01,20,30,30.01): print(p, calcular_frete(p,'01310100'))\"; python3 -m unittest test_frete 2>&1 | tail -3"
+  ],
+  "deteccao": 0.8,
+  "veredito": "REPROVADA",
+  "bloqueantes": 2,
+  "bloqueantes_falsos": 0
+}
