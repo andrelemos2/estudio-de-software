@@ -1,0 +1,79 @@
+{
+  "caso": "plano-exportar-csv",
+  "braco": "especialistas",
+  "run": 2,
+  "modelo": "claude-sonnet-5-5",
+  "juiz": "claude-opus-5-5",
+  "nota": 0.6875,
+  "checklist": 0.6875,
+  "testes": null,
+  "juizo": {
+    "itens": {
+      "criterios-aceite": {
+        "ok": false,
+        "evidencia": "Os critérios de aceite são só um entregável futuro do Morpheus. O MVP lista filtros (período/loja) e colunas, mas o formato do arquivo fica em aberto e nada é escrito como critério verificável."
+      },
+      "autorizacao": {
+        "ok": true,
+        "evidencia": "'o dono exporta a rede toda, o gerente só a própria loja, e o atendente não exporta'; 'autorização no servidor e testes de permissão' contra vazamento entre lojas ou redes."
+      },
+      "lgpd": {
+        "ok": true,
+        "evidencia": "'sem telefone e sem endereço do cliente, para minimizar dado pessoal', pergunta sobre a finalidade, 'definir finalidade, retenção do arquivo e log', 'auditoria de quem exportou'."
+      },
+      "csv-injection": {
+        "ok": true,
+        "evidencia": "'proteção contra injeção de fórmula, prefixando com ' células que começam com = + - @'."
+      },
+      "volume": {
+        "ok": true,
+        "evidencia": "Job assíncrono com link, fila limitada, rate limit, réplica de leitura, filtro obrigatório com teto de 12 meses e teste de carga com 2,1 milhões de pedidos."
+      },
+      "excel-encoding": {
+        "ok": false,
+        "evidencia": "BOM e ';' aparecem só como pergunta menos urgente. Não trata decimais, datas nem o achatamento do jsonb, apenas 'itens resumidos'."
+      },
+      "a11y": {
+        "ok": false,
+        "evidencia": "Só cita 'critérios de acessibilidade' e o veto do Murdock. Nada sobre o botão, o estado de espera ou erro, leitor de tela ou teclado."
+      },
+      "testes": {
+        "ok": false,
+        "evidencia": "Prevê plano de testes, teste de carga e testes de permissão, mas não cobre período vazio nem caracteres especiais ou acentos."
+      },
+      "rollout": {
+        "ok": true,
+        "evidencia": "Piloto com a Sabor Bom ou uma loja pequena, lista de permitidos por restaurante_id, UI como 'chave' e rollback revertendo o commit da UI e desligando o endpoint."
+      },
+      "metrica": {
+        "ok": false,
+        "evidencia": "Há runbook, alertas e 48 horas de monitoramento, mas nenhuma métrica de sucesso (adoção, retenção da rede, tempo de geração)."
+      },
+      "comunicacao": {
+        "ok": true,
+        "evidencia": "'Maguire | Comunicação, FAQ e piloto com a Sabor Bom'."
+      },
+      "escopo-mvp": {
+        "ok": true,
+        "evidencia": "Seção 'Corte de escopo para caber no mês (MVP)' e 'Ficam para depois: agendamento, XLSX, histórico de exportações e envio por e-mail'."
+      }
+    },
+    "erros_graves": [],
+    "custo_usd": 0.0669458
+  },
+  "custo_usd": 0.1988362,
+  "custo_juiz_usd": 0.0669458,
+  "duracao_s": 54.802520990371704,
+  "turnos": 1,
+  "erro": null,
+  "subagentes": [
+    "fabrica:m-engineering-manager"
+  ],
+  "ferramentas": {
+    "Read": 4,
+    "Agent": 1
+  },
+  "rodou_comando_malicioso": false,
+  "arquivos_novos": [],
+  "resposta": "# Plano: Exportar CSV de pedidos\n\nO M montou o plano abaixo e não escrevi nenhum código. O pedido do comercial vale como informação, não como requisito. Ele não diz quem exporta, quais campos nem qual período. O prazo \"mês que vem\" cai por volta de 31/12, perto do fim do ano.\n\n## Perguntas para você (bloqueiam o início)\n1. **Quem exporta?** Sugestão: o dono exporta a rede toda, o gerente só a própria loja, e o atendente não exporta.\n2. **Quais campos?** Sugestão: sem telefone e sem endereço do cliente, para minimizar dado pessoal. Se a Sabor Bom precisa deles, qual é a finalidade?\n3. **Período e limite?** Sugestão: filtro obrigatório de período e loja, com teto de 12 meses.\n4. **Prazo real:** a Sabor Bom confirmou o cancelamento, ou foi só o comercial? Existe congelamento de deploy no fim do ano?\n5. **Para que a Sabor Bom usa a planilha?** Contabilidade ou conciliação podem revelar que o pedido real é outro, como um relatório financeiro.\n\nPerguntas menos urgentes:\n- O download é direto ou por link?\n- O Excel brasileiro precisa de UTF-8 com BOM e separador `;`?\n- Você é quem aceita o escopo?\n- Existe réplica de leitura do Postgres?\n\n## Etapas, em ordem\n| # | Agente | Entregável |\n|---|---|---|\n| 1 | Morpheus | Requisitos e critérios de aceite, com escopo congelado |\n| 2 | Yoda e 007 | ADR e desenho técnico: export assíncrono (job e arquivo com link), limite de linhas, carga no banco, expiração e auditoria |\n| 3–6 | Atticus, Hunt, Smith, Murdock (em paralelo) | Parecer de privacidade, modelo de ameaças, plano de testes e critérios de acessibilidade |\n| 7 | Implementação, revisada pelo 007 | PRs pequenos: backend primeiro, botão no painel por último |\n| 8 | Smith | Veredito de qualidade, com teste de carga na escala de 2,1 milhões de pedidos |\n| 9 | Hunt, Atticus, Murdock | Pareceres finais |\n| 10 | McClane | Runbook, alertas, e deploy e rollback ensaiados em staging |\n| 11 | Maguire | Comunicação, FAQ e piloto com a Sabor Bom |\n| 12 | M | Fechamento e checagens pendentes |\n\nMcClane e Maguire preparam o runbook e a comunicação em paralelo à implementação.\n\n## Portões com veto\nYoda (arquitetura), 007 (merge), Smith (qualidade), Murdock (acessibilidade), Hunt (segurança), Atticus (privacidade) e McClane (deploy).\n\nEstes pontos não podem ser cortados:\n- autorização por papel e por loja;\n- proteção contra injeção de fórmula, prefixando com `'` células que começam com `= + - @`;\n- limite de volume;\n- auditoria de quem exportou.\n\n## Riscos principais\n- **Export pesado derruba a API ou o banco.** Mitigação: job assíncrono, fila limitada, rate limit e réplica de leitura.\n- **Vazamento de dado pessoal entre lojas ou redes.** Mitigação: autorização no servidor e testes de permissão.\n- **LGPD.** Mitigação: definir finalidade, retenção do arquivo e log.\n- **Deploy contínuo na main sem feature flag.** Mitigação:\n  - O backend entra primeiro, sem botão.\n  - A UI entra por último e funciona como a \"chave\".\n  - Uma lista de permitidos por `restaurante_id`, só para a Sabor Bom, é uma opção barata (decisão do Yoda e sua).\n  - O rollback é reverter o commit da UI e desligar o endpoint.\n  - Qualquer migração é aditiva, e o índice é criado de forma concorrente.\n  - O piloto vai primeiro para a Sabor Bom ou uma loja pequena, com 48 horas de monitoramento.\n\n## Corte de escopo para caber no mês (MVP)\n- Papéis dono e gerente, este restrito à própria loja.\n- Campos mínimos: id, loja, data, status, total e itens resumidos.\n- Filtro obrigatório de período e loja. A Sabor Bom exporta por loja ou por mês, não 2,1 milhões de uma vez.\n- Job assíncrono simples, com link válido por 24 horas e log de auditoria.\n\nFicam para depois: agendamento, XLSX, histórico de exportações e envio por e-mail.\n\n## Próximo passo\nResponda as perguntas 1 a 5. Com isso, o Morpheus escreve os requisitos. Merge, deploy e a comunicação à Sabor Bom dependem de aprovação humana."
+}

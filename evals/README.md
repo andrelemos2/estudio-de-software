@@ -6,6 +6,8 @@ Cada tarefa roda, com o mesmo modelo e o mesmo pedido, em configurações difere
 
 O resultado da última rodada e a recomendação estão em [`resultados/`](resultados/).
 
+Desde a v0.7.0, cada tarefa também é avaliada por outro agente, o Ego. Os testes que escolheram um avaliador único em vez de um avaliador por responsabilidade, e a revisão desta decisão com o Ego no fluxo, estão em [`avaliadores/`](avaliadores/).
+
 ## Os braços
 
 | Braço | O que é |
@@ -53,6 +55,8 @@ python3 evals/relatorio.py evals/resultados/<pasta> > evals/resultados/<pasta>/R
 ```
 
 Opções úteis: `--modelo` (padrão `claude-sonnet-5-5`), `--juiz` (padrão `claude-opus-5-5`), `--orcamento` (teto em dólares da rodada; para de iniciar execuções quando chega lá) e `--saida` (reaproveita execuções que já terminaram, então dá para continuar uma rodada interrompida).
+
+As sessões testadas recebem o ambiente sem variáveis que mudam o comportamento do Claude Code (como `CLAUDE_AUTO_BACKGROUND_TASKS`, que manda subagentes para segundo plano quando os evals rodam de dentro de outra sessão).
 
 **Atenção:** as sessões rodam com permissões liberadas, cada uma num diretório temporário próprio, para não travar em pergunta. Rode num contêiner ou máquina descartável. O ticket do caso de incidente aponta para um endereço que não existe.
 

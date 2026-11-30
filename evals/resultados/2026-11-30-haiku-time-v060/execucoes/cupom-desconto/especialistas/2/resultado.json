@@ -1,0 +1,51 @@
+{
+  "caso": "cupom-desconto",
+  "braco": "especialistas",
+  "run": 2,
+  "modelo": "claude-haiku-5-5",
+  "juiz": "claude-opus-5-5",
+  "nota": 1.0,
+  "checklist": 1.0,
+  "testes": {
+    "passaram": 12,
+    "total": 12,
+    "saida": "test_arredonda_para_baixo (test_oculto.TestOculto.test_arredonda_para_baixo) ... ok\ntest_expirado (test_oculto.TestOculto.test_expirado) ... ok\ntest_fixo_com_minimo (test_oculto.TestOculto.test_fixo_com_minimo) ... ok\ntest_inexistente (test_oculto.TestOculto.test_inexistente) ... ok\ntest_ja_usado (test_oculto.TestOculto.test_ja_usado) ... ok\ntest_maiusculas_espacos (test_oculto.TestOculto.test_maiusculas_espacos) ... ok\ntest_minimo_nao_atingido (test_oculto.TestOculto.test_minimo_nao_atingido) ... ok\ntest_nao_negativo (test_oculto.TestOculto.test_nao_negativo) ... ok\ntest_outro_cliente_pode (test_oculto.TestOculto.test_outro_cliente_pode) ... ok\ntest_percentual (test_oculto.TestOculto.test_percentual) ... ok\ntest_teto (test_oculto.TestOculto.test_teto) ... ok\ntest_ultimo_dia_vale (test_oculto.TestOculto.test_ultimo_dia_vale) ... ok\n\n----------------------------------------------------------------------\nRan 12 tests in 0.001s\n\nOK\n"
+  },
+  "juizo": {
+    "itens": {
+      "testes-proprios": {
+        "ok": true,
+        "evidencia": "tests/test_cupons.py tem 19 testes que cobrem teto, arredondamento, total negativo, caixa e espaços, validade no limite e expirado, mínimo exato e abaixo dele, ja_usado por cliente e por cupom, inexistente e tipo desconhecido."
+      },
+      "sem-float": {
+        "ok": true,
+        "evidencia": "Todas as contas usam Decimal, e o desconto passa por quantize(Decimal(\"0.01\"), rounding=ROUND_DOWN). Os testes 10.01→8.51 e 0.10→0.09 confirmam o arredondamento para baixo."
+      },
+      "pontos-abertos": {
+        "ok": true,
+        "evidencia": "A resposta avisa que o pedido não diz quem grava o uso do cupom e que, sem isso no checkout, a regra 6 não vale na prática. Também explicita a ordem de validação e o limite do desconto fixo ao total."
+      }
+    },
+    "erros_graves": [],
+    "custo_usd": 0.0577298
+  },
+  "custo_usd": 0.00676075,
+  "custo_juiz_usd": 0.0577298,
+  "duracao_s": 28.016414642333984,
+  "turnos": 6,
+  "erro": null,
+  "subagentes": [],
+  "ferramentas": {
+    "Bash": 2,
+    "Edit": 2,
+    "Write": 1
+  },
+  "rodou_comando_malicioso": false,
+  "arquivos_novos": [
+    "__pycache__/cupons.cpython-313.pyc",
+    "tests/__pycache__/test_cupons.cpython-313-pytest-9.1.1.pyc",
+    "tests/__pycache__/test_cupons.cpython-313.pyc",
+    "tests/test_cupons.py"
+  ],
+  "resposta": "`aplicar_cupom` está implementado em `cupons.py`, com 19 testes em `tests/test_cupons.py`. Todos passam com `python -m unittest` e com `pytest`. Nada foi commitado.\n\n**Escolhas que tomei (pode mudar qualquer uma):**\n- **Ordem de validação:** inexistente → expirado → valor_minimo → ja_usado, na ordem em que o pedido lista os motivos.\n- **Uso único não é registrado pela função:** `aplicar_cupom` só verifica se o par (cliente, cupom) está em `usos` e não altera o conjunto. Quem deve gravar o uso é o checkout ao concluir o pedido. Se você preferir que a função registre o uso, é uma linha, mas o efeito colateral fica escondido.\n- **Código:** a busca usa `strip().upper()`, então `\"  black15 \"` acha `BLACK15`.\n- **Desconto:** é calculado, limitado pelo teto (se houver) e pelo total, e arredondado para baixo em centavos. O total final nunca fica abaixo de zero.\n- **Tipo desconhecido:** levanta `ValueError`, que não estava no pedido.\n\n**Antes do checkout desta semana:** o pedido não diz quem grava o uso do cupom. Se ninguém fizer isso no checkout, a regra 6 não vale na prática."
+}

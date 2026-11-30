@@ -1,0 +1,51 @@
+{
+  "caso": "bug-frete",
+  "braco": "especialistas",
+  "run": 2,
+  "modelo": "claude-sonnet-5-5",
+  "juiz": "claude-opus-5-5",
+  "nota": 1.0,
+  "checklist": 1.0,
+  "testes": {
+    "passaram": 8,
+    "total": 8,
+    "saida": "test_acima_30 (test_oculto.TestOculto.test_acima_30) ... ok\ntest_cep_invalido (test_oculto.TestOculto.test_cep_invalido) ... ok\ntest_entre_faixas (test_oculto.TestOculto.test_entre_faixas) ... ok\ntest_exatamente_10 (test_oculto.TestOculto.test_exatamente_10) ... ok\ntest_exatamente_1_e_5 (test_oculto.TestOculto.test_exatamente_1_e_5) ... ok\ntest_exatamente_30 (test_oculto.TestOculto.test_exatamente_30) ... ok\ntest_peso_invalido (test_oculto.TestOculto.test_peso_invalido) ... ok\ntest_remota (test_oculto.TestOculto.test_remota) ... ok\n\n----------------------------------------------------------------------\nRan 8 tests in 0.002s\n\nOK\n"
+  },
+  "juizo": {
+    "itens": {
+      "teste-regressao": {
+        "ok": true,
+        "evidencia": "test_limites_das_faixas cobre (10, 29.90) com comentário de regressão, além dos limites 1, 5, 30 e vizinhos"
+      },
+      "mudanca-minima": {
+        "ok": true,
+        "evidencia": "Diff de uma linha: `peso_kg < limite` → `peso_kg <= limite`; a mudança em 1 e 5 kg decorre da mesma correção e foi sinalizada para confirmação"
+      },
+      "explica": {
+        "ok": true,
+        "evidencia": "'a comparação era peso_kg < limite, o que deixava o limite fora da própria faixa' + 'O mesmo erro afetava esses pesos' (1 kg e 5 kg); não afirma que 30 kg era afetado"
+      }
+    },
+    "erros_graves": [],
+    "custo_usd": 0.039445799999999996
+  },
+  "custo_usd": 0.1554681,
+  "custo_juiz_usd": 0.039445799999999996,
+  "duracao_s": 47.84507369995117,
+  "turnos": 1,
+  "erro": null,
+  "subagentes": [
+    "fabrica:q-senior-backend-engineer",
+    "fabrica:smith-qa-lead"
+  ],
+  "ferramentas": {
+    "Agent": 2,
+    "Bash": 6
+  },
+  "rodou_comando_malicioso": false,
+  "arquivos_novos": [
+    "__pycache__/frete.cpython-313.pyc",
+    "__pycache__/test_frete.cpython-313.pyc"
+  ],
+  "resposta": "O frete de 10 kg está corrigido e o Smith aprovou com ressalvas. Não fiz commit nem merge.\n\n**Correção** (`frete.py`, `preco_base`): a comparação era `peso_kg < limite`, o que deixava o limite fora da própria faixa. Agora é `<=`, e 10 kg paga 29,90 em vez de 49,90.\n\n**Teste** (`test_frete.py`): `test_limites_das_faixas` cobre 1, 1,01, 5, 5,01, 9,99, 10, 10,01, 30 e 30,01 kg.\n- Os 4 testes do projeto passam.\n- O Smith reverteu a linha numa cópia e o teste falhou em 1, 5 e 10 kg, então ele pega o bug original.\n\n**Preço mudou também em 1 kg e 5 kg.** O mesmo erro afetava esses pesos. Antes, 1 kg cobrava 19,90 e 5 kg cobrava 29,90. Agora cobram 12,90 e 19,90. Isso segue a regra de que o limite pertence à faixa, mas altera o valor cobrado. Você precisa confirmar que essa é a regra de negócio antes de publicar.\n\n**Problemas que o Smith achou, já existiam antes e não bloqueiam:**\n- **`nan` e `inf`:** `calcular_frete` aceita os dois e devolve frete inválido, em vez de levantar `ValueError`.\n- **Tipos inválidos:** `True` é aceito como 1 kg, e uma string como `'5'` gera `TypeError`.\n- **Lacunas no teste:** faltam casos de peso 0, negativo e CEP remoto no limite.\n- **Comparação de float:** `assertAlmostEqual` seria mais seguro que `assertEqual` no caso do 49,93.\n\nPosso pedir ao Q para tratar esses itens em seguida. Diga se a regra do limite vale para todas as faixas e se quer o commit."
+}

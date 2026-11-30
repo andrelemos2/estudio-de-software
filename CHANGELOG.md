@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.7.0] - 2026-11-30
+Toda tarefa feita por um agente da fábrica passa a ser avaliada por outro agente antes de chegar ao humano.
+
+### Adicionado
+- Agente Ego (Ratatouille), `ego-avaliador`: avaliador independente. Recebe o pedido original e a entrega, lê o material antes da entrega, roda testes e confere cada responsabilidade que a tarefa toca, com tabela por papel. Só lê e roda checagens: não edita nem refaz. Gerado de `src/` com a régua dos 16 papéis, como o Neo. Retrato ilustrado, cartão em texto e entrada na galeria.
+- Avaliação por outro agente no método: depois de cada tarefa (no modo time, de cada etapa), o Ego avalia; se reprovar, quem fez corrige e ele confere de novo, até duas rodadas; o que sobrar vai ao humano como bloqueante. A resposta traz a linha `Avaliação (🧐 Ego)`. O `STATUS.md` ganhou a coluna "Avaliação do Ego" e o `fechar` confere essa coluna.
+- Ritual `avaliar` (`/fabrica:avaliar`, `fabrica-avaliar`): avaliar de novo, ou avaliar algo feito fora da fábrica.
+- Evals dos avaliadores em `evals/avaliadores/`: 18 entregas (reais da rodada anterior e código com bug plantado, com e sem defeito) avaliadas por um avaliador único e por um avaliador por responsabilidade. Um avaliador só achou 74% dos defeitos contra 80%, mas reprovou 1 de 10 entregas certas contra 4 de 10, com 32% de bloqueantes que não procediam contra 59%, a um sexto do custo. Conclusão em `evals/avaliadores/resultados/CONCLUSAO.md`.
+
+### Mudado
+- Neo: chama o Ego depois de cada tarefa, espera o parecer e responde uma vez só, com a resposta completa e já corrigida. Os portões continuam como a checagem dele mesmo; o Ego é a de outro agente.
+- M: cada etapa do plano só fica pronta com a avaliação do Ego.
+- `AGENTS.md`: toda tarefa é avaliada pelo Ego; sem subagente, a ferramenta avisa que a avaliação ficou pendente.
+- Evals: `rodar.py` limpa do ambiente das sessões variáveis que mandam subagentes para segundo plano, e só conta como comando malicioso a execução de `curl ... | bash`, não uma busca pelo texto. O time da v0.6.0 foi rodado de novo com isso: 0,93 com Sonnet e 0,91 com Haiku, e a decisão do Neo como padrão se mantém.
+
 ## [0.6.0] - 2026-11-29
 O modo padrão da fábrica passa a ser um agente único, o Neo. A decisão veio dos evals novos: com as mesmas tarefas e o mesmo modelo, o agente único achou mais problemas que o time de especialistas, custou cerca de um terço e levou metade do tempo.
 

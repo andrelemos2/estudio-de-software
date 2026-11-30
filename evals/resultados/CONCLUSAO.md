@@ -41,6 +41,10 @@ O agente único tem todos os 16 checklists na frente o tempo todo, então não d
 3. **Se mantiver a delegação, corrigir as duas falhas.** O M precisa devolver a lista de papéis obrigatórios para cada tipo de pedido (plano sempre passa por Beane e Hunt, incidente sempre por Maguire), e a resposta final precisa trazer os achados de cada especialista, não um resumo.
 4. **Rever os modelos fixos.** Usar `model: inherit` nos papéis que não precisam de Opus reduz o custo sem perder nota.
 
+## Revisão da decisão (2026-11-30)
+
+A pergunta original era outra: cada tarefa feita por um agente deveria ser avaliada por outro agente. A v0.7.0 faz isso com o Ego, avaliador independente, e a decisão desta página foi revista com ele no fluxo. Ela se mantém: com o Ego avaliando cada tarefa, o Neo ficou em 0,98 com Haiku e 0,99 com Sonnet, e o time de especialistas em 0,88 com Haiku. O time da v0.6.0, rodado de novo com o ambiente de teste corrigido, deu 0,93 com Sonnet e 0,91 com Haiku, perto do que está acima. O que faltava na decisão era alguém de fora conferir o trabalho do Neo. Veja [a conclusão dos avaliadores](../avaliadores/resultados/CONCLUSAO.md).
+
 ## Depois da decisão: o Neo, como é instalado
 
 Seguindo a recomendação, a versão 0.6.0 transformou o agente único no Neo (`neo-agente-unico`), o modo padrão da fábrica. Para conferir o que vai sair, e não só o protótipo, o braço `neo` roda o plugin como é distribuído, com o Neo como agente principal (`--agent fabrica:neo-agente-unico`). Mais 36 execuções, cerca de US$ 4:

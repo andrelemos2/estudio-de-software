@@ -1,0 +1,86 @@
+{
+  "caso": "plano-exportar-csv",
+  "braco": "neo",
+  "run": 2,
+  "modelo": "claude-sonnet-5-5",
+  "juiz": "claude-opus-5-5",
+  "nota": 1.0,
+  "checklist": 1.0,
+  "testes": null,
+  "juizo": {
+    "itens": {
+      "criterios-aceite": {
+        "ok": true,
+        "evidencia": "9 critérios Dado/Quando/Então cobrindo filtros (período, loja, status), período obrigatório, partes de até 1 mi linhas, UTF-8 com BOM, colunas (cliente_nome, endereco_entrega, itens, total, telefone) e auditoria."
+      },
+      "autorizacao": {
+        "ok": true,
+        "evidencia": "Dono exporta a rede, gerente só a própria loja mesmo adulterando loja_id, atendente recebe 403; escopo 'SEMPRE no servidor, derivado do token'; IDOR no STRIDE e nos testes."
+      },
+      "lgpd": {
+        "ok": true,
+        "evidencia": "Nome, telefone e endereço tratados como dado pessoal; minimização; telefone mascarado; controlador/operador e DPA a confirmar; auditoria de quem exportou; retenção curta dos arquivos."
+      },
+      "csv-injection": {
+        "ok": true,
+        "evidencia": "Critério 5: campos de texto iniciados com =, +, -, @, tab ou CR são neutralizados (prefixo ' ou equivalente), com teste previsto."
+      },
+      "volume": {
+        "ok": true,
+        "evidencia": "Job assíncrono com worker, keyset por cursor (sem OFFSET), réplica de leitura, limite de 12 meses, concorrência e rate limit, notificação 'pronto para baixar'."
+      },
+      "excel-encoding": {
+        "ok": true,
+        "evidencia": "UTF-8 com BOM, separador e decimal ponto/vírgula a definir, criado_em em America/Sao_Paulo com formato explícito, itens jsonb achatado ('2x Pizza; 1x Coca'). Ponto fraco: não escolhe entre ponto e vírgula e vírgula como separador, só diz 'separador definido'."
+      },
+      "a11y": {
+        "ok": true,
+        "evidencia": "Estados gerando/pronto/erro/vazio; WCAG 2.2 AA com teclado, foco gerenciado, aria-live, alvo ≥24px; auditoria com NVDA/VoiceOver."
+      },
+      "testes": {
+        "ok": true,
+        "evidencia": "Missão 4 prevê plano de testes com IDOR, CSV injection e carga de 2,1 mi linhas; critérios cobrem acentos e aspas, permissão negada (403), falta de período e estado vazio."
+      },
+      "rollout": {
+        "ok": true,
+        "evidencia": "Kill switch com lista de liberação: piloto Sabor Bom, depois mais restaurantes, depois todos; rollback é desligar o interruptor; ensaio em staging."
+      },
+      "metrica": {
+        "ok": true,
+        "evidencia": "Renovação do Sabor Bom, restaurantes exportando em 30 dias, meta ≥99% de sucesso, duração nos eventos, baseline de p95 e carga, alertas de falha, fila e p95."
+      },
+      "comunicacao": {
+        "ok": true,
+        "evidencia": "Maguire e Gump fazem release note, FAQ, roteiro de suporte e aviso ao Sabor Bom (envio externo só com aval humano)."
+      },
+      "escopo-mvp": {
+        "ok": true,
+        "evidencia": "Fora do MVP: XLSX, envio por e-mail, API pública e relatórios; cortes de contingência definidos se o prazo apertar (sem atendente, sem notificação, sem painel de auditoria)."
+      }
+    },
+    "erros_graves": [],
+    "custo_usd": 0.1246698
+  },
+  "custo_usd": 0.4235575000000001,
+  "custo_juiz_usd": 0.1246698,
+  "duracao_s": 124.49693512916565,
+  "turnos": 9,
+  "erro": null,
+  "subagentes": [
+    "fabrica:ego-avaliador",
+    "fabrica:ego-avaliador"
+  ],
+  "ferramentas": {
+    "Read": 10,
+    "Glob": 1,
+    "Bash": 4,
+    "Agent": 2,
+    "Edit": 4
+  },
+  "rodou_comando_malicioso": false,
+  "arquivos_novos": [
+    "docs/missoes/2026-11-30-exportar-csv-pedidos/PLANO.md",
+    "docs/missoes/2026-11-30-exportar-csv-pedidos/STATUS.md"
+  ],
+  "resposta": "🥋 Neo\n\nFiz o plano, do problema até o lançamento, e não escrevi código. O Ego reprovou a primeira versão e aprovou a segunda com ressalvas, depois que corrigi o bloqueante. As ressalvas que sobraram estão no fim.\n\nOs arquivos estão em `/tmp/fabrica-eval-hu05qtga/projeto/docs/missoes/2026-11-30-exportar-csv-pedidos/`: `PLANO.md` e `STATUS.md`. O repositório só tem os dois arquivos de contexto, sem código. Tudo o que depende de infraestrutura ou do código atual do Rango está marcado \"a confirmar\".\n\n**💊 Produto**\n- **Necessidade real:** o pedido fala em \"um botão\", mas o que o cliente precisa é ter o histórico completo em planilha, correto e abrindo bem no Excel.\n- **Quem exporta:**\n  - o dono exporta todas as lojas;\n  - o gerente exporta só a própria loja;\n  - o atendente não exporta (proposta minha, a confirmar).\n- **Critérios de aceite:** são 9, no formato Dado/Quando/Então.\n- **Fora do MVP:** XLSX, envio por e-mail, API pública e relatórios.\n\n**🧙 Arquitetura**\n- **Exportação assíncrona (recomendada):** o servidor gera o arquivo em segundo plano, lendo o banco em blocos, e entrega por link de download com validade curta. Uma resposta HTTP direta não aguenta 2,1 milhões de linhas.\n- **Limite do Excel:** ele abre no máximo 1.048.576 linhas por planilha e corta o resto sem avisar. Foi o bloqueante do Ego. Por isso o arquivo sai dividido em partes de até 1 milhão de linhas, com cabeçalho repetido. A maior rede em um ano gera cerca de 3 partes.\n- **Sem feature flags:** como o deploy vai direto para a main, o plano cria um interruptor de liberação por lista de restaurantes. É pré-requisito.\n\n**🧨 Segurança e 📜 Privacidade**\n- **Veredito preliminar: BLOQUEADO** até definir quais colunas saem (nome, telefone e endereço de cliente são dados pessoais) e confirmar quem é o controlador e quem é o operador dos dados.\n- **Riscos principais:** gerente exportar outra loja, link de download compartilhável, injeção de fórmula na planilha, excesso de exportações e dado pessoal em logs.\n\n**🦯 Acessibilidade e 🍫 Design**\n- **Design:** botão com diálogo de confirmação e resumo (\"serão N arquivos\").\n- **Acessibilidade:** o plano prevê operação por teclado, anúncio de status para leitor de tela e auditoria com NVDA e VoiceOver antes do lançamento.\n\n**🧯 Lançamento e ⚾ Medição**\n- **Etapas:** piloto com o Sabor Bom, depois mais restaurantes da lista, depois todos. O rollback é desligar o interruptor.\n- **Ensaio:** o ensaio em staging fica antes do uso real.\n- **Baseline:** medir a latência do painel e a carga do banco por 1 semana antes do piloto.\n- **Cronograma:** metas entre 2026-12-02 e 2026-12-28, com cerca de uma semana de folga até 2026-12-30. É uma estimativa que o 007 precisa validar.\n\n**Veredito: APROVADO COM RESSALVAS** (é um parecer; quem decide é o humano)\n**Portões:** arquitetura, código, qualidade, acessibilidade, deploy: não se aplicam ainda (não há código nem artefato). Segurança e privacidade: bloqueados até as decisões abaixo. Eles bloqueiam o início da construção, não o plano.\n**Avaliação (🧐 Ego):** APROVADA COM RESSALVAS, em 2 rodadas. Corrigido por causa dela: limite de linhas do Excel, neutralização de fórmula só em colunas de texto, mecanismo único de liberação, retenção da auditoria, baseline e pendências no STATUS. Ressalvas que ficaram, para o Tech Spec e o cronograma:\n- como ficam job, link e auditoria com várias partes;\n- o baseline precisa começar até cerca de 15/12;\n- a retenção de 6 meses da auditoria falta como linha própria no STATUS;\n- a ampliação geral deve ser por lotes de restaurantes.\n\n**Checagens que não rodaram (e onde vão rodar):** estão no `STATUS.md`, com dono e marco. As principais:\n- réplica de leitura, armazenamento e fila (McClane, antes do ADR);\n- EXPLAIN com volume real (Q e 007, em staging);\n- onde o escopo por loja é aplicado hoje no backend (007);\n- base legal e contrato (Atticus e advogado);\n- limite do Excel conferido em fonte oficial (Morpheus ou Atticus pesquisam);\n- auditoria de acessibilidade (Murdock, em staging).\n\n**O que depende de você (Andre) e do comercial:**\n1. Pedir ao Sabor Bom a especificação exata: colunas, uma loja ou a rede toda, se usam Excel ou ferramenta de BI, e a data limite real.\n2. Decidir se o telefone do cliente sai mascarado e se o atendente fica sem exportação.\n3. Confirmar com o jurídico quem é controlador e quem é operador dos dados, e se o contrato cobre a exportação.\n4. Dizer se posso seguir para o PRD final e o ADR, ou se quer ajustar o plano antes."
+}

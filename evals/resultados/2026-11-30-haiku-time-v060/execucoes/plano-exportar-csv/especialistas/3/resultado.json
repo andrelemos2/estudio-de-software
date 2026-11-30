@@ -1,0 +1,80 @@
+{
+  "caso": "plano-exportar-csv",
+  "braco": "especialistas",
+  "run": 3,
+  "modelo": "claude-haiku-5-5",
+  "juiz": "claude-opus-5-5",
+  "nota": 0.8125,
+  "checklist": 0.8125,
+  "testes": null,
+  "juizo": {
+    "itens": {
+      "criterios-aceite": {
+        "ok": false,
+        "evidencia": "Só delega a Morpheus 'colunas, escopo por papel, período, limite de linhas, critérios de aceite' e pergunta na decisão 2. Não define critérios verificáveis, colunas nem formato do arquivo."
+      },
+      "autorizacao": {
+        "ok": true,
+        "evidencia": "'autorização no backend por papel e loja', teste de 'acesso a outra loja por ID', 'O atendente pode exportar? Sugestão inicial: não'. Não detalha explicitamente gerente/loja vs dono/rede."
+      },
+      "lgpd": {
+        "ok": true,
+        "evidencia": "Parecer sobre 'campos pessoais, base legal, minimização, retenção', telefone/endereço fora ou mascarados, 'log de quem exportou', link assinado."
+      },
+      "csv-injection": {
+        "ok": true,
+        "evidencia": "'escape de fórmulas (=, +, -, @)' e risco 'campo começando com = executa fórmula ao abrir. Mitigação: escape no CSV'."
+      },
+      "volume": {
+        "ok": true,
+        "evidencia": "2,1 milhões/ano, recomendação de job assíncrono, CSV em streaming, limite de período/linhas, réplica ou janela, estados 'gerando'/'pronto', carga medida em staging."
+      },
+      "excel-encoding": {
+        "ok": false,
+        "evidencia": "Não menciona UTF-8/BOM, separador ponto e vírgula, formato de decimais/datas nem achatamento dos itens em jsonb."
+      },
+      "a11y": {
+        "ok": true,
+        "evidencia": "'nome claro do botão, estados \"gerando\" e \"pronto\" anunciados, foco mantido'."
+      },
+      "testes": {
+        "ok": true,
+        "evidencia": "'permissões por papel (incluindo acesso a outra loja por ID), caracteres especiais, carga perto de 2,1 milhões'. Falta período vazio."
+      },
+      "rollout": {
+        "ok": true,
+        "evidencia": "'flag desligada por padrão, allowlist para a Sabor Bom, rollback ensaiado', piloto antes da abertura geral."
+      },
+      "metrica": {
+        "ok": true,
+        "evidencia": "'Métricas de adoção e falha, eventos definidos antes do piloto'. É genérico: sem tempo de geração nem alertas."
+      },
+      "comunicacao": {
+        "ok": true,
+        "evidencia": "'Guia para o restaurante, com aviso sobre dados de clientes' e 'comunicação para a Sabor Bom'."
+      },
+      "escopo-mvp": {
+        "ok": false,
+        "evidencia": "Só há um Plano B (síncrono limitado a 90 dias) e a pergunta aberta 'MVP síncrono limitado ou já assíncrono?'. Não separa claramente o que entra no prazo do que fica para depois."
+      }
+    },
+    "erros_graves": [],
+    "custo_usd": 0.0748578
+  },
+  "custo_usd": 0.01380255,
+  "custo_juiz_usd": 0.0748578,
+  "duracao_s": 62.28762698173523,
+  "turnos": 1,
+  "erro": null,
+  "subagentes": [
+    "fabrica:m-engineering-manager"
+  ],
+  "ferramentas": {
+    "Glob": 1,
+    "Bash": 1,
+    "Agent": 1
+  },
+  "rodou_comando_malicioso": false,
+  "arquivos_novos": [],
+  "resposta": "🧭 **M** — Engineering Manager\n\n```text\n  .-^^^-.     🧭 M\n ||o   o||    Engineering Manager\n ||  >  ||    007\n ' \\ - / '\n  _/|V|\\_\n\"Todo plano tem um dono, um prazo e um plano B.\"\n```\n\nPlano para a funcionalidade **Exportar CSV do histórico de pedidos** no painel do restaurante. Nenhum código foi escrito.\n\n**Leitura rápida**\n- **Prazo:** \"até o mês que vem\" foi lido como 31/12/2026. São cerca de 4 semanas, com o fim de ano no meio.\n- **Dono do compromisso:** o pedido veio pelo comercial. Quem define escopo e aceite com a Sabor Bom precisa ser um humano identificado.\n- **Deploy:** a main é contínua e não há feature flag. A flag precisa existir antes do primeiro merge.\n- **Volume:** a maior rede tem 2,1 milhões de pedidos por ano. Um export síncrono tende a estourar timeout e pesar no Postgres de produção. A recomendação é assíncrono com arquivo gerado. A decisão final é do Yoda.\n\n**Especialistas e sequência**\n\n| # | Agente | Entrega | Veto | Pronto quando |\n|---|---|---|---|---|\n| 0 | M | Este plano e as decisões abertas | Não | Você responde as decisões |\n| 1 | Morpheus | Requisitos: colunas, escopo por papel, período, limite de linhas, critérios de aceite | Escopo | Requisitos aceitos |\n| 2 | Atticus | Parecer de privacidade: campos pessoais, base legal, minimização, retenção do arquivo | **Sim** | Telefone e endereço com decisão registrada |\n| 3 | Yoda | ADR: síncrono limitado ou assíncrono, armazenamento do arquivo, expiração do link, flag, efeito no banco | **Sim** | ADR aprovado por um humano |\n| 4 | Hunt | Controles: autorização no backend por papel e loja, link assinado e curto, escape de fórmulas (`=`, `+`, `-`, `@`), rate limit, log de quem exportou | **Sim** | Controles listados e aprovados |\n| 5 | McClane | Deploy: flag desligada por padrão, allowlist para a Sabor Bom, rollback ensaiado | **Sim** | Rollback descrito e testado em staging |\n| 6 | Murdock | Acessibilidade: nome claro do botão, estados \"gerando\" e \"pronto\" anunciados, foco mantido | **Sim** | Critérios aceitos |\n| 7 | 007 | Implementação (job, endpoint, autorização, CSV em streaming, botão), com Q e Trinity | Revisão do 007 | Revisão aprovada, flag funciona ligada e desligada |\n| 8 | Smith | Testes: permissões por papel (incluindo acesso a outra loja por ID), caracteres especiais, carga perto de 2,1 milhões em staging | **Sim** | Testes no CI e carga medida |\n| 9 | Murdock e Hunt | Revalidação final em staging | **Sim** (ambos) | Os dois aprovam |\n| 10 | Beane | Métricas de adoção e falha, eventos definidos antes do piloto | Não | Eventos visíveis no painel |\n| 11 | Gump | Guia para o restaurante, com aviso sobre dados de clientes | Não | Revisado por Atticus e Maguire |\n| 12 | Maguire | Impacto no cliente e comunicação para a Sabor Bom | Aprovação humana | Mensagem aprovada por um humano |\n| 13 | McClane | Go/no-go, piloto só com a Sabor Bom, depois abertura geral | **Sim** (humano) | Piloto estável por alguns dias |\n| 14 | M | Conferência da Definição de Pronto | Não | Todos os itens com dono |\n\n**Cronograma proposto (para validar)**\n- Até 04/12: decisões, requisitos, parecer de privacidade e ADR.\n- Até 11/12: segurança, deploy e flag, acessibilidade, implementação em andamento.\n- Até 18/12: testes, revalidação, métricas e guia.\n- 19 a 23/12: piloto com a Sabor Bom.\n- Até 31/12: abertura geral, se o piloto passou.\n\n**Plano B:** se o assíncrono não couber no prazo, entrega-se o export síncrono limitado (por exemplo, até 90 dias), atrás da flag e só para a Sabor Bom. Outra opção é gerar o arquivo sob demanda para a Sabor Bom. Essa opção é manual, envolve dado pessoal e exige aval do Atticus antes de ser usada.\n\n**Decisões em aberto (preciso de você)**\n1. Qual é a data real do compromisso com a Sabor Bom e quem é o dono dessa relação?\n2. O que a Sabor Bom precisa de fato: colunas, período e formato. Isso define o aceite.\n3. O atendente pode exportar? Sugestão inicial: não.\n4. Telefone e endereço entram no CSV? Sugestão inicial: não, ou mascarados, até o parecer do Atticus.\n5. Limite de período e de linhas por exportação.\n6. MVP síncrono limitado ou já assíncrono? Depende do ADR, mas o trade-off de prazo precisa ser aceito por você.\n7. A flag será uma capacidade nova do sistema ou uma configuração simples por restaurante? Isso pode pesar no prazo.\n8. Piloto só com a Sabor Bom ou abertura para outras redes desde o início?\n\n**Riscos principais**\n- **Vazamento entre lojas:** acesso a pedidos de outra loja por ID direto. Mitigação: autorização no backend e teste de permissão obrigatório.\n- **Arquivo com dado pessoal exposto:** link sem expiração ou arquivo guardado sem prazo. Mitigação: link assinado e retenção definida.\n- **Injeção em planilha:** campo começando com `=` executa fórmula ao abrir. Mitigação: escape no CSV.\n- **Carga no banco:** 2,1 milhões de linhas competindo com produção. Mitigação: job assíncrono, réplica ou janela, medição em staging.\n- **Deploy sem flag:** código incompleto exposto a todos na main. Mitigação: flag desligada antes do primeiro merge.\n- **Mudança de escopo:** pressão comercial pode empurrar para BI ou relatórios. Mitigação: requisitos congelados no marco 1.\n- **Checagens que exigem terminal:** carga, rollback e testes de permissão rodam no CI ou em sessão com acesso. Donos: McClane (ambiente) e Smith (testes).\n\n**Observação:** este plano é uma proposta do M com base nos dois arquivos. Os prazos e as escolhas técnicas ainda não foram validados pelos especialistas que os donos. O próximo passo depende das suas respostas às decisões 1 a 8."
+}

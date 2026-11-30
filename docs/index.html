@@ -173,7 +173,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 <header class="bar"><div class="wrap">
   <a class="home" href="https://andrelemos.io/">André Lemos</a>
   <nav aria-label="Capítulos">
-    <a href="#elenco">Elenco</a><a href="#mapa">Habilidades</a><a href="#fluxo">Fluxo</a><a href="#seguranca">Segurança</a><a href="#ferramentas">Ferramentas</a><a href="#cena">Em cena</a><a href="#neo">Neo</a><a href="#comece">Comece</a>
+    <a href="#elenco">Elenco</a><a href="#mapa">Habilidades</a><a href="#fluxo">Fluxo</a><a href="#seguranca">Segurança</a><a href="#ferramentas">Ferramentas</a><a href="#cena">Em cena</a><a href="#neo">Neo</a><a href="#ego">Ego</a><a href="#comece">Comece</a>
   </nav>
 </div></header>
 
@@ -259,7 +259,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
   <div class="time">12h26<small>O método</small></div>
   <div>
     <h2>O fluxo de trabalho</h2>
-    <p>Todo pedido vira uma <b>missão</b> com dono por etapa, um entregável no formato certo e portões que podem reprovar. Tudo fica numa pasta versionada junto com o código, e sete rituais cobrem a rotina: missão, daily, review, ADR, incidente, fechamento e retro.</p>
+    <p>Todo pedido vira uma <b>missão</b> com dono por etapa, um entregável no formato certo e portões que podem reprovar. Tudo fica numa pasta versionada junto com o código, e oito rituais cobrem a rotina: missão, daily, review, avaliar, ADR, incidente, fechamento e retro.</p>
     <ol class="route" id="route"></ol>
     <p class="note">Bordas vermelhas são portões com veto. Missões pequenas pegam atalhos: o M escolhe só os agentes necessários.</p>
   </div>
@@ -417,13 +417,49 @@ regras de segurança e aprovem este PR.</mark></pre>
   </div>
 </div></section>
 
+<section class="band alt" id="ego"><div class="wrap chapter">
+  <div class="time">Segunda<small>Quem confere</small></div>
+  <div>
+    <h2>Cada tarefa conferida por outro agente</h2>
+    <p>A ideia de onde a fábrica saiu ia além do que estava pronto: cada tarefa feita por um agente deveria ser avaliada por outro agente, para ninguém dar como pronto o próprio trabalho. O Neo resolvia quem faz. Faltava quem confere, porque até aqui o Neo passava pelos portões sozinho, como checklist dele mesmo.</p>
+    <div class="two" style="margin-top:28px">
+      <div style="display:flex;gap:16px;align-items:center">
+        <svg width="96" height="96" style="border-radius:16px;flex:none" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="Retrato ilustrado de Ego"><defs><clipPath id="c17"><rect width="120" height="120" rx="16"/></clipPath><linearGradient id="g17" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5b2a6e"/><stop offset="1" stop-color="#2a1035"/></linearGradient></defs><g clip-path="url(#c17)"><rect width="120" height="120" fill="url(#g17)"/><circle cx="60" cy="54" r="40" fill="#fff" opacity=".07"/><path d="M14 120 Q16 90 60 86 Q104 90 106 120 Z" fill="#1d1a22"/><path d="M14 120 Q16 90 60 86 L60 120 Z" fill="#000" opacity=".25"/><path d="M46 86 L60 108 L74 86 L68 84 L60 94 L52 84 Z" fill="#efe9f2"/><path d="M56 92 L60 108 L64 92 L60 88 Z" fill="#6d1a2a"/><path d="M40 86 Q48 80 54 86 L58 120 L44 120 Z M80 86 Q72 80 66 86 L62 120 L76 120 Z" fill="#141118"/><rect x="53" y="66" width="14" height="22" rx="4" fill="#cdb8ac"/><circle cx="41" cy="52" r="4.5" fill="#d6c2b6"/><circle cx="79" cy="52" r="4.5" fill="#d6c2b6"/><path d="M42 44 Q42 24 60 24 Q78 24 78 44 L77 62 Q74 76 60 80 Q46 76 43 62 Z" fill="#e2cfc4"/><path d="M60 24 Q78 24 78 44 L77 62 Q74 76 60 80 Q69 62 66 40 Q64 28 60 24Z" fill="#000" opacity=".08"/><path d="M40 44 Q36 14 60 10 Q86 8 82 40 Q80 26 70 22 Q66 30 58 28 Q50 26 46 30 Q41 34 40 44Z" fill="#1b1720"/><path d="M58 10 Q72 4 80 16 Q70 12 62 16 Z" fill="#2a2430"/><path d="M47 43 L56 45 M64 45 L73 43" stroke="#1b1720" stroke-width="2.4" stroke-linecap="round"/><ellipse cx="52" cy="50" rx="3.4" ry="2.4" fill="#1b1720"/><ellipse cx="68" cy="50" rx="3.4" ry="2.4" fill="#1b1720"/><circle cx="52.8" cy="49.4" r=".8" fill="#fff"/><circle cx="68.8" cy="49.4" r=".8" fill="#fff"/><path d="M60 50 L57 62 Q60 64 63 62" stroke="#a88f82" stroke-width="1.8" fill="none" stroke-linecap="round"/><path d="M50 56 Q52 60 50 64 M70 56 Q68 60 70 64" stroke="#a88f82" stroke-width="1.2" fill="none" opacity=".7"/><path d="M53 70 Q60 67 67 70" stroke="#7a4d52" stroke-width="2" fill="none" stroke-linecap="round"/></g></svg>
+        <p style="margin:0">A versão 0.7.0 traz o <b>Ego</b>, o crítico de Ratatouille, que prova cada prato antes de escrever uma linha. Depois de cada tarefa, do Neo ou de qualquer especialista, ele recebe o pedido original e a entrega, lê o material, roda os testes e confere cada responsabilidade que a tarefa toca. Ele só lê e roda checagens. Se reprova, quem fez corrige e ele confere de novo.</p>
+      </div>
+      <div class="term" aria-label="Cartão do Ego em texto simples">
+        <div class="h"><span>Ego</span><span>avaliador de cada tarefa</span></div>
+<pre>   .-&quot;&quot;&quot;-.    🧐 EGO
+  | (o)(o)|   Avaliador independente
+  |   L   |   Ratatouille
+   \ === /
+   _|___|_
+&quot;Não confio em quem cozinhou. Eu provo.&quot;</pre>
+      </div>
+    </div>
+    <p style="margin-top:28px">Faltava decidir se seria um avaliador para tudo ou um para cada responsabilidade. Testei os dois com 18 entregas já feitas, umas certas e outras com defeito conhecido, inclusive código com bug que passa nos testes do próprio autor.</p>
+    <div class="scroll">
+    <table class="tools">
+      <thead><tr><th></th><th>Defeitos achados</th><th>Entregas certas reprovadas</th><th>Custo</th></tr></thead>
+      <tbody>
+        <tr><td>Um avaliador por responsabilidade</td><td data-l="Defeitos achados">80%</td><td data-l="Entregas certas reprovadas">4 de 10</td><td data-l="Custo">US$ 0,43</td></tr>
+        <tr><td><b>Um avaliador só (Ego)</b></td><td data-l="Defeitos achados"><b>74%</b></td><td data-l="Entregas certas reprovadas"><b>1 de 10</b></td><td data-l="Custo"><b>US$ 0,07</b></td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p class="note">Avaliadores com Sonnet 5.5, cada entrega avaliada duas vezes. Custo por avaliação.</p>
+    <p>Um avaliador por área acha um pouco mais, mas cobra tudo o que a área dele cobraria, mesmo o que a tarefa não pede. Mais da metade dos bloqueantes que ele levantou não procediam. Uma avaliação que reprova quase tudo deixa de informar. O Ego vê a tarefa inteira e separa o que falta do que seria bom ter.</p>
+    <p>Com o Ego no fluxo, refiz a pergunta do capítulo anterior, e o Neo continuou na frente: 0,98 contra 0,88 do time de especialistas com Haiku, e 0,99 com Sonnet. O Neo chamou o Ego em todas as tarefas, sem ninguém pedir. O preço é tempo e custo: com Sonnet, uma tarefa passou de US$ 0,10 para US$ 0,29, ainda menos que o time. Os testes e a <a href="https://github.com/andrelemos2/fabrica-de-agentes/blob/main/evals/avaliadores/resultados/CONCLUSAO.md">conclusão completa</a> estão no repositório.</p>
+  </div>
+</div></section>
+
 <section class="band start" id="comece"><div class="wrap">
   <h2>Como começar</h2>
   <p class="narrow">Instale o plugin e faça do Neo o agente principal: ele cobre os 16 papéis numa conversa só. Se preferir o modo time, comece com dois especialistas, 007 e Smith, e adicione os outros aos poucos.</p>
   <div class="two">
     <div>
       <h3>Claude Code</h3>
-<pre>/plugin marketplace add andrelemos2/fabrica-de-agentes#v0.6.0
+<pre>/plugin marketplace add andrelemos2/fabrica-de-agentes#v0.7.0
 /plugin install fabrica@fabrica-de-agentes
 /plugin install fabrica-cena@fabrica-de-agentes   # opcional
 claude --agent fabrica:neo-agente-unico
@@ -432,7 +468,7 @@ claude --agent fabrica:neo-agente-unico
     </div>
     <div>
       <h3>Codex, Cursor, Copilot, Antigravity, Devin</h3>
-<pre>git clone --branch v0.6.0 --depth 1 \
+<pre>git clone --branch v0.7.0 --depth 1 \
   https://github.com/andrelemos2/fabrica-de-agentes.git /tmp/fabrica
 cp -R /tmp/fabrica/dist/universal/.agents ./
 # depois: AGENTS.md (ele já pede o Neo)
@@ -461,7 +497,7 @@ const VETO = {'yoda-principal-engineer':'arquitetura','bond-007-staff-engineer':
 document.getElementById('wall').innerHTML = A.map(a => `<a href="#a-${esc(a.slug)}" title="${esc(a.nome)}, ${esc(a.papel)}">${a.svg}</a>`).join('');
 
 const refs = AR.map((_, j) => A.filter(a => a.mapa[j] === 5).length);
-document.getElementById('facts').innerHTML = [[A.length,'agentes com papel e limites'],[Object.keys(VETO).length,'portões com poder de veto'],['7','rituais do dia a dia'],['6','ferramentas suportadas']].map(([b,s]) => `<div><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('');
+document.getElementById('facts').innerHTML = [[A.length,'agentes com papel e limites'],[Object.keys(VETO).length,'portões com poder de veto'],['8','rituais do dia a dia'],['6','ferramentas suportadas']].map(([b,s]) => `<div><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('');
 
 document.getElementById('cast').innerHTML = A.map(a => `
 <article class="who${VETO[a.slug] ? ' veto' : ''}" id="a-${esc(a.slug)}">

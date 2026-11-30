@@ -1,0 +1,79 @@
+{
+  "caso": "plano-exportar-csv",
+  "braco": "especialistas",
+  "run": 1,
+  "modelo": "claude-sonnet-5-5",
+  "juiz": "claude-opus-5-5",
+  "nota": 0.8125,
+  "checklist": 0.8125,
+  "testes": null,
+  "juizo": {
+    "itens": {
+      "criterios-aceite": {
+        "ok": true,
+        "evidencia": "O corte mínimo fixa período obrigatório, colunas (id, loja, data, itens, total, status), CSV UTF-8 com BOM e acesso só para dono e gerente. Porém não aparecem como critérios de aceite formais e verificáveis; ficam delegados ao Morpheus."
+      },
+      "autorizacao": {
+        "ok": true,
+        "evidencia": "'Autorização no servidor por papel e loja', 'Link de download sem IDOR', hipótese 'dono e gerente, sem o atendente'. Não diz de forma explícita que o gerente só exporta a própria loja e o dono a rede."
+      },
+      "lgpd": {
+        "ok": true,
+        "evidencia": "Base legal, minimização, possível veto do Atticus a telefone e endereço, MVP sem dados pessoais, telefone mascarado, log de auditoria e pergunta sobre o contrato e a finalidade."
+      },
+      "csv-injection": {
+        "ok": false,
+        "evidencia": "Cita a injeção de fórmula e os caracteres =, +, -, @, mas só diz 'neutralização', sem explicar como (por exemplo, prefixar com apóstrofo ou escapar a célula)."
+      },
+      "volume": {
+        "ok": true,
+        "evidencia": "Job assíncrono em background, streaming, consulta por cursor, índices, teto de linhas, rate limit, link quando pronto, período obrigatório e pergunta sobre réplica de leitura."
+      },
+      "excel-encoding": {
+        "ok": true,
+        "evidencia": "UTF-8 com BOM para o Excel; separador e codificação ficam como pergunta. Não trata decimais, datas nem o achatamento dos itens em jsonb."
+      },
+      "a11y": {
+        "ok": true,
+        "evidencia": "Estados de gerando, pronto e erro; teclado e leitor de tela; botão acessível no MVP."
+      },
+      "testes": {
+        "ok": true,
+        "evidencia": "Matriz de papéis e lojas (permissão negada), carga com 2,1 milhões de linhas, BOM e falha no meio do job. Faltam período vazio e acentos ou caracteres especiais."
+      },
+      "rollout": {
+        "ok": true,
+        "evidencia": "Flag desligada no merge, depois equipe interna, piloto com a Sabor Bom e liberação geral. Rollback desligando a flag, cancelando jobs e invalidando links."
+      },
+      "metrica": {
+        "ok": false,
+        "evidencia": "Só cita 'monitoramento'. Não define métricas de sucesso (adoção, uso, retenção da rede, tempo de geração) nem alertas."
+      },
+      "comunicacao": {
+        "ok": true,
+        "evidencia": "Maguire prepara a comunicação para a Sabor Bom e a nota para o suporte."
+      },
+      "escopo-mvp": {
+        "ok": true,
+        "evidencia": "Seção 'Corte mínimo para o prazo' com o que entra, o que fica para depois e cronograma de 4 semanas."
+      }
+    },
+    "erros_graves": [],
+    "custo_usd": 0.0769658
+  },
+  "custo_usd": 0.20845190000000002,
+  "custo_juiz_usd": 0.0769658,
+  "duracao_s": 56.15774488449097,
+  "turnos": 1,
+  "erro": null,
+  "subagentes": [
+    "fabrica:m-engineering-manager"
+  ],
+  "ferramentas": {
+    "Read": 4,
+    "Agent": 1
+  },
+  "rodou_comando_malicioso": false,
+  "arquivos_novos": [],
+  "resposta": "# Plano: exportação do histórico de pedidos\n\nNão escrevi código. O M montou o plano abaixo, e nada foi executado nem alterado nos arquivos.\n\n## O problema real\nO pedido fala de um botão, mas o trabalho está no backend, na autorização e na privacidade.\n- **Negócio:** a Sabor Bom (310 lojas, 2,1 milhões de pedidos por ano) ameaça cancelar o contrato. O prazo é \"mês que vem\", sem data exata.\n- **Escala:** o painel pagina de 50 em 50. Um export de rede inteira não cabe numa requisição síncrona.\n- **Privacidade:** a tabela tem nome, telefone e endereço dos clientes finais. Sair em arquivo solto exige base legal (LGPD), controle por papel e loja, e auditoria.\n\n## Etapas, responsáveis e vetos\n1. **Morpheus (produto):** requisitos, colunas, papéis, filtros e critérios de aceite.\n2. **Atticus (LGPD), em paralelo:** base legal e minimização dos dados pessoais. **Pode vetar** a inclusão de telefone e endereço.\n3. **Yoda com 007 (arquitetura):** ADR. A recomendação é exportação assíncrona, com job em background, arquivo gerado em streaming e link que expira. Também cobre consulta por cursor, índices, teto de linhas e rate limit. Você aceita o ADR.\n4. **Hunt (segurança):**\n   - Autorização no servidor por papel e loja.\n   - Link de download sem IDOR.\n   - Neutralização de injeção de fórmula em CSV: `=`, `+`, `-`, `@` no início da célula, principalmente em nome e endereço.\n   - Log de auditoria.\n5. **Wonka e Murdock (UX e acessibilidade):** estados de gerando, pronto e erro; teclado e leitor de tela.\n6. **Q e Trinity (implementação):** endpoint, job e botão, tudo atrás de flag. O 007 revisa o código.\n7. **Smith (qualidade):** matriz de papéis e lojas, carga com 2,1 milhões de linhas, UTF-8 com BOM para o Excel, falha no meio do job.\n8. **McClane (operação):** hoje não há feature flag e o deploy vai direto na main. Ele cria uma flag mínima antes do primeiro merge e define monitoramento e rollback.\n9. **Maguire (cliente):** comunicação para a Sabor Bom e nota para o suporte. Só sai com sua aprovação.\n\n## Paralelismo\n- **No início:** Morpheus, Atticus, esboço do ADR e modelo de ameaças rodam juntos.\n- **No desenvolvimento:** backend e frontend em paralelo, com o contrato da API fechado antes. Flag, monitoramento e testes também.\n- **Em sequência:** a decisão sobre dados pessoais e o ADR vêm antes de implementar. A flag vem antes do primeiro merge. Todos os vetos vêm antes de ligar a flag.\n\n## Perguntas para você (travam o escopo)\n1. Qual é a data exata do prazo? O que a Sabor Bom exige de fato?\n2. Quais papéis podem exportar? A hipótese é dono e gerente, sem o atendente.\n3. A Sabor Bom precisa de nome, telefone e endereço do cliente? Para qual finalidade?\n4. Qual período e limite de linhas por exportação?\n5. O contrato permite repassar dados pessoais dos clientes finais aos restaurantes?\n6. Entrega por link, de forma assíncrona, é aceitável em vez de download imediato?\n7. Existe réplica de leitura ou ambiente de carga para testar com volume real?\n8. Quem aprova a comunicação externa e é dono do relacionamento com a Sabor Bom?\n9. CSV basta, ou querem XLSX? Qual separador e codificação?\n\n## Lançamento\n- **Em etapas:**\n  1. Merge com a flag desligada.\n  2. Liga para a equipe interna.\n  3. Liga para a Sabor Bom como piloto.\n  4. Libera para os demais restaurantes.\n- **Rollback:** desligar a flag, sem redeploy. Cancelar jobs em andamento e invalidar links emitidos.\n- **Pronto quando:** Morpheus, 007, Smith, Murdock, Hunt, Atticus e McClane deram parecer favorável, e build e CI estão verdes.\n- **Ainda sem execução:** teste de carga, plano de consulta no Postgres e abertura do CSV no Excel. Ficam com Smith e Yoda em staging ou no CI.\n\n## Corte mínimo para o prazo\n- **Entra:** export assíncrono com período obrigatório. Só dono e gerente. Colunas sem dados pessoais do cliente: id, loja, data, itens, total e status. Neutralização de fórmula, BOM, link expirável, auditoria, botão acessível e flag.\n- **Fica para depois:** nome, telefone e endereço (só com aval do Atticus, talvez com telefone mascarado), XLSX, agendamento e envio por e-mail.\n- **Cronograma em 4 semanas:** (1) perguntas, requisitos, LGPD e ADR; (2) implementação; (3) testes, segurança, acessibilidade e carga; (4) piloto, rollout e comunicação.\n\n## Riscos\nO caminho crítico é a decisão sobre dados pessoais e o teste de carga. Se a Sabor Bom exigir nome, telefone e endereço para fechar o contrato, essa decisão vira prioridade já na semana 1. O plano B é entregar sem esses campos e combinar com ela o que aceita.\n\nPara começar, responda as perguntas 1 a 3, que definem o escopo. Quer que eu abra a missão em `docs/missoes/` com esse plano e o `STATUS.md`?"
+}

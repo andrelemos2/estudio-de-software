@@ -4,7 +4,7 @@
 
 Um time de produto e engenharia feito de agentes de IA, para usar no dia a dia nas ferramentas de código com IA.
 
-O padrão é o **Neo**, um agente único que sabe fazer o trabalho dos 16 especialistas da fábrica e entrega tudo numa conversa só. Os 16 especialistas, cada um com função, limites e persona, continuam disponíveis quando você quiser um papel específico. Vêm junto 7 rituais e templates para cada entregável. Funciona no Claude Code, Codex, Cursor, Copilot, Antigravity e Devin, e não tem código executável.
+O padrão é o **Neo**, um agente único que sabe fazer o trabalho dos 16 especialistas da fábrica e entrega tudo numa conversa só. Cada tarefa, do Neo ou de qualquer especialista, é conferida por outro agente, o **Ego**, antes de chegar a você. Os 16 especialistas, cada um com função, limites e persona, continuam disponíveis quando você quiser um papel específico. Vêm junto 8 rituais e templates para cada entregável. Funciona no Claude Code, Codex, Cursor, Copilot, Antigravity e Devin, e não tem código executável.
 
 [Galeria do time](docs/galeria/index.html) | [Evals](evals/) | [Guia de adoção](docs/adocao.md) | [Rituais](docs/rituais.md) | [Matriz RACI](docs/raci.md) | [Exemplo de missão](examples/missao-exemplo/) | [Segurança](SECURITY.md)
 
@@ -38,7 +38,7 @@ O Neo chama um especialista de verdade só quando precisa de pesquisa na web (Mo
 
 Se o Ego reprova, quem fez corrige e ele confere de novo, até duas rodadas. O que ainda ficar errado chega a você como bloqueante, nunca como "pronto". No fim de cada resposta aparece a linha `Avaliação (🧐 Ego): ...`, com o que foi corrigido por causa dela.
 
-**Por que um avaliador só, e não um por responsabilidade:** nos [evals dos avaliadores](evals/avaliadores/), um avaliador por responsabilidade achou um pouco mais de defeitos, mas reprovou a maioria das entregas que estavam certas, levantou muitos bloqueantes que não procediam e custou cerca de seis vezes mais. Veja a [conclusão](evals/avaliadores/resultados/CONCLUSAO.md). Para avaliar de novo, ou avaliar algo feito fora da fábrica, use `/fabrica:avaliar`.
+**Por que um avaliador só, e não um por responsabilidade:** nos [evals dos avaliadores](evals/avaliadores/), um avaliador por responsabilidade achou um pouco mais de defeitos (80% contra 74%), mas reprovou 4 de 10 entregas que estavam certas (o Ego, 1 de 10), mais da metade dos bloqueantes dele não procediam, e custou seis vezes mais. Com o Ego no fluxo, o Neo continuou na frente do time de especialistas: 0,98 contra 0,88 com Haiku, e 0,99 com Sonnet. Veja a [conclusão](evals/avaliadores/resultados/CONCLUSAO.md). Para avaliar de novo, ou avaliar algo feito fora da fábrica, use `/fabrica:avaliar`.
 
 <br clear="left">
 
