@@ -1,6 +1,6 @@
 {
   "name": "fabrica-cena",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "description": "Extra opcional da Fábrica de Agentes: mostra acima do prompt o retrato colorido e animado do agente que está trabalhando. Só desenha: sem rede, sem arquivos, sem comandos.",
   "author": {
     "name": "Fábrica de Agentes contributors"

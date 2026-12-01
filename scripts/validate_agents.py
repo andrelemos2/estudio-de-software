@@ -10,7 +10,7 @@ import json, pathlib, re, sys, unicodedata
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 import subprocess, tomllib
 SRC = ROOT / "src"
-AGENTS, SKILLS = SRC / "agents", SRC / "skills"
+AGENTS, SKILLS, PAPEIS = SRC / "agents", SRC / "skills", SRC / "papeis"
 DIST, CC, UNI = ROOT / "dist", ROOT / "dist" / "claude-code", ROOT / "dist" / "universal"
 CENA = DIST / "claude-code-cena"
 CANON = (SKILLS / "fabrica-metodo" / "regras-de-seguranca.md").read_text(encoding="utf-8").strip()
@@ -71,13 +71,15 @@ for k in ("hooks", "mcpServers", "lspServers", "monitors"):
     if k in manifest: err(ROOT / ".claude-plugin/plugin.json", f"campo proibido '{k}'")
 
 # 2. Agentes
-names = set()
+# Os papéis de src/papeis existem só como skill, mas seguem o mesmo formato (é a fonte da skill).
+names, papel_names = set(), set()
 signatures = {}
-for path in sorted(AGENTS.glob("*.md")):
+for path in sorted(AGENTS.glob("*.md")) + sorted(PAPEIS.glob("*.md")):
     fm, body = frontmatter(path)
     if not fm: continue
     name = fm.get("name", "")
-    names.add(name)
+    (names if path.parent == AGENTS else papel_names).add(name)
+    if path.parent == AGENTS and name not in ("neo-agente-unico", "ego-avaliador"): papel_names.add(name)
     if name != path.stem: err(path, f"name '{name}' diferente do arquivo")
     if not re.fullmatch(r"[a-z0-9-]+", name): err(path, "name deve ser minúsculo com hífens")
     if len(fm.get("description", "")) < 40: err(path, "description curta demais")
@@ -116,7 +118,9 @@ for path in sorted(SKILLS.glob("*/SKILL.md")):
     if not fm.get("description") or len(fm["description"]) > 1024: err(path, "description ausente ou maior que 1024 caracteres")
     if path.parent.name != "fabrica-metodo" and "{{skill:metodo}}" not in body: err(path, "o ritual precisa seguir a skill do método")
     for ref in re.findall(r"\{\{agente:([a-z0-9-]+)\}\}", body):
-        if ref not in names: err(path, f"agente desconhecido '{ref}'")
+        if ref not in names: err(path, f"agente desconhecido '{ref}' (papel que só existe como skill usa {{{{papel:...}}}})")
+    for ref in re.findall(r"\{\{papel:([a-z0-9-]+)\}\}", body):
+        if ref not in papel_names: err(path, f"papel desconhecido '{ref}'")
     for link in re.findall(r"\]\(([^)#]+\.md)\)", body):
         if not (path.parent / link).exists(): err(path, f"link quebrado {link}")
     for tpl in re.findall(r"\{\{templates\}\}/([\w.-]+\.md)", body):
@@ -145,6 +149,10 @@ for path in sorted((UNI / ".codex" / "agents").glob("*.toml")):
         if not all(d.get(k) for k in ("name", "description", "developer_instructions")): err(path, "TOML do Codex sem campos obrigatórios")
         if CANON not in d["developer_instructions"]: err(path, "TOML do Codex sem as regras de segurança canônicas")
     except tomllib.TOMLDecodeError as e: err(path, f"TOML inválido: {e}")
+if len(papel_names) != 16: errors.append(f"src: esperava 16 papéis, encontrou {len(papel_names)}")
+for base, prefixo in ((CC / "skills", "papel-"), (UNI / ".agents" / "skills", "fabrica-papel-")):
+    achadas = {p.parent.name.removeprefix(prefixo) for p in base.glob(f"{prefixo}*/SKILL.md")}
+    if achadas != papel_names: err(base, f"skills de papel não batem com os 16 papéis: {sorted(achadas ^ papel_names)}")
 for d in (UNI / ".cursor" / "agents", UNI / ".github" / "agents", UNI / ".agents" / "fabrica" / "agents", CC / "agents"):
     n = len(list(d.glob("*.md")))
     if n != len(names): err(d, f"esperava {len(names)} agentes, encontrou {n}")
@@ -177,4 +185,4 @@ for path in component_files:
 
 if errors:
     print("\n".join("ERRO " + e for e in errors)); sys.exit(1)
-print(f"OK: {len(names)} agentes e {len(list(SKILLS.glob('*/SKILL.md')))} skills validados na fonte; dist/ em dia para Claude Code, Codex, Cursor, GitHub Copilot, Antigravity e Devin. Plugin principal e pacote universal sem código executável; extra fabrica-cena só desenha. Nenhum sinal de prompt injection.")
+print(f"OK: {len(names)} agentes, {len(papel_names)} papéis (skills) e {len(list(SKILLS.glob('*/SKILL.md')))} skills de método e rituais validados na fonte; dist/ em dia para Claude Code, Codex, Cursor, GitHub Copilot, Antigravity e Devin. Plugin principal e pacote universal sem código executável; extra fabrica-cena só desenha. Nenhum sinal de prompt injection.")

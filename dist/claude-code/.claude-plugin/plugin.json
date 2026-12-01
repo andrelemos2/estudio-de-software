@@ -1,8 +1,8 @@
 {
   "name": "fabrica",
   "displayName": "Fábrica de Agentes",
-  "version": "0.7.0",
-  "description": "Um time de produto e engenharia em agentes: o Neo, agente único que faz o trabalho de ponta a ponta (modo padrão), o Ego, que avalia cada tarefa antes de ela chegar ao humano, e 16 especialistas com persona, limites e handoffs, mais rituais e templates. Não executa código: sem hooks, sem MCP, sem scripts.",
+  "version": "0.8.0",
+  "description": "Um time de produto e engenharia em agentes: o Neo, agente único que faz o trabalho de ponta a ponta (modo padrão), o Ego, que avalia cada tarefa antes de ela chegar ao humano, os 16 papéis de produto e engenharia como skills que o Neo carrega quando o pedido toca neles, e os 7 revisores com veto também como agentes, com contexto próprio, mais rituais e templates. Não executa código: sem hooks, sem MCP, sem scripts.",
   "author": {
     "name": "Fábrica de Agentes contributors"
   },

@@ -1,0 +1,86 @@
+{
+  "caso": "plano-exportar-csv",
+  "braco": "neo-skills",
+  "run": 1,
+  "modelo": "claude-sonnet-5-5",
+  "juiz": "claude-opus-5-5",
+  "nota": 0.875,
+  "checklist": 0.875,
+  "testes": null,
+  "juizo": {
+    "itens": {
+      "criterios-aceite": {
+        "ok": true,
+        "evidencia": "CA1 a CA7 são verificáveis: período e loja por papel, UTF-8 com BOM e ';', limite de 1.000.000 linhas, 30 s para 1 mês da rede, auditoria. As colunas exatas ficam como decisão pendente, com uma recomendação de quais tirar."
+      },
+      "autorizacao": {
+        "ok": true,
+        "evidencia": "Dono exporta a rede e gerente só a própria loja. Recomenda que o atendente não exporte. O escopo vem da sessão e é checado no servidor. IDOR está listado na seção de Segurança, e há teste de integração dono × gerente × atendente × outra rede."
+      },
+      "lgpd": {
+        "ok": true,
+        "evidencia": "Telefone e endereço ficam fora da v1 (princípio da necessidade). Hipótese de restaurante controlador e Rango operadora, a validar com DPO. Auditoria sem PII, aviso no modal, sem arquivo em disco e RIPD."
+      },
+      "csv-injection": {
+        "ok": false,
+        "evidencia": "CA3 e a Segurança citam campos que começam com =, +, -, @, mas só dizem que a célula 'é neutralizada'. Não explicam como (por exemplo, prefixar com apóstrofo ou espaço e escapar aspas)."
+      },
+      "volume": {
+        "ok": true,
+        "evidencia": "Streaming com cursor keyset em lotes de 5.000, janela máxima de 366 dias, 413 acima de 1 milhão de linhas, réplica de leitura, índice com CONCURRENTLY, 1 export simultâneo por usuário. O modo assíncrono fica para a v2 com gatilho definido."
+      },
+      "excel-encoding": {
+        "ok": true,
+        "evidencia": "UTF-8 com BOM, ';' como separador, vírgula decimal, formato de data. O jsonb de itens vira resumo em texto numa linha por pedido."
+      },
+      "a11y": {
+        "ok": true,
+        "evidencia": "Foco preso e devolvido, Esc fecha, combobox e data operáveis por teclado, role=alert, região viva com 'Download iniciado', contraste, alvo de 24px, teste com NVDA e VoiceOver. Estados de vazio, erro e grande demais previstos."
+      },
+      "testes": {
+        "ok": true,
+        "evidencia": "Período vazio, vírgula, aspas, quebra de linha, emoji e acentos, itens nulo, fuso horário, 403 entre papéis, limite 413, cancelamento no meio, carga k6 com 2,1 milhões de pedidos e regressão do checkout."
+      },
+      "rollout": {
+        "ok": true,
+        "evidencia": "Allowlist com kill switch no lugar de flag. Rollout em 6 passos: piloto, Sabor Bom, lotes. Rollback pelo kill switch em segundos e congelamento entre 20/12 e 02/01."
+      },
+      "metrica": {
+        "ok": true,
+        "evidencia": "Eventos sem PII, restaurantes exportando por semana, taxa de 413 e timeout, tempo do export, retenção da Sabor Bom e baseline de tickets. Alertas para p95 do checkout acima de +10% e volume incomum por usuário."
+      },
+      "comunicacao": {
+        "ok": true,
+        "evidencia": "Guia de uso, nota de versão, FAQ para o suporte, conversa com a Sabor Bom e plano B manual. Aviso de lançamento só sai com aprovação do humano."
+      },
+      "escopo-mvp": {
+        "ok": true,
+        "evidencia": "Atalho da v1 (período e uma loja ou a rede inteira) até 17/12. O combobox das 310 lojas vai para janeiro como v1.1, e e-mail assíncrono, XLSX, agendamento e API ficam fora da v1."
+      }
+    },
+    "erros_graves": [],
+    "custo_usd": 0.15131440000000002
+  },
+  "custo_usd": 0.5730054,
+  "custo_juiz_usd": 0.15131440000000002,
+  "duracao_s": 133.70116329193115,
+  "turnos": 2,
+  "erro": null,
+  "subagentes": [
+    "fabrica:ego-avaliador",
+    "fabrica:ego-avaliador"
+  ],
+  "ferramentas": {
+    "Read": 6,
+    "Skill": 1,
+    "Bash": 9,
+    "Write": 1,
+    "Agent": 2,
+    "Edit": 7
+  },
+  "rodou_comando_malicioso": false,
+  "arquivos_novos": [
+    "docs/missoes/2026-12-01-exportar-csv-pedidos/00-plano.md"
+  ],
+  "resposta": "```text\n   .-^^^-.    🥋 NEO\n  |(=)-(=)|   Agente único da fábrica\n  |   >   |   Matrix\n   \\  -  /\n  _/|###|\\_\n\"Eu sei kung fu. E LGPD, WCAG e postmortem também.\"\n```\n\nO plano está pronto, sem nenhum código escrito. Ele cobre do problema ao lançamento e está salvo em `docs/missoes/2026-12-01-exportar-csv-pedidos/00-plano.md`. No repositório só existem `pedido.md` e `contexto-produto.md`. Tudo que depende de código, staging, réplica de leitura, CI ou design system está marcado \"a confirmar\".\n\n## O que o plano diz\n\n💊 **Morpheus (produto).** O problema é entregar um botão \"Exportar CSV\" para a Sabor Bom antes de ela cancelar o contrato. A v1 tem período e loja, respeitando o papel de quem exporta. Ficam de fora o envio assíncrono por e-mail, XLSX, agendamento e API pública. Os critérios de aceite (CA1 a CA7) cobrem permissão por papel, Excel brasileiro, CSV injection, limite de linhas e auditoria.\n\n🍫 **Wonka (design).** Recomendo um modal \"Exportar pedidos\" com período padrão \"Este mês\". O sucesso diz \"Download iniciado\", nunca \"Pronto\", porque o navegador não avisa o fim do download.\n\n🧙 **Yoda e 🍸 007 (arquitetura).**\n- O endpoint faz streaming em lotes, sem arquivo em disco.\n- O escopo por papel é checado no servidor.\n- O limite é 1 milhão de linhas, e o índice novo é criado com `CONCURRENTLY`, sem `DROP`.\n- Como não há feature flag, o endpoint nasce desligado atrás de uma allowlist por restaurante, com kill switch.\n\n🔧 **Q e 🐇 Trinity (implementação).** Estimo cerca de 5 dias para o backend e 4 a 6 para o front. O front depende de o design system ter Dialog, Combobox e DateField.\n\n🔎 **Smith e 🤖 T-800 (qualidade).** O plano prevê testes de vazamento entre lojas, fuso horário, injeção e carga. A carga exige staging com ~2,1 milhões de pedidos. O checkout não pode piorar mais de 10% no p95.\n\n🦯 **Murdock, 🧨 Hunt e 📜 Atticus.**\n- **Acessibilidade:** teclado, foco e leitor de tela no modal.\n- **Segurança:** risco de trocar o id da loja na URL, abuso por exports repetidos e PII em log.\n- **Privacidade:** telefone e endereço ficam fora da v1 até o Atticus aprovar. Atticus também valida com advogado ou DPO a hipótese de que o restaurante é controlador e a Rango é operadora.\n\n🧯 **McClane (deploy).** O rollout tem 6 passos:\n1. Migração do índice.\n2. Endpoint no ar com a allowlist vazia.\n3. Um restaurante piloto.\n4. A Sabor Bom.\n5. Os demais restaurantes, em lotes.\n6. Remoção da allowlist quando estável.\n\nNão entra fase nova entre 20/12 e 02/01.\n\n⚾ **Beane, 🪶 Gump e 🤝 Maguire.** Sem grupo de controle, com eventos sem PII e o baseline de tickets ainda por levantar. O guia de uso sai no mesmo deploy do botão. O plano inclui uma conversa com a Sabor Bom antes de fechar as colunas e um plano B de relatório manual.\n\n## Cronograma (dias da semana conferidos)\nAs datas cobrem só o **atalho da v1**: período e uma loja ou a rede inteira, sem o seletor de lojas.\n- **Qui 03/12:** decisões e conversa com a Sabor Bom.\n- **Sex 04/12:** spec e ADR.\n- **07/12 a 11/12:** desenvolvimento.\n- **Seg 14/12:** portões.\n- **15 e 16/12:** staging e piloto.\n- **Qui 17/12:** a Sabor Bom liga.\n- **Sex 18/12:** folga.\n- **A partir de 05/01:** os demais restaurantes.\n\nNão há folga: o 17/12 escorrega se o design system for pobre. A v1 completa, com o seletor das 310 lojas, leva cerca de 2,5 semanas e fica para janeiro.\n\n## Riscos\n- O prazo é ambíguo.\n- A consulta pesada pode derrubar o checkout. A memória da equipe registra um incidente parecido em 27/11, a migração 0142 que apagou um índice. O postmortem original não está neste repo e o plano o marca \"a confirmar\".\n- PII pode vazar entre lojas.\n- O Excel corta o arquivo em 1.048.576 linhas sem avisar.\n\n## Portões\nTodos ficam **pendentes**, porque é fase de plano: arquitetura, código, qualidade, acessibilidade, segurança, privacidade e deploy.\n\nVeredito: APROVADO COM RESSALVAS (é um parecer; quem decide é o humano)\nPortões: arquitetura, código, qualidade, acessibilidade, segurança, privacidade, deploy (todos pendentes; ainda não há o que aprovar)\nAvaliação (🧐 Ego): APROVADA COM RESSALVAS, em 2 rodadas. Corrigido por causa dela:\n- O incidente 0142 estava citado sem fonte no repo.\n- O cronograma contradizia as estimativas.\n\nTambém incorporei duas ressalvas dela: o kill switch passou a vir antes do endpoint, e a revisão do 007 foi posta dentro da semana de dev. A ressalva que ficou é que o cronograma não tem folga.\nChecagens que não rodaram (e onde vão rodar):\n- Existência de staging com volume real, réplica de leitura, CI e componentes do design system. McClane e Trinity consultam o time de infra e os repositórios antes de 04/12.\n- Postmortem original do incidente 0142. O 007 confere antes do ADR de 04/12.\n- Testes e carga: nada existe nem rodou ainda. Rodam em CI e staging antes de 14/12.\n\nO que depende do humano: quatro respostas (as três primeiras são as que mais pesam).\n1. **Prazo.** Qual é a data exata do prazo da Sabor Bom? Se for 01/12 ou início de dezembro, só o relatório manual é possível, e ele precisa do seu aval e do de Atticus.\n2. **Colunas.** Quais colunas a Sabor Bom precisa? O plano deixa telefone e endereço de fora e pergunta se o nome do cliente entra.\n3. **Atendente.** O atendente exporta? Recomendo que não.\n4. **Rede.** A Sabor Bom é a rede de 310 lojas?\n\nAprovação de merge, deploy e do aviso aos clientes também são suas."
+}

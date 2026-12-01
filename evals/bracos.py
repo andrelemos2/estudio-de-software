@@ -62,7 +62,8 @@ O humano pediu o modo time ("use o time"): não assuma o papel do Neo. Você é 
 
 def generalista():
     blocos = []
-    for p in sorted((SRC / "agents").glob("*.md")):
+    # Os 16 papéis: os revisores com veto (src/agents) e os que só existem como skill (src/papeis, desde a v0.8.0).
+    for p in sorted(list((SRC / "agents").glob("*.md")) + list((SRC / "papeis").glob("*.md")), key=lambda p: p.stem):
         if p.stem in ("neo-agente-unico", "ego-avaliador"):  # o agente único (o braço é a versão de referência dele) e o avaliador, que não é um papel
             continue
         _, body = fm_split(p.read_text(encoding="utf-8"))

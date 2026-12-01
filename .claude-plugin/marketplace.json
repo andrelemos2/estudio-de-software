@@ -8,7 +8,7 @@
     {
       "name": "fabrica",
       "source": "./dist/claude-code",
-      "description": "O Neo, agente único que faz o trabalho de ponta a ponta (modo padrão), e 16 especialistas com função, limites e persona, mais rituais do dia a dia e templates."
+      "description": "O Neo, agente único que faz o trabalho de ponta a ponta (modo padrão) carregando os 16 papéis como skills, o Ego, que avalia cada tarefa, e os 7 revisores com veto como agentes, mais rituais do dia a dia e templates."
     },
     {
       "name": "fabrica-cena",

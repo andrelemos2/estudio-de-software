@@ -1,0 +1,22 @@
+{
+  "casos": [
+    "bug-frete",
+    "cupom-desconto",
+    "incidente-checkout",
+    "plano-exportar-csv",
+    "review-assinaturas",
+    "review-cadastro"
+  ],
+  "bracos": [
+    "neo"
+  ],
+  "runs": 1,
+  "modelo": "claude-sonnet-5-5",
+  "juiz": "claude-opus-5-5",
+  "paralelo": 3,
+  "timeout": 1500,
+  "orcamento": 5.0,
+  "orcamento_run": 8,
+  "saida": "evals/resultados/2026-12-01-sonnet-v080",
+  "rejulgar": false
+}
