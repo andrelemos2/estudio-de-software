@@ -28,6 +28,8 @@ BRACOS = {
     "generalista": (False, "generalista.md", False),
     "neo": (True, None, True),  # o plugin como é distribuído, com o Neo como agente principal (--agent)
     "sem-fabrica": (False, None, True),
+    # experimento: o Neo com o conhecimento dos papéis em skills carregadas sob demanda (evals/bracos/neo-skills)
+    "neo-skills": (True, None, True),
 }
 
 _lock = threading.Lock()
@@ -90,6 +92,24 @@ def plugin_mesmo_modelo():
     return _plugin_mesmo_modelo
 
 
+_plugin_neo_skills = None
+
+
+def plugin_neo_skills():
+    """Cópia do plugin distribuído com o Neo de evals/bracos/neo-skills e as 16 skills de papel.
+
+    Só para o eval: dist/ não muda. O Ego e o resto do plugin ficam como são distribuídos.
+    """
+    global _plugin_neo_skills
+    with _lock:
+        if _plugin_neo_skills is None:
+            dest = pathlib.Path(tempfile.mkdtemp(prefix="fabrica-plugin-neo-skills-")) / "claude-code"
+            shutil.copytree(PLUGIN, dest)
+            shutil.copytree(EVALS / "bracos" / "neo-skills", dest, dirs_exist_ok=True)
+            _plugin_neo_skills = dest
+    return _plugin_neo_skills
+
+
 def comando_claude(braco, modelo, orcamento_run):
     plugin, instr, delega = BRACOS[braco]
     ferramentas = FERRAMENTAS + (["Task"] if delega else [])
@@ -97,9 +117,11 @@ def comando_claude(braco, modelo, orcamento_run):
            "--setting-sources", "", "--strict-mcp-config", "--no-session-persistence",
            "--dangerously-skip-permissions", "--max-budget-usd", str(orcamento_run),
            "--tools", ",".join(ferramentas)]
-    if plugin:
+    if braco == "neo-skills":
+        cmd += ["--plugin-dir", str(plugin_neo_skills())]
+    elif plugin:
         cmd += ["--plugin-dir", str(PLUGIN if braco in ("especialistas-livre", "neo") else plugin_mesmo_modelo())]
-    if braco == "neo":
+    if braco in ("neo", "neo-skills"):
         cmd += ["--agent", "fabrica:neo-agente-unico"]
     if instr:
         cmd += ["--append-system-prompt", (EVALS / "bracos" / instr).read_text(encoding="utf-8")]

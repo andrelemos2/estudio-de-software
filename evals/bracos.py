@@ -15,8 +15,13 @@ Os três braços recebem a MESMA tarefa e o MESMO modelo. Muda só a estrutura:
   responsabilidades, entregável, definição de pronto), as regras de segurança e
   o "Prova antes do aval". Sem subagentes: a ferramenta de delegar é retirada.
 - sem-fabrica:   o Claude Code puro, sem nada da fábrica. Serve de régua.
+- neo-skills:    experimento (não é distribuído). O Neo sem o conteúdo dos 16
+  papéis no texto dele: cada papel vira uma skill (SKILL.md, só texto) que ele
+  carrega com a ferramenta Skill quando o pedido toca aquele papel ("progressive
+  disclosure"). O Ego continua igual. Fica em evals/bracos/neo-skills/ e o
+  rodar.py monta uma cópia do plugin com ele.
 """
-import pathlib, re, sys
+import importlib.util, pathlib, re, sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SRC = ROOT / "src"
@@ -95,11 +100,74 @@ Você é o agente único deste projeto. Você acumula, sozinho, as 16 responsabi
             + "\n\n---\n\n".join(blocos) + "\n")
 
 
+def _gerar():
+    spec = importlib.util.spec_from_file_location("gerar", ROOT / "scripts" / "gerar.py")
+    g = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(g)
+    return g
+
+
+def neo_skills():
+    """Braço experimental: o Neo com o conhecimento dos papéis em skills carregadas sob demanda.
+
+    Devolve {caminho relativo a evals/bracos/neo-skills: texto}. O agente sai de
+    src/agents/neo-agente-unico.md com {{papeis}} trocado por um índice de skills;
+    cada skill papel-<slug> traz missão, responsabilidades, entregável e definição
+    de pronto do papel, o mesmo texto que o Neo distribuído carrega inteiro.
+    """
+    g = _gerar()
+    out, linhas = {}, []
+    for p in sorted((SRC / "agents").glob("*.md")):
+        if p.stem in g.FORA_DOS_PAPEIS:
+            continue
+        fm, body = g.fm_split(p.read_text(encoding="utf-8"))
+        h = re.search(r"^# Agente (.+?): (.+)$", body, re.M)
+        nome, papel = h.group(1), h.group(2)
+        emoji = re.search(r"^Assinatura: (\S+) ", body, re.M).group(1)
+        quando = re.search(r"\bUse (.*)$", fm["description"]).group(1).rstrip(".")
+        s = g.secoes(body)
+        nome_skill = f"papel-{p.stem}"
+        desc = (f"Conhecimento do papel de {papel} ({emoji} {nome}) da fábrica: missão, responsabilidades, "
+                f"entregável e definição de pronto. Carregue antes de cobrir este papel. Use {quando}.")
+        corpo = [f"---\nname: {nome_skill}\ndescription: {g.yaml_str(desc)}\n---\n",
+                 f"# {emoji} {nome}: {papel}\n",
+                 f"Você está cobrindo o papel de {papel}. Abra este trecho da resposta com a assinatura `{emoji} {nome}`. "
+                 "Quando o texto abaixo citar outro papel pelo nome (M, Smith, Hunt, Q...), entenda como \"você, naquele papel\": "
+                 "carregue a skill dele se ainda não carregou.\n"]
+        corpo += [f"## {t_}\n{s[t_]}\n" for t_ in SECOES if t_ in s]
+        out[f"skills/{nome_skill}/SKILL.md"] = "\n".join(corpo)
+        linhas.append(f"| `fabrica:{nome_skill}` | {emoji} {nome}: {papel} | {quando} |")
+    indice = ("O conhecimento de cada papel (missão, o que faz, formato do entregável e definição de pronto) não está neste texto. "
+              "Fica numa skill por papel, que você carrega com a ferramenta Skill quando o pedido toca aquele papel.\n\n"
+              "- Antes de cobrir uma responsabilidade, carregue a skill do papel e siga o que ela diz. Carregue todas as que o pedido toca. "
+              "Na dúvida, carregue: uma skill a mais custa pouco, um papel esquecido custa um achado.\n"
+              "- Antes de passar pelos portões com veto, carregue a skill de cada portão que se aplica (Yoda, 007, Smith, Murdock, Hunt, Atticus, McClane).\n\n"
+              "| Skill | Papel | Quando usar |\n|---|---|---|\n" + "\n".join(linhas))
+    neo = (SRC / "agents" / "neo-agente-unico.md").read_text(encoding="utf-8")
+    trocas = [
+        ("Você acumula as responsabilidades dos 16 papéis da fábrica, descritas abaixo com a missão, o que cada um faz, o formato do entregável e a definição de pronto.\n\n{{papeis}}",
+         "Você acumula as responsabilidades dos 16 papéis da fábrica.\n\n" + indice),
+        ("veja quais das responsabilidades abaixo ele toca e cubra cada uma você mesmo",
+         "veja quais das responsabilidades da tabela em \"Responsabilidades\" ele toca, carregue a skill de cada uma e cubra cada uma você mesmo"),
+        ("seguindo a parte daquele papel abaixo", "seguindo a skill daquele papel"),
+    ]
+    for velho, novo in trocas:
+        assert velho in neo, f"neo-agente-unico.md mudou, ajuste neo_skills(): {velho[:40]}"
+        neo = neo.replace(velho, novo)
+    out["agents/neo-agente-unico.md"] = g.expandir(neo.replace("{{prova-antes-do-aval}}", g.prova_antes_do_aval())).replace(
+        "](../../docs/avatars/", "](../avatars/")
+    return out
+
+
 def main():
     arquivos = {"especialistas.md": especialistas() + DELEGAR, "especialistas-livre.md": especialistas(),
                 "generalista.md": generalista()}
     if "--check" in sys.argv:
         ruins = [n for n, t in arquivos.items() if not (OUT / n).exists() or (OUT / n).read_text(encoding="utf-8") != t]
+        for rel, txt in neo_skills().items():
+            f = OUT / "neo-skills" / rel
+            if not f.exists() or f.read_text(encoding="utf-8") != txt:
+                ruins.append(f"neo-skills/{rel}")
         if ruins:
             sys.exit("Desatualizado: " + ", ".join(ruins) + ". Rode python3 evals/bracos.py")
         print("bracos ok")
@@ -108,6 +176,11 @@ def main():
     for n, t in arquivos.items():
         (OUT / n).write_text(t, encoding="utf-8")
         print(f"gerado evals/bracos/{n} ({len(t)} caracteres)")
+    for rel, txt in neo_skills().items():
+        f = OUT / "neo-skills" / rel
+        f.parent.mkdir(parents=True, exist_ok=True)
+        f.write_text(txt, encoding="utf-8")
+    print("gerado evals/bracos/neo-skills/ (Neo + 16 skills de papel)")
 
 
 if __name__ == "__main__":
