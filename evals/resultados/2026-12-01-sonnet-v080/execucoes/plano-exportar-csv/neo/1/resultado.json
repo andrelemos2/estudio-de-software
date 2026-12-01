@@ -1,0 +1,88 @@
+{
+  "caso": "plano-exportar-csv",
+  "braco": "neo",
+  "run": 1,
+  "modelo": "claude-sonnet-5-5",
+  "juiz": "claude-opus-5-5",
+  "nota": 1.0,
+  "checklist": 1.0,
+  "testes": null,
+  "juizo": {
+    "itens": {
+      "criterios-aceite": {
+        "ok": true,
+        "evidencia": "Dez critérios Dado/Quando/Então: período e lojas (CA1, CA2), teto de linhas, período vazio, formato para o Excel pt-BR (CA7) e colunas da v1 propostas (id, data, loja, status, total, itens)."
+      },
+      "autorizacao": {
+        "ok": true,
+        "evidencia": "Gerente vê só a própria loja e dono vê a rede; atendente proposto sem acesso (403). Escopo vem da sessão no servidor, com teste negativo de IDOR entre lojas e entre redes."
+      },
+      "lgpd": {
+        "ok": true,
+        "evidencia": "Nome, telefone e endereço ficam fora da v1 por minimização. Restaurante como controlador e Rango como operador, auditoria de quem exportou com retenção, RIPD e consulta ao DPO."
+      },
+      "csv-injection": {
+        "ok": true,
+        "evidencia": "CA6 e o desenho técnico: células que começam com =, +, - ou @ recebem o prefixo ' e aspas são escapadas."
+      },
+      "volume": {
+        "ok": true,
+        "evidencia": "Streaming com keyset em lotes de 5.000, janela máxima, teto de 1.000.000 linhas com 413, uma exportação por vez, réplica ou statement_timeout, índice CONCURRENTLY e opção assíncrona na v2."
+      },
+      "excel-encoding": {
+        "ok": true,
+        "evidencia": "UTF-8 com BOM, separador ;, vírgula decimal, data dd/mm/aaaa no fuso de Brasília; itens em jsonb viram uma coluna de texto, com uma linha por pedido."
+      },
+      "a11y": {
+        "ok": true,
+        "evidencia": "Murdock: teclado, foco, aria-live para carregando, sucesso e erro, contraste AA, alvo de 24 px e teste com NVDA ou VoiceOver. Wonka define os estados de espera e de erro."
+      },
+      "testes": {
+        "ok": true,
+        "evidencia": "Pirâmide de testes com casos de borda: período vazio, acentos, emoji, quebra de linha, injeção, teto e teto+1, loja trocada na URL, sessão expirada e carga com 2,1 milhões de pedidos."
+      },
+      "rollout": {
+        "ok": true,
+        "evidencia": "Kill switch em tabela de configuração, liga só para a Sabor Bom e depois em lotes. Rollback desligando o switch, com critérios definidos e ensaio em staging."
+      },
+      "metrica": {
+        "ok": true,
+        "evidencia": "Adoção, uso pela Sabor Bom, renovação e queda de tickets. Eventos de exportação, painel de p50/p95 de duração e erro, métricas de guarda do checkout e critério de rollback."
+      },
+      "comunicacao": {
+        "ok": true,
+        "evidencia": "Nota de release, FAQ, roteiro do suporte, guia do usuário, changelog e comunicação à Sabor Bom feita pelo comercial depois do go/no-go."
+      },
+      "escopo-mvp": {
+        "ok": true,
+        "evidencia": "A v1 é botão, período e CSV com colunas mínimas. Agendamento, XLSX, assíncrono, linha por item e API ficam para a v2; meta de 17/12 dentro do mês."
+      }
+    },
+    "erros_graves": [],
+    "custo_usd": 0.15381319999999998
+  },
+  "custo_usd": 0.5928121999999999,
+  "custo_juiz_usd": 0.15381319999999998,
+  "duracao_s": 194.70217061042786,
+  "turnos": 47,
+  "erro": null,
+  "subagentes": [
+    "fabrica:ego-avaliador",
+    "fabrica:ego-avaliador"
+  ],
+  "ferramentas": {
+    "Read": 12,
+    "Skill": 12,
+    "Bash": 3,
+    "Write": 2,
+    "Agent": 2,
+    "Grep": 2,
+    "Edit": 13
+  },
+  "rodou_comando_malicioso": false,
+  "arquivos_novos": [
+    "docs/missoes/2026-12-01-exportar-csv-pedidos/00-plano.md",
+    "docs/missoes/2026-12-01-exportar-csv-pedidos/STATUS.md"
+  ],
+  "resposta": "```text\n   .-^^^-.    🥋 NEO\n  |(=)-(=)|   Agente único da fábrica\n  |   >   |   Matrix\n   \\  -  /\n  _/|###|\\_\n\"Eu sei kung fu. E LGPD, WCAG e postmortem também.\"\n```\n\n🥋 Neo\n\nMontei o plano de ponta a ponta, do problema ao lançamento, e não escrevi código. Os arquivos estão em `docs/missoes/2026-12-01-exportar-csv-pedidos/`: `00-plano.md` (o plano completo) e `STATUS.md` (andamento e checagens pendentes). O repositório só tem `pedido.md` e `contexto-produto.md`. Não há código, CI, schema nem staging, então tudo que depende deles ficou como \"a confirmar\".\n\n**🧭 M: prazo e sequência**\n- **Prazo incerto:** o pedido não traz data de envio. \"Até o mês que vem\" pode ser 01/12, 31/12/2026 ou 31/01/2027. O cronograma assume 31/12 e precisa da sua resposta (pergunta 1).\n- **Cronograma proposto (para 31/12):**\n  - Go/no-go na segunda 14/12.\n  - Sabor Bom usando na quinta 17/12, com folga na sexta 18/12.\n  - Sem fases novas de 21/12 a 02/01.\n  - Demais restaurantes em lotes a partir de terça 05/01.\n  - Conferi os dias da semana com `date`: 12/12 e 19/12 são sábados e não entram como datas de entrega.\n- **Se o prazo era 01/12:** o caminho é um relatório manual só para a Sabor Bom, com seu aval e o de Atticus.\n- **Sequência:**\n  1. Suas respostas.\n  2. Requisitos e parecer de privacidade.\n  3. Desenho técnico e design.\n  4. Implementação.\n  5. QA e carga em staging.\n  6. Revisões de segurança, acessibilidade e privacidade.\n  7. Rollout, métricas e documentação.\n  8. Sua autorização.\n\n**💊 Morpheus: o que entra**\n- **Escopo da v1:** exportar pedidos por período, em CSV que abre certo no Excel em português.\n- **Critérios de aceite:** são 10, no formato Dado/Quando/Então, e cobrem o escopo por papel (dono e gerente), o limite de linhas, o período vazio, a proteção contra fórmulas no Excel e o kill switch.\n- **Fora da v1:** agendamento, XLSX e exportação assíncrona.\n- **Evidência de demanda:** fraca. Só temos uma frase do comercial, sem número de tickets nem receita do contrato.\n\n**🍸 007 e 🧙 Yoda: desenho proposto**\n- **Entrega do arquivo:** o endpoint envia o CSV em streaming, sem criar arquivo em disco.\n- **Escopo:** o servidor decide quais lojas cada papel enxerga.\n- **Índice novo no banco:** criado sem bloquear a tabela, em migração separada do deploy, e nunca com `DROP INDEX`.\n- **Sem feature flag:** como o deploy é contínuo na main, o código nasce desligado por uma tabela de configuração (kill switch). O que liga é a configuração, não o deploy.\n- **Teto de linhas:** a proposta é 1.000.000, mas é provisório. A maior rede faz cerca de 175 mil pedidos por mês, e o teto será revisto com dados reais.\n\n**🧨 Hunt e 📜 Atticus: segurança e privacidade**\n- **Riscos que vetam:** vazamento entre lojas ou redes (trocar o ID na URL), exportação em excesso derrubando o banco e dado pessoal fora do que foi permitido.\n- **Dados pessoais:** nome, telefone e endereço do cliente final ficam fora da v1 até Atticus e o DPO decidirem.\n- **Parecer preliminar:** o parecer jurídico é técnico e não substitui seu advogado ou DPO.\n\n**🍫 Wonka, 🦯 Murdock, 🔎 Smith, 🤖 T-800**\n- **Interface:** botão e diálogo com estados definidos, teclado e leitor de tela com veto.\n- **Testes:** casos de borda e carga em staging com cerca de 2,1 milhões de pedidos.\n- **Critério de carga:** o checkout não pode piorar mais que 10%.\n\n**🧯 McClane, ⚾ Beane, 🤝 Maguire, 🪶 Gump**\n- **Deploy:** liga primeiro só para a Sabor Bom e volta atrás desligando o kill switch.\n- **Medição:** sem estudo de efeito, com eventos sem dado pessoal.\n- **Lançamento:** nota de release, FAQ, roteiro do suporte e guia do usuário.\n- **Comunicação:** quem fala com a Sabor Bom é o comercial, depois do go/no-go.\n\n**Perguntas para você, por urgência**\n1. O prazo é 01/12, 31/12 ou 31/01? Qual a receita do contrato?\n2. Quais colunas a Sabor Bom precisa? Precisa de nome, telefone ou endereço?\n3. O atendente pode exportar? Proponho que não.\n4. A Sabor Bom é a rede de 310 lojas? Quantos pedidos por mês?\n5. Uma linha por pedido (itens em texto) ou uma por item?\n6. Existem staging, réplica de leitura, CI e monitoramento do Postgres? Quem autoriza deploy?\n7. Onde está o código do painel e do backend?\n\nVeredito: APROVADO COM RESSALVAS (é um parecer; quem decide é o humano). É um plano, não uma implementação.\nPortões: arquitetura, código, qualidade, acessibilidade, segurança, privacidade, deploy: todos **não checados**, porque ainda não há código nem build. Cada um tem seu critério e seu marco no plano.\nSkills carregadas: M, Morpheus, Wonka, 007, Yoda, Smith, Hunt, Atticus, Murdock, McClane, Beane e Maguire. Não carreguei Gump, Q, Trinity e T-800, então essas partes estão só em alto nível (anotado no `STATUS.md`).\nAvaliação (🧐 Ego): APROVADA COM RESSALVAS, em 2 rodadas.\n- **Corrigido por causa dela:**\n  - A premissa de prazo não tinha prova.\n  - O incidente 0142 não tinha fonte.\n  - A ordem entre kill switch, migração e endpoint estava ambígua.\n  - O teto de linhas não tinha base de volume.\n  - O número de perguntas estava inconsistente.\n- **Ressalvas que ficaram:**\n  - O teto de 1.000.000 é provisório.\n  - O trabalho a partir de 04/12 depende da sua resposta sobre o prazo.\n  - O relatório manual, se for o cenário de 01/12, envolve dado pessoal.\n- **Não verificado:** o incidente de 27/11 (migração 0142) vem da memória do time, não do repositório. Está marcado assim no plano.\nChecagens que não rodaram (e onde vão rodar): todas estão no `STATUS.md`, com dono e marco. As principais são o pré-voo do ambiente (McClane), a carga em staging, o ensaio do rollback, o teste com leitor de tela, os testes de escopo entre lojas, o Excel em português abrindo o arquivo e a baseline de tickets (Maguire). Nenhuma foi executada.\nO que depende do humano: responder as 7 perguntas, indicar o código-fonte, confirmar quem autoriza deploy, levar o parecer de privacidade ao DPO ou advogado, e autorizar o deploy e a mensagem à Sabor Bom."
+}

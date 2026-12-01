@@ -12,7 +12,8 @@ Os papéis viram skills. Seguindo a palestra "Don't Build Agents, Build Skills I
 - Pesquisa na web: Yoda e Atticus (Morpheus agora é skill e não tem ferramenta de web).
 
 ### Por quê
-- Um protótipo nos evals (`evals/resultados/2026-12-01-sonnet-neo-skills/`, rodada parcial de 8 execuções, Sonnet) teve nota 1,00 em 7 de 8 tarefas e 0,88 no plano de CSV, com custo por tarefa igual ou menor que o do Neo da v0.7.0. Mas o agente carregou skill de papel em só 1 das 8 execuções. O roteamento obrigatório desta versão é a resposta a isso e ainda não foi medido nos evals.
+- Um protótipo nos evals (`evals/resultados/2026-12-01-sonnet-neo-skills/`, rodada parcial, 6 execuções guardadas, Sonnet) teve nota 0,98, mas o agente carregou skill de papel em só 1 das 6. O roteamento obrigatório desta versão é a resposta a isso.
+- Medido depois (`evals/resultados/2026-12-01-sonnet-v080/`, 6 execuções, Sonnet): nota 0,99 e US$ 0,31 por tarefa, contra 0,99 e US$ 0,29 da v0.7.0 e 0,93 e US$ 0,34 do time. Carregou as skills de papel nas 6 tarefas. Comparação em `evals/resultados/CONCLUSAO.md`.
 
 ## [0.7.0] - 2026-11-30
 Toda tarefa feita por um agente da fábrica passa a ser avaliada por outro agente antes de chegar ao humano.

@@ -18,7 +18,7 @@ Desde a v0.7.0, cada tarefa também é avaliada por outro agente, o Ego. Os test
 | `neo` | O plugin como é distribuído, com o Neo como agente principal (`--agent fabrica:neo-agente-unico`). Confere que o agente único que vai para os usuários mantém o resultado do protótipo `generalista`. |
 | `sem-fabrica` | O Claude Code puro, sem nada da fábrica. É a régua: mostra quanto a fábrica acrescenta. |
 
-Desde a v0.8.0, os papéis são skills e só o Ego e os 7 revisores com veto são agentes. O braço `neo` passa a medir o Neo com as skills. Os braços `especialistas` e `especialistas-livre` usam o plugin como está, então ficam só com os revisores; o time completo de 16 agentes está nas rodadas antigas em `resultados/`. A rodada parcial do protótipo com skills (`resultados/2026-12-01-sonnet-neo-skills/`, braço `neo-skills`, 8 execuções) foi feita com um gerador que saiu do repositório quando a mudança entrou de vez.
+Desde a v0.8.0, os papéis são skills e só o Ego e os 7 revisores com veto são agentes. O braço `neo` passa a medir o Neo com as skills. Os braços `especialistas` e `especialistas-livre` usam o plugin como está, então ficam só com os revisores; o time completo de 16 agentes está nas rodadas antigas em `resultados/`. A rodada parcial do protótipo com skills (`resultados/2026-12-01-sonnet-neo-skills/`, braço `neo-skills`, 6 execuções guardadas) foi feita com um gerador que saiu do repositório quando a mudança entrou de vez.
 
 As instruções de cada braço ficam em [`bracos/`](bracos/) e são geradas de `src/` por `python3 evals/bracos.py`. O CI confere que estão em dia.
 

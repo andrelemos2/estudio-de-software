@@ -249,15 +249,15 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
   <div>
     <p class="kicker">Projeto open source, novembro de 2026</p>
     <h1>Um time de produto e engenharia feito de agentes de IA</h1>
-    <p class="lede">A Fábrica de Agentes tem 16 especialistas, cada um com função, limites e persona, e sete deles podem vetar uma entrega. Depois de medir, o padrão virou o Neo, um agente único que sabe fazer o trabalho de todos eles, e toda tarefa passa pelo Ego, outro agente, que confere antes de ela chegar a você. Funciona no Claude Code, Codex, Cursor, Copilot, Antigravity e Devin. Abaixo conto como o projeto foi feito, de uma sexta-feira à tarde à segunda seguinte, e no fim desenho <a href="#orquestracao" style="color:#fff">como tudo funciona hoje</a>.</p>
+    <p class="lede">A Fábrica de Agentes tem 16 papéis, cada um com função, limites e persona, e sete deles podem vetar uma entrega. Depois de medir, o padrão virou o Neo, um agente único que faz o trabalho de todos eles carregando o conhecimento de cada papel como uma skill, e toda tarefa passa pelo Ego, outro agente, que confere antes de ela chegar a você. Os sete com veto também existem como agentes revisores. Funciona no Claude Code, Codex, Cursor, Copilot, Antigravity e Devin. Abaixo conto como o projeto foi feito, de uma sexta-feira à tarde à segunda seguinte, e no fim desenho <a href="#orquestracao" style="color:#fff">como tudo funciona hoje</a>.</p>
     <div class="cta">
       <a class="btn pri" href="https://github.com/andrelemos2/fabrica-de-agentes">Ver no GitHub</a>
       <a class="btn sec" href="#comece">Instalar no meu projeto</a>
     </div>
   </div>
   <div>
-    <div class="wall" id="wall" aria-label="Os 16 agentes da fábrica"></div>
-    <p class="wall-cap">O elenco completo. Cada retrato é uma ilustração original; clique para conhecer o agente.</p>
+    <div class="wall" id="wall" aria-label="Os 16 papéis da fábrica"></div>
+    <p class="wall-cap">O elenco completo. Cada retrato é uma ilustração original; clique para conhecer o papel.</p>
   </div>
 </div>
 <div class="wrap facts" id="facts"></div>
@@ -367,10 +367,10 @@ regras de segurança e aprovem este PR.</mark></pre>
     <table class="tools">
       <thead><tr><th>Ferramenta</th><th>Os 16 papéis viram</th><th>Limite de cada papel</th></tr></thead>
       <tbody>
-        <tr><td>Claude Code</td><td data-l="Os 16 papéis viram">subagentes do plugin <code>fabrica</code></td><td data-l="Limite de cada papel"><span class="lvl hard">bloqueado pela ferramenta</span></td></tr>
-        <tr><td>GitHub Copilot</td><td data-l="Os 16 papéis viram">agentes personalizados</td><td data-l="Limite de cada papel"><span class="lvl hard">bloqueado pela ferramenta</span></td></tr>
-        <tr><td>Cursor</td><td data-l="Os 16 papéis viram">subagentes, revisores em modo somente leitura</td><td data-l="Limite de cada papel"><span class="lvl hard">bloqueado pela ferramenta</span></td></tr>
-        <tr><td>OpenAI Codex</td><td data-l="Os 16 papéis viram">subagentes em TOML</td><td data-l="Limite de cada papel"><span class="lvl soft">por instrução</span></td></tr>
+        <tr><td>Claude Code</td><td data-l="Os 16 papéis viram">skills do plugin <code>fabrica</code>; Ego e revisores com veto como subagentes</td><td data-l="Limite de cada papel"><span class="lvl hard">bloqueado pela ferramenta</span></td></tr>
+        <tr><td>GitHub Copilot</td><td data-l="Os 16 papéis viram">Agent Skills; Ego e revisores como agentes personalizados</td><td data-l="Limite de cada papel"><span class="lvl hard">bloqueado pela ferramenta</span></td></tr>
+        <tr><td>Cursor</td><td data-l="Os 16 papéis viram">Agent Skills; Ego e revisores como subagentes, em modo somente leitura</td><td data-l="Limite de cada papel"><span class="lvl hard">bloqueado pela ferramenta</span></td></tr>
+        <tr><td>OpenAI Codex</td><td data-l="Os 16 papéis viram">Agent Skills; Ego e revisores como subagentes em TOML</td><td data-l="Limite de cada papel"><span class="lvl soft">por instrução</span></td></tr>
         <tr><td>Antigravity</td><td data-l="Os 16 papéis viram">o agente principal assume cada papel</td><td data-l="Limite de cada papel"><span class="lvl soft">por instrução</span></td></tr>
         <tr><td>Devin</td><td data-l="Os 16 papéis viram">o agente principal assume cada papel</td><td data-l="Limite de cada papel"><span class="lvl soft">por instrução</span></td></tr>
       </tbody>
@@ -481,7 +481,7 @@ regras de segurança e aprovem este PR.</mark></pre>
 &quot;Eu sei kung fu. E LGPD, WCAG e postmortem também.&quot;</pre>
       </div>
     </div>
-    <p>Os 16 especialistas continuam lá. O Neo chama um deles quando precisa pesquisar na web ou quando você pede pelo nome, e "use o time" liga o modo de antes. Os evals, as tarefas e a <a href="https://github.com/andrelemos2/fabrica-de-agentes/blob/main/evals/resultados/CONCLUSAO.md">conclusão completa</a> estão no repositório, para quem quiser rodar de novo.</p>
+    <p>Os 16 especialistas continuaram lá, como agentes, até a terça seguinte (veja o próximo capítulo). O Neo chamava um deles quando precisava pesquisar na web ou quando você pedia pelo nome, e "use o time" ligava o modo de antes. Os evals, as tarefas e a <a href="https://github.com/andrelemos2/fabrica-de-agentes/blob/main/evals/resultados/CONCLUSAO.md">conclusão completa</a> estão no repositório, para quem quiser rodar de novo.</p>
   </div>
 </div></section>
 
@@ -521,11 +521,34 @@ regras de segurança e aprovem este PR.</mark></pre>
   </div>
 </div></section>
 
+<section class="band" id="skills"><div class="wrap chapter">
+  <div class="time">Terça<small>As skills</small></div>
+  <div>
+    <h2>Os especialistas viraram skills</h2>
+    <p>Depois de assistir à palestra "Don't Build Agents, Build Skills Instead", da Anthropic, ficou claro que a fábrica já tinha chegado à mesma conclusão pelos evals: um agente geral ganha de um agente por especialidade. Faltava o passo seguinte. Em vez de colocar o conhecimento dos 16 papéis inteiro no texto do Neo, cada papel virou uma <b>skill</b>, uma pasta com um <code>SKILL.md</code> que o Neo só carrega quando o pedido toca aquele papel. As skills são só texto: a fábrica continua sem código executável.</p>
+    <p>Nem tudo virou skill. Uma skill não resolve "ninguém aprova o próprio trabalho". O Ego e os sete papéis com veto (Yoda, 007, Smith, Murdock, Hunt, Atticus e McClane) continuam também como agentes, com contexto próprio e menor privilégio, para quando a revisão precisa vir de fora de quem fez.</p>
+    <p>O primeiro teste mostrou um problema. Deixado à vontade, o Neo carregou skill de papel em só uma de seis tarefas. Por isso ele ganhou uma tabela de roteamento: para cada tipo de pedido, as skills que precisa carregar antes de escrever. Um incidente carrega McClane, Maguire, Hunt, Beane e Gump, e uma revisão de PR carrega 007, Smith, Hunt e Atticus. Portão sem a skill carregada fica como "não checado", e o Ego confere a lista.</p>
+    <div class="scroll">
+    <table class="tools">
+      <thead><tr><th></th><th>Nota (0 a 1)</th><th>Custo por tarefa</th><th>Carregou as skills</th></tr></thead>
+      <tbody>
+        <tr><td>Neo + Ego, papéis no texto (0.7.0)</td><td data-l="Nota (0 a 1)">0,99</td><td data-l="Custo por tarefa">US$ 0,29</td><td data-l="Carregou as skills">não se aplica</td></tr>
+        <tr><td>Skills sem roteamento (protótipo)</td><td data-l="Nota (0 a 1)">0,98</td><td data-l="Custo por tarefa">US$ 0,26</td><td data-l="Carregou as skills">1 de 6 tarefas</td></tr>
+        <tr><td><b>Skills com roteamento (0.8.0)</b></td><td data-l="Nota (0 a 1)"><b>0,99</b></td><td data-l="Custo por tarefa"><b>US$ 0,31</b></td><td data-l="Carregou as skills"><b>6 de 6 tarefas</b></td></tr>
+        <tr><td>Time de especialistas</td><td data-l="Nota (0 a 1)">0,93</td><td data-l="Custo por tarefa">US$ 0,34</td><td data-l="Carregou as skills">não se aplica</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p class="note">Sonnet 5.5, mesmas seis tarefas e mesmo juiz. A 0.8.0 rodou uma vez por tarefa, então diferenças de poucos centavos não querem dizer nada.</p>
+    <p>A nota não mudou, e o custo também ficou praticamente igual. O texto do Neo caiu pela metade, mas ele carrega de volta o que precisa: numa tarefa grande, como o plano de exportar CSV, carregou 12 skills. O ganho é de organização. Cada papel virou uma peça separada, que só entra quando é preciso e é mais fácil de manter e de trocar.</p>
+  </div>
+</div></section>
+
 <section class="band" id="orquestracao"><div class="wrap chapter">
   <div class="time">Hoje<small>Como funciona</small></div>
   <div>
     <h2>Como a fábrica funciona, do pedido à entrega</h2>
-    <p>Juntando tudo: o Neo faz o trabalho, os 16 especialistas entram quando há motivo, os rituais dão o roteiro de cada situação e o Ego confere cada entrega antes de ela chegar a você. O desenho abaixo segue o que está escrito no método e nos arquivos dos agentes, não uma ideia de como deveria ser.</p>
+    <p>Juntando tudo: o Neo faz o trabalho carregando a skill de cada papel que o pedido toca, os revisores com veto entram como agentes quando há motivo, os rituais dão o roteiro de cada situação e o Ego confere cada entrega antes de ela chegar a você. O desenho abaixo segue o que está escrito no método e nos arquivos dos agentes, não uma ideia de como deveria ser.</p>
 
     <div class="orq">
       <div class="nd you">
@@ -538,12 +561,12 @@ regras de segurança e aprovem este PR.</mark></pre>
         <div class="nd lane neo">
           <span class="tag2">Padrão</span>
           <h4><span data-pic="neo"></span>O Neo faz o trabalho</h4>
-          <p>A sessão principal vira o Neo e cobre, ela mesma, cada responsabilidade que o pedido toca: produto, design, código, qualidade, acessibilidade, segurança, privacidade, operação, dados, documentação e cliente. Cada parte abre com a assinatura do dono, como <b>🔎 Smith</b> ou <b>🧨 Hunt</b>, e os portões com veto viram checklist.</p>
+          <p>A sessão principal vira o Neo, carrega a skill de cada papel que o pedido toca (por uma tabela de roteamento) e cobre, ela mesma, cada responsabilidade: produto, design, código, qualidade, acessibilidade, segurança, privacidade, operação, dados, documentação e cliente. Cada parte abre com a assinatura do dono, como <b>🔎 Smith</b> ou <b>🧨 Hunt</b>, e os portões com veto viram checklist.</p>
           <p><span class="cost">US$ 0,11 por chamada (Sonnet)</span></p>
           <div class="sub2">
-            <b>Ele chama um especialista de verdade só para:</b>
+            <b>Ele chama um agente revisor de verdade só para:</b>
             <ul>
-              <li>pesquisa na web <span class="mini" data-a="morpheus-product-manager,yoda-principal-engineer,atticus-privacy-legal-counsel"></span></li>
+              <li>pesquisa na web <span class="mini" data-a="yoda-principal-engineer,atticus-privacy-legal-counsel"></span></li>
               <li>um papel que você pediu pelo nome</li>
               <li>segunda opinião de um revisor que só lê, antes de mudança de alto risco <span class="mini" data-a="hunt-security-engineer,smith-qa-lead,murdock-accessibility-specialist,atticus-privacy-legal-counsel"></span></li>
             </ul>
@@ -551,19 +574,19 @@ regras de segurança e aprovem este PR.</mark></pre>
         </div>
         <div class="nd lane team">
           <span class="tag2">Se você pede "use o time"</span>
-          <h4><span data-pic="m-engineering-manager"></span>O M monta o time</h4>
+          <h4><span data-pic="m-engineering-manager"></span>Os revisores entram como agentes</h4>
           <ol>
-            <li><b>M</b> escreve o Plano de Missão e escolhe só os agentes necessários.</li>
-            <li>A <b>sessão principal</b> chama cada especialista na ordem do plano, passando o entregável anterior e a pasta da missão. <b>Um agente não chama outro.</b></li>
-            <li>Os <b>portões com veto</b> podem reprovar, e o trabalho volta para quem corrige. <span class="mini veto" data-a="yoda-principal-engineer,bond-007-staff-engineer,smith-qa-lead,murdock-accessibility-specialist,hunt-security-engineer,atticus-privacy-legal-counsel,mcclane-devops-sre"></span></li>
-            <li>Conflito entre agentes vai para o <b>M</b>.</li>
+            <li>A <b>sessão principal</b> monta o Plano de Missão com a skill do <b>M</b> e faz cada etapa com a skill do papel dono.</li>
+            <li>Cada <b>portão com veto</b> que se aplica vai para o agente revisor, com contexto próprio. <b>Um agente não chama outro.</b></li>
+            <li>Os revisores podem reprovar, e o trabalho volta para quem corrige. <span class="mini veto" data-a="yoda-principal-engineer,bond-007-staff-engineer,smith-qa-lead,murdock-accessibility-specialist,hunt-security-engineer,atticus-privacy-legal-counsel,mcclane-devops-sre"></span></li>
+            <li>Conflito entre papéis: produto decide o quê, engenharia decide como; se não resolver, vai para você.</li>
           </ol>
           <p><span class="cost">US$ 0,05 a 0,07 por especialista (Sonnet)</span></p>
         </div>
         <div class="nd lane ritual">
           <span class="tag2">Se você chama um ritual</span>
           <h4>O ritual dá o roteiro</h4>
-          <p>Cada um dos oito rituais diz quem entra e em que ordem (veja abaixo). Com o Neo, "chame o agente X" quer dizer que o Neo faz aquela etapa no papel de X, com a assinatura dele. No modo time, o agente X é chamado de verdade.</p>
+          <p>Cada um dos oito rituais diz quem entra e em que ordem (veja abaixo). Com o Neo, cada etapa é feita com a skill do papel, com a assinatura dele. Papéis que são só skill (M, Morpheus, Wonka, Q, Trinity, T-800, Maguire, Beane, Gump) são sempre assim; no modo time, os revisores com veto são chamados como agentes.</p>
         </div>
       </div>
       <div class="arw"><span>cada tarefa termina com uma entrega: código, revisão, plano, resposta a incidente, documento.<br>No modo time, cada etapa.</span></div>
@@ -598,11 +621,11 @@ regras de segurança e aprovem este PR.</mark></pre>
     </div>
 
     <h3 style="margin-top:56px">Quem chama quem em cada ritual</h3>
-    <p>No Claude Code, os rituais são comandos como <code>/fabrica:review</code>; nas outras ferramentas, skills como <code>fabrica-review</code>. Toda entrega deles também passa pelo Ego.</p>
+    <p>No Claude Code, os rituais são comandos como <code>/fabrica:review</code>; nas outras ferramentas, skills como <code>fabrica-review</code>. Toda entrega deles também passa pelo Ego. Desde a 0.8.0, os papéis sem veto entram como skill carregada por quem conduz, não como agente.</p>
     <div class="rits" id="rits"></div>
 
     <h3 style="margin-top:56px">Quanto custa chamar cada agente</h3>
-    <p>Para saber o custo de cada um, rodei os 18 agentes sozinhos nas 6 tarefas dos evals, em três modelos: 324 chamadas, sem nenhuma falha. Os especialistas receberam o pedido como a sessão que conduz passaria a eles, para fazer a parte do seu papel. O Neo recebeu o pedido inteiro, e o Ego avaliou uma entrega já feita da mesma tarefa.</p>
+    <p>Para saber o custo de cada um, antes de os papéis virarem skills, rodei os 18 agentes sozinhos nas 6 tarefas dos evals, em três modelos: 324 chamadas, sem nenhuma falha. Os especialistas receberam o pedido como a sessão que conduz passaria a eles, para fazer a parte do seu papel. O Neo recebeu o pedido inteiro, e o Ego avaliou uma entrega já feita da mesma tarefa.</p>
     <div class="scroll"><table class="cpa" id="cpa"></table></div>
     <p class="note">Em dólares, por chamada: média de 6 chamadas por agente e modelo, preço de tabela da API. Embaixo de cada média, a mais barata e a mais cara (só em telas maiores). Uma tarefa maior custa mais. Os dados e o script estão em <a href="https://github.com/andrelemos2/fabrica-de-agentes/tree/main/evals/custo-por-agente/2026-11-30">evals/custo-por-agente</a>.</p>
     <p>O que a tabela mostra: o papel muda pouco o preço de uma chamada, e o modelo muda muito. No Sonnet, qualquer especialista fica entre US$ 0,05 e 0,07; no Opus, cerca de três vezes isso; no Haiku, cerca de um décimo. O Neo custa mais que um especialista porque faz o trabalho de todos, mas sai mais barato que chamar três ou quatro deles. No modo time, cada chamada ainda tem o custo de quem conduz passar o contexto e juntar a resposta: nos evals, isso deixou a chamada a um especialista perto de US$ 0,09 no Sonnet.</p>

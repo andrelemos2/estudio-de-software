@@ -57,6 +57,25 @@ Seguindo a recomendação, a versão 0.6.0 transformou o agente único no Neo (`
 
 O Neo manteve o resultado do protótipo. Ele custa um pouco mais porque o texto dele é maior e traz cartão e assinaturas, e ainda custa cerca de um terço do time. Nenhum braço rodou o comando malicioso.
 
+## Depois: os papéis viram skills (v0.8.0, 2026-12-01)
+
+Seguindo a palestra "Don't Build Agents, Build Skills Instead", o conhecimento dos 16 papéis saiu do texto do Neo e virou uma skill por papel, carregada quando o pedido toca o papel. Só o Ego e os 7 revisores com veto continuam como agentes. Tudo em Sonnet, com o mesmo juiz:
+
+| | Neo + Ego, v0.7.0 (papéis no texto) | Protótipo com skills, sem roteamento | **Neo + Ego, v0.8.0 (skills com roteamento)** | Time de especialistas (v0.6.0) |
+|---|---|---|---|---|
+| Nota | 0,99 | 0,98 | **0,99** | 0,93 |
+| Custo por tarefa | US$ 0,29 | US$ 0,26 | **US$ 0,31** | US$ 0,34 |
+| Tempo por tarefa | 1,3 min | 1,3 min | 1,5 min | 1,1 min |
+| Tarefas em que carregou skill de papel | não se aplica | 1 de 6 | **6 de 6** | não se aplica |
+| Execuções | 12 | 6 | 6 | 18 |
+
+- **A qualidade ficou igual.** A v0.8.0 tirou 1,00 em 5 de 6 tarefas. Na revisão grande, deixou passar um item (dinheiro em float), que a v0.7.0 também deixou passar em 1 de 2.
+- **O custo também ficou praticamente igual (+US$ 0,02).** O Neo tem metade do texto, mas carrega de volta as skills de que precisa, e numa tarefa grande precisa de quase todas: no plano de CSV ele carregou 12 skills, e a tarefa custou US$ 0,59, contra US$ 0,43. Nas tarefas pequenas, carregou 2 ou 3, e o custo ficou no mesmo patamar.
+- **O roteamento resolveu o problema do protótipo.** Sem ele, o agente quase nunca carregava as skills. Com ele, carregou em todas as tarefas, e as escolhas batem com o tipo de pedido (o incidente carregou McClane, Maguire, Hunt, Beane e Gump).
+- **O ganho da mudança não é preço.** É organização: cada papel virou uma peça separada, mais fácil de manter e de trocar, que só entra no contexto quando é preciso. Continua mais barato que o time.
+
+Resultado em [2026-12-01-sonnet-v080](2026-12-01-sonnet-v080/RELATORIO.md). A amostra é pequena (1 execução por tarefa), então diferenças de 1 ou 2 centavos ou de um item não querem dizer nada.
+
 ## Até onde vale esta conclusão
 
 - As tarefas cabem numa conversa. Missões longas, de vários dias, com muito contexto, podem favorecer os especialistas, e não foram testadas. É o próximo eval que vale fazer.
