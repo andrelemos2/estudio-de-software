@@ -4,7 +4,7 @@
 
 Um time de produto e engenharia feito de agentes de IA, para usar no dia a dia nas ferramentas de código com IA.
 
-O padrão é o **Neo**, um agente único que sabe fazer o trabalho dos 16 especialistas da fábrica e entrega tudo numa conversa só. Cada tarefa, do Neo ou de qualquer especialista, é conferida por outro agente, o **Ego**, antes de chegar a você. Os 16 especialistas, cada um com função, limites e persona, continuam disponíveis quando você quiser um papel específico. Vêm junto 8 rituais e templates para cada entregável. Funciona no Claude Code, Codex, Cursor, Copilot, Antigravity e Devin, e não tem código executável.
+O padrão é o **Neo**, um agente único que faz o trabalho dos 16 papéis da fábrica e entrega tudo numa conversa só. O conhecimento de cada papel (checklist, limites, entregável) é uma **skill** que o Neo carrega quando o pedido toca aquele papel. Cada tarefa é conferida por outro agente, o **Ego**, antes de chegar a você, e os 7 papéis com poder de veto também existem como **agentes revisores**, com contexto próprio, para quando a revisão precisa vir de fora. Vêm junto 8 rituais e templates para cada entregável. Funciona no Claude Code, Codex, Cursor, Copilot, Antigravity e Devin, e não tem código executável.
 
 [Galeria do time](docs/galeria/index.html) | [Evals](evals/) | [Guia de adoção](docs/adocao.md) | [Rituais](docs/rituais.md) | [Matriz RACI](docs/raci.md) | [Exemplo de missão](examples/missao-exemplo/) | [Segurança](SECURITY.md)
 
@@ -14,19 +14,21 @@ O padrão é o **Neo**, um agente único que sabe fazer o trabalho dos 16 especi
 
 ## Por que existe
 
-Pedir "faça uma tela de cadastro" para um único agente gera código, mas pula o que um time faz: entender o problema, desenhar, pensar em segurança, testar, checar acessibilidade, planejar o deploy e avisar o cliente. A Fábrica de Agentes divide esse trabalho entre especialistas. Cada um sabe o que faz, o que não faz e para quem passa o trabalho, e alguns podem reprovar uma entrega.
+Pedir "faça uma tela de cadastro" para um único agente gera código, mas pula o que um time faz: entender o problema, desenhar, pensar em segurança, testar, checar acessibilidade, planejar o deploy e avisar o cliente. A Fábrica de Agentes descreve esse trabalho em 16 papéis. Cada um sabe o que faz, o que não faz e para quem passa o trabalho, e alguns podem reprovar uma entrega.
 
-Cada agente tem um nome de filme de Hollywood, para o time lembrar fácil de quem faz o quê.
+Cada papel tem um nome de filme de Hollywood, para o time lembrar fácil de quem faz o quê.
 
 ## O Neo, agente único (modo padrão)
 
 <img src="docs/avatars/neo-agente-unico.svg" width="72" align="left">
 
-**Neo** (Matrix) carrega no cérebro a habilidade de que precisa na hora. Ele junta, num agente só, a missão, as responsabilidades, o formato de entrega e a definição de pronto dos 16 especialistas, mais as regras de segurança e o "Prova antes do aval". Para cada pedido, cobre cada papel que o pedido toca, passa pelos portões com veto como checklist e abre cada parte da resposta com a assinatura do especialista correspondente (`🔎 Smith`, `🧨 Hunt`...).
+**Neo** (Matrix) carrega no cérebro a habilidade de que precisa na hora ("Eu sei kung fu"). Ele cobre, num agente só, os 16 papéis, mas não carrega todos o tempo todo: a missão, o checklist, os limites e o entregável de cada papel ficam numa skill (`papel-<nome>`), e ele carrega as que o pedido toca, seguindo uma tabela de roteamento (revisão de PR carrega 007, Smith, Hunt e Atticus; incidente carrega McClane, Maguire, Hunt, Beane e Gump, e assim por diante). Depois cobre cada papel, passa pelos portões com veto como checklist e abre cada parte da resposta com a assinatura do especialista correspondente (`🔎 Smith`, `🧨 Hunt`...).
 
 **Por que ele é o padrão:** a fábrica tem [evals](evals/) que rodam as mesmas tarefas com o time de especialistas e com um agente único. O agente único achou mais problemas (nota 0,99 contra 0,94), custou cerca de um terço e levou metade do tempo. Quando o trabalho é dividido, quem coordena esquece de chamar algum papel, e detalhes se perdem ao juntar as respostas. Veja a [conclusão](evals/resultados/CONCLUSAO.md).
 
-O Neo chama um especialista de verdade só quando precisa de pesquisa na web (Morpheus, Yoda, Atticus), quando você pede um papel pelo nome, ou para uma segunda opinião de um revisor que só lê antes de uma mudança de alto risco. Para trabalhar com o time completo, diga "use o time".
+**Por que skills, e não um agente por papel:** é a tese da palestra "Don't Build Agents, Build Skills Instead" (Anthropic): um agente geral com conhecimento empacotado em skills, carregadas só quando precisa. Os evals da fábrica já tinham mostrado que um agente só ganha do time. Um protótipo com os papéis em skills (`evals/resultados/2026-12-01-sonnet-neo-skills/`, rodada parcial) teve nota 1,00 em 7 de 8 tarefas, mas mostrou o risco: deixado à vontade, o agente quase nunca carregava a skill de papel. Por isso o Neo tem a tabela de roteamento, lista na resposta as skills que carregou, e o Ego confere.
+
+O Neo chama um agente revisor de verdade só quando precisa de pesquisa na web (Yoda, Atticus), quando você pede o papel pelo nome, ou para uma segunda opinião antes de uma mudança de alto risco. Diga "use o time" para que cada portão com veto seja revisado pelo agente dele.
 
 <br clear="left">
 
@@ -42,9 +44,11 @@ Se o Ego reprova, quem fez corrige e ele confere de novo, até duas rodadas. O q
 
 <br clear="left">
 
-## Os especialistas
+## Os 16 papéis
 
-| | Agente (filme) | Papel | Veto |
+Todos existem como skill `papel-<nome>`. Os que têm veto também existem como agente revisor (`fabrica:<nome>` no Claude Code), com ferramentas restritas.
+
+| | Papel (filme) | Responsabilidade | Veto (também agente) |
 |---|---|---|---|
 | <img src="docs/avatars/m-engineering-manager.svg" width="48"> | **M** (007) | Engineering Manager, despacha as missões | |
 | <img src="docs/avatars/morpheus-product-manager.svg" width="48"> | **Morpheus** (Matrix) | Product Manager | aceite de produto |
@@ -63,7 +67,7 @@ Se o Ego reprova, quem fez corrige e ele confere de novo, até duas rodadas. O q
 | <img src="docs/avatars/beane-data-analyst.svg" width="48"> | **Beane** (O Homem que Mudou o Jogo) | Dados e analytics | |
 | <img src="docs/avatars/gump-technical-writer.svg" width="48"> | **Gump** (Forrest Gump) | Technical Writer | |
 
-Cada arquivo em [`src/agents/`](src/agents/) traz: persona (arquétipo, jeito de falar e de decidir, ponto cego), soft e hard skills com nível de 1 a 5, mapa de habilidades em 10 áreas, missão, responsabilidades, fora do escopo, formato do entregável e handoffs.
+Cada arquivo em [`src/agents/`](src/agents/) (revisores com veto, Neo e Ego) e em [`src/papeis/`](src/papeis/) (papéis que são só skill) traz: persona (arquétipo, jeito de falar e de decidir, ponto cego), soft e hard skills com nível de 1 a 5, mapa de habilidades em 10 áreas, missão, responsabilidades, fora do escopo, formato do entregável e handoffs.
 
 ### O personagem em cena
 Quando um agente entra em uma etapa, ele se apresenta com um cartão em texto, que aparece igual em qualquer terminal ou chat:
@@ -98,11 +102,11 @@ O retrato ilustrado (SVG) aparece no GitHub, na página do projeto e em editores
 
 ## Funciona em qualquer ferramenta
 
-Uma fonte única em [`src/`](src/) gera o formato nativo de cada ferramenta em [`dist/`](dist/). A base comum é o padrão aberto AGENTS.md mais Agent Skills (`SKILL.md`), que as principais ferramentas já leem. Onde a ferramenta tem subagentes, cada papel vira um subagente nativo com as permissões mínimas dele.
+Uma fonte única em [`src/`](src/) gera o formato nativo de cada ferramenta em [`dist/`](dist/). A base comum é o padrão aberto AGENTS.md mais Agent Skills (`SKILL.md`), que as principais ferramentas já leem. Cada papel vira uma skill. Onde a ferramenta tem subagentes, o Ego e os revisores com veto viram subagentes nativos com as permissões mínimas de cada um.
 
 | Ferramenta | O que ela lê da fábrica | Como o Neo e os 16 papéis funcionam |
 |---|---|---|
-| **Claude Code** | plugin (`dist/claude-code`) | Neo como agente principal (veja a instalação); especialistas como subagentes `fabrica:<nome>`, ferramentas restritas por papel |
+| **Claude Code** | plugin (`dist/claude-code`) | Neo como agente principal (veja a instalação); papéis como skills `fabrica:papel-<nome>`; Ego e revisores com veto como subagentes `fabrica:<nome>`, ferramentas restritas por papel |
 | **OpenAI Codex** | `AGENTS.md`, `.agents/skills/`, `.codex/agents/*.toml` | subagentes nativos; limites de ferramenta por instrução |
 | **Cursor** | `AGENTS.md`, `.agents/skills/`, `.cursor/agents/` | subagentes nativos; revisores e pesquisadores em modo `readonly` |
 | **GitHub Copilot** | `AGENTS.md`, `.agents/skills/`, `.github/agents/*.agent.md` | agentes personalizados com `tools` restritas por papel |
@@ -160,15 +164,15 @@ Veja como o projeto trata prompt injection e cadeia de suprimentos em [SECURITY.
 |---|---|---|
 | Qualquer pedido | é só pedir, em linguagem natural | o Neo faz, cobrindo cada papel que o pedido toca |
 | Depois de cada tarefa | automático (ou `/fabrica:avaliar` / `fabrica-avaliar` para avaliar de novo) | o Ego confere a entrega antes de ela chegar a você |
-| Chegou um pedido grande | `/fabrica:missao quero exportar relatórios em CSV` ou `fabrica-missao` | M monta o plano, cria `docs/missoes/<data>-<slug>/` |
-| Começo do dia | `/fabrica:daily` (`fabrica-daily`) | M lê o `STATUS.md` das missões abertas |
+| Chegou um pedido grande | `/fabrica:missao quero exportar relatórios em CSV` ou `fabrica-missao` | o plano sai da skill do M, em `docs/missoes/<data>-<slug>/` |
+| Começo do dia | `/fabrica:daily` (`fabrica-daily`) | lê o `STATUS.md` das missões abertas, com a skill do M |
 | Antes do merge | `/fabrica:review` (`fabrica-review`) | 007, Smith, Murdock, Hunt e Atticus dão o veredito |
 | Decisão estrutural | `/fabrica:adr usar fila para notificações` ou `fabrica-adr` | Yoda escreve, Hunt e McClane opinam |
 | Produção pegou fogo | `/fabrica:incidente checkout retornando 500` ou `fabrica-incidente` | McClane assume o comando |
-| Entrega pronta | `/fabrica:fechar 2026-11-27-exportar-csv` ou `fabrica-fechar` | M confere o pronto, Gump e Maguire finalizam |
-| Fim do ciclo | `/fabrica:retro últimas 2 semanas` ou `fabrica-retro` | Cada agente comenta, M define ações |
+| Entrega pronta | `/fabrica:fechar 2026-11-27-exportar-csv` ou `fabrica-fechar` | confere o pronto com a skill do M; skills de Gump e Maguire finalizam |
+| Fim do ciclo | `/fabrica:retro últimas 2 semanas` ou `fabrica-retro` | cada papel comenta, ações com a skill do M |
 
-Com o Neo como agente principal, ele mesmo faz as etapas dos rituais, cada uma com a assinatura do papel; peça "use o time" para que cada etapa vá para o especialista. Nas outras ferramentas, chame a skill pelo nome (ex.: `fabrica-missao`) ou peça em linguagem natural: *"abra uma missão da fábrica para exportar relatórios"*. Você também pode chamar qualquer agente direto: *"use o hunt-security-engineer para revisar o login"* (no Claude Code, `fabrica:hunt-security-engineer`).
+Com o Neo como agente principal, ele mesmo faz as etapas dos rituais, cada uma com a assinatura do papel; peça "use o time" para que cada portão com veto vá para o agente revisor. Nas outras ferramentas, chame a skill pelo nome (ex.: `fabrica-missao`) ou peça em linguagem natural: *"abra uma missão da fábrica para exportar relatórios"*. Você também pode chamar um agente revisor direto: *"use o hunt-security-engineer para revisar o login"* (no Claude Code, `fabrica:hunt-security-engineer`).
 
 Veja os [rituais](docs/rituais.md) em detalhe e o [exemplo de missão completa](examples/missao-exemplo/).
 
@@ -213,7 +217,7 @@ Missões pequenas usam atalhos: um bug simples passa só por 007 → Q ou Trinit
 
 ## Adotando aos poucos
 
-Comece pelo Neo: ele já cobre os 16 papéis. Se quiser o modo time, não precisa ligar os 16 no primeiro dia. O [guia de adoção](docs/adocao.md) propõe três níveis: dupla (007 + Smith), núcleo (+ Morpheus, Q/Trinity, Hunt) e time completo.
+Comece pelo Neo: ele já cobre os 16 papéis com as skills. Se quiser o modo time, não precisa ligar todos os revisores no primeiro dia. O [guia de adoção](docs/adocao.md) propõe três níveis: dupla (007 + Smith), núcleo (+ Morpheus, Q/Trinity, Hunt) e time completo.
 
 ## Personalizar
 

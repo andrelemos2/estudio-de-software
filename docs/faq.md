@@ -13,7 +13,7 @@ Como troco o nome do Neo?
 Renomeie `src/agents/neo-agente-unico.md`, mude o `name` e o título dentro dele, ajuste a constante `PRINCIPAL` em `scripts/gerar.py`, troque `neo-agente-unico` nos outros arquivos (`grep -rn neo-agente-unico src docs README.md` mostra onde) e rode `python3 scripts/gerar.py`.
 
 Um agente chama o outro sozinho?
-No modo time, não. No Claude Code um subagente não chama outro. A sessão principal segue o plano do M e chama cada agente na ordem, passando o entregável anterior. As regras estão na skill do método (`fabrica:metodo` no Claude Code, `fabrica-metodo` nas outras), que os rituais carregam.
+No modo time, não. No Claude Code um subagente não chama outro. A sessão principal monta o plano com a skill do M, faz cada etapa com a skill do papel e chama o agente revisor de cada portão com veto, passando o entregável. As regras estão na skill do método (`fabrica:metodo` no Claude Code, `fabrica-metodo` nas outras), que os rituais carregam.
 
 Funciona fora do Claude Code?
 Sim. Em todas, o `AGENTS.md` pede para o agente principal trabalhar como o Neo. Codex, Cursor e GitHub Copilot também recebem o Neo e os 16 papéis como agentes nativos. Antigravity, Devin e outras ferramentas que leem `AGENTS.md` usam o mesmo conteúdo, com o agente principal assumindo o Neo. Os rituais são Agent Skills (`fabrica-missao`, `fabrica-review`...). Veja a tabela no README.

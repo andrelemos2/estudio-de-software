@@ -11,7 +11,7 @@ Abra uma missão da Fábrica de Agentes para este pedido:
 o que o usuário pediu ao acionar este ritual
 
 Passos:
-1. Chame o subagente `m-engineering-manager` com o pedido e peça um Plano de Missão no formato de `.agents/skills/fabrica-metodo/templates/00-plano-de-missao.md`. Peça que ele escolha só os agentes necessários (bug simples não precisa do time inteiro).
+1. Carregue a skill `fabrica-papel-m-engineering-manager` e monte, com o pedido, um Plano de Missão no formato de `.agents/skills/fabrica-metodo/templates/00-plano-de-missao.md`. Escolha só os papéis necessários (bug simples não precisa do time inteiro).
 2. Crie a pasta `docs/missoes/<data de hoje AAAA-MM-DD>-<slug curto>/`.
 3. Salve o plano como `00-plano.md` e crie `STATUS.md` a partir de `.agents/skills/fabrica-metodo/templates/STATUS.md`, com uma linha por etapa do plano.
-4. Mostre o plano resumido (agentes, ordem, quem fecha) e pergunte se pode começar. Se o humano já pediu para seguir direto, chame o primeiro agente do plano passando o pedido e o caminho da pasta.
+4. Mostre o plano resumido (papéis, ordem, quem fecha) e pergunte se pode começar. Se o humano já pediu para seguir direto, carregue a skill do primeiro papel do plano e comece a etapa.

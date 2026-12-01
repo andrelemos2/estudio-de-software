@@ -12,10 +12,11 @@ import json, pathlib, re, shutil, sys, tempfile
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SRC = ROOT / "src"
-VERSION = "0.7.0"
+VERSION = "0.8.0"
 PRINCIPAL = "neo-agente-unico"  # agente único, modo padrão. Trocar o nome: renomeie o arquivo em src/agents e mude aqui.
 AVALIADOR = "ego-avaliador"  # avaliador independente de cada tarefa. Não é um dos 16 papéis.
 FORA_DOS_PAPEIS = {PRINCIPAL, AVALIADOR}
+PAPEIS_SO_SKILL = SRC / "papeis"  # papéis que existem só como skill. Os de src/agents (menos Neo e Ego) são os revisores com veto: agente e skill.
 
 def fm_split(text):
     m = re.match(r"^---\n(.*?)\n---\n(.*)$", text, re.S)
@@ -34,11 +35,49 @@ def secoes(body):
         out[titulo.strip()] = texto.strip()
     return out
 
+SECOES_SKILL = ["Missão", "Responsabilidades", "Fora do escopo (limites)", "Entregável", "Definição de Pronto", "Definição de Pronto (da missão)"]
+
+def arquivos_de_papel():
+    """Os 16 papéis: os revisores com veto (src/agents) e os que só existem como skill (src/papeis)."""
+    ps = [p for p in (SRC / "agents").glob("*.md") if p.stem not in FORA_DOS_PAPEIS] + list(PAPEIS_SO_SKILL.glob("*.md"))
+    return sorted(ps, key=lambda p: p.stem)
+
+def papeis_info():
+    out = []
+    for p in arquivos_de_papel():
+        fm, body = fm_split(p.read_text(encoding="utf-8"))
+        h = re.search(r"^# Agente (.+?): (.+)$", body, re.M)
+        sig = re.search(r"^Assinatura: (\S+) ", body, re.M)
+        quando = re.search(r"\bUse (.*)$", fm["description"]).group(1).rstrip(".")
+        out.append(dict(slug=p.stem, nome=h.group(1), papel=h.group(2), emoji=sig.group(1), quando=quando,
+                        secoes=secoes(body), agente=p.parent.name == "agents"))
+    return out
+
+def skill_de_papel(i):
+    """SKILL.md de um papel, com placeholders de variante ({{agente:...}}, {{skill:metodo}})."""
+    desc = (f"{i['papel']} ({i['emoji']} {i['nome']}) da fábrica: missão, checklist, limites, entregável e definição de pronto do papel. "
+            f"Carregue antes de cobrir este papel numa resposta. Use {i['quando']}.")
+    assert len(desc) <= 1024, i["slug"]
+    corpo = [f"---\nname: papel-{i['slug']}\ndescription: {yaml_str(desc)}\n---\n",
+             f"# {i['emoji']} {i['nome']}: {i['papel']}\n",
+             f"Você está cobrindo o papel de {i['papel']}, com o método da skill {{{{skill:metodo}}}}. Abra este trecho da resposta com a assinatura `{i['emoji']} {i['nome']}`. "
+             "Quando o texto abaixo citar outro papel pelo nome (M, Smith, Hunt, Q...), entenda como \"você, naquele papel\", e carregue a skill dele se ainda não carregou.\n"]
+    if i["agente"]:
+        corpo.append(f"Este papel também existe como agente revisor, {{{{agente:{i['slug']}}}}}, com contexto próprio e poder de veto. "
+                     "Esta skill é o conhecimento para você cobrir o papel e passar pelo portão dele como checklist. O agente é a segunda opinião independente, "
+                     "para quando o humano pede, no modo time, ou antes de uma mudança de alto risco.\n")
+    corpo += [f"## {t_}\n{i['secoes'][t_]}\n" for t_ in SECOES_SKILL if t_ in i["secoes"]]
+    return "\n".join(corpo)
+
+def indice_de_papeis():
+    linhas = [f"| {i['emoji']} {i['nome']} | {i['papel']} | {{{{papel:{i['slug']}}}}} | {'agente revisor e skill' if i['agente'] else 'skill'} |"
+              for i in papeis_info()]
+    return "| Papel | Responsabilidade | Skill | Existe como |\n|---|---|---|---|\n" + "\n".join(linhas)
+
 def papeis():
-    """Conteúdo dos 16 especialistas, juntado para o agente único (placeholder {{papeis}})."""
+    """Conteúdo dos 16 papéis, juntado para o Ego, que confere contra todos (placeholder {{papeis}})."""
     blocos = []
-    for p in sorted((SRC / "agents").glob("*.md")):
-        if p.stem in FORA_DOS_PAPEIS: continue
+    for p in arquivos_de_papel():
         _, body = fm_split(p.read_text(encoding="utf-8"))
         h = re.search(r"^# Agente (.+?): (.+)$", body, re.M)
         sig = re.search(r"^Assinatura: (\S+) ", body, re.M)
@@ -54,8 +93,10 @@ def prova_antes_do_aval():
 
 def expandir(text):
     if "{{papeis}}" in text:
-        text = text.replace("{{papeis}}", papeis()).replace("{{prova-antes-do-aval}}", prova_antes_do_aval())
-    return text
+        text = text.replace("{{papeis}}", papeis())
+    if "{{indice-de-papeis}}" in text:
+        text = text.replace("{{indice-de-papeis}}", indice_de_papeis())
+    return text.replace("{{prova-antes-do-aval}}", prova_antes_do_aval())
 
 def agents():
     out = []
@@ -70,6 +111,7 @@ def agents():
 VARIANTS = {
     "plugin": {
         "agente": lambda n: f"`fabrica:{n}`",
+        "papel": lambda n: f"`fabrica:papel-{n}`",
         "skill:metodo": "`fabrica:metodo`",
         "templates": "${CLAUDE_PLUGIN_ROOT}/skills/metodo/templates",
         "args": "$ARGUMENTS",
@@ -77,6 +119,7 @@ VARIANTS = {
     },
     "universal": {
         "agente": lambda n: f"`{n}`",
+        "papel": lambda n: f"`fabrica-papel-{n}`",
         "skill:metodo": "`fabrica-metodo`",
         "templates": ".agents/skills/fabrica-metodo/templates",
         "args": "o que o usuário pediu ao acionar este ritual",
@@ -89,6 +132,7 @@ VARIANTS = {
 def render(text, v):
     t = VARIANTS[v]
     text = re.sub(r"\{\{agente:([a-z0-9-]+)\}\}", lambda m: t["agente"](m.group(1)), text)
+    text = re.sub(r"\{\{papel:([a-z0-9-]+)\}\}", lambda m: t["papel"](m.group(1)), text)
     for k in ("skill:metodo", "templates", "args", "como-chamar"):
         text = text.replace("{{" + k + "}}", t[k])
     assert "{{" not in text, "placeholder não resolvido"
@@ -115,12 +159,12 @@ def build(dist):
     cc = dist / "claude-code"
     write(cc / ".claude-plugin" / "plugin.json", json.dumps({
         "name": "fabrica", "displayName": "Fábrica de Agentes", "version": VERSION,
-        "description": "Um time de produto e engenharia em agentes: o Neo, agente único que faz o trabalho de ponta a ponta (modo padrão), o Ego, que avalia cada tarefa antes de ela chegar ao humano, e 16 especialistas com persona, limites e handoffs, mais rituais e templates. Não executa código: sem hooks, sem MCP, sem scripts.",
+        "description": "Um time de produto e engenharia em agentes: o Neo, agente único que faz o trabalho de ponta a ponta (modo padrão), o Ego, que avalia cada tarefa antes de ela chegar ao humano, os 16 papéis de produto e engenharia como skills que o Neo carrega quando o pedido toca neles, e os 7 revisores com veto também como agentes, com contexto próprio, mais rituais e templates. Não executa código: sem hooks, sem MCP, sem scripts.",
         "author": {"name": "Fábrica de Agentes contributors"}, "license": "MIT", "icon": ".claude-plugin/icon.png",
         "keywords": ["agents", "subagents", "engineering-team", "qa", "accessibility", "security", "pt-br"]}, ensure_ascii=False, indent=2) + "\n")
     write(cc / ".claude-plugin" / "icon.png", (SRC / "assets" / "icon.png").read_bytes())
     for a in A:
-        write(cc / "agents" / f"{a['slug']}.md", a["raw"].replace("](../../docs/avatars/", "](../avatars/"))
+        write(cc / "agents" / f"{a['slug']}.md", render(a["raw"], "plugin").replace("](../../docs/avatars/", "](../avatars/"))
     for s in avatars: write(cc / "avatars" / s.name, s.read_bytes())
     for sk in skills:
         short = sk.name.removeprefix("fabrica-")
@@ -130,19 +174,25 @@ def build(dist):
             if rel.name == "SKILL.md":
                 txt = re.sub(r"^name: .*$", f"name: {short}", txt, count=1, flags=re.M)
             write(cc / "skills" / short / rel, render(txt, "plugin"))
+    for i in papeis_info():
+        write(cc / "skills" / f"papel-{i['slug']}" / "SKILL.md", render(skill_de_papel(i), "plugin"))
 
     # ---------- Universal (AGENTS.md + Agent Skills + subagentes nativos) ----------
     u = dist / "universal"
     tabela = "\n".join(f"| {a['emoji']} **{a['nome']}** | {a['papel']} | `.agents/fabrica/agents/{a['slug']}.md` |" for a in A)
-    agents_md = (SRC / "AGENTS.fabrica.md").read_text(encoding="utf-8").replace("{{tabela}}", tabela)
+    tabela_papeis = "\n".join(f"| {i['emoji']} **{i['nome']}** | {i['papel']} | `fabrica-papel-{i['slug']}`{' (também agente)' if i['agente'] else ''} |" for i in papeis_info())
+    agents_md = (SRC / "AGENTS.fabrica.md").read_text(encoding="utf-8").replace("{{tabela}}", tabela).replace("{{tabela-papeis}}", tabela_papeis)
     write(u / "AGENTS.md", "<!-- fabrica-de-agentes:inicio -->\n" + agents_md.strip() + "\n<!-- fabrica-de-agentes:fim -->\n")
     for sk in skills:
         for f in sk.rglob("*"):
             if f.is_file(): write(u / ".agents" / "skills" / sk.name / f.relative_to(sk), render(f.read_text(encoding="utf-8"), "universal"))
+    for i in papeis_info():
+        txt = skill_de_papel(i).replace(f"name: papel-{i['slug']}", f"name: fabrica-papel-{i['slug']}", 1)
+        write(u / ".agents" / "skills" / f"fabrica-papel-{i['slug']}" / "SKILL.md", render(txt, "universal"))
     for a in A:
         # papel neutro, lido por qualquer ferramenta (e por quem não tem subagentes)
-        write(u / ".agents" / "fabrica" / "agents" / f"{a['slug']}.md", a["raw"].replace("](../../docs/avatars/", "](../avatars/"))
-        body = strip_image(a["body"]).strip() + "\n"
+        write(u / ".agents" / "fabrica" / "agents" / f"{a['slug']}.md", render(a["raw"], "universal").replace("](../../docs/avatars/", "](../avatars/"))
+        body = render(strip_image(a["body"]).strip(), "universal") + "\n"
         tools = a["tools"]
         readonly = not ({"Edit", "Write"} & set(tools))
         # Cursor

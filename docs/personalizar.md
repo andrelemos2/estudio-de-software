@@ -1,7 +1,9 @@
 # Personalizar
 
 ## Anatomia de um agente
-Edite sempre a fonte em `src/`; os formatos de cada ferramenta em `dist/` são gerados por `python3 scripts/gerar.py`. Todo arquivo em `src/agents/` tem:
+Edite sempre a fonte em `src/`; os formatos de cada ferramenta em `dist/` são gerados por `python3 scripts/gerar.py`. Todo arquivo em `src/agents/` (Neo, Ego e os revisores com veto, que viram agentes) e em `src/papeis/` (papéis que viram só skill) tem o formato abaixo. De todos os 16 papéis o gerador tira a skill `papel-<nome>`, com missão, responsabilidades, limites, entregável e definição de pronto. Para um papel deixar de ser agente, ou passar a ser, mova o arquivo entre as duas pastas e acrescente ou tire a linha dele na tabela de roteamento do Neo.
+
+Formato:
 
 ```markdown
 ---

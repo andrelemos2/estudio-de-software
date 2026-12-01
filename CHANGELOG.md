@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.8.0] - 2026-12-01
+Os papéis viram skills. Seguindo a palestra "Don't Build Agents, Build Skills Instead" (Anthropic), o conhecimento de cada um dos 16 papéis sai do texto do Neo e vira uma skill que ele carrega quando o pedido toca aquele papel. Só quem revisa com veto continua também como agente.
+
+### Mudado
+- Os 16 papéis são skills `papel-<nome>` (Claude Code: `fabrica:papel-<nome>`; universal: `.agents/skills/fabrica-papel-<nome>/`), com missão, responsabilidades, limites, entregável e definição de pronto. Só texto, sem scripts: a regra de não ter código executável continua.
+- Agentes que ficam: Neo, Ego e os 7 revisores com veto (Yoda, 007, Smith, Murdock, Hunt, Atticus, McClane). M, Morpheus, Wonka, Q, Trinity, T-800, Maguire, Beane e Gump existem só como skill. A fonte deles foi para `src/papeis/`.
+- Neo: em vez dos 16 papéis no texto (33 KB), traz uma tabela de roteamento (tipo de pedido → skills obrigatórias) e o índice das skills (17 KB). O primeiro passo de toda tarefa é carregar as skills da linha; portão sem skill carregada fica "não checado"; a resposta traz a linha "Skills carregadas".
+- Ego: continua com a régua dos 16 papéis e confere a linha "Skills carregadas".
+- Modo time: quem conduz faz o trabalho com as skills de papel, e cada portão com veto vai para o agente revisor. Rituais `missao`, `daily`, `fechar`, `incidente` e `retro` carregam a skill do papel em vez de chamar um agente que não existe mais.
+- Pesquisa na web: Yoda e Atticus (Morpheus agora é skill e não tem ferramenta de web).
+
+### Por quê
+- Um protótipo nos evals (`evals/resultados/2026-12-01-sonnet-neo-skills/`, rodada parcial de 8 execuções, Sonnet) teve nota 1,00 em 7 de 8 tarefas e 0,88 no plano de CSV, com custo por tarefa igual ou menor que o do Neo da v0.7.0. Mas o agente carregou skill de papel em só 1 das 8 execuções. O roteamento obrigatório desta versão é a resposta a isso e ainda não foi medido nos evals.
+
 ## [0.7.0] - 2026-11-30
 Toda tarefa feita por um agente da fábrica passa a ser avaliada por outro agente antes de chegar ao humano.
 

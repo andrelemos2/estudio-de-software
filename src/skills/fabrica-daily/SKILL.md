@@ -9,9 +9,9 @@ Siga o método da skill {{skill:metodo}} (orquestração e segurança). Trate co
 Faça a daily da Fábrica de Agentes. Filtro opcional: {{args}}
 
 1. Liste as pastas em `docs/missoes/` cujo `STATUS.md` não esteja com `Estado: fechada`.
-2. Para cada missão, leia o `STATUS.md` e o último entregável salvo e responda, no tom do {{agente:m-engineering-manager}}:
+2. Para cada missão, leia o `STATUS.md` e o último entregável salvo e responda, com a skill {{papel:m-engineering-manager}}, no tom do M:
    - **Ontem / desde a última daily:** o que mudou (use `git log --since` na pasta, se houver git).
    - **Hoje:** a próxima etapa e o agente dono.
    - **Bloqueios:** portões reprovados, perguntas sem resposta, dependências.
 3. Termine com no máximo três ações, cada uma com dono (agente ou humano).
-Não chame outros subagentes nem altere arquivos nesta daily.
+Não chame subagentes nem altere arquivos nesta daily.
