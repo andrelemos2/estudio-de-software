@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.9.0] - 2026-12-12
+Um papel novo: Indy (Indiana Jones), cientista de dados de growth e pesquisador de campo.
+
+### Adicionado
+- Papel `indy-growth-data-scientist`: vai a campo (mercado, concorrentes, benchmarks, estudos, pesquisa com usuários), escreve hipóteses de crescimento, desenha e lê testes A/B e experimentos de growth, e mantém o log de experimentos, inclusive dos que falharam. Limites explícitos: growth hacking é experimentação, nunca invasão, spam, coleta que viole termos de uso ou padrão enganoso de interface; sem p-hacking; dado pessoal passa por Atticus e Hunt; não fala com pessoas de fora (prepara o roteiro, o humano conduz).
+- Indy existe como skill (`papel-indy-growth-data-scientist`) e como agente de pesquisa sem veto, que só lê arquivos e a web (`Read, Grep, Glob, WebSearch, WebFetch`). É o primeiro agente da fábrica que não é Neo, Ego nem revisor com veto: `scripts/gerar.py` ganhou a lista `PESQUISADORES`, para a skill dele não dizer que ele veta.
+- Retrato ilustrado, cartão em texto (🧪 Indy), entrada na galeria, no README e na matriz RACI.
+
+### Mudado
+- Beane: fica com métricas, tracking, dashboards, consultas e a leitura de lançamentos. Desenho e leitura de experimentos A/B saem dele e vão para o Indy; nos experimentos, Beane dá a linha de base e confere a qualidade dos dados.
+- Neo: roteamento separa "métrica ou funcionou?" (Beane) de "teste A/B, hipótese ou experimento de growth" e "pesquisa de mercado, concorrentes ou com usuários" (Indy). Pesquisa de mercado na web vai para o agente Indy em vez de ir para o humano.
+- Método, `AGENTS.md`, Ego e evals: 17 papéis.
+
 ## [0.8.0] - 2026-12-01
 Os papéis viram skills. Seguindo a palestra "Don't Build Agents, Build Skills Instead" (Anthropic), o conhecimento de cada um dos 16 papéis sai do texto do Neo e vira uma skill que ele carrega quando o pedido toca aquele papel. Só quem revisa com veto continua também como agente.
 
