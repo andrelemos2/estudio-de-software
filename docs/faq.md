@@ -1,7 +1,7 @@
 # Perguntas frequentes
 
-Preciso usar os 16 agentes?
-Não. O padrão é o Neo, um agente único que faz o trabalho dos 16 numa conversa só. Os especialistas ficam para quando você pede um papel pelo nome ou diz "use o time". Veja o [guia de adoção](adocao.md).
+Preciso usar todos os agentes?
+Não. O padrão é o Neo, um agente único que faz o trabalho dos 17 papéis numa conversa só. Os especialistas ficam para quando você pede um papel pelo nome ou diz "use o time". Veja o [guia de adoção](adocao.md).
 
 Por que um agente único e não um time?
 Porque mediu melhor. Os [evals](../evals/) rodaram as mesmas tarefas com o time de especialistas e com um agente único: o agente único achou mais problemas, custou cerca de um terço e levou metade do tempo. Dividir o trabalho fazia quem coordena esquecer algum papel e perder detalhes ao juntar as respostas. A [conclusão](../evals/resultados/CONCLUSAO.md) explica.
@@ -16,7 +16,7 @@ Um agente chama o outro sozinho?
 No modo time, não. No Claude Code um subagente não chama outro. A sessão principal monta o plano com a skill do M, faz cada etapa com a skill do papel e chama o agente revisor de cada portão com veto, passando o entregável. As regras estão na skill do método (`fabrica:metodo` no Claude Code, `fabrica-metodo` nas outras), que os rituais carregam.
 
 Funciona fora do Claude Code?
-Sim. Em todas, o `AGENTS.md` pede para o agente principal trabalhar como o Neo. Codex, Cursor e GitHub Copilot também recebem o Neo e os 16 papéis como agentes nativos. Antigravity, Devin e outras ferramentas que leem `AGENTS.md` usam o mesmo conteúdo, com o agente principal assumindo o Neo. Os rituais são Agent Skills (`fabrica-missao`, `fabrica-review`...). Veja a tabela no README.
+Sim. Em todas, o `AGENTS.md` pede para o agente principal trabalhar como o Neo. Codex, Cursor e GitHub Copilot também recebem o Neo, o Ego e os agentes da fábrica como agentes nativos. Antigravity, Devin e outras ferramentas que leem `AGENTS.md` usam o mesmo conteúdo, com o agente principal assumindo o Neo. Os rituais são Agent Skills (`fabrica-missao`, `fabrica-review`...). Veja a tabela no README.
 
 Isso substitui o time humano?
 Não. Os agentes produzem e revisam; pessoas aprovam plano, merge, deploy, ADRs e comunicação com cliente.

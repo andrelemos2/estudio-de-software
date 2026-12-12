@@ -149,10 +149,10 @@ for path in sorted((UNI / ".codex" / "agents").glob("*.toml")):
         if not all(d.get(k) for k in ("name", "description", "developer_instructions")): err(path, "TOML do Codex sem campos obrigatórios")
         if CANON not in d["developer_instructions"]: err(path, "TOML do Codex sem as regras de segurança canônicas")
     except tomllib.TOMLDecodeError as e: err(path, f"TOML inválido: {e}")
-if len(papel_names) != 16: errors.append(f"src: esperava 16 papéis, encontrou {len(papel_names)}")
+if len(papel_names) != 17: errors.append(f"src: esperava 17 papéis, encontrou {len(papel_names)}")
 for base, prefixo in ((CC / "skills", "papel-"), (UNI / ".agents" / "skills", "fabrica-papel-")):
     achadas = {p.parent.name.removeprefix(prefixo) for p in base.glob(f"{prefixo}*/SKILL.md")}
-    if achadas != papel_names: err(base, f"skills de papel não batem com os 16 papéis: {sorted(achadas ^ papel_names)}")
+    if achadas != papel_names: err(base, f"skills de papel não batem com os 17 papéis: {sorted(achadas ^ papel_names)}")
 for d in (UNI / ".cursor" / "agents", UNI / ".github" / "agents", UNI / ".agents" / "fabrica" / "agents", CC / "agents"):
     n = len(list(d.glob("*.md")))
     if n != len(names): err(d, f"esperava {len(names)} agentes, encontrou {n}")
