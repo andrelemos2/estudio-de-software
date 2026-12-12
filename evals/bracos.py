@@ -6,12 +6,12 @@
 
 Os três braços recebem a MESMA tarefa e o MESMO modelo. Muda só a estrutura:
 
-- especialistas: o plugin da fábrica (16 subagentes + skills), as instruções do
+- especialistas: o plugin da fábrica (subagentes + skills), as instruções do
   AGENTS.md e uma regra explícita: a sessão principal só conduz e delega cada
   responsabilidade ao subagente do papel. É a arquitetura "um para cada".
 - especialistas-livre: igual, mas sem a regra de delegar. Mostra o que o modelo
   faz sozinho com a fábrica instalada (no piloto, ele não delegou).
-- generalista:   um único agente com TODO o conteúdo dos 16 papéis (missão,
+- generalista:   um único agente com TODO o conteúdo dos papéis (missão,
   responsabilidades, entregável, definição de pronto), as regras de segurança e
   o "Prova antes do aval". Sem subagentes: a ferramenta de delegar é retirada.
 - sem-fabrica:   o Claude Code puro, sem nada da fábrica. Serve de régua.
@@ -62,7 +62,7 @@ O humano pediu o modo time ("use o time"): não assuma o papel do Neo. Você é 
 
 def generalista():
     blocos = []
-    # Os 16 papéis: os revisores com veto (src/agents) e os que só existem como skill (src/papeis, desde a v0.8.0).
+    # Os papéis: os revisores com veto e o pesquisador (src/agents) e os que só existem como skill (src/papeis, desde a v0.8.0).
     for p in sorted(list((SRC / "agents").glob("*.md")) + list((SRC / "papeis").glob("*.md")), key=lambda p: p.stem):
         if p.stem in ("neo-agente-unico", "ego-avaliador"):  # o agente único (o braço é a versão de referência dele) e o avaliador, que não é um papel
             continue
@@ -81,7 +81,7 @@ def generalista():
     prova = re.search(r"## Prova antes do aval\n(.*?)\n## ", metodo, re.S).group(1).strip()
     cab = """## Agente único da Fábrica
 
-Você é o agente único deste projeto. Você acumula, sozinho, as 16 responsabilidades de um time de produto e engenharia descritas abaixo. Não existe outro agente para quem delegar: você faz tudo.
+Você é o agente único deste projeto. Você acumula, sozinho, as 17 responsabilidades de um time de produto e engenharia descritas abaixo. Não existe outro agente para quem delegar: você faz tudo.
 
 ### Como trabalhar
 - Para cada pedido, decida quais responsabilidades abaixo ele exige e cubra cada uma delas você mesmo, na ordem que fizer sentido (produto, design, arquitetura, código, qualidade, acessibilidade, segurança, privacidade, operação, dados, documentação, comunicação).
@@ -92,7 +92,7 @@ Você é o agente único deste projeto. Você acumula, sozinho, as 16 responsabi
 - Merge, deploy, mudança em produção, mensagem para fora e aceite de ADR exigem um humano. Seu "aprovado" é só um parecer.
 """
     return (cab + "\n### Prova antes do aval\n" + prova + "\n\n### Segurança\n"
-            + seguranca.split("\n", 1)[1].strip() + "\n\n## As 16 responsabilidades\n\n"
+            + seguranca.split("\n", 1)[1].strip() + "\n\n## As 17 responsabilidades\n\n"
             + "\n\n---\n\n".join(blocos) + "\n")
 
 

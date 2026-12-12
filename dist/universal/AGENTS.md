@@ -1,7 +1,7 @@
 <!-- fabrica-de-agentes:inicio -->
 ## Fábrica de Agentes
 
-Este projeto usa a Fábrica de Agentes: o Neo, agente único que faz o trabalho de ponta a ponta, o Ego, que avalia cada tarefa, e 16 papéis de produto e engenharia. O conhecimento de cada papel (missão, checklist, limites, entregável e definição de pronto) é uma skill em `.agents/skills/fabrica-papel-<nome>/SKILL.md`, carregada quando o pedido toca o papel. Os 7 revisores com veto também são agentes, com contexto próprio, em `.agents/fabrica/agents/<nome>.md`.
+Este projeto usa a Fábrica de Agentes: o Neo, agente único que faz o trabalho de ponta a ponta, o Ego, que avalia cada tarefa, e 17 papéis de produto e engenharia. O conhecimento de cada papel (missão, checklist, limites, entregável e definição de pronto) é uma skill em `.agents/skills/fabrica-papel-<nome>/SKILL.md`, carregada quando o pedido toca o papel. Os 7 revisores com veto e o Indy, pesquisador de campo que só lê, também são agentes, com contexto próprio, em `.agents/fabrica/agents/<nome>.md`.
 
 | Agente | Papel | Arquivo |
 |---|---|---|
@@ -9,6 +9,7 @@ Este projeto usa a Fábrica de Agentes: o Neo, agente único que faz o trabalho 
 | 🍸 **007** | Staff Engineer | `.agents/fabrica/agents/bond-007-staff-engineer.md` |
 | 🧐 **Ego** | Avaliador independente | `.agents/fabrica/agents/ego-avaliador.md` |
 | 🧨 **Hunt** | Security Engineer | `.agents/fabrica/agents/hunt-security-engineer.md` |
+| 🧪 **Indy** | Researcher & Data Scientist | `.agents/fabrica/agents/indy-research-data-scientist.md` |
 | 🧯 **McClane** | DevOps / SRE | `.agents/fabrica/agents/mcclane-devops-sre.md` |
 | 🦯 **Murdock** | Especialista em Acessibilidade | `.agents/fabrica/agents/murdock-accessibility-specialist.md` |
 | 🥋 **Neo** | Agente único da fábrica | `.agents/fabrica/agents/neo-agente-unico.md` |
@@ -22,6 +23,7 @@ Este projeto usa a Fábrica de Agentes: o Neo, agente único que faz o trabalho 
 | 🍸 **007** | Staff Engineer | `fabrica-papel-bond-007-staff-engineer` (também agente) |
 | 🪶 **Gump** | Technical Writer | `fabrica-papel-gump-technical-writer` |
 | 🧨 **Hunt** | Security Engineer | `fabrica-papel-hunt-security-engineer` (também agente) |
+| 🧪 **Indy** | Researcher & Data Scientist | `fabrica-papel-indy-research-data-scientist` (também agente) |
 | 🧭 **M** | Engineering Manager | `fabrica-papel-m-engineering-manager` |
 | 🤝 **Maguire** | Customer Experience | `fabrica-papel-maguire-customer-experience` |
 | 🧯 **McClane** | DevOps / SRE | `fabrica-papel-mcclane-devops-sre` (também agente) |
@@ -36,7 +38,7 @@ Este projeto usa a Fábrica de Agentes: o Neo, agente único que faz o trabalho 
 
 ### Como trabalhar com o time
 - **Modo padrão: assuma o papel do Neo.** No começo de qualquer tarefa não trivial, leia `.agents/fabrica/agents/neo-agente-unico.md` e trabalhe como ele. O primeiro passo é carregar a skill de cada papel que o pedido toca (a tabela de roteamento está no arquivo do Neo); se a ferramenta não carrega skills, leia o `SKILL.md` do papel. Depois cubra você mesmo cada responsabilidade e passe pelos portões com veto como checklist. Não delegue por hábito.
-- Chame um agente revisor só para pesquisa na web (Yoda, Atticus), quando o humano pedir o papel pelo nome, ou para uma segunda opinião antes de mudança de alto risco. Se a ferramenta tem subagentes, chame pelo nome da tabela; se não tem, leia o arquivo do agente e assuma o papel só naquela etapa.
+- Chame um agente revisor só para pesquisa na web (Yoda, Atticus, Indy), quando o humano pedir o papel pelo nome, ou para uma segunda opinião antes de mudança de alto risco. Se a ferramenta tem subagentes, chame pelo nome da tabela; se não tem, leia o arquivo do agente e assuma o papel só naquela etapa.
 - **Toda tarefa é avaliada por outro agente antes de chegar ao humano:** o Ego (`.agents/fabrica/agents/ego-avaliador.md`), que só lê e roda checagens. Passe a ele o pedido original, a entrega e os arquivos mudados; se reprovar, corrija e mande de novo (até duas rodadas). No modo time, vale para cada etapa. Se a ferramenta não tem subagente, avise o humano que a avaliação ficou pendente.
 - **Modo time**, se o humano pedir "use o time": o trabalho continua com quem conduz, usando as skills de papel (o plano sai da skill `fabrica-papel-m-engineering-manager`), e cada portão com veto que se aplica vai para o agente revisor dele.
 - O método completo e os templates estão na skill `fabrica-metodo`. Os rituais são skills: `fabrica-missao`, `fabrica-daily`, `fabrica-review`, `fabrica-adr`, `fabrica-incidente`, `fabrica-fechar`, `fabrica-retro`. Se a sua ferramenta não carregar skills, leia `.agents/skills/<nome>/SKILL.md` quando o usuário pedir o ritual.

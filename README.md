@@ -4,7 +4,7 @@
 
 Um time de produto e engenharia feito de agentes de IA, para usar no dia a dia nas ferramentas de código com IA.
 
-O padrão é o **Neo**, um agente único que faz o trabalho dos 16 papéis da fábrica e entrega tudo numa conversa só. O conhecimento de cada papel (checklist, limites, entregável) é uma **skill** que o Neo carrega quando o pedido toca aquele papel. Cada tarefa é conferida por outro agente, o **Ego**, antes de chegar a você, e os 7 papéis com poder de veto também existem como **agentes revisores**, com contexto próprio, para quando a revisão precisa vir de fora. Vêm junto 8 rituais e templates para cada entregável. Funciona no Claude Code, Codex, Cursor, Copilot, Antigravity e Devin, e não tem código executável.
+O padrão é o **Neo**, um agente único que faz o trabalho dos 17 papéis da fábrica e entrega tudo numa conversa só. O conhecimento de cada papel (checklist, limites, entregável) é uma **skill** que o Neo carrega quando o pedido toca aquele papel. Cada tarefa é conferida por outro agente, o **Ego**, antes de chegar a você, e os 7 papéis com poder de veto também existem como **agentes revisores**, com contexto próprio, para quando a revisão precisa vir de fora. Vêm junto 8 rituais e templates para cada entregável. Funciona no Claude Code, Codex, Cursor, Copilot, Antigravity e Devin, e não tem código executável.
 
 [Galeria do time](docs/galeria/index.html) | [Evals](evals/) | [Guia de adoção](docs/adocao.md) | [Rituais](docs/rituais.md) | [Matriz RACI](docs/raci.md) | [Exemplo de missão](examples/missao-exemplo/) | [Segurança](SECURITY.md)
 
@@ -14,7 +14,7 @@ O padrão é o **Neo**, um agente único que faz o trabalho dos 16 papéis da f�
 
 ## Por que existe
 
-Pedir "faça uma tela de cadastro" para um único agente gera código, mas pula o que um time faz: entender o problema, desenhar, pensar em segurança, testar, checar acessibilidade, planejar o deploy e avisar o cliente. A Fábrica de Agentes descreve esse trabalho em 16 papéis. Cada um sabe o que faz, o que não faz e para quem passa o trabalho, e alguns podem reprovar uma entrega.
+Pedir "faça uma tela de cadastro" para um único agente gera código, mas pula o que um time faz: entender o problema, desenhar, pensar em segurança, testar, checar acessibilidade, planejar o deploy e avisar o cliente. A Fábrica de Agentes descreve esse trabalho em 17 papéis. Cada um sabe o que faz, o que não faz e para quem passa o trabalho, e alguns podem reprovar uma entrega.
 
 Cada papel tem um nome de filme de Hollywood, para o time lembrar fácil de quem faz o quê.
 
@@ -22,7 +22,7 @@ Cada papel tem um nome de filme de Hollywood, para o time lembrar fácil de quem
 
 <img src="docs/avatars/neo-agente-unico.svg" width="72" align="left">
 
-**Neo** (Matrix) carrega no cérebro a habilidade de que precisa na hora ("Eu sei kung fu"). Ele cobre, num agente só, os 16 papéis, mas não carrega todos o tempo todo: a missão, o checklist, os limites e o entregável de cada papel ficam numa skill (`papel-<nome>`), e ele carrega as que o pedido toca, seguindo uma tabela de roteamento (revisão de PR carrega 007, Smith, Hunt e Atticus; incidente carrega McClane, Maguire, Hunt, Beane e Gump, e assim por diante). Depois cobre cada papel, passa pelos portões com veto como checklist e abre cada parte da resposta com a assinatura do especialista correspondente (`🔎 Smith`, `🧨 Hunt`...).
+**Neo** (Matrix) carrega no cérebro a habilidade de que precisa na hora ("Eu sei kung fu"). Ele cobre, num agente só, os 17 papéis, mas não carrega todos o tempo todo: a missão, o checklist, os limites e o entregável de cada papel ficam numa skill (`papel-<nome>`), e ele carrega as que o pedido toca, seguindo uma tabela de roteamento (revisão de PR carrega 007, Smith, Hunt e Atticus; incidente carrega McClane, Maguire, Hunt, Beane e Gump, e assim por diante). Depois cobre cada papel, passa pelos portões com veto como checklist e abre cada parte da resposta com a assinatura do especialista correspondente (`🔎 Smith`, `🧨 Hunt`...).
 
 **Por que ele é o padrão:** a fábrica tem [evals](evals/) que rodam as mesmas tarefas com o time de especialistas e com um agente único. O agente único achou mais problemas (nota 0,99 contra 0,94), custou cerca de um terço e levou metade do tempo. Quando o trabalho é dividido, quem coordena esquece de chamar algum papel, e detalhes se perdem ao juntar as respostas. Veja a [conclusão](evals/resultados/CONCLUSAO.md).
 
@@ -44,9 +44,11 @@ Se o Ego reprova, quem fez corrige e ele confere de novo, até duas rodadas. O q
 
 <br clear="left">
 
-## Os 16 papéis
+## Os 17 papéis
 
-Todos existem como skill `papel-<nome>`. Os que têm veto também existem como agente revisor (`fabrica:<nome>` no Claude Code), com ferramentas restritas.
+Todos existem como skill `papel-<nome>`. Os que têm veto também existem como agente revisor (`fabrica:<nome>` no Claude Code), com ferramentas restritas. O Indy também existe como agente, sem veto, para a pesquisa de campo na web: só lê, não edita nem roda comandos.
+
+**Beane e Indy não se sobrepõem.** Beane mede o que existe: métricas, tracking, dashboards e a leitura de um lançamento. Indy pergunta e testa: vai a campo (mercado, concorrentes, usuários), escreve hipóteses, desenha e lê os estudos de efeito. Num experimento, Beane dá a linha de base e confere a qualidade dos dados; Indy decide o desenho e lê o resultado.
 
 | | Papel (filme) | Responsabilidade | Veto (também agente) |
 |---|---|---|---|
@@ -65,9 +67,10 @@ Todos existem como skill `papel-<nome>`. Os que têm veto também existem como a
 | <img src="docs/avatars/atticus-privacy-legal-counsel.svg" width="48"> | **Atticus** (O Sol é para Todos) | Privacidade e jurídico de software (LGPD, GDPR, licenças, termos) | privacidade e jurídico |
 | <img src="docs/avatars/mcclane-devops-sre.svg" width="48"> | **McClane** (Duro de Matar) | DevOps / SRE | deploy |
 | <img src="docs/avatars/beane-data-analyst.svg" width="48"> | **Beane** (O Homem que Mudou o Jogo) | Dados e analytics | |
+| <img src="docs/avatars/indy-research-data-scientist.svg" width="48"> | **Indy** (Indiana Jones) | Pesquisador e cientista de dados: hipóteses, estudos de efeito, pesquisa de mercado e com usuários | sem veto; agente de pesquisa que só lê arquivos e a web |
 | <img src="docs/avatars/gump-technical-writer.svg" width="48"> | **Gump** (Forrest Gump) | Technical Writer | |
 
-Cada arquivo em [`src/agents/`](src/agents/) (revisores com veto, Neo e Ego) e em [`src/papeis/`](src/papeis/) (papéis que são só skill) traz: persona (arquétipo, jeito de falar e de decidir, ponto cego), soft e hard skills com nível de 1 a 5, mapa de habilidades em 10 áreas, missão, responsabilidades, fora do escopo, formato do entregável e handoffs.
+Cada arquivo em [`src/agents/`](src/agents/) (revisores com veto, Indy, Neo e Ego) e em [`src/papeis/`](src/papeis/) (papéis que são só skill) traz: persona (arquétipo, jeito de falar e de decidir, ponto cego), soft e hard skills com nível de 1 a 5, mapa de habilidades em 10 áreas, missão, responsabilidades, fora do escopo, formato do entregável e handoffs.
 
 ### O personagem em cena
 Quando um agente entra em uma etapa, ele se apresenta com um cartão em texto, que aparece igual em qualquer terminal ou chat:
@@ -104,7 +107,7 @@ O retrato ilustrado (SVG) aparece no GitHub, na página do projeto e em editores
 
 Uma fonte única em [`src/`](src/) gera o formato nativo de cada ferramenta em [`dist/`](dist/). A base comum é o padrão aberto AGENTS.md mais Agent Skills (`SKILL.md`), que as principais ferramentas já leem. Cada papel vira uma skill. Onde a ferramenta tem subagentes, o Ego e os revisores com veto viram subagentes nativos com as permissões mínimas de cada um.
 
-| Ferramenta | O que ela lê da fábrica | Como o Neo e os 16 papéis funcionam |
+| Ferramenta | O que ela lê da fábrica | Como o Neo e os 17 papéis funcionam |
 |---|---|---|
 | **Claude Code** | plugin (`dist/claude-code`) | Neo como agente principal (veja a instalação); papéis como skills `fabrica:papel-<nome>`; Ego e revisores com veto como subagentes `fabrica:<nome>`, ferramentas restritas por papel |
 | **OpenAI Codex** | `AGENTS.md`, `.agents/skills/`, `.codex/agents/*.toml` | subagentes nativos; limites de ferramenta por instrução |
@@ -217,7 +220,7 @@ Missões pequenas usam atalhos: um bug simples passa só por 007 → Q ou Trinit
 
 ## Adotando aos poucos
 
-Comece pelo Neo: ele já cobre os 16 papéis com as skills. Se quiser o modo time, não precisa ligar todos os revisores no primeiro dia. O [guia de adoção](docs/adocao.md) propõe três níveis: dupla (007 + Smith), núcleo (+ Morpheus, Q/Trinity, Hunt) e time completo.
+Comece pelo Neo: ele já cobre os 17 papéis com as skills. Se quiser o modo time, não precisa ligar todos os revisores no primeiro dia. O [guia de adoção](docs/adocao.md) propõe três níveis: dupla (007 + Smith), núcleo (+ Morpheus, Q/Trinity, Hunt) e time completo.
 
 ## Personalizar
 

@@ -12,11 +12,12 @@ import json, pathlib, re, shutil, sys, tempfile
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SRC = ROOT / "src"
-VERSION = "0.8.0"
+VERSION = "0.9.0"
 PRINCIPAL = "neo-agente-unico"  # agente único, modo padrão. Trocar o nome: renomeie o arquivo em src/agents e mude aqui.
-AVALIADOR = "ego-avaliador"  # avaliador independente de cada tarefa. Não é um dos 16 papéis.
+AVALIADOR = "ego-avaliador"  # avaliador independente de cada tarefa. Não é um dos 17 papéis.
 FORA_DOS_PAPEIS = {PRINCIPAL, AVALIADOR}
-PAPEIS_SO_SKILL = SRC / "papeis"  # papéis que existem só como skill. Os de src/agents (menos Neo e Ego) são os revisores com veto: agente e skill.
+PESQUISADORES = {"indy-research-data-scientist"}  # agentes de src/agents sem poder de veto: só leem arquivos e a web, para pesquisa de campo.
+PAPEIS_SO_SKILL = SRC / "papeis"  # papéis que existem só como skill. Os de src/agents (menos Neo, Ego e os pesquisadores) são os revisores com veto: agente e skill.
 
 def fm_split(text):
     m = re.match(r"^---\n(.*?)\n---\n(.*)$", text, re.S)
@@ -38,7 +39,7 @@ def secoes(body):
 SECOES_SKILL = ["Missão", "Responsabilidades", "Fora do escopo (limites)", "Entregável", "Definição de Pronto", "Definição de Pronto (da missão)"]
 
 def arquivos_de_papel():
-    """Os 16 papéis: os revisores com veto (src/agents) e os que só existem como skill (src/papeis)."""
+    """Os 17 papéis: os revisores com veto e o pesquisador (src/agents) e os que só existem como skill (src/papeis)."""
     ps = [p for p in (SRC / "agents").glob("*.md") if p.stem not in FORA_DOS_PAPEIS] + list(PAPEIS_SO_SKILL.glob("*.md"))
     return sorted(ps, key=lambda p: p.stem)
 
@@ -62,7 +63,11 @@ def skill_de_papel(i):
              f"# {i['emoji']} {i['nome']}: {i['papel']}\n",
              f"Você está cobrindo o papel de {i['papel']}, com o método da skill {{{{skill:metodo}}}}. Abra este trecho da resposta com a assinatura `{i['emoji']} {i['nome']}`. "
              "Quando o texto abaixo citar outro papel pelo nome (M, Smith, Hunt, Q...), entenda como \"você, naquele papel\", e carregue a skill dele se ainda não carregou.\n"]
-    if i["agente"]:
+    if i["agente"] and i["slug"] in PESQUISADORES:
+        corpo.append(f"Este papel também existe como agente de pesquisa, {{{{agente:{i['slug']}}}}}, que só lê arquivos e a web e não tem poder de veto. "
+                     "Esta skill é o conhecimento para você cobrir o papel. Chame o agente quando a etapa pedir pesquisa de campo na web "
+                     "(mercado, concorrentes, benchmarks, estudos): ele devolve os achados com fonte, e você segue com eles.\n")
+    elif i["agente"]:
         corpo.append(f"Este papel também existe como agente revisor, {{{{agente:{i['slug']}}}}}, com contexto próprio e poder de veto. "
                      "Esta skill é o conhecimento para você cobrir o papel e passar pelo portão dele como checklist. O agente é a segunda opinião independente, "
                      "para quando o humano pede, no modo time, ou antes de uma mudança de alto risco.\n")
@@ -70,12 +75,12 @@ def skill_de_papel(i):
     return "\n".join(corpo)
 
 def indice_de_papeis():
-    linhas = [f"| {i['emoji']} {i['nome']} | {i['papel']} | {{{{papel:{i['slug']}}}}} | {'agente revisor e skill' if i['agente'] else 'skill'} |"
+    linhas = [f"| {i['emoji']} {i['nome']} | {i['papel']} | {{{{papel:{i['slug']}}}}} | {('agente de pesquisa e skill' if i['slug'] in PESQUISADORES else 'agente revisor e skill') if i['agente'] else 'skill'} |"
               for i in papeis_info()]
     return "| Papel | Responsabilidade | Skill | Existe como |\n|---|---|---|---|\n" + "\n".join(linhas)
 
 def papeis():
-    """Conteúdo dos 16 papéis, juntado para o Ego, que confere contra todos (placeholder {{papeis}})."""
+    """Conteúdo dos 17 papéis, juntado para o Ego, que confere contra todos (placeholder {{papeis}})."""
     blocos = []
     for p in arquivos_de_papel():
         _, body = fm_split(p.read_text(encoding="utf-8"))
@@ -159,7 +164,7 @@ def build(dist):
     cc = dist / "claude-code"
     write(cc / ".claude-plugin" / "plugin.json", json.dumps({
         "name": "fabrica", "displayName": "Fábrica de Agentes", "version": VERSION,
-        "description": "Um time de produto e engenharia em agentes: o Neo, agente único que faz o trabalho de ponta a ponta (modo padrão), o Ego, que avalia cada tarefa antes de ela chegar ao humano, os 16 papéis de produto e engenharia como skills que o Neo carrega quando o pedido toca neles, e os 7 revisores com veto também como agentes, com contexto próprio, mais rituais e templates. Não executa código: sem hooks, sem MCP, sem scripts.",
+        "description": "Um time de produto e engenharia em agentes: o Neo, agente único que faz o trabalho de ponta a ponta (modo padrão), o Ego, que avalia cada tarefa antes de ela chegar ao humano, os 17 papéis de produto e engenharia como skills que o Neo carrega quando o pedido toca neles, os 7 revisores com veto também como agentes, com contexto próprio, e o Indy, pesquisador de campo que só lê, mais rituais e templates. Não executa código: sem hooks, sem MCP, sem scripts.",
         "author": {"name": "Fábrica de Agentes contributors"}, "license": "MIT", "icon": ".claude-plugin/icon.png",
         "keywords": ["agents", "subagents", "engineering-team", "qa", "accessibility", "security", "pt-br"]}, ensure_ascii=False, indent=2) + "\n")
     write(cc / ".claude-plugin" / "icon.png", (SRC / "assets" / "icon.png").read_bytes())

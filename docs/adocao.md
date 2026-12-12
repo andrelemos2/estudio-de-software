@@ -1,9 +1,9 @@
 # Guia de adoção
 
 ## Comece pelo Neo
-O jeito mais simples, e o que mediu melhor nos [evals](../evals/resultados/CONCLUSAO.md), é usar o Neo como agente principal: ele cobre os 16 papéis numa conversa só. No Claude Code, coloque `"agent": "fabrica:neo-agente-unico"` no `.claude/settings.json` do projeto. Nas outras ferramentas, o `AGENTS.md` já pede isso.
+O jeito mais simples, e o que mediu melhor nos [evals](../evals/resultados/CONCLUSAO.md), é usar o Neo como agente principal: ele cobre os 17 papéis numa conversa só. No Claude Code, coloque `"agent": "fabrica:neo-agente-unico"` no `.claude/settings.json` do projeto. Nas outras ferramentas, o `AGENTS.md` já pede isso.
 
-Os níveis abaixo valem para quem quer o **modo time**, com cada papel num agente separado. Ligar os 16 agentes no primeiro dia gera cerimônia demais para pouco ganho. Adote em níveis e só suba quando o nível atual estiver natural para o time.
+Os níveis abaixo valem para quem quer o **modo time**, com cada papel num agente separado. Ligar todos os agentes no primeiro dia gera cerimônia demais para pouco ganho. Adote em níveis e só suba quando o nível atual estiver natural para o time.
 
 ## Nível 1: a dupla (semana 1 e 2)
 **Agentes:** 007 (Staff Engineer) e Smith (QA Lead).
@@ -23,7 +23,7 @@ Os níveis abaixo valem para quem quer o **modo time**, com cada papel num agent
 - Sinal para subir: as missões fecham com Definição de Pronto conferida, sem retrabalho grande.
 
 ## Nível 3: o time completo
-**Agentes:** + Yoda, T-800, Murdock, Wonka, Maguire, Atticus, McClane, Beane, Gump.
+**Agentes:** + Yoda, T-800, Murdock, Wonka, Maguire, Atticus, McClane, Beane, Indy, Gump.
 **Comandos:** + `/fabrica:adr`, `/fabrica:incidente`, `/fabrica:retro`.
 
 - Toda interface passa por Wonka antes e por Murdock depois.
