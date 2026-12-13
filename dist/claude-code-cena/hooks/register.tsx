@@ -8,8 +8,8 @@ import type { Register, Timer } from 'claude-code'
 import type { EmCena } from '../types'
 import { ELENCO } from './elenco'
 
-const emCena = atom({ plugin: 'fabrica-cena', key: 'emCena' } as const, [] as EmCena[])
-const quadro = atom({ plugin: 'fabrica-cena', key: 'quadro' } as const, 0)
+const emCena = atom({ plugin: 'estudio-cena', key: 'emCena' } as const, [] as EmCena[])
+const quadro = atom({ plugin: 'estudio-cena', key: 'quadro' } as const, 0)
 const GIRO = ['⠋', '⠙', '⠹', '⠸', '⠼', '⠴', '⠦', '⠧', '⠇', '⠏']
 
 export const register: Register = on => {
@@ -17,8 +17,8 @@ export const register: Register = on => {
 
   on('agent.spawn', async ($, e, next) => {
     const r = await next(e)
-    const slug = e.subagentType.replace(/^fabrica:/, '')
-    if ('agentId' in r && r.agentId && e.subagentType.startsWith('fabrica:') && ELENCO[slug]) {
+    const slug = e.subagentType.replace(/^estudio:/, '')
+    if ('agentId' in r && r.agentId && e.subagentType.startsWith('estudio:') && ELENCO[slug]) {
       const agentId = r.agentId
       await update($, emCena, lista => [...lista.filter(a => a.agentId !== agentId), { agentId, slug }])
       timer ??= $.clock.every(400, () => void update($, quadro, n => n + 1))
