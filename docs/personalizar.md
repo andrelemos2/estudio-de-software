@@ -26,7 +26,7 @@ color: red | blue | green | yellow | purple | orange | pink | cyan
 ## Handoffs
 ```
 
-`scripts/validate_agents.py` confere frontmatter, seções obrigatórias, menor privilégio de ferramentas, se a seção Regras de segurança é idêntica a `src/skills/fabrica-metodo/regras-de-seguranca.md` e se há sinais de prompt injection escondidos.
+`scripts/validate_agents.py` confere frontmatter, seções obrigatórias, menor privilégio de ferramentas, se a seção Regras de segurança é idêntica a `src/skills/estudio-metodo/regras-de-seguranca.md` e se há sinais de prompt injection escondidos.
 
 ## Trocar nome ou persona
 Edite o arquivo. Se mudar o `name`, renomeie o arquivo e procure o nome antigo nas skills e nos outros agentes (`grep -r nome-antigo src`), e rode `python3 scripts/gerar.py`.

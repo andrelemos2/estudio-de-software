@@ -1,14 +1,22 @@
 # Changelog
 
-## [Unreleased]
-O nome visível do projeto passa a ser **Estúdio de Software** (antes Fábrica de Agentes). O site passa a ser [estudio.andrelemos.io](https://estudio.andrelemos.io/). Os identificadores técnicos continuam os mesmos (`fabrica-de-agentes`, `fabrica`, `fabrica-cena`, comandos `fabrica:*` e a pasta `.agents/fabrica/`).
+## [1.0.0] - 2026-12-13
+Corte limpo para **Estúdio de Software**. O nome visível já era esse; nesta versão os identificadores técnicos também saem de `fabrica` para `estudio`. Quem instalou uma versão anterior precisa instalar de novo. O site é [estudio.andrelemos.io](https://estudio.andrelemos.io/).
+
+### Quebrado
+- Marketplace: `fabrica-de-agentes` passa a ser `estudio-de-software`.
+- Plugin principal: `fabrica` passa a ser `estudio` (instalação `estudio@estudio-de-software`). Agentes `estudio:<nome>`, entre eles `estudio:neo-agente-unico`. Comandos `/estudio:*`.
+- Extra de cena: `fabrica-cena` passa a ser `estudio-cena` (instalação `estudio-cena@estudio-de-software`).
+- Skills universais: `estudio-*` e `estudio-papel-*` em `.agents/skills/`. Papéis neutros em `.agents/estudio/`.
+- Marcadores do `AGENTS.md`: `estudio-de-software:inicio` e `estudio-de-software:fim`.
 
 ### Mudado
-- Nome público no README, no site, na galeria, nos documentos do projeto e nas descrições legíveis do marketplace e dos plugins.
-- Endereço do site: `estudio.andrelemos.io`, no `CNAME`, nos links canônicos e na imagem de compartilhamento.
-- Endereço do repositório no GitHub: `andrelemos2/estudio-de-software`. Links ativos, `git clone` e `/plugin marketplace add` usam o endereço novo. O nome do marketplace continua `fabrica-de-agentes`.
-- Posicionamento: software sob medida, rigor de estúdio e um elenco de especialistas.
-- Prosa que ainda dizia "Fábrica de Agentes" ou "fábrica" (rituais, papéis, Neo, `AGENTS.md`, evals e textos gerados) passa a dizer Estúdio de Software ou estúdio. Identificadores técnicos não mudam.
+- Versão dos plugins: `1.0.0`.
+- Nome público, site `estudio.andrelemos.io`, repositório `andrelemos2/estudio-de-software` e posicionamento (software sob medida, rigor de estúdio).
+- Prosa dos rituais, papéis, Neo e `AGENTS.md` que ainda dizia "Fábrica de Agentes" ou "fábrica" passa a dizer Estúdio de Software ou estúdio. A homenagem *A Fantástica Fábrica de Chocolate* (Wonka) permanece.
+
+### Preservado
+- Evals históricos, o braço `sem-fabrica` e as entradas anteriores deste changelog continuam com os nomes da época.
 
 ## [0.9.0] - 2026-12-12
 Um papel novo: Indy (Indiana Jones), cientista de dados de growth e pesquisador de campo.
