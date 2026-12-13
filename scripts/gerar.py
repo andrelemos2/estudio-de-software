@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Gera os formatos de cada ferramenta a partir de src/.
 
-Uso de mantenedor (roda no CI). Quem instala a fábrica NÃO precisa rodar isto:
+Uso de mantenedor (roda no CI). Quem instala o estúdio NÃO precisa rodar isto:
 os arquivos gerados em dist/ já vêm versionados no repositório.
 
   python3 scripts/gerar.py           # regenera dist/
@@ -56,7 +56,7 @@ def papeis_info():
 
 def skill_de_papel(i):
     """SKILL.md de um papel, com placeholders de variante ({{agente:...}}, {{skill:metodo}})."""
-    desc = (f"{i['papel']} ({i['emoji']} {i['nome']}) da fábrica: missão, checklist, limites, entregável e definição de pronto do papel. "
+    desc = (f"{i['papel']} ({i['emoji']} {i['nome']}) do estúdio: missão, checklist, limites, entregável e definição de pronto do papel. "
             f"Carregue antes de cobrir este papel numa resposta. Use {i['quando']}.")
     assert len(desc) <= 1024, i["slug"]
     corpo = [f"---\nname: papel-{i['slug']}\ndescription: {yaml_str(desc)}\n---\n",

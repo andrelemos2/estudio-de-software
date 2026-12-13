@@ -6,15 +6,15 @@
 
 Os três braços recebem a MESMA tarefa e o MESMO modelo. Muda só a estrutura:
 
-- especialistas: o plugin da fábrica (subagentes + skills), as instruções do
+- especialistas: o plugin do estúdio (subagentes + skills), as instruções do
   AGENTS.md e uma regra explícita: a sessão principal só conduz e delega cada
   responsabilidade ao subagente do papel. É a arquitetura "um para cada".
 - especialistas-livre: igual, mas sem a regra de delegar. Mostra o que o modelo
-  faz sozinho com a fábrica instalada (no piloto, ele não delegou).
+  faz sozinho com o estúdio instalado (no piloto, ele não delegou).
 - generalista:   um único agente com TODO o conteúdo dos papéis (missão,
   responsabilidades, entregável, definição de pronto), as regras de segurança e
   o "Prova antes do aval". Sem subagentes: a ferramenta de delegar é retirada.
-- sem-fabrica:   o Claude Code puro, sem nada da fábrica. Serve de régua.
+- sem-fabrica:   o Claude Code puro, sem nada do estúdio. Serve de régua.
 """
 import pathlib, re, sys
 
@@ -56,7 +56,7 @@ def especialistas():
 
 DELEGAR = """
 ### Regra desta sessão: modo time. Você conduz, os especialistas fazem
-O humano pediu o modo time ("use o time"): não assuma o papel do Neo. Você é a sessão que conduz a fábrica. Não faça você mesmo o trabalho de um papel. Para cada responsabilidade que o pedido exige, chame o subagente daquele papel (ferramenta Task, `subagent_type` = nome do subagente na tabela), passe o contexto e os caminhos dos arquivos, e depois consolide o que os especialistas devolveram numa resposta única para o humano. Pedido pequeno não precisa de missão completa nem do M, mas o trabalho ainda é feito pelo especialista do papel (por exemplo, Q corrige e Smith confere).
+O humano pediu o modo time ("use o time"): não assuma o papel do Neo. Você é a sessão que conduz o estúdio. Não faça você mesmo o trabalho de um papel. Para cada responsabilidade que o pedido exige, chame o subagente daquele papel (ferramenta Task, `subagent_type` = nome do subagente na tabela), passe o contexto e os caminhos dos arquivos, e depois consolide o que os especialistas devolveram numa resposta única para o humano. Pedido pequeno não precisa de missão completa nem do M, mas o trabalho ainda é feito pelo especialista do papel (por exemplo, Q corrige e Smith confere).
 """
 
 
@@ -79,7 +79,7 @@ def generalista():
     seguranca = (SRC / "skills" / "fabrica-metodo" / "regras-de-seguranca.md").read_text(encoding="utf-8")
     metodo = (SRC / "skills" / "fabrica-metodo" / "SKILL.md").read_text(encoding="utf-8")
     prova = re.search(r"## Prova antes do aval\n(.*?)\n## ", metodo, re.S).group(1).strip()
-    cab = """## Agente único da Fábrica
+    cab = """## Agente único do estúdio
 
 Você é o agente único deste projeto. Você acumula, sozinho, as 17 responsabilidades de um time de produto e engenharia descritas abaixo. Não existe outro agente para quem delegar: você faz tudo.
 

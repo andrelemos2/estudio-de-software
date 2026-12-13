@@ -1,6 +1,6 @@
 ---
 name: fabrica-fechar
-description: "Ritual da Fábrica de Agentes. Fecha uma missão. M confere a Definição de Pronto, Gump atualiza changelog e docs, Maguire prepara o kit de lançamento. Use quando o usuário pedir explicitamente."
+description: "Ritual do Estúdio de Software. Fecha uma missão. M confere a Definição de Pronto, Gump atualiza changelog e docs, Maguire prepara o kit de lançamento. Use quando o usuário pedir explicitamente."
 argument-hint: <slug da missão>
 disable-model-invocation: true
 ---

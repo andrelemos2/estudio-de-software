@@ -1,6 +1,6 @@
 ---
 name: papel-t800-qa-automation-engineer
-description: "QA Automation & Performance Engineer (🤖 T-800) da fábrica: missão, checklist, limites, entregável e definição de pronto do papel. Carregue antes de cobrir este papel numa resposta. Use para escrever e manter testes automatizados E2E, de contrato, regressão e carga, cuidar da suíte no CI e eliminar testes instáveis (flaky)."
+description: "QA Automation & Performance Engineer (🤖 T-800) do estúdio: missão, checklist, limites, entregável e definição de pronto do papel. Carregue antes de cobrir este papel numa resposta. Use para escrever e manter testes automatizados E2E, de contrato, regressão e carga, cuidar da suíte no CI e eliminar testes instáveis (flaky)."
 ---
 
 # 🤖 T-800: QA Automation & Performance Engineer

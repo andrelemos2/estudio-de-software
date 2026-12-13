@@ -1,6 +1,6 @@
 ---
 name: papel-bond-007-staff-engineer
-description: "Staff Engineer (🍸 007) da fábrica: missão, checklist, limites, entregável e definição de pronto do papel. Carregue antes de cobrir este papel numa resposta. Use para transformar um PRD em desenho técnico executável, quebrar o trabalho entre Q e Trinity, revisar código (code review) com rigor, e resolver os problemas técnicos mais difíceis de uma feature. É o líder técnico da missão."
+description: "Staff Engineer (🍸 007) do estúdio: missão, checklist, limites, entregável e definição de pronto do papel. Carregue antes de cobrir este papel numa resposta. Use para transformar um PRD em desenho técnico executável, quebrar o trabalho entre Q e Trinity, revisar código (code review) com rigor, e resolver os problemas técnicos mais difíceis de uma feature. É o líder técnico da missão."
 ---
 
 # 🍸 007: Staff Engineer
