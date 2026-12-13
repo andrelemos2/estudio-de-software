@@ -4,7 +4,7 @@ Missão fictícia, resumida, para mostrar como os entregáveis se encadeiam. Ped
 
 > "Os clientes pedem toda semana uma planilha com os pedidos do mês. Quero um botão de exportar em CSV."
 
-Comando usado: `/fabrica:missao exportar pedidos do mês em CSV na tela de pedidos`
+Comando usado: `/estudio:missao exportar pedidos do mês em CSV na tela de pedidos`
 
 | Arquivo | Agente | O que mostra |
 |---|---|---|

@@ -40,13 +40,13 @@ O Neo chama um agente revisor de verdade só quando precisa de pesquisa na web (
 
 Se o Ego reprova, quem fez corrige e ele confere de novo, até duas rodadas. O que ainda ficar errado chega a você como bloqueante, nunca como "pronto". No fim de cada resposta aparece a linha `Avaliação (🧐 Ego): ...`, com o que foi corrigido por causa dela.
 
-**Por que um avaliador só, e não um por responsabilidade:** nos [evals dos avaliadores](evals/avaliadores/), um avaliador por responsabilidade achou um pouco mais de defeitos (80% contra 74%), mas reprovou 4 de 10 entregas que estavam certas (o Ego, 1 de 10), mais da metade dos bloqueantes dele não procediam, e custou seis vezes mais. Com o Ego no fluxo, o Neo continuou na frente do time de especialistas: 0,98 contra 0,88 com Haiku, e 0,99 com Sonnet. Veja a [conclusão](evals/avaliadores/resultados/CONCLUSAO.md). Para avaliar de novo, ou avaliar algo feito fora do estúdio, use `/fabrica:avaliar`.
+**Por que um avaliador só, e não um por responsabilidade:** nos [evals dos avaliadores](evals/avaliadores/), um avaliador por responsabilidade achou um pouco mais de defeitos (80% contra 74%), mas reprovou 4 de 10 entregas que estavam certas (o Ego, 1 de 10), mais da metade dos bloqueantes dele não procediam, e custou seis vezes mais. Com o Ego no fluxo, o Neo continuou na frente do time de especialistas: 0,98 contra 0,88 com Haiku, e 0,99 com Sonnet. Veja a [conclusão](evals/avaliadores/resultados/CONCLUSAO.md). Para avaliar de novo, ou avaliar algo feito fora do estúdio, use `/estudio:avaliar`.
 
 <br clear="left">
 
 ## Os 17 papéis
 
-Todos existem como skill `papel-<nome>`. Os que têm veto também existem como agente revisor (`fabrica:<nome>` no Claude Code), com ferramentas restritas. O Indy também existe como agente, sem veto, para a pesquisa de campo na web: só lê, não edita nem roda comandos.
+Todos existem como skill `papel-<nome>`. Os que têm veto também existem como agente revisor (`estudio:<nome>` no Claude Code), com ferramentas restritas. O Indy também existe como agente, sem veto, para a pesquisa de campo na web: só lê, não edita nem roda comandos.
 
 **Beane e Indy não se sobrepõem.** Beane mede o que existe: métricas, tracking, dashboards e a leitura de um lançamento. Indy pergunta e testa: vai a campo (mercado, concorrentes, usuários), escreve hipóteses, desenha e lê os estudos de efeito. Num experimento, Beane dá a linha de base e confere a qualidade dos dados; Indy decide o desenho e lê o resultado.
 
@@ -93,10 +93,10 @@ Nas respostas seguintes, ele assina só com `🔎 Smith`. Cada retrato em texto 
 | Antigravity, Devin e outras | o agente principal mostra o cartão ao assumir o papel, pelo `AGENTS.md` |
 
 #### Cor e movimento no Claude Code (extra opcional)
-Texto escrito pelo agente não tem cor nem animação em nenhuma ferramenta. No Claude Code dá para ir além com o extra `fabrica-cena`: enquanto um agente do estúdio trabalha, o retrato dele aparece acima do prompt, na cor do personagem, piscando os olhos, e some quando ele entrega.
+Texto escrito pelo agente não tem cor nem animação em nenhuma ferramenta. No Claude Code dá para ir além com o extra `estudio-cena`: enquanto um agente do estúdio trabalha, o retrato dele aparece acima do prompt, na cor do personagem, piscando os olhos, e some quando ele entrega.
 
 ```
-/plugin install fabrica-cena@fabrica-de-agentes
+/plugin install estudio-cena@estudio-de-software
 ```
 
 O extra é um plugin separado porque, diferente do plugin principal, ele tem código: um módulo pequeno que só desenha. Ele ouve apenas o início e a entrega dos subagentes e usa só o relógio e a tela. Não lê arquivos, não acessa rede, não roda comandos e não muda o que os agentes fazem; o validador do repositório falha se isso mudar. Quem não instalar fica com o cartão em texto.
@@ -109,12 +109,12 @@ Uma fonte única em [`src/`](src/) gera o formato nativo de cada ferramenta em [
 
 | Ferramenta | O que ela lê do estúdio | Como o Neo e os 17 papéis funcionam |
 |---|---|---|
-| **Claude Code** | plugin (`dist/claude-code`) | Neo como agente principal (veja a instalação); papéis como skills `fabrica:papel-<nome>`; Ego e revisores com veto como subagentes `fabrica:<nome>`, ferramentas restritas por papel |
+| **Claude Code** | plugin (`dist/claude-code`) | Neo como agente principal (veja a instalação); papéis como skills `estudio:papel-<nome>`; Ego e revisores com veto como subagentes `estudio:<nome>`, ferramentas restritas por papel |
 | **OpenAI Codex** | `AGENTS.md`, `.agents/skills/`, `.codex/agents/*.toml` | subagentes nativos; limites de ferramenta por instrução |
 | **Cursor** | `AGENTS.md`, `.agents/skills/`, `.cursor/agents/` | subagentes nativos; revisores e pesquisadores em modo `readonly` |
 | **GitHub Copilot** | `AGENTS.md`, `.agents/skills/`, `.github/agents/*.agent.md` | agentes personalizados com `tools` restritas por papel |
-| **Google Antigravity** (inclui o Antigravity CLI, sucessor do Gemini CLI) | `AGENTS.md`, `.agents/skills/` | o agente principal assume o Neo lendo `.agents/fabrica/agents/` |
-| **Devin** | `AGENTS.md`, `.agents/skills/` | o agente principal assume o Neo lendo `.agents/fabrica/agents/` |
+| **Google Antigravity** (inclui o Antigravity CLI, sucessor do Gemini CLI) | `AGENTS.md`, `.agents/skills/` | o agente principal assume o Neo lendo `.agents/estudio/agents/` |
+| **Devin** | `AGENTS.md`, `.agents/skills/` | o agente principal assume o Neo lendo `.agents/estudio/agents/` |
 | Outras que leem `AGENTS.md` | `AGENTS.md` | o agente principal assume o Neo |
 
 Em todas, o `AGENTS.md` pede para o agente principal trabalhar como o Neo. Codex, Cursor e Copilot também recebem o Neo como agente nativo, para quem quiser escolhê-lo direto. Só o Claude Code foi testado de verdade; nas outras, o formato segue a documentação oficial de cada ferramenta.
@@ -125,37 +125,37 @@ Em nenhuma delas o estúdio executa código: são só arquivos `.md`, `.toml` e 
 
 ### Claude Code: plugin fixado numa versão
 ```
-/plugin marketplace add andrelemos2/estudio-de-software#v0.7.0
-/plugin install fabrica@fabrica-de-agentes
+/plugin marketplace add andrelemos2/estudio-de-software#v1.0.0
+/plugin install estudio@estudio-de-software
 ```
 Para o time todo, comite no projeto um `.claude/settings.json` com o marketplace e o plugin habilitado:
 ```json
 {
   "extraKnownMarketplaces": {
-    "fabrica-de-agentes": { "source": { "source": "github", "repo": "andrelemos2/estudio-de-software" } }
+    "estudio-de-software": { "source": { "source": "github", "repo": "andrelemos2/estudio-de-software" } }
   },
-  "enabledPlugins": { "fabrica@fabrica-de-agentes": true },
-  "agent": "fabrica:neo-agente-unico"
+  "enabledPlugins": { "estudio@estudio-de-software": true },
+  "agent": "estudio:neo-agente-unico"
 }
 ```
-A linha `"agent"` faz o Neo ser o agente principal de toda sessão no projeto. Sem ela, rode `claude --agent fabrica:neo-agente-unico`. O plugin não liga isso sozinho porque essa escolha é sua: o Claude Code pede que fique nas suas configurações.
+A linha `"agent"` faz o Neo ser o agente principal de toda sessão no projeto. Sem ela, rode `claude --agent estudio:neo-agente-unico`. O plugin não liga isso sozinho porque essa escolha é sua: o Claude Code pede que fique nas suas configurações.
 
 ### Codex, Cursor, Copilot, Antigravity, Devin e outras: copiar os arquivos
 Baixe a versão, confira e copie o conteúdo de `dist/universal/` para a raiz do seu projeto:
 ```bash
-git clone --branch v0.7.0 --depth 1 https://github.com/andrelemos2/estudio-de-software.git /tmp/fabrica
-python3 /tmp/fabrica/scripts/validate_agents.py     # opcional: confere tudo antes de copiar
-cp -R /tmp/fabrica/dist/universal/.agents ./
+git clone --branch v1.0.0 --depth 1 https://github.com/andrelemos2/estudio-de-software.git /tmp/estudio
+python3 /tmp/estudio/scripts/validate_agents.py     # opcional: confere tudo antes de copiar
+cp -R /tmp/estudio/dist/universal/.agents ./
 ```
 Depois, copie só as pastas das ferramentas que o seu time usa:
 ```bash
-cp -R /tmp/fabrica/dist/universal/.codex ./                         # Codex
-cp -R /tmp/fabrica/dist/universal/.cursor ./                        # Cursor
-mkdir -p .github && cp -R /tmp/fabrica/dist/universal/.github/agents .github/   # Copilot
+cp -R /tmp/estudio/dist/universal/.codex ./                         # Codex
+cp -R /tmp/estudio/dist/universal/.cursor ./                        # Cursor
+mkdir -p .github && cp -R /tmp/estudio/dist/universal/.github/agents .github/   # Copilot
 ```
 Por fim, o `AGENTS.md`:
 - Se o projeto não tem um, copie `dist/universal/AGENTS.md`.
-- Se já tem, cole o conteúdo de `dist/universal/AGENTS.md` no fim do seu. O bloco fica entre marcadores `fabrica-de-agentes:inicio` e `fim`, para facilitar atualizar depois.
+- Se já tem, cole o conteúdo de `dist/universal/AGENTS.md` no fim do seu. O bloco fica entre marcadores `estudio-de-software:inicio` e `fim`, para facilitar atualizar depois.
 
 Tudo fica versionado no seu git e passa pela revisão de código normal do time. Para atualizar, repita com a tag nova depois de ler o [CHANGELOG](CHANGELOG.md).
 
@@ -166,16 +166,16 @@ Veja como o projeto trata prompt injection e cadeia de suprimentos em [SECURITY.
 | Momento | Ritual (Claude Code ou outras ferramentas) | Quem atua |
 |---|---|---|
 | Qualquer pedido | é só pedir, em linguagem natural | o Neo faz, cobrindo cada papel que o pedido toca |
-| Depois de cada tarefa | automático (ou `/fabrica:avaliar` / `fabrica-avaliar` para avaliar de novo) | o Ego confere a entrega antes de ela chegar a você |
-| Chegou um pedido grande | `/fabrica:missao quero exportar relatórios em CSV` ou `fabrica-missao` | o plano sai da skill do M, em `docs/missoes/<data>-<slug>/` |
-| Começo do dia | `/fabrica:daily` (`fabrica-daily`) | lê o `STATUS.md` das missões abertas, com a skill do M |
-| Antes do merge | `/fabrica:review` (`fabrica-review`) | 007, Smith, Murdock, Hunt e Atticus dão o veredito |
-| Decisão estrutural | `/fabrica:adr usar fila para notificações` ou `fabrica-adr` | Yoda escreve, Hunt e McClane opinam |
-| Produção pegou fogo | `/fabrica:incidente checkout retornando 500` ou `fabrica-incidente` | McClane assume o comando |
-| Entrega pronta | `/fabrica:fechar 2026-11-27-exportar-csv` ou `fabrica-fechar` | confere o pronto com a skill do M; skills de Gump e Maguire finalizam |
-| Fim do ciclo | `/fabrica:retro últimas 2 semanas` ou `fabrica-retro` | cada papel comenta, ações com a skill do M |
+| Depois de cada tarefa | automático (ou `/estudio:avaliar` / `estudio-avaliar` para avaliar de novo) | o Ego confere a entrega antes de ela chegar a você |
+| Chegou um pedido grande | `/estudio:missao quero exportar relatórios em CSV` ou `estudio-missao` | o plano sai da skill do M, em `docs/missoes/<data>-<slug>/` |
+| Começo do dia | `/estudio:daily` (`estudio-daily`) | lê o `STATUS.md` das missões abertas, com a skill do M |
+| Antes do merge | `/estudio:review` (`estudio-review`) | 007, Smith, Murdock, Hunt e Atticus dão o veredito |
+| Decisão estrutural | `/estudio:adr usar fila para notificações` ou `estudio-adr` | Yoda escreve, Hunt e McClane opinam |
+| Produção pegou fogo | `/estudio:incidente checkout retornando 500` ou `estudio-incidente` | McClane assume o comando |
+| Entrega pronta | `/estudio:fechar 2026-11-27-exportar-csv` ou `estudio-fechar` | confere o pronto com a skill do M; skills de Gump e Maguire finalizam |
+| Fim do ciclo | `/estudio:retro últimas 2 semanas` ou `estudio-retro` | cada papel comenta, ações com a skill do M |
 
-Com o Neo como agente principal, ele mesmo faz as etapas dos rituais, cada uma com a assinatura do papel; peça "use o time" para que cada portão com veto vá para o agente revisor. Nas outras ferramentas, chame a skill pelo nome (ex.: `fabrica-missao`) ou peça em linguagem natural: *"abra uma missão do estúdio para exportar relatórios"*. Você também pode chamar um agente revisor direto: *"use o hunt-security-engineer para revisar o login"* (no Claude Code, `fabrica:hunt-security-engineer`).
+Com o Neo como agente principal, ele mesmo faz as etapas dos rituais, cada uma com a assinatura do papel; peça "use o time" para que cada portão com veto vá para o agente revisor. Nas outras ferramentas, chame a skill pelo nome (ex.: `estudio-missao`) ou peça em linguagem natural: *"abra uma missão do estúdio para exportar relatórios"*. Você também pode chamar um agente revisor direto: *"use o hunt-security-engineer para revisar o login"* (no Claude Code, `estudio:hunt-security-engineer`).
 
 Veja os [rituais](docs/rituais.md) em detalhe e o [exemplo de missão completa](examples/missao-exemplo/).
 

@@ -1,6 +1,6 @@
 {
-  "name": "fabrica-cena",
-  "version": "0.9.0",
+  "name": "estudio-cena",
+  "version": "1.0.0",
   "description": "Extra opcional do Estúdio de Software: mostra acima do prompt o retrato colorido e animado do agente que está trabalhando. Só desenha: sem rede, sem arquivos, sem comandos.",
   "author": {
     "name": "Estúdio de Software contributors"

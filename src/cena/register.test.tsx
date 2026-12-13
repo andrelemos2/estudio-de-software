@@ -1,7 +1,7 @@
 import { expect, mock, test } from 'claude-code/testing'
 
 const BANDA = {
-  plugin: 'fabrica-cena',
+  plugin: 'estudio-cena',
   component: 'AbovePrompt',
   props: { hasSurvey: false, isCollapsed: false, isWorking: true, maxRows: 30, bodyColumns: 80, scroll: { offset: 0, bodyRows: 30 }, view: {} },
 } as const
@@ -10,7 +10,7 @@ test('o personagem entra em cena e sai ao entregar, em todo terminal e app', asy
   on('agent.spawn', () => ({ model: 'sonnet', agentId: 'a1' }))
   on('agent.report', (_, e) => ({ text: e.text }))
 
-  await $.agent.spawn({ prompt: 'testar o login', subagentType: 'fabrica:smith-qa-lead' } as never)
+  await $.agent.spawn({ prompt: 'testar o login', subagentType: 'estudio:smith-qa-lead' } as never)
 
   for (const surface of ['terminal', 'desktop'] as const) {
     const ui = await $.ui.mount({ ...BANDA, surface })
@@ -19,7 +19,7 @@ test('o personagem entra em cena e sai ao entregar, em todo terminal e app', asy
     await ui.unmount()
   }
 
-  await $.agent.report({ agentId: 'a1', subagentType: 'fabrica:smith-qa-lead', provider: { plugin: 'fabrica', tier: 'user' } as never, status: 'completed', text: 'ok' })
+  await $.agent.report({ agentId: 'a1', subagentType: 'estudio:smith-qa-lead', provider: { plugin: 'estudio', tier: 'user' } as never, status: 'completed', text: 'ok' })
   const ui = await $.ui.mount({ ...BANDA, surface: 'terminal' })
   expect(await ui.find({ type: 'Text', text: /SMITH/ })).toBeUndefined()
   await ui.unmount()
@@ -36,7 +36,7 @@ test('agente que não é do estúdio não aparece', async ($, on) => {
 test('o retrato se mexe: os olhos piscam com o tempo', async ($, on) => {
   const relogio = mock.clock(on)
   on('agent.spawn', () => ({ model: 'sonnet', agentId: 'c1' }))
-  await $.agent.spawn({ prompt: 'revisar', subagentType: 'fabrica:atticus-privacy-legal-counsel' } as never)
+  await $.agent.spawn({ prompt: 'revisar', subagentType: 'estudio:atticus-privacy-legal-counsel' } as never)
 
   const olhos = new Set<string>()
   for (let i = 0; i < 12; i++) {

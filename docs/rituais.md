@@ -1,9 +1,9 @@
 # Rituais do dia a dia
 
-Rituais do Estúdio de Software. Os nomes abaixo são os do Claude Code (`/fabrica:missao`). Nas outras ferramentas, o mesmo ritual é a skill `fabrica-missao`, `fabrica-daily` e assim por diante.
+Rituais do Estúdio de Software. Os nomes abaixo são os do Claude Code (`/estudio:missao`). Nas outras ferramentas, o mesmo ritual é a skill `estudio-missao`, `estudio-daily` e assim por diante.
 
 ## Missão: tudo começa aqui
-`/fabrica:missao <pedido>` → M classifica o pedido, escolhe os agentes e cria:
+`/estudio:missao <pedido>` → M classifica o pedido, escolhe os agentes e cria:
 
 ```
 docs/missoes/2026-11-27-exportar-csv/
@@ -23,10 +23,10 @@ docs/missoes/2026-11-27-exportar-csv/
 Só existem os arquivos das etapas que o M escolheu. Tudo fica versionado no git, então o histórico de cada decisão fica junto do código.
 
 ## Daily (5 minutos)
-`/fabrica:daily` lê os `STATUS.md` abertos e responde por missão: o que mudou, próxima etapa e dono, bloqueios. Termina com até três ações. Não altera nada.
+`/estudio:daily` lê os `STATUS.md` abertos e responde por missão: o que mudou, próxima etapa e dono, bloqueios. Termina com até três ações. Não altera nada.
 
 ## Review (antes de todo merge)
-`/fabrica:review` passa o diff pelos portões:
+`/estudio:review` passa o diff pelos portões:
 
 | Portão | Quando entra | Bloqueia se |
 |---|---|---|
@@ -39,13 +39,13 @@ Só existem os arquivos das etapas que o M escolheu. Tudo fica versionado no git
 O PR template do repositório traz o mesmo checklist.
 
 ## ADR (quando a decisão é cara de desfazer)
-`/fabrica:adr <decisão>` → Yoda escreve com alternativas e trade-offs; Hunt e McClane opinam. Fica proposto até um humano aceitar.
+`/estudio:adr <decisão>` → Yoda escreve com alternativas e trade-offs; Hunt e McClane opinam. Fica proposto até um humano aceitar.
 
 ## Incidente
-`/fabrica:incidente <sintoma>` → McClane assume. Ordem: mitigar, comunicar, corrigir, aprender. Nenhuma ação em produção sem um humano autorizar. Termina com postmortem sem culpados e runbook do Gump.
+`/estudio:incidente <sintoma>` → McClane assume. Ordem: mitigar, comunicar, corrigir, aprender. Nenhuma ação em produção sem um humano autorizar. Termina com postmortem sem culpados e runbook do Gump.
 
 ## Fechamento
-`/fabrica:fechar <missão>` → M confere a Definição de Pronto, Gump atualiza changelog e docs, Maguire monta o kit de lançamento, Beane agenda a leitura das métricas.
+`/estudio:fechar <missão>` → M confere a Definição de Pronto, Gump atualiza changelog e docs, Maguire monta o kit de lançamento, Beane agenda a leitura das métricas.
 
 ## Retro (a cada duas semanas)
-`/fabrica:retro <período>` → números objetivos, uma linha de cada agente ("funcionou" e "atrapalhou"), até três ações com dono.
+`/estudio:retro <período>` → números objetivos, uma linha de cada agente ("funcionou" e "atrapalhou"), até três ações com dono.
