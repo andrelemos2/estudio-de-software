@@ -1,7 +1,7 @@
 <!-- fabrica-de-agentes:inicio -->
-## Fábrica de Agentes
+## Estúdio de Software
 
-Este projeto usa a Fábrica de Agentes: o Neo, agente único que faz o trabalho de ponta a ponta, o Ego, que avalia cada tarefa, e 17 papéis de produto e engenharia. O conhecimento de cada papel (missão, checklist, limites, entregável e definição de pronto) é uma skill em `.agents/skills/fabrica-papel-<nome>/SKILL.md`, carregada quando o pedido toca o papel. Os 7 revisores com veto e o Indy, pesquisador de campo que só lê, também são agentes, com contexto próprio, em `.agents/fabrica/agents/<nome>.md`.
+Este projeto usa o Estúdio de Software: o Neo, agente único que faz o trabalho de ponta a ponta, o Ego, que avalia cada tarefa, e 17 papéis de produto e engenharia. O conhecimento de cada papel (missão, checklist, limites, entregável e definição de pronto) é uma skill em `.agents/skills/fabrica-papel-<nome>/SKILL.md`, carregada quando o pedido toca o papel. Os 7 revisores com veto e o Indy, pesquisador de campo que só lê, também são agentes, com contexto próprio, em `.agents/fabrica/agents/<nome>.md`.
 
 | Agente | Papel | Arquivo |
 |---|---|---|
@@ -12,7 +12,7 @@ Este projeto usa a Fábrica de Agentes: o Neo, agente único que faz o trabalho 
 | 🧪 **Indy** | Growth Data Scientist & Researcher | `.agents/fabrica/agents/indy-growth-data-scientist.md` |
 | 🧯 **McClane** | DevOps / SRE | `.agents/fabrica/agents/mcclane-devops-sre.md` |
 | 🦯 **Murdock** | Especialista em Acessibilidade | `.agents/fabrica/agents/murdock-accessibility-specialist.md` |
-| 🥋 **Neo** | Agente único da fábrica | `.agents/fabrica/agents/neo-agente-unico.md` |
+| 🥋 **Neo** | Agente único do estúdio | `.agents/fabrica/agents/neo-agente-unico.md` |
 | 🔎 **Smith** | QA Lead | `.agents/fabrica/agents/smith-qa-lead.md` |
 | 🧙 **Yoda** | Principal Engineer | `.agents/fabrica/agents/yoda-principal-engineer.md` |
 

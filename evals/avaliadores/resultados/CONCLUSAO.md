@@ -4,7 +4,7 @@ Rodadas de 2026-11-29 e 2026-11-30. Custo total destes testes: cerca de US$ 95, 
 
 ## Resposta curta
 
-**Toda tarefa da fábrica agora passa por outro agente, o Ego, antes de chegar ao humano. Um avaliador só, que percorre cada responsabilidade que a tarefa toca, foi a melhor escolha.** Um avaliador por responsabilidade achou um pouco mais de defeitos, mas reprovou quase metade das entregas que estavam certas, e mais da metade dos bloqueantes que ele levantou não procediam. Custou seis vezes mais e levou três vezes e meia o tempo.
+**Toda tarefa do estúdio agora passa por outro agente, o Ego, antes de chegar ao humano. Um avaliador só, que percorre cada responsabilidade que a tarefa toca, foi a melhor escolha.** Um avaliador por responsabilidade achou um pouco mais de defeitos, mas reprovou quase metade das entregas que estavam certas, e mais da metade dos bloqueantes que ele levantou não procediam. Custou seis vezes mais e levou três vezes e meia o tempo.
 
 | Avaliadores com Sonnet 5.5, 18 entregas, 2 vezes cada | Um avaliador (Ego) | Um por responsabilidade |
 |---|---|---|
@@ -60,7 +60,7 @@ Sim. A avaliação por outro agente muda quem confere, não quem faz. Rodei as 6
 
 ## Um problema no ambiente de teste
 
-No meio da rodada, achei uma variável de ambiente (`CLAUDE_AUTO_BACKGROUND_TASKS`) que a sessão de onde os evals rodam passava para as sessões testadas. Com ela, os subagentes iam para segundo plano e a resposta final às vezes virava só um complemento ("o plano completo está na resposta anterior"), com nota baixa por um motivo que não é da fábrica. Agora `rodar.py` e `avaliar.py` limpam essa variável. Todas as rodadas desta conclusão foram feitas sem ela.
+No meio da rodada, achei uma variável de ambiente (`CLAUDE_AUTO_BACKGROUND_TASKS`) que a sessão de onde os evals rodam passava para as sessões testadas. Com ela, os subagentes iam para segundo plano e a resposta final às vezes virava só um complemento ("o plano completo está na resposta anterior"), com nota baixa por um motivo que não é do estúdio. Agora `rodar.py` e `avaliar.py` limpam essa variável. Todas as rodadas desta conclusão foram feitas sem ela.
 
 Como a rodada da v0.6.0 também pode ter sido afetada, rodei de novo o time de especialistas daquela versão: deu 0,93 com Sonnet e 0,91 com Haiku, contra 0,94 e 0,89 na rodada original. A conclusão anterior se mantém. Também deixei o Neo e o método dizendo explicitamente para esperar o parecer do Ego e responder uma vez só, com a resposta completa.
 

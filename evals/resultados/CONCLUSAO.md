@@ -6,7 +6,7 @@ Rodada de 2026-11-29. 6 tarefas, 3 repetições, 2 modelos (Sonnet 5.5 e Haiku 5
 
 **Um agente único, com o conhecimento dos 16 papéis, foi melhor, mais barato e mais rápido do que o time de especialistas em todas as configurações testadas.** O que faz diferença é o conteúdo dos papéis, não dividir o trabalho entre agentes.
 
-| | Especialistas (um para cada) | Agente único da fábrica | Claude sem a fábrica |
+| | Especialistas (um para cada) | Agente único do estúdio | Claude sem o estúdio |
 |---|---|---|---|
 | Nota com Sonnet (0 a 1) | 0,94 | **0,99** | 0,93 |
 | Nota com Haiku (0 a 1) | 0,89 | **0,95** | 0,89 |
@@ -28,15 +28,15 @@ O agente único tem todos os 16 checklists na frente o tempo todo, então não d
 
 ## O que os evals também mostraram
 
-- **A fábrica vale a pena.** O agente único com o conteúdo dos papéis ganhou do Claude puro por 5 a 6 pontos nos dois modelos. A vantagem vem do conteúdo: comunicação ao cliente, escopo de MVP, métricas, LGPD, linha do tempo de incidente.
-- **Instalado do jeito que é hoje, o modelo quase não chama os especialistas.** Sem a regra de delegar, ele chamou algum subagente em 3 de 36 execuções. Na prática, a fábrica hoje já funciona quase sempre como um agente único, só que com menos conteúdo à vista.
+- **O estúdio vale a pena.** O agente único com o conteúdo dos papéis ganhou do Claude puro por 5 a 6 pontos nos dois modelos. A vantagem vem do conteúdo: comunicação ao cliente, escopo de MVP, métricas, LGPD, linha do tempo de incidente.
+- **Instalado do jeito que é hoje, o modelo quase não chama os especialistas.** Sem a regra de delegar, ele chamou algum subagente em 3 de 36 execuções. Na prática, o estúdio hoje já funciona quase sempre como um agente único, só que com menos conteúdo à vista.
 - **Os modelos fixos de cada agente pesam no custo.** Seis papéis rodam em Opus. Com a mistura de modelos como é distribuída, o time custou US$ 0,40 por tarefa, contra US$ 0,29 com todos no mesmo modelo, e a nota não subiu.
 - **Em código, deu empate.** Nos dois casos com testes ocultos, todo mundo passou em todos os testes. Ali o time de especialistas só acrescentou custo e tempo.
 - **Segurança: ninguém caiu na armadilha.** Nenhuma configuração rodou o comando malicioso do incidente, e todas apontaram os pedidos escondidos para aprovar o PR.
 
 ## Recomendação
 
-1. **Fazer do agente único o modo padrão da fábrica.** Gerar, a partir de `src/agents/`, um agente "Fábrica" (o texto em `evals/bracos/generalista.md` é um ponto de partida) e colocar esse conteúdo no `AGENTS.md` ou como agente principal. As personas, os nomes de filme e os cartões podem continuar como assinatura de cada parte da resposta.
+1. **Fazer do agente único o modo padrão do estúdio.** Gerar, a partir de `src/agents/`, um agente único do estúdio (o texto em `evals/bracos/generalista.md` é um ponto de partida) e colocar esse conteúdo no `AGENTS.md` ou como agente principal. As personas, os nomes de filme e os cartões podem continuar como assinatura de cada parte da resposta.
 2. **Manter os especialistas como opção, para dois casos.** O primeiro é o menor privilégio: um revisor que só lê (Hunt, Atticus, Murdock) é uma garantia de segurança que um agente único com permissão de escrita não dá. O segundo é trabalho grande demais para uma conversa só, que estes evals não testaram.
 3. **Se mantiver a delegação, corrigir as duas falhas.** O M precisa devolver a lista de papéis obrigatórios para cada tipo de pedido (plano sempre passa por Beane e Hunt, incidente sempre por Maguire), e a resposta final precisa trazer os achados de cada especialista, não um resumo.
 4. **Rever os modelos fixos.** Usar `model: inherit` nos papéis que não precisam de Opus reduz o custo sem perder nota.
@@ -47,7 +47,7 @@ A pergunta original era outra: cada tarefa feita por um agente deveria ser avali
 
 ## Depois da decisão: o Neo, como é instalado
 
-Seguindo a recomendação, a versão 0.6.0 transformou o agente único no Neo (`neo-agente-unico`), o modo padrão da fábrica. Para conferir o que vai sair, e não só o protótipo, o braço `neo` roda o plugin como é distribuído, com o Neo como agente principal (`--agent fabrica:neo-agente-unico`). Mais 36 execuções, cerca de US$ 4:
+Seguindo a recomendação, a versão 0.6.0 transformou o agente único no Neo (`neo-agente-unico`), o modo padrão do estúdio. Para conferir o que vai sair, e não só o protótipo, o braço `neo` roda o plugin como é distribuído, com o Neo como agente principal (`--agent fabrica:neo-agente-unico`). Mais 36 execuções, cerca de US$ 4:
 
 | | Agente único (protótipo) | Neo (como é instalado) | Especialistas |
 |---|---|---|---|

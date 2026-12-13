@@ -1,6 +1,6 @@
 # Evals dos avaliadores
 
-Desde a versão 0.7.0, toda tarefa feita por um agente da fábrica é conferida por **outro agente** antes de chegar ao humano. Estes evals respondem a duas perguntas:
+Desde a versão 0.7.0, toda tarefa feita por um agente do estúdio é conferida por **outro agente** antes de chegar ao humano. Estes evals respondem a duas perguntas:
 
 1. **Um avaliador para tudo ou um avaliador por responsabilidade?** Quem confere melhor: o Ego, um avaliador que percorre todas as responsabilidades que a tarefa toca, ou um avaliador para cada responsabilidade (um de segurança, um de qualidade, um de privacidade...), chamados por quem conduz?
 2. **Com a avaliação no fluxo, o agente único (Neo) ainda é o melhor jeito de fazer o trabalho?** Para isso, as tarefas de `evals/casos/` rodam de novo com o Neo e com o time de especialistas, os dois com o Ego avaliando cada tarefa (`evals/rodar.py`).

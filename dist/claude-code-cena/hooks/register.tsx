@@ -1,5 +1,5 @@
-// Fábrica de Agentes: personagem em cena (extra opcional para o Claude Code).
-// Mostra, acima do prompt, o retrato colorido de cada agente da fábrica que
+// Estúdio de Software: personagem em cena (extra opcional para o Claude Code).
+// Mostra, acima do prompt, o retrato colorido de cada agente do estúdio que
 // está trabalhando, piscando os olhos. Só desenha: não lê arquivos, não usa
 // rede, não roda comandos e não muda o que os agentes fazem.
 import { atom, read, update } from 'claude-code'
