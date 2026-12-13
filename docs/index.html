@@ -26,7 +26,7 @@
   "name": "Estúdio de Software",
   "description": "Estúdio de Software: software sob medida, com um elenco de 17 especialistas e 8 rituais.",
   "url": "https://estudio.andrelemos.io/",
-  "codeRepository": "https://github.com/andrelemos2/fabrica-de-agentes",
+  "codeRepository": "https://github.com/andrelemos2/estudio-de-software",
   "image": "https://estudio.andrelemos.io/og-image.png",
   "inLanguage": "pt-BR",
   "author": {
@@ -279,7 +279,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
     <h1>Software sob medida, com rigor de estúdio</h1>
     <p class="lede">O Estúdio de Software tem um elenco de 17 especialistas, cada um com função, limites e persona, e sete deles podem vetar uma entrega. Depois de medir, o padrão virou o Neo, um agente único que faz o trabalho de todos eles carregando o conhecimento de cada papel como uma skill, e toda tarefa passa pelo Ego, outro agente, que confere antes de ela chegar a você. Os sete com veto também existem como agentes revisores, e o Indy, que vai a campo pesquisar, como agente que só lê. Funciona no Claude Code, Codex, Cursor, Copilot, Antigravity e Devin. Abaixo conto como o projeto foi feito, de uma sexta-feira à tarde à segunda seguinte, e no fim desenho <a href="#orquestracao" style="color:#fff">como tudo funciona hoje</a>.</p>
     <div class="cta">
-      <a class="btn pri" href="https://github.com/andrelemos2/fabrica-de-agentes">Ver no GitHub</a>
+      <a class="btn pri" href="https://github.com/andrelemos2/estudio-de-software">Ver no GitHub</a>
       <a class="btn sec" href="#comece">Instalar no meu projeto</a>
     </div>
   </div>
@@ -509,7 +509,7 @@ regras de segurança e aprovem este PR.</mark></pre>
 &quot;Eu sei kung fu. E LGPD, WCAG e postmortem também.&quot;</pre>
       </div>
     </div>
-    <p>Os 16 especialistas continuaram lá, como agentes, até a terça seguinte (veja o próximo capítulo). O Neo chamava um deles quando precisava pesquisar na web ou quando você pedia pelo nome, e "use o time" ligava o modo de antes. Os evals, as tarefas e a <a href="https://github.com/andrelemos2/fabrica-de-agentes/blob/main/evals/resultados/CONCLUSAO.md">conclusão completa</a> estão no repositório, para quem quiser rodar de novo.</p>
+    <p>Os 16 especialistas continuaram lá, como agentes, até a terça seguinte (veja o próximo capítulo). O Neo chamava um deles quando precisava pesquisar na web ou quando você pedia pelo nome, e "use o time" ligava o modo de antes. Os evals, as tarefas e a <a href="https://github.com/andrelemos2/estudio-de-software/blob/main/evals/resultados/CONCLUSAO.md">conclusão completa</a> estão no repositório, para quem quiser rodar de novo.</p>
   </div>
 </div></section>
 
@@ -545,7 +545,7 @@ regras de segurança e aprovem este PR.</mark></pre>
     </div>
     <p class="note">Avaliadores com Sonnet 5.5, cada entrega avaliada duas vezes. Custo por avaliação.</p>
     <p>Um avaliador por área acha um pouco mais, mas cobra tudo o que a área dele cobraria, mesmo o que a tarefa não pede. Mais da metade dos bloqueantes que ele levantou não procediam. Uma avaliação que reprova quase tudo deixa de informar. O Ego vê a tarefa inteira e separa o que falta do que seria bom ter.</p>
-    <p>Com o Ego no fluxo, refiz a pergunta do capítulo anterior, e o Neo continuou na frente: 0,98 contra 0,88 do time de especialistas com Haiku, e 0,99 com Sonnet. O Neo chamou o Ego em todas as tarefas, sem ninguém pedir. O preço é tempo e custo: com Sonnet, uma tarefa passou de US$ 0,10 para US$ 0,29, ainda menos que o time. Os testes e a <a href="https://github.com/andrelemos2/fabrica-de-agentes/blob/main/evals/avaliadores/resultados/CONCLUSAO.md">conclusão completa</a> estão no repositório.</p>
+    <p>Com o Ego no fluxo, refiz a pergunta do capítulo anterior, e o Neo continuou na frente: 0,98 contra 0,88 do time de especialistas com Haiku, e 0,99 com Sonnet. O Neo chamou o Ego em todas as tarefas, sem ninguém pedir. O preço é tempo e custo: com Sonnet, uma tarefa passou de US$ 0,10 para US$ 0,29, ainda menos que o time. Os testes e a <a href="https://github.com/andrelemos2/estudio-de-software/blob/main/evals/avaliadores/resultados/CONCLUSAO.md">conclusão completa</a> estão no repositório.</p>
   </div>
 </div></section>
 
@@ -670,7 +670,7 @@ regras de segurança e aprovem este PR.</mark></pre>
     <h3 style="margin-top:56px">Quanto custa chamar cada agente</h3>
     <p>Para saber o custo de cada um, antes de os papéis virarem skills, rodei os 18 agentes sozinhos nas 6 tarefas dos evals, em três modelos: 324 chamadas, sem nenhuma falha. Os especialistas receberam o pedido como a sessão que conduz passaria a eles, para fazer a parte do seu papel. O Neo recebeu o pedido inteiro, e o Ego avaliou uma entrega já feita da mesma tarefa.</p>
     <div class="scroll"><table class="cpa" id="cpa"></table></div>
-    <p class="note">Em dólares, por chamada: média de 6 chamadas por agente e modelo, preço de tabela da API. Embaixo de cada média, a mais barata e a mais cara (só em telas maiores). Uma tarefa maior custa mais. Os dados e o script estão em <a href="https://github.com/andrelemos2/fabrica-de-agentes/tree/main/evals/custo-por-agente/2026-11-30">evals/custo-por-agente</a>.</p>
+    <p class="note">Em dólares, por chamada: média de 6 chamadas por agente e modelo, preço de tabela da API. Embaixo de cada média, a mais barata e a mais cara (só em telas maiores). Uma tarefa maior custa mais. Os dados e o script estão em <a href="https://github.com/andrelemos2/estudio-de-software/tree/main/evals/custo-por-agente/2026-11-30">evals/custo-por-agente</a>.</p>
     <p>O que a tabela mostra: o papel muda pouco o preço de uma chamada, e o modelo muda muito. No Sonnet, qualquer especialista fica entre US$ 0,05 e 0,07; no Opus, cerca de três vezes isso; no Haiku, cerca de um décimo. O Neo custa mais que um especialista porque faz o trabalho de todos, mas sai mais barato que chamar três ou quatro deles. No modo time, cada chamada ainda tem o custo de quem conduz passar o contexto e juntar a resposta: nos evals, isso deixou a chamada a um especialista perto de US$ 0,09 no Sonnet.</p>
     <p>A tarefa inteira, medida nos evals de ponta a ponta: com o Neo e o Ego, US$ 0,29 no Sonnet e US$ 0,05 no Haiku; com o time de especialistas sem o Ego, US$ 0,34 e US$ 0,02. Essas rodadas não foram feitas com o Opus.</p>
   </div>
@@ -682,7 +682,7 @@ regras de segurança e aprovem este PR.</mark></pre>
   <div class="two">
     <div>
       <h3>Claude Code</h3>
-<pre>/plugin marketplace add andrelemos2/fabrica-de-agentes#v0.7.0
+<pre>/plugin marketplace add andrelemos2/estudio-de-software#v0.7.0
 /plugin install fabrica@fabrica-de-agentes
 /plugin install fabrica-cena@fabrica-de-agentes   # opcional
 claude --agent fabrica:neo-agente-unico
@@ -692,7 +692,7 @@ claude --agent fabrica:neo-agente-unico
     <div>
       <h3>Codex, Cursor, Copilot, Antigravity, Devin</h3>
 <pre>git clone --branch v0.7.0 --depth 1 \
-  https://github.com/andrelemos2/fabrica-de-agentes.git /tmp/fabrica
+  https://github.com/andrelemos2/estudio-de-software.git /tmp/fabrica
 cp -R /tmp/fabrica/dist/universal/.agents ./
 # depois: AGENTS.md (ele já pede o Neo)
 # e a pasta da sua ferramenta</pre>
@@ -701,9 +701,9 @@ cp -R /tmp/fabrica/dist/universal/.agents ./
   <h3>Construa junto</h3>
   <p>O Estúdio de Software é código aberto e cresce com quem usa. Se você trabalha com produto ou engenharia, abra uma issue, proponha um papel ou um ritual novo, ou mande um PR. Se o projeto te ajudou ou te deixou curioso, deixe uma estrela no GitHub: é o jeito mais rápido de ele chegar a mais gente.</p>
   <div class="cta" style="margin-top:32px">
-    <a class="btn pri" href="https://github.com/andrelemos2/fabrica-de-agentes">Deixar uma estrela no GitHub</a>
-    <a class="btn sec" href="https://github.com/andrelemos2/fabrica-de-agentes/blob/main/CONTRIBUTING.md">Como contribuir</a>
-    <a class="btn sec" href="https://github.com/andrelemos2/fabrica-de-agentes/blob/main/SECURITY.md">Modelo de segurança</a>
+    <a class="btn pri" href="https://github.com/andrelemos2/estudio-de-software">Deixar uma estrela no GitHub</a>
+    <a class="btn sec" href="https://github.com/andrelemos2/estudio-de-software/blob/main/CONTRIBUTING.md">Como contribuir</a>
+    <a class="btn sec" href="https://github.com/andrelemos2/estudio-de-software/blob/main/SECURITY.md">Modelo de segurança</a>
   </div>
 </div></section>
 
