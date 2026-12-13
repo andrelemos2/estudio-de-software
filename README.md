@@ -125,14 +125,14 @@ Em nenhuma delas o estúdio executa código: são só arquivos `.md`, `.toml` e 
 
 ### Claude Code: plugin fixado numa versão
 ```
-/plugin marketplace add andrelemos2/fabrica-de-agentes#v0.7.0
+/plugin marketplace add andrelemos2/estudio-de-software#v0.7.0
 /plugin install fabrica@fabrica-de-agentes
 ```
 Para o time todo, comite no projeto um `.claude/settings.json` com o marketplace e o plugin habilitado:
 ```json
 {
   "extraKnownMarketplaces": {
-    "fabrica-de-agentes": { "source": { "source": "github", "repo": "andrelemos2/fabrica-de-agentes" } }
+    "fabrica-de-agentes": { "source": { "source": "github", "repo": "andrelemos2/estudio-de-software" } }
   },
   "enabledPlugins": { "fabrica@fabrica-de-agentes": true },
   "agent": "fabrica:neo-agente-unico"
@@ -143,7 +143,7 @@ A linha `"agent"` faz o Neo ser o agente principal de toda sessão no projeto. S
 ### Codex, Cursor, Copilot, Antigravity, Devin e outras: copiar os arquivos
 Baixe a versão, confira e copie o conteúdo de `dist/universal/` para a raiz do seu projeto:
 ```bash
-git clone --branch v0.7.0 --depth 1 https://github.com/andrelemos2/fabrica-de-agentes.git /tmp/fabrica
+git clone --branch v0.7.0 --depth 1 https://github.com/andrelemos2/estudio-de-software.git /tmp/fabrica
 python3 /tmp/fabrica/scripts/validate_agents.py     # opcional: confere tudo antes de copiar
 cp -R /tmp/fabrica/dist/universal/.agents ./
 ```

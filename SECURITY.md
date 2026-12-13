@@ -55,8 +55,8 @@ O plugin não mexe nas suas permissões. Se quiser reforçar, adicione ao `.clau
 
 ## Como verificar antes de usar
 ```bash
-git clone --branch <tag> --depth 1 https://github.com/andrelemos2/fabrica-de-agentes.git
-cd fabrica-de-agentes
+git clone --branch <tag> --depth 1 https://github.com/andrelemos2/estudio-de-software.git
+cd estudio-de-software
 python3 scripts/validate_agents.py
 claude plugin validate dist/claude-code --strict
 git log -1 --format='%H %an %ad'   # confira o commit da tag
