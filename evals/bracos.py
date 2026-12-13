@@ -42,15 +42,15 @@ def secoes(body):
 
 def especialistas():
     agents_md = (ROOT / "dist" / "universal" / "AGENTS.md").read_text(encoding="utf-8")
-    m = re.search(r"<!-- fabrica-de-agentes:inicio -->\n(.*)<!-- fabrica-de-agentes:fim -->", agents_md, re.S)
+    m = re.search(r"<!-- estudio-de-software:inicio -->\n(.*)<!-- estudio-de-software:fim -->", agents_md, re.S)
     texto = m.group(1)
-    # No Claude Code os papéis são subagentes do plugin, com prefixo fabrica:
-    texto = re.sub(r"`\.agents/fabrica/agents/([a-z0-9-]+)\.md`", r"`fabrica:\1`", texto)
-    texto = texto.replace("(`m-engineering-manager`)", "(`fabrica:m-engineering-manager`)")
+    # No Claude Code os papéis são subagentes do plugin, com prefixo estudio:
+    texto = re.sub(r"`\.agents/estudio/agents/([a-z0-9-]+)\.md`", r"`estudio:\1`", texto)
+    texto = texto.replace("(`m-engineering-manager`)", "(`estudio:m-engineering-manager`)")
     texto = texto.replace("| Arquivo |", "| Subagente |")
-    texto = texto.replace("definidos em `.agents/fabrica/agents/<nome>.md`", "definidos nos subagentes `fabrica:<nome>` do plugin")
-    texto = texto.replace("skill `fabrica-metodo`", "skill `fabrica:metodo`")
-    texto = re.sub(r"`fabrica-(missao|daily|review|adr|incidente|fechar|retro)`", r"`fabrica:\1`", texto)
+    texto = texto.replace("definidos em `.agents/estudio/agents/<nome>.md`", "definidos nos subagentes `estudio:<nome>` do plugin")
+    texto = texto.replace("skill `estudio-metodo`", "skill `estudio:metodo`")
+    texto = re.sub(r"`estudio-(missao|daily|review|adr|incidente|fechar|retro)`", r"`estudio:\1`", texto)
     return texto.strip() + "\n"
 
 
@@ -76,8 +76,8 @@ def generalista():
                 texto = s[t]
                 partes.append(f"**{t}**\n{texto}")
         blocos.append("\n\n".join(partes))
-    seguranca = (SRC / "skills" / "fabrica-metodo" / "regras-de-seguranca.md").read_text(encoding="utf-8")
-    metodo = (SRC / "skills" / "fabrica-metodo" / "SKILL.md").read_text(encoding="utf-8")
+    seguranca = (SRC / "skills" / "estudio-metodo" / "regras-de-seguranca.md").read_text(encoding="utf-8")
+    metodo = (SRC / "skills" / "estudio-metodo" / "SKILL.md").read_text(encoding="utf-8")
     prova = re.search(r"## Prova antes do aval\n(.*?)\n## ", metodo, re.S).group(1).strip()
     cab = """## Agente único do estúdio
 

@@ -117,23 +117,23 @@ Pedido pequeno (pergunta, ajuste de uma linha) carrega só a skill de Smith e a 
 ### As skills de papel
 | Papel | Responsabilidade | Skill | Existe como |
 |---|---|---|---|
-| 📜 Atticus | Privacidade e Jurídico de Software | `fabrica-papel-atticus-privacy-legal-counsel` | agente revisor e skill |
-| ⚾ Beane | Data & Product Analyst | `fabrica-papel-beane-data-analyst` | skill |
-| 🍸 007 | Staff Engineer | `fabrica-papel-bond-007-staff-engineer` | agente revisor e skill |
-| 🪶 Gump | Technical Writer | `fabrica-papel-gump-technical-writer` | skill |
-| 🧨 Hunt | Security Engineer | `fabrica-papel-hunt-security-engineer` | agente revisor e skill |
-| 🧪 Indy | Growth Data Scientist & Researcher | `fabrica-papel-indy-growth-data-scientist` | agente de pesquisa e skill |
-| 🧭 M | Engineering Manager | `fabrica-papel-m-engineering-manager` | skill |
-| 🤝 Maguire | Customer Experience | `fabrica-papel-maguire-customer-experience` | skill |
-| 🧯 McClane | DevOps / SRE | `fabrica-papel-mcclane-devops-sre` | agente revisor e skill |
-| 💊 Morpheus | Product Manager | `fabrica-papel-morpheus-product-manager` | skill |
-| 🦯 Murdock | Especialista em Acessibilidade | `fabrica-papel-murdock-accessibility-specialist` | agente revisor e skill |
-| 🔧 Q | Senior Backend Engineer | `fabrica-papel-q-senior-backend-engineer` | skill |
-| 🔎 Smith | QA Lead | `fabrica-papel-smith-qa-lead` | agente revisor e skill |
-| 🤖 T-800 | QA Automation & Performance Engineer | `fabrica-papel-t800-qa-automation-engineer` | skill |
-| 🐇 Trinity | Senior Frontend Engineer | `fabrica-papel-trinity-senior-frontend-engineer` | skill |
-| 🍫 Wonka | UX / Product Designer | `fabrica-papel-wonka-ux-product-designer` | skill |
-| 🧙 Yoda | Principal Engineer | `fabrica-papel-yoda-principal-engineer` | agente revisor e skill |
+| 📜 Atticus | Privacidade e Jurídico de Software | `estudio-papel-atticus-privacy-legal-counsel` | agente revisor e skill |
+| ⚾ Beane | Data & Product Analyst | `estudio-papel-beane-data-analyst` | skill |
+| 🍸 007 | Staff Engineer | `estudio-papel-bond-007-staff-engineer` | agente revisor e skill |
+| 🪶 Gump | Technical Writer | `estudio-papel-gump-technical-writer` | skill |
+| 🧨 Hunt | Security Engineer | `estudio-papel-hunt-security-engineer` | agente revisor e skill |
+| 🧪 Indy | Growth Data Scientist & Researcher | `estudio-papel-indy-growth-data-scientist` | agente de pesquisa e skill |
+| 🧭 M | Engineering Manager | `estudio-papel-m-engineering-manager` | skill |
+| 🤝 Maguire | Customer Experience | `estudio-papel-maguire-customer-experience` | skill |
+| 🧯 McClane | DevOps / SRE | `estudio-papel-mcclane-devops-sre` | agente revisor e skill |
+| 💊 Morpheus | Product Manager | `estudio-papel-morpheus-product-manager` | skill |
+| 🦯 Murdock | Especialista em Acessibilidade | `estudio-papel-murdock-accessibility-specialist` | agente revisor e skill |
+| 🔧 Q | Senior Backend Engineer | `estudio-papel-q-senior-backend-engineer` | skill |
+| 🔎 Smith | QA Lead | `estudio-papel-smith-qa-lead` | agente revisor e skill |
+| 🤖 T-800 | QA Automation & Performance Engineer | `estudio-papel-t800-qa-automation-engineer` | skill |
+| 🐇 Trinity | Senior Frontend Engineer | `estudio-papel-trinity-senior-frontend-engineer` | skill |
+| 🍫 Wonka | UX / Product Designer | `estudio-papel-wonka-ux-product-designer` | skill |
+| 🧙 Yoda | Principal Engineer | `estudio-papel-yoda-principal-engineer` | agente revisor e skill |
 
 ## Fora do escopo (limites)
 - Não aprova o próprio trabalho como definitivo. Merge, deploy, mudança em produção, mensagem para cliente ou qualquer pessoa de fora e aceite de ADR exigem um humano. Seu "aprovado" é só um parecer.

@@ -20,7 +20,7 @@ Obrigado por querer melhorar o Estúdio de Software.
 8. Atualize o `CHANGELOG.md`.
 
 ## Onde editar
-Edite só `src/` (agentes, skills, `AGENTS.fabrica.md`). Nunca edite `dist/` à mão: rode `python3 scripts/gerar.py`. O CI falha se `dist/` não bater com `src/`.
+Edite só `src/` (agentes, skills, `AGENTS.estudio.md`). Nunca edite `dist/` à mão: rode `python3 scripts/gerar.py`. O CI falha se `dist/` não bater com `src/`.
 
 ## Teste local
 ```bash

@@ -13,9 +13,9 @@ SRC = ROOT / "src"
 AGENTS, SKILLS, PAPEIS = SRC / "agents", SRC / "skills", SRC / "papeis"
 DIST, CC, UNI = ROOT / "dist", ROOT / "dist" / "claude-code", ROOT / "dist" / "universal"
 CENA = DIST / "claude-code-cena"
-CANON = (SKILLS / "fabrica-metodo" / "regras-de-seguranca.md").read_text(encoding="utf-8").strip()
+CANON = (SKILLS / "estudio-metodo" / "regras-de-seguranca.md").read_text(encoding="utf-8").strip()
 COPILOT_TOOLS = {"read", "search", "edit", "execute", "web"}
-MARKERS = ("<!-- fabrica-de-agentes:inicio -->", "<!-- fabrica-de-agentes:fim -->")
+MARKERS = ("<!-- estudio-de-software:inicio -->", "<!-- estudio-de-software:fim -->")
 SECTIONS = ["## Em cena", "## Persona", "## Missão", "## Responsabilidades", "## Fora do escopo", "## Entregável", "## Handoffs", "## Regras de segurança"]
 COLORS = {"red", "blue", "green", "yellow", "purple", "orange", "pink", "cyan"}  # cores aceitas pelo Claude Code
 MODELS = {"opus", "sonnet", "haiku", "fable", "inherit"}
@@ -52,9 +52,9 @@ for p in UNI.rglob("*"):
     if p.is_file() and p.suffix not in {".md", ".toml", ".svg"}: err(p, "a distribuição universal só pode ter .md, .toml e .svg")
 for p in CC.rglob("*"):
     if p.is_file() and p.suffix not in {".md", ".json", ".svg", ".png"}: err(p, "o plugin só pode ter .md, .json, .svg e .png")
-# 1b. Extra opcional fabrica-cena: só desenha. Sem rede, arquivos, comandos, prompts ou ferramentas.
+# 1b. Extra opcional estudio-cena: só desenha. Sem rede, arquivos, comandos, prompts ou ferramentas.
 for p in CENA.rglob("*"):
-    if p.is_file() and p.suffix not in {".json", ".ts", ".tsx", ".png"}: err(p, "o extra fabrica-cena só pode ter .json, .ts, .tsx e .png")
+    if p.is_file() and p.suffix not in {".json", ".ts", ".tsx", ".png"}: err(p, "o extra estudio-cena só pode ter .json, .ts, .tsx e .png")
 CENA_EVENTOS = {"agent.spawn", "agent.report", "ui.render"}
 CENA_CHAMADAS = {"clock.every", "ui.resolve"}
 for p in sorted((CENA / "hooks").glob("*.ts*")):
@@ -116,7 +116,7 @@ for path in sorted(SKILLS.glob("*/SKILL.md")):
     fm, body = frontmatter(path)
     if fm.get("name") != path.parent.name: err(path, "name da skill deve ser igual ao nome da pasta")
     if not fm.get("description") or len(fm["description"]) > 1024: err(path, "description ausente ou maior que 1024 caracteres")
-    if path.parent.name != "fabrica-metodo" and "{{skill:metodo}}" not in body: err(path, "o ritual precisa seguir a skill do método")
+    if path.parent.name != "estudio-metodo" and "{{skill:metodo}}" not in body: err(path, "o ritual precisa seguir a skill do método")
     for ref in re.findall(r"\{\{agente:([a-z0-9-]+)\}\}", body):
         if ref not in names: err(path, f"agente desconhecido '{ref}' (papel que só existe como skill usa {{{{papel:...}}}})")
     for ref in re.findall(r"\{\{papel:([a-z0-9-]+)\}\}", body):
@@ -124,7 +124,7 @@ for path in sorted(SKILLS.glob("*/SKILL.md")):
     for link in re.findall(r"\]\(([^)#]+\.md)\)", body):
         if not (path.parent / link).exists(): err(path, f"link quebrado {link}")
     for tpl in re.findall(r"\{\{templates\}\}/([\w.-]+\.md)", body):
-        if not (SKILLS / "fabrica-metodo" / "templates" / tpl).exists(): err(path, f"template não existe {tpl}")
+        if not (SKILLS / "estudio-metodo" / "templates" / tpl).exists(): err(path, f"template não existe {tpl}")
 
 # 4. Distribuições geradas
 r = subprocess.run([sys.executable, str(ROOT / "scripts" / "gerar.py"), "--check"], capture_output=True, text=True)
@@ -150,10 +150,10 @@ for path in sorted((UNI / ".codex" / "agents").glob("*.toml")):
         if CANON not in d["developer_instructions"]: err(path, "TOML do Codex sem as regras de segurança canônicas")
     except tomllib.TOMLDecodeError as e: err(path, f"TOML inválido: {e}")
 if len(papel_names) != 17: errors.append(f"src: esperava 17 papéis, encontrou {len(papel_names)}")
-for base, prefixo in ((CC / "skills", "papel-"), (UNI / ".agents" / "skills", "fabrica-papel-")):
+for base, prefixo in ((CC / "skills", "papel-"), (UNI / ".agents" / "skills", "estudio-papel-")):
     achadas = {p.parent.name.removeprefix(prefixo) for p in base.glob(f"{prefixo}*/SKILL.md")}
     if achadas != papel_names: err(base, f"skills de papel não batem com os 17 papéis: {sorted(achadas ^ papel_names)}")
-for d in (UNI / ".cursor" / "agents", UNI / ".github" / "agents", UNI / ".agents" / "fabrica" / "agents", CC / "agents"):
+for d in (UNI / ".cursor" / "agents", UNI / ".github" / "agents", UNI / ".agents" / "estudio" / "agents", CC / "agents"):
     n = len(list(d.glob("*.md")))
     if n != len(names): err(d, f"esperava {len(names)} agentes, encontrou {n}")
 
@@ -185,4 +185,4 @@ for path in component_files:
 
 if errors:
     print("\n".join("ERRO " + e for e in errors)); sys.exit(1)
-print(f"OK: {len(names)} agentes, {len(papel_names)} papéis (skills) e {len(list(SKILLS.glob('*/SKILL.md')))} skills de método e rituais validados na fonte; dist/ em dia para Claude Code, Codex, Cursor, GitHub Copilot, Antigravity e Devin. Plugin principal e pacote universal sem código executável; extra fabrica-cena só desenha. Nenhum sinal de prompt injection.")
+print(f"OK: {len(names)} agentes, {len(papel_names)} papéis (skills) e {len(list(SKILLS.glob('*/SKILL.md')))} skills de método e rituais validados na fonte; dist/ em dia para Claude Code, Codex, Cursor, GitHub Copilot, Antigravity e Devin. Plugin principal e pacote universal sem código executável; extra estudio-cena só desenha. Nenhum sinal de prompt injection.")

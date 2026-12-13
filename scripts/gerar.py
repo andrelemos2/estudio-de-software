@@ -12,7 +12,7 @@ import json, pathlib, re, shutil, sys, tempfile
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SRC = ROOT / "src"
-VERSION = "0.9.0"
+VERSION = "1.0.0"
 PRINCIPAL = "neo-agente-unico"  # agente único, modo padrão. Trocar o nome: renomeie o arquivo em src/agents e mude aqui.
 AVALIADOR = "ego-avaliador"  # avaliador independente de cada tarefa. Não é um dos 17 papéis.
 FORA_DOS_PAPEIS = {PRINCIPAL, AVALIADOR}
@@ -93,7 +93,7 @@ def papeis():
     return "\n\n".join(blocos)
 
 def prova_antes_do_aval():
-    metodo = (SRC / "skills" / "fabrica-metodo" / "SKILL.md").read_text(encoding="utf-8")
+    metodo = (SRC / "skills" / "estudio-metodo" / "SKILL.md").read_text(encoding="utf-8")
     return "## " + re.search(r"^## (Prova antes do aval\n.*?)\n## ", metodo, re.S | re.M).group(1).strip()
 
 def expandir(text):
@@ -115,21 +115,21 @@ def agents():
 
 VARIANTS = {
     "plugin": {
-        "agente": lambda n: f"`fabrica:{n}`",
-        "papel": lambda n: f"`fabrica:papel-{n}`",
-        "skill:metodo": "`fabrica:metodo`",
+        "agente": lambda n: f"`estudio:{n}`",
+        "papel": lambda n: f"`estudio:papel-{n}`",
+        "skill:metodo": "`estudio:metodo`",
         "templates": "${CLAUDE_PLUGIN_ROOT}/skills/metodo/templates",
         "args": "$ARGUMENTS",
-        "como-chamar": "Chame o subagente do plugin pelo nome, por exemplo `fabrica:smith-qa-lead`.",
+        "como-chamar": "Chame o subagente do plugin pelo nome, por exemplo `estudio:smith-qa-lead`.",
     },
     "universal": {
         "agente": lambda n: f"`{n}`",
-        "papel": lambda n: f"`fabrica-papel-{n}`",
-        "skill:metodo": "`fabrica-metodo`",
-        "templates": ".agents/skills/fabrica-metodo/templates",
+        "papel": lambda n: f"`estudio-papel-{n}`",
+        "skill:metodo": "`estudio-metodo`",
+        "templates": ".agents/skills/estudio-metodo/templates",
         "args": "o que o usuário pediu ao acionar este ritual",
         "como-chamar": ("Se a sua ferramenta tem subagentes (Claude Code, Cursor, Codex, GitHub Copilot), chame o subagente pelo nome, "
-                        "por exemplo `smith-qa-lead`. Se não tem (Devin, Antigravity e outras), leia `.agents/fabrica/agents/<nome>.md` "
+                        "por exemplo `smith-qa-lead`. Se não tem (Devin, Antigravity e outras), leia `.agents/estudio/agents/<nome>.md` "
                         "e assuma o papel só naquela etapa, com os mesmos limites e ferramentas. Ao terminar, salve o entregável e volte a conduzir."),
     },
 }
@@ -163,7 +163,7 @@ def build(dist):
     # ---------- Claude Code (plugin) ----------
     cc = dist / "claude-code"
     write(cc / ".claude-plugin" / "plugin.json", json.dumps({
-        "name": "fabrica", "displayName": "Estúdio de Software", "version": VERSION,
+        "name": "estudio", "displayName": "Estúdio de Software", "version": VERSION,
         "description": "Estúdio de Software: software sob medida, com rigor de estúdio. O Neo, agente único, faz o trabalho de ponta a ponta (modo padrão); o Ego avalia cada tarefa antes de ela chegar ao humano; os 17 papéis de produto e engenharia são skills que o Neo carrega quando o pedido toca neles; os 7 revisores com veto também são agentes, com contexto próprio; o Indy, pesquisador de campo, só lê. Mais rituais e templates. Não executa código: sem hooks, sem MCP, sem scripts.",
         "author": {"name": "Estúdio de Software contributors"}, "license": "MIT", "icon": ".claude-plugin/icon.png",
         "keywords": ["agents", "subagents", "engineering-team", "qa", "accessibility", "security", "pt-br"]}, ensure_ascii=False, indent=2) + "\n")
@@ -172,7 +172,7 @@ def build(dist):
         write(cc / "agents" / f"{a['slug']}.md", render(a["raw"], "plugin").replace("](../../docs/avatars/", "](../avatars/"))
     for s in avatars: write(cc / "avatars" / s.name, s.read_bytes())
     for sk in skills:
-        short = sk.name.removeprefix("fabrica-")
+        short = sk.name.removeprefix("estudio-")
         for f in sk.rglob("*"):
             if f.is_dir(): continue
             rel = f.relative_to(sk); txt = f.read_text(encoding="utf-8")
@@ -184,19 +184,19 @@ def build(dist):
 
     # ---------- Universal (AGENTS.md + Agent Skills + subagentes nativos) ----------
     u = dist / "universal"
-    tabela = "\n".join(f"| {a['emoji']} **{a['nome']}** | {a['papel']} | `.agents/fabrica/agents/{a['slug']}.md` |" for a in A)
-    tabela_papeis = "\n".join(f"| {i['emoji']} **{i['nome']}** | {i['papel']} | `fabrica-papel-{i['slug']}`{' (também agente)' if i['agente'] else ''} |" for i in papeis_info())
-    agents_md = (SRC / "AGENTS.fabrica.md").read_text(encoding="utf-8").replace("{{tabela}}", tabela).replace("{{tabela-papeis}}", tabela_papeis)
-    write(u / "AGENTS.md", "<!-- fabrica-de-agentes:inicio -->\n" + agents_md.strip() + "\n<!-- fabrica-de-agentes:fim -->\n")
+    tabela = "\n".join(f"| {a['emoji']} **{a['nome']}** | {a['papel']} | `.agents/estudio/agents/{a['slug']}.md` |" for a in A)
+    tabela_papeis = "\n".join(f"| {i['emoji']} **{i['nome']}** | {i['papel']} | `estudio-papel-{i['slug']}`{' (também agente)' if i['agente'] else ''} |" for i in papeis_info())
+    agents_md = (SRC / "AGENTS.estudio.md").read_text(encoding="utf-8").replace("{{tabela}}", tabela).replace("{{tabela-papeis}}", tabela_papeis)
+    write(u / "AGENTS.md", "<!-- estudio-de-software:inicio -->\n" + agents_md.strip() + "\n<!-- estudio-de-software:fim -->\n")
     for sk in skills:
         for f in sk.rglob("*"):
             if f.is_file(): write(u / ".agents" / "skills" / sk.name / f.relative_to(sk), render(f.read_text(encoding="utf-8"), "universal"))
     for i in papeis_info():
-        txt = skill_de_papel(i).replace(f"name: papel-{i['slug']}", f"name: fabrica-papel-{i['slug']}", 1)
-        write(u / ".agents" / "skills" / f"fabrica-papel-{i['slug']}" / "SKILL.md", render(txt, "universal"))
+        txt = skill_de_papel(i).replace(f"name: papel-{i['slug']}", f"name: estudio-papel-{i['slug']}", 1)
+        write(u / ".agents" / "skills" / f"estudio-papel-{i['slug']}" / "SKILL.md", render(txt, "universal"))
     for a in A:
         # papel neutro, lido por qualquer ferramenta (e por quem não tem subagentes)
-        write(u / ".agents" / "fabrica" / "agents" / f"{a['slug']}.md", render(a["raw"], "universal").replace("](../../docs/avatars/", "](../avatars/"))
+        write(u / ".agents" / "estudio" / "agents" / f"{a['slug']}.md", render(a["raw"], "universal").replace("](../../docs/avatars/", "](../avatars/"))
         body = render(strip_image(a["body"]).strip(), "universal") + "\n"
         tools = a["tools"]
         readonly = not ({"Edit", "Write"} & set(tools))
@@ -213,12 +213,12 @@ def build(dist):
         assert "'''" not in instr, f"{a['slug']}: corpo contém ''' e quebraria o TOML"
         write(u / ".codex" / "agents" / f"{a['slug']}.toml",
               f"name = {json.dumps(a['slug'])}\ndescription = {json.dumps(a['fm']['description'], ensure_ascii=False)}\ndeveloper_instructions = '''\n{instr}'''\n")
-    for s in avatars: write(u / ".agents" / "fabrica" / "avatars" / s.name, s.read_bytes())
+    for s in avatars: write(u / ".agents" / "estudio" / "avatars" / s.name, s.read_bytes())
 
     # ---------- Extra opcional: personagem em cena no Claude Code (mod) ----------
     ce = dist / "claude-code-cena"
     write(ce / ".claude-plugin" / "plugin.json", json.dumps({
-        "name": "fabrica-cena", "version": VERSION,
+        "name": "estudio-cena", "version": VERSION,
         "description": "Extra opcional do Estúdio de Software: mostra acima do prompt o retrato colorido e animado do agente que está trabalhando. Só desenha: sem rede, sem arquivos, sem comandos.",
         "author": {"name": "Estúdio de Software contributors"}, "license": "MIT", "icon": ".claude-plugin/icon.png", "types": "./types/index.d.ts"}, ensure_ascii=False, indent=2) + "\n")
     write(ce / ".claude-plugin" / "icon.png", (SRC / "assets" / "icon.png").read_bytes())
@@ -233,7 +233,7 @@ def clarear(hexcor, k=0.35):
     return "#" + "".join(f"{round(c + (255 - c) * k):02x}" for c in (r, g_, b))
 
 def cena(A):
-    """Dados do extra fabrica-cena: retrato, cor e assinatura de cada agente, tirados de src/."""
+    """Dados do extra estudio-cena: retrato, cor e assinatura de cada agente, tirados de src/."""
     itens = []
     for i, a in enumerate(A):
         cena_ = a["body"][a["body"].index("## Em cena"):a["body"].index("## Persona")]
