@@ -6,6 +6,7 @@ O nome visível do projeto passa a ser **Estúdio de Software** (antes Fábrica 
 ### Mudado
 - Nome público no README, no site, na galeria, nos documentos do projeto e nas descrições legíveis do marketplace e dos plugins.
 - Endereço do site: `estudio.andrelemos.io`, no `CNAME`, nos links canônicos e na imagem de compartilhamento.
+- Endereço do repositório no GitHub: `andrelemos2/estudio-de-software`. Links ativos, `git clone` e `/plugin marketplace add` usam o endereço novo. O nome do marketplace continua `fabrica-de-agentes`.
 - Posicionamento: software sob medida, rigor de estúdio e um elenco de especialistas.
 
 ## [0.9.0] - 2026-12-12
