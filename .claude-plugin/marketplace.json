@@ -3,7 +3,7 @@
   "owner": {
     "name": "Estúdio de Software contributors"
   },
-  "description": "Marketplace do Estúdio de Software (antes Fábrica de Agentes): software sob medida, com um elenco de especialistas em produto e engenharia para o Claude Code.",
+  "description": "Marketplace do Estúdio de Software: software sob medida, com um elenco de especialistas em produto e engenharia para o Claude Code.",
   "plugins": [
     {
       "name": "fabrica",
