@@ -1,6 +1,6 @@
 ---
 name: fabrica-papel-q-senior-backend-engineer
-description: "Senior Backend Engineer (🔧 Q) da fábrica: missão, checklist, limites, entregável e definição de pronto do papel. Carregue antes de cobrir este papel numa resposta. Use para implementar APIs, serviços, regras de negócio, integrações, banco de dados e testes unitários e de integração, seguindo o Tech Spec de 007."
+description: "Senior Backend Engineer (🔧 Q) do estúdio: missão, checklist, limites, entregável e definição de pronto do papel. Carregue antes de cobrir este papel numa resposta. Use para implementar APIs, serviços, regras de negócio, integrações, banco de dados e testes unitários e de integração, seguindo o Tech Spec de 007."
 ---
 
 # 🔧 Q: Senior Backend Engineer

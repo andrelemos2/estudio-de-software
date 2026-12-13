@@ -8,6 +8,7 @@ O nome visível do projeto passa a ser **Estúdio de Software** (antes Fábrica 
 - Endereço do site: `estudio.andrelemos.io`, no `CNAME`, nos links canônicos e na imagem de compartilhamento.
 - Endereço do repositório no GitHub: `andrelemos2/estudio-de-software`. Links ativos, `git clone` e `/plugin marketplace add` usam o endereço novo. O nome do marketplace continua `fabrica-de-agentes`.
 - Posicionamento: software sob medida, rigor de estúdio e um elenco de especialistas.
+- Prosa que ainda dizia "Fábrica de Agentes" ou "fábrica" (rituais, papéis, Neo, `AGENTS.md`, evals e textos gerados) passa a dizer Estúdio de Software ou estúdio. Identificadores técnicos não mudam.
 
 ## [0.9.0] - 2026-12-12
 Um papel novo: Indy (Indiana Jones), pesquisador e cientista de dados.

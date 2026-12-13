@@ -1,6 +1,6 @@
-## Fábrica de Agentes
+## Estúdio de Software
 
-Este projeto usa a Fábrica de Agentes: o Neo, agente único que faz o trabalho de ponta a ponta, o Ego, que avalia cada tarefa, e 17 papéis de produto e engenharia. O conhecimento de cada papel (missão, checklist, limites, entregável e definição de pronto) é uma skill em `.agents/skills/fabrica-papel-<nome>/SKILL.md`, carregada quando o pedido toca o papel. Os 7 revisores com veto e o Indy, pesquisador de campo que só lê, também são agentes, com contexto próprio, em `.agents/fabrica/agents/<nome>.md`.
+Este projeto usa o Estúdio de Software: o Neo, agente único que faz o trabalho de ponta a ponta, o Ego, que avalia cada tarefa, e 17 papéis de produto e engenharia. O conhecimento de cada papel (missão, checklist, limites, entregável e definição de pronto) é uma skill em `.agents/skills/fabrica-papel-<nome>/SKILL.md`, carregada quando o pedido toca o papel. Os 7 revisores com veto e o Indy, pesquisador de campo que só lê, também são agentes, com contexto próprio, em `.agents/fabrica/agents/<nome>.md`.
 
 | Agente | Papel | Arquivo |
 |---|---|---|

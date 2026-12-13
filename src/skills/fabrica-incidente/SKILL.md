@@ -1,6 +1,6 @@
 ---
 name: fabrica-incidente
-description: "Ritual da Fábrica de Agentes. Abre um incidente de produção. McClane assume o comando, mitiga primeiro e registra a linha do tempo. Use quando o usuário pedir explicitamente."
+description: "Ritual do Estúdio de Software. Abre um incidente de produção. McClane assume o comando, mitiga primeiro e registra a linha do tempo. Use quando o usuário pedir explicitamente."
 argument-hint: <o que está acontecendo>
 disable-model-invocation: true
 ---
