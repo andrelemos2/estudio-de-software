@@ -1,10 +1,11 @@
 # Changelog
 
 ## [Unreleased]
-O nome visível do projeto passa a ser **Estúdio de Software** (antes Fábrica de Agentes). Nesta fase a mudança é só de marca: textos, metadados e a imagem de compartilhamento. Os identificadores técnicos continuam os mesmos (`fabrica-de-agentes`, `fabrica`, `fabrica-cena`, comandos `fabrica:*` e a pasta `.agents/fabrica/`).
+O nome visível do projeto passa a ser **Estúdio de Software** (antes Fábrica de Agentes). O site passa a ser [estudio.andrelemos.io](https://estudio.andrelemos.io/). Os identificadores técnicos continuam os mesmos (`fabrica-de-agentes`, `fabrica`, `fabrica-cena`, comandos `fabrica:*` e a pasta `.agents/fabrica/`).
 
 ### Mudado
 - Nome público no README, no site, na galeria, nos documentos do projeto e nas descrições legíveis do marketplace e dos plugins.
+- Endereço do site: `estudio.andrelemos.io`, no `CNAME`, nos links canônicos e na imagem de compartilhamento.
 - Posicionamento: software sob medida, rigor de estúdio e um elenco de especialistas.
 
 ## [0.9.0] - 2026-12-12

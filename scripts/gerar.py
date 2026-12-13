@@ -164,7 +164,7 @@ def build(dist):
     cc = dist / "claude-code"
     write(cc / ".claude-plugin" / "plugin.json", json.dumps({
         "name": "fabrica", "displayName": "Estúdio de Software", "version": VERSION,
-        "description": "Estúdio de Software (antes Fábrica de Agentes): software sob medida, com rigor de estúdio. O Neo, agente único, faz o trabalho de ponta a ponta (modo padrão); o Ego avalia cada tarefa antes de ela chegar ao humano; os 17 papéis de produto e engenharia são skills que o Neo carrega quando o pedido toca neles; os 7 revisores com veto também são agentes, com contexto próprio; o Indy, pesquisador de campo, só lê. Mais rituais e templates. Não executa código: sem hooks, sem MCP, sem scripts.",
+        "description": "Estúdio de Software: software sob medida, com rigor de estúdio. O Neo, agente único, faz o trabalho de ponta a ponta (modo padrão); o Ego avalia cada tarefa antes de ela chegar ao humano; os 17 papéis de produto e engenharia são skills que o Neo carrega quando o pedido toca neles; os 7 revisores com veto também são agentes, com contexto próprio; o Indy, pesquisador de campo, só lê. Mais rituais e templates. Não executa código: sem hooks, sem MCP, sem scripts.",
         "author": {"name": "Estúdio de Software contributors"}, "license": "MIT", "icon": ".claude-plugin/icon.png",
         "keywords": ["agents", "subagents", "engineering-team", "qa", "accessibility", "security", "pt-br"]}, ensure_ascii=False, indent=2) + "\n")
     write(cc / ".claude-plugin" / "icon.png", (SRC / "assets" / "icon.png").read_bytes())

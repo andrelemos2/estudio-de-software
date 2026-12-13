@@ -1,6 +1,6 @@
 # Perguntas frequentes
 
-Sobre o Estúdio de Software (antes Fábrica de Agentes).
+Sobre o Estúdio de Software.
 
 Preciso usar todos os agentes?
 Não. O padrão é o Neo, um agente único que faz o trabalho dos 17 papéis numa conversa só. Os especialistas ficam para quando você pede um papel pelo nome ou diz "use o time". Veja o [guia de adoção](adocao.md).

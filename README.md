@@ -2,7 +2,7 @@
 
 # Estúdio de Software
 
-Software sob medida, com rigor de estúdio: um elenco de especialistas em produto e engenharia feito de agentes de IA, para usar no dia a dia nas ferramentas de código com IA. (antes Fábrica de Agentes)
+Software sob medida, com rigor de estúdio: um elenco de especialistas em produto e engenharia feito de agentes de IA, para usar no dia a dia nas ferramentas de código com IA.
 
 O padrão é o **Neo**, um agente único que faz o trabalho dos 17 papéis do estúdio e entrega tudo numa conversa só. O conhecimento de cada papel (checklist, limites, entregável) é uma **skill** que o Neo carrega quando o pedido toca aquele papel. Cada tarefa é conferida por outro agente, o **Ego**, antes de chegar a você, e os 7 papéis com poder de veto também existem como **agentes revisores**, com contexto próprio, para quando a revisão precisa vir de fora. Vêm junto 8 rituais e templates para cada entregável. Funciona no Claude Code, Codex, Cursor, Copilot, Antigravity e Devin, e não tem código executável.
 

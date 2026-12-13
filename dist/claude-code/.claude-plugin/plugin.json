@@ -2,7 +2,7 @@
   "name": "fabrica",
   "displayName": "Estúdio de Software",
   "version": "0.9.0",
-  "description": "Estúdio de Software (antes Fábrica de Agentes): software sob medida, com rigor de estúdio. O Neo, agente único, faz o trabalho de ponta a ponta (modo padrão); o Ego avalia cada tarefa antes de ela chegar ao humano; os 17 papéis de produto e engenharia são skills que o Neo carrega quando o pedido toca neles; os 7 revisores com veto também são agentes, com contexto próprio; o Indy, pesquisador de campo, só lê. Mais rituais e templates. Não executa código: sem hooks, sem MCP, sem scripts.",
+  "description": "Estúdio de Software: software sob medida, com rigor de estúdio. O Neo, agente único, faz o trabalho de ponta a ponta (modo padrão); o Ego avalia cada tarefa antes de ela chegar ao humano; os 17 papéis de produto e engenharia são skills que o Neo carrega quando o pedido toca neles; os 7 revisores com veto também são agentes, com contexto próprio; o Indy, pesquisador de campo, só lê. Mais rituais e templates. Não executa código: sem hooks, sem MCP, sem scripts.",
   "author": {
     "name": "Estúdio de Software contributors"
   },

@@ -110,7 +110,7 @@ const A = D.agents, AR = D.areas;
 const refs = AR.map((_, j) => A.filter(a => a.mapa[j] === 5).map(a => a.nome));
 const covered = refs.filter(r => r.length).length;
 const thin = AR.map((ar, j) => ({ar, n: refs[j].length, who: refs[j]})).filter(x => x.n === 1);
-document.getElementById('lede').textContent = `Estúdio de Software (antes Fábrica de Agentes): software sob medida, com rigor de estúdio. ${A.length} agentes no elenco, cada um com persona, retrato e um nível de 1 a 5 em ${AR.length} áreas.`;
+document.getElementById('lede').textContent = `Estúdio de Software: software sob medida, com rigor de estúdio. ${A.length} agentes no elenco, cada um com persona, retrato e um nível de 1 a 5 em ${AR.length} áreas.`;
 const soft = A.reduce((s, a) => s + a.soft.length, 0), hard = A.reduce((s, a) => s + a.hard.length, 0);
 document.getElementById('figs').innerHTML = [[A.length, 'agentes'], [covered + '/' + AR.length, 'áreas com referência (nível 5)'], [soft + hard, 'skills mapeadas']].map(([b, s]) => `<div><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('');
 document.getElementById('finding').textContent = `Todas as ${AR.length} áreas têm ao menos uma referência. ${thin.map(x => x.ar).join(', ')} dependem de uma pessoa só: ${thin.map(x => x.who[0]).join(', ')}.`;
