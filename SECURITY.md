@@ -32,7 +32,7 @@ As regras de segurança são as mesmas em todas as ferramentas, mas a forma de i
 | Codex | só por instrução; use o sandbox e as aprovações do Codex |
 | Antigravity, Devin e outras | só por instrução; use as aprovações da própria ferramenta |
 
-Onde o limite é só por instrução, trate a fábrica como orientação e mantenha as aprovações humanas da ferramenta ligadas.
+Onde o limite é só por instrução, trate o estúdio como orientação e mantenha as aprovações humanas da ferramenta ligadas.
 
 ## Permissões recomendadas no seu projeto (Claude Code)
 O plugin não mexe nas suas permissões. Se quiser reforçar, adicione ao `.claude/settings.json` do seu projeto, depois de revisar:

@@ -1,6 +1,6 @@
 # Rituais do dia a dia
 
-Os nomes abaixo são os do Claude Code (`/fabrica:missao`). Nas outras ferramentas, o mesmo ritual é a skill `fabrica-missao`, `fabrica-daily` e assim por diante.
+Rituais do Estúdio de Software (antes Fábrica de Agentes). Os nomes abaixo são os do Claude Code (`/fabrica:missao`). Nas outras ferramentas, o mesmo ritual é a skill `fabrica-missao`, `fabrica-daily` e assim por diante.
 
 ## Missão: tudo começa aqui
 `/fabrica:missao <pedido>` → M classifica o pedido, escolhe os agentes e cria:

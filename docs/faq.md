@@ -1,5 +1,7 @@
 # Perguntas frequentes
 
+Sobre o Estúdio de Software (antes Fábrica de Agentes).
+
 Preciso usar todos os agentes?
 Não. O padrão é o Neo, um agente único que faz o trabalho dos 17 papéis numa conversa só. Os especialistas ficam para quando você pede um papel pelo nome ou diz "use o time". Veja o [guia de adoção](adocao.md).
 
@@ -16,7 +18,7 @@ Um agente chama o outro sozinho?
 No modo time, não. No Claude Code um subagente não chama outro. A sessão principal monta o plano com a skill do M, faz cada etapa com a skill do papel e chama o agente revisor de cada portão com veto, passando o entregável. As regras estão na skill do método (`fabrica:metodo` no Claude Code, `fabrica-metodo` nas outras), que os rituais carregam.
 
 Funciona fora do Claude Code?
-Sim. Em todas, o `AGENTS.md` pede para o agente principal trabalhar como o Neo. Codex, Cursor e GitHub Copilot também recebem o Neo, o Ego e os agentes da fábrica como agentes nativos. Antigravity, Devin e outras ferramentas que leem `AGENTS.md` usam o mesmo conteúdo, com o agente principal assumindo o Neo. Os rituais são Agent Skills (`fabrica-missao`, `fabrica-review`...). Veja a tabela no README.
+Sim. Em todas, o `AGENTS.md` pede para o agente principal trabalhar como o Neo. Codex, Cursor e GitHub Copilot também recebem o Neo, o Ego e os agentes do estúdio como agentes nativos. Antigravity, Devin e outras ferramentas que leem `AGENTS.md` usam o mesmo conteúdo, com o agente principal assumindo o Neo. Os rituais são Agent Skills (`fabrica-missao`, `fabrica-review`...). Veja a tabela no README.
 
 Isso substitui o time humano?
 Não. Os agentes produzem e revisam; pessoas aprovam plano, merge, deploy, ADRs e comunicação com cliente.

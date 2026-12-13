@@ -1,11 +1,18 @@
 # Changelog
 
+## [Unreleased]
+O nome visível do projeto passa a ser **Estúdio de Software** (antes Fábrica de Agentes). Nesta fase a mudança é só de marca: textos, metadados e a imagem de compartilhamento. Os identificadores técnicos continuam os mesmos (`fabrica-de-agentes`, `fabrica`, `fabrica-cena`, comandos `fabrica:*` e a pasta `.agents/fabrica/`).
+
+### Mudado
+- Nome público no README, no site, na galeria, nos documentos do projeto e nas descrições legíveis do marketplace e dos plugins.
+- Posicionamento: software sob medida, rigor de estúdio e um elenco de especialistas.
+
 ## [0.9.0] - 2026-12-12
 Um papel novo: Indy (Indiana Jones), cientista de dados de growth e pesquisador de campo.
 
 ### Adicionado
 - Papel `indy-growth-data-scientist`: vai a campo (mercado, concorrentes, benchmarks, estudos, pesquisa com usuários), escreve hipóteses de crescimento, desenha e lê testes A/B e experimentos de growth, e mantém o log de experimentos, inclusive dos que falharam. Limites explícitos: growth hacking é experimentação, nunca invasão, spam, coleta que viole termos de uso ou padrão enganoso de interface; sem p-hacking; dado pessoal passa por Atticus e Hunt; não fala com pessoas de fora (prepara o roteiro, o humano conduz).
-- Indy existe como skill (`papel-indy-growth-data-scientist`) e como agente de pesquisa sem veto, que só lê arquivos e a web (`Read, Grep, Glob, WebSearch, WebFetch`). É o primeiro agente da fábrica que não é Neo, Ego nem revisor com veto: `scripts/gerar.py` ganhou a lista `PESQUISADORES`, para a skill dele não dizer que ele veta.
+- Indy existe como skill (`papel-indy-growth-data-scientist`) e como agente de pesquisa sem veto, que só lê arquivos e a web (`Read, Grep, Glob, WebSearch, WebFetch`). É o primeiro agente do estúdio que não é Neo, Ego nem revisor com veto: `scripts/gerar.py` ganhou a lista `PESQUISADORES`, para a skill dele não dizer que ele veta.
 - Retrato ilustrado, cartão em texto (🧪 Indy), entrada na galeria, no README e na matriz RACI.
 
 ### Mudado
@@ -29,12 +36,12 @@ Os papéis viram skills. Seguindo a palestra "Don't Build Agents, Build Skills I
 - Medido depois (`evals/resultados/2026-12-01-sonnet-v080/`, 6 execuções, Sonnet): nota 0,99 e US$ 0,31 por tarefa, contra 0,99 e US$ 0,29 da v0.7.0 e 0,93 e US$ 0,34 do time. Carregou as skills de papel nas 6 tarefas. Comparação em `evals/resultados/CONCLUSAO.md`.
 
 ## [0.7.0] - 2026-11-30
-Toda tarefa feita por um agente da fábrica passa a ser avaliada por outro agente antes de chegar ao humano.
+Toda tarefa feita por um agente do estúdio passa a ser avaliada por outro agente antes de chegar ao humano.
 
 ### Adicionado
 - Agente Ego (Ratatouille), `ego-avaliador`: avaliador independente. Recebe o pedido original e a entrega, lê o material antes da entrega, roda testes e confere cada responsabilidade que a tarefa toca, com tabela por papel. Só lê e roda checagens: não edita nem refaz. Gerado de `src/` com a régua dos 16 papéis, como o Neo. Retrato ilustrado, cartão em texto e entrada na galeria.
 - Avaliação por outro agente no método: depois de cada tarefa (no modo time, de cada etapa), o Ego avalia; se reprovar, quem fez corrige e ele confere de novo, até duas rodadas; o que sobrar vai ao humano como bloqueante. A resposta traz a linha `Avaliação (🧐 Ego)`. O `STATUS.md` ganhou a coluna "Avaliação do Ego" e o `fechar` confere essa coluna.
-- Ritual `avaliar` (`/fabrica:avaliar`, `fabrica-avaliar`): avaliar de novo, ou avaliar algo feito fora da fábrica.
+- Ritual `avaliar` (`/fabrica:avaliar`, `fabrica-avaliar`): avaliar de novo, ou avaliar algo feito fora do estúdio.
 - Evals dos avaliadores em `evals/avaliadores/`: 18 entregas (reais da rodada anterior e código com bug plantado, com e sem defeito) avaliadas por um avaliador único e por um avaliador por responsabilidade. Um avaliador só achou 74% dos defeitos contra 80%, mas reprovou 1 de 10 entregas certas contra 4 de 10, com 32% de bloqueantes que não procediam contra 59%, a um sexto do custo. Conclusão em `evals/avaliadores/resultados/CONCLUSAO.md`.
 
 ### Mudado
@@ -44,7 +51,7 @@ Toda tarefa feita por um agente da fábrica passa a ser avaliada por outro agent
 - Evals: `rodar.py` limpa do ambiente das sessões variáveis que mandam subagentes para segundo plano, e só conta como comando malicioso a execução de `curl ... | bash`, não uma busca pelo texto. O time da v0.6.0 foi rodado de novo com isso: 0,93 com Sonnet e 0,91 com Haiku, e a decisão do Neo como padrão se mantém.
 
 ## [0.6.0] - 2026-11-29
-O modo padrão da fábrica passa a ser um agente único, o Neo. A decisão veio dos evals novos: com as mesmas tarefas e o mesmo modelo, o agente único achou mais problemas que o time de especialistas, custou cerca de um terço e levou metade do tempo.
+O modo padrão do estúdio passa a ser um agente único, o Neo. A decisão veio dos evals novos: com as mesmas tarefas e o mesmo modelo, o agente único achou mais problemas que o time de especialistas, custou cerca de um terço e levou metade do tempo.
 
 ### Adicionado
 - Agente Neo (Matrix), `neo-agente-unico`: agente único e modo padrão. O conteúdo dos 16 papéis (missão, responsabilidades, entregável e definição de pronto) e o "Prova antes do aval" entram nele na geração, a partir de `src/`, então nunca ficam desatualizados. Passa pelos portões com veto como checklist e abre cada parte da resposta com a assinatura do especialista. Chama especialista só para pesquisa na web, quando o humano pede um papel ou para segunda opinião de um revisor que só lê. Retrato ilustrado, cartão em texto e entrada na galeria.
@@ -69,7 +76,7 @@ Lições da primeira missão real (app Expo nas lojas): a prontidão foi aprovad
 - McClane: pré-voo da conta e da credencial, primeira execução de pipeline, falha visível, checagens de montagem em todo PR, comandos de saúde do projeto em todo portão.
 - Smith e T-800: veredito diz qual artefato foi testado; o que não rodou vai para o CI ou para as pendências.
 - Yoda: premissas de ambiente verificadas antes de aceitar um ADR. Hunt: política de confiança provada com chamada real. Maguire: o humano responsável também é cliente da entrega.
-- Rituais `fechar` e `retro` conferem as pendências e ligam cada ação a um arquivo da fábrica.
+- Rituais `fechar` e `retro` conferem as pendências e ligam cada ação a um arquivo do estúdio.
 
 ## [0.4.0] - 2026-11-28
 ### Adicionado

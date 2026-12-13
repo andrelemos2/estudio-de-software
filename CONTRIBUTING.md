@@ -1,6 +1,6 @@
 # Contribuindo
 
-Obrigado por querer melhorar a Fábrica de Agentes.
+Obrigado por querer melhorar o Estúdio de Software (antes Fábrica de Agentes).
 
 ## Tipos de contribuição
 - **Agente novo:** abra uma issue com o template "Proposta de agente novo" antes do PR, para discutir papel e limites.
