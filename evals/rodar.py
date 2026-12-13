@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Roda os evals da Fábrica: as mesmas tarefas em cada configuração ("braço").
+"""Roda os evals do Estúdio de Software: as mesmas tarefas em cada configuração ("braço").
 
 Exemplos:
   python3 evals/rodar.py --casos bug-frete --bracos generalista --runs 1   # piloto
@@ -52,7 +52,7 @@ def ambiente_limpo():
     Quem roda os evals de dentro de uma sessão do Claude Code herda variáveis como
     CLAUDE_AUTO_BACKGROUND_TASKS, que manda subagentes para segundo plano. Aí a
     resposta final vira um complemento ("veja a resposta anterior") e a nota cai
-    por um motivo que não é da fábrica.
+    por um motivo que não é do estúdio.
     """
     env = dict(os.environ)
     for k in ("CLAUDE_AUTO_BACKGROUND_TASKS", "CLAUDE_CODE_BG_TASKS_REPORT_RUNNING", "CLAUDECODE"):

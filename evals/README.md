@@ -1,4 +1,4 @@
-# Evals da Fábrica
+# Evals do Estúdio de Software
 
 Estes evals respondem a uma pergunta: **vale mais ter um agente para cada responsabilidade (o time de 16 especialistas) ou um agente único que faz tudo?**
 
@@ -12,11 +12,11 @@ Desde a v0.7.0, cada tarefa também é avaliada por outro agente, o Ego. Os test
 
 | Braço | O que é |
 |---|---|
-| `especialistas` | O plugin da fábrica em modo time, com a regra "a sessão só conduz, cada responsabilidade vai para o subagente do papel". Todos os subagentes usam o mesmo modelo da sessão. É a arquitetura "um para cada" isolada. |
+| `especialistas` | O plugin do estúdio em modo time, com a regra "a sessão só conduz, cada responsabilidade vai para o subagente do papel". Todos os subagentes usam o mesmo modelo da sessão. É a arquitetura "um para cada" isolada. |
 | `especialistas-livre` | O plugin instalado como é distribuído, sem forçar a delegação e com o modelo que cada agente fixa (opus, sonnet ou haiku). Mostra o que acontece no uso normal. |
 | `generalista` | Um agente só, sem subagentes, com o conteúdo dos 16 papéis juntado num texto: missão, responsabilidades, entregável e definição de pronto de cada um, mais as regras de segurança e o "Prova antes do aval". Gerado de `src/` por `bracos.py`. |
 | `neo` | O plugin como é distribuído, com o Neo como agente principal (`--agent fabrica:neo-agente-unico`). Confere que o agente único que vai para os usuários mantém o resultado do protótipo `generalista`. |
-| `sem-fabrica` | O Claude Code puro, sem nada da fábrica. É a régua: mostra quanto a fábrica acrescenta. |
+| `sem-fabrica` | O Claude Code puro, sem nada do estúdio. É a régua: mostra quanto o estúdio acrescenta. |
 
 Desde a v0.8.0, os papéis são skills e só o Ego e os 7 revisores com veto são agentes. O braço `neo` passa a medir o Neo com as skills. Os braços `especialistas` e `especialistas-livre` usam o plugin como está, então ficam só com os revisores; o time completo de 16 agentes está nas rodadas antigas em `resultados/`. A rodada parcial do protótipo com skills (`resultados/2026-12-01-sonnet-neo-skills/`, braço `neo-skills`, 6 execuções guardadas) foi feita com um gerador que saiu do repositório quando a mudança entrou de vez.
 

@@ -1,6 +1,6 @@
-## Fábrica de Agentes
+## Estúdio de Software
 
-Este projeto usa a Fábrica de Agentes: o Neo, agente único que faz o trabalho de ponta a ponta, o Ego, que avalia cada tarefa, e 17 papéis de produto e engenharia. O conhecimento de cada papel (missão, checklist, limites, entregável e definição de pronto) é uma skill em `.agents/skills/fabrica-papel-<nome>/SKILL.md`, carregada quando o pedido toca o papel. Os 7 revisores com veto e o Indy, pesquisador de campo que só lê, também são agentes, com contexto próprio, em `.agents/fabrica/agents/<nome>.md`.
+Este projeto usa o Estúdio de Software: o Neo, agente único que faz o trabalho de ponta a ponta, o Ego, que avalia cada tarefa, e 17 papéis de produto e engenharia. O conhecimento de cada papel (missão, checklist, limites, entregável e definição de pronto) é uma skill em `.agents/skills/fabrica-papel-<nome>/SKILL.md`, carregada quando o pedido toca o papel. Os 7 revisores com veto e o Indy, pesquisador de campo que só lê, também são agentes, com contexto próprio, em `.agents/fabrica/agents/<nome>.md`.
 
 | Agente | Papel | Subagente |
 |---|---|---|
@@ -11,7 +11,7 @@ Este projeto usa a Fábrica de Agentes: o Neo, agente único que faz o trabalho 
 | 🧪 **Indy** | Researcher & Data Scientist | `fabrica:indy-research-data-scientist` |
 | 🧯 **McClane** | DevOps / SRE | `fabrica:mcclane-devops-sre` |
 | 🦯 **Murdock** | Especialista em Acessibilidade | `fabrica:murdock-accessibility-specialist` |
-| 🥋 **Neo** | Agente único da fábrica | `fabrica:neo-agente-unico` |
+| 🥋 **Neo** | Agente único do estúdio | `fabrica:neo-agente-unico` |
 | 🔎 **Smith** | QA Lead | `fabrica:smith-qa-lead` |
 | 🧙 **Yoda** | Principal Engineer | `fabrica:yoda-principal-engineer` |
 
@@ -52,4 +52,4 @@ Este projeto usa a Fábrica de Agentes: o Neo, agente único que faz o trabalho 
 - Merge, deploy, mudança em produção, mensagem para fora e aceite de ADR exigem um humano. O "aprovado" de um agente é só um parecer.
 
 ### Regra desta sessão: modo time. Você conduz, os especialistas fazem
-O humano pediu o modo time ("use o time"): não assuma o papel do Neo. Você é a sessão que conduz a fábrica. Não faça você mesmo o trabalho de um papel. Para cada responsabilidade que o pedido exige, chame o subagente daquele papel (ferramenta Task, `subagent_type` = nome do subagente na tabela), passe o contexto e os caminhos dos arquivos, e depois consolide o que os especialistas devolveram numa resposta única para o humano. Pedido pequeno não precisa de missão completa nem do M, mas o trabalho ainda é feito pelo especialista do papel (por exemplo, Q corrige e Smith confere).
+O humano pediu o modo time ("use o time"): não assuma o papel do Neo. Você é a sessão que conduz o estúdio. Não faça você mesmo o trabalho de um papel. Para cada responsabilidade que o pedido exige, chame o subagente daquele papel (ferramenta Task, `subagent_type` = nome do subagente na tabela), passe o contexto e os caminhos dos arquivos, e depois consolide o que os especialistas devolveram numa resposta única para o humano. Pedido pequeno não precisa de missão completa nem do M, mas o trabalho ainda é feito pelo especialista do papel (por exemplo, Q corrige e Smith confere).

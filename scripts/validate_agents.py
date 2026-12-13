@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Valida o plugin Fábrica de Agentes.
+"""Valida o plugin do Estúdio de Software.
 
 Checa estrutura, menor privilégio, ausência de código executável e sinais de
 prompt injection escondidos no texto. Sai com código 1 se houver erro.

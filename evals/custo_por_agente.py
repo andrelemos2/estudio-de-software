@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Mede quanto custa uma chamada a cada agente da fábrica, em vários modelos.
+"""Mede quanto custa uma chamada a cada agente do estúdio, em vários modelos.
 
 Os outros evals guardam o custo da tarefa inteira, com vários agentes juntos. Aqui
 cada agente roda sozinho, como a sessão (`--agent`), nas mesmas 6 tarefas dos evals:
@@ -36,7 +36,7 @@ ENTREGA_DO_CASO = {
     "plano-exportar-csv": "plano-time-haiku", "review-assinaturas": "assinaturas-time-haiku-2",
     "review-cadastro": "cadastro-time-haiku",
 }
-CHAMADA = """Você foi chamado pela sessão que conduz a Fábrica de Agentes para fazer a sua parte nesta tarefa, no seu papel. Entregue o seu entregável. O projeto está no diretório atual.
+CHAMADA = """Você foi chamado pela sessão que conduz o Estúdio de Software para fazer a sua parte nesta tarefa, no seu papel. Entregue o seu entregável. O projeto está no diretório atual.
 
 Pedido do humano:
 {prompt}"""

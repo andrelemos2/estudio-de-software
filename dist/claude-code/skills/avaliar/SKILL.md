@@ -1,6 +1,6 @@
 ---
 name: avaliar
-description: "Ritual da Fábrica de Agentes. Pede ao Ego, avaliador independente, que confira uma entrega (a última tarefa, um PR, um branch ou uma etapa de missão) contra o pedido original. A avaliação já roda sozinha depois de cada tarefa; use este ritual para avaliar de novo ou avaliar algo feito fora da fábrica."
+description: "Ritual do Estúdio de Software. Pede ao Ego, avaliador independente, que confira uma entrega (a última tarefa, um PR, um branch ou uma etapa de missão) contra o pedido original. A avaliação já roda sozinha depois de cada tarefa; use este ritual para avaliar de novo ou avaliar algo feito fora do estúdio."
 argument-hint: "[o que avaliar: PR, branch, caminho da missão ou nada para a última tarefa]"
 disable-model-invocation: true
 ---

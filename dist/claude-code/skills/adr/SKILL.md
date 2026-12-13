@@ -1,6 +1,6 @@
 ---
 name: adr
-description: "Ritual da Fábrica de Agentes. Registra uma decisão de arquitetura. Yoda escreve o ADR; Hunt e McClane opinam sobre segurança e operação. Use quando o usuário pedir explicitamente."
+description: "Ritual do Estúdio de Software. Registra uma decisão de arquitetura. Yoda escreve o ADR; Hunt e McClane opinam sobre segurança e operação. Use quando o usuário pedir explicitamente."
 argument-hint: <decisão a tomar>
 disable-model-invocation: true
 ---

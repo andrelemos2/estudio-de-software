@@ -1,6 +1,6 @@
-## Fábrica de Agentes
+## Estúdio de Software
 
-Este projeto usa a Fábrica de Agentes: o Neo, agente único que faz o trabalho de ponta a ponta, o Ego, que avalia cada tarefa, e 17 papéis de produto e engenharia. O conhecimento de cada papel (missão, checklist, limites, entregável e definição de pronto) é uma skill em `.agents/skills/fabrica-papel-<nome>/SKILL.md`, carregada quando o pedido toca o papel. Os 7 revisores com veto e o Indy, pesquisador de campo que só lê, também são agentes, com contexto próprio, em `.agents/fabrica/agents/<nome>.md`.
+Este projeto usa o Estúdio de Software: o Neo, agente único que faz o trabalho de ponta a ponta, o Ego, que avalia cada tarefa, e 17 papéis de produto e engenharia. O conhecimento de cada papel (missão, checklist, limites, entregável e definição de pronto) é uma skill em `.agents/skills/fabrica-papel-<nome>/SKILL.md`, carregada quando o pedido toca o papel. Os 7 revisores com veto e o Indy, pesquisador de campo que só lê, também são agentes, com contexto próprio, em `.agents/fabrica/agents/<nome>.md`.
 
 | Agente | Papel | Subagente |
 |---|---|---|
@@ -11,7 +11,7 @@ Este projeto usa a Fábrica de Agentes: o Neo, agente único que faz o trabalho 
 | 🧪 **Indy** | Researcher & Data Scientist | `fabrica:indy-research-data-scientist` |
 | 🧯 **McClane** | DevOps / SRE | `fabrica:mcclane-devops-sre` |
 | 🦯 **Murdock** | Especialista em Acessibilidade | `fabrica:murdock-accessibility-specialist` |
-| 🥋 **Neo** | Agente único da fábrica | `fabrica:neo-agente-unico` |
+| 🥋 **Neo** | Agente único do estúdio | `fabrica:neo-agente-unico` |
 | 🔎 **Smith** | QA Lead | `fabrica:smith-qa-lead` |
 | 🧙 **Yoda** | Principal Engineer | `fabrica:yoda-principal-engineer` |
 

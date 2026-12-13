@@ -25,7 +25,7 @@ test('o personagem entra em cena e sai ao entregar, em todo terminal e app', asy
   await ui.unmount()
 })
 
-test('agente que não é da fábrica não aparece', async ($, on) => {
+test('agente que não é do estúdio não aparece', async ($, on) => {
   on('agent.spawn', () => ({ model: 'sonnet', agentId: 'b1' }))
   await $.agent.spawn({ prompt: 'procurar', subagentType: 'Explore' } as never)
   const ui = await $.ui.mount({ ...BANDA, surface: 'terminal' })
