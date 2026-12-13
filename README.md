@@ -1,10 +1,10 @@
 <div align="center">
 
-# Fábrica de Agentes
+# Estúdio de Software
 
-Um time de produto e engenharia feito de agentes de IA, para usar no dia a dia nas ferramentas de código com IA.
+Software sob medida, com rigor de estúdio: um elenco de especialistas em produto e engenharia feito de agentes de IA, para usar no dia a dia nas ferramentas de código com IA.
 
-O padrão é o **Neo**, um agente único que faz o trabalho dos 17 papéis da fábrica e entrega tudo numa conversa só. O conhecimento de cada papel (checklist, limites, entregável) é uma **skill** que o Neo carrega quando o pedido toca aquele papel. Cada tarefa é conferida por outro agente, o **Ego**, antes de chegar a você, e os 7 papéis com poder de veto também existem como **agentes revisores**, com contexto próprio, para quando a revisão precisa vir de fora. Vêm junto 8 rituais e templates para cada entregável. Funciona no Claude Code, Codex, Cursor, Copilot, Antigravity e Devin, e não tem código executável.
+O padrão é o **Neo**, um agente único que faz o trabalho dos 17 papéis do estúdio e entrega tudo numa conversa só. O conhecimento de cada papel (checklist, limites, entregável) é uma **skill** que o Neo carrega quando o pedido toca aquele papel. Cada tarefa é conferida por outro agente, o **Ego**, antes de chegar a você, e os 7 papéis com poder de veto também existem como **agentes revisores**, com contexto próprio, para quando a revisão precisa vir de fora. Vêm junto 8 rituais e templates para cada entregável. Funciona no Claude Code, Codex, Cursor, Copilot, Antigravity e Devin, e não tem código executável.
 
 [Galeria do time](docs/galeria/index.html) | [Evals](evals/) | [Guia de adoção](docs/adocao.md) | [Rituais](docs/rituais.md) | [Matriz RACI](docs/raci.md) | [Exemplo de missão](examples/missao-exemplo/) | [Segurança](SECURITY.md)
 
@@ -14,7 +14,7 @@ O padrão é o **Neo**, um agente único que faz o trabalho dos 17 papéis da f�
 
 ## Por que existe
 
-Pedir "faça uma tela de cadastro" para um único agente gera código, mas pula o que um time faz: entender o problema, desenhar, pensar em segurança, testar, checar acessibilidade, planejar o deploy e avisar o cliente. A Fábrica de Agentes descreve esse trabalho em 17 papéis. Cada um sabe o que faz, o que não faz e para quem passa o trabalho, e alguns podem reprovar uma entrega.
+Pedir "faça uma tela de cadastro" para um único agente gera código, mas pula o que um time faz: entender o problema, desenhar, pensar em segurança, testar, checar acessibilidade, planejar o deploy e avisar o cliente. O Estúdio de Software descreve esse trabalho em 17 papéis. Cada um sabe o que faz, o que não faz e para quem passa o trabalho, e alguns podem reprovar uma entrega.
 
 Cada papel tem um nome de filme de Hollywood, para o time lembrar fácil de quem faz o quê.
 
@@ -24,9 +24,9 @@ Cada papel tem um nome de filme de Hollywood, para o time lembrar fácil de quem
 
 **Neo** (Matrix) carrega no cérebro a habilidade de que precisa na hora ("Eu sei kung fu"). Ele cobre, num agente só, os 17 papéis, mas não carrega todos o tempo todo: a missão, o checklist, os limites e o entregável de cada papel ficam numa skill (`papel-<nome>`), e ele carrega as que o pedido toca, seguindo uma tabela de roteamento (revisão de PR carrega 007, Smith, Hunt e Atticus; incidente carrega McClane, Maguire, Hunt, Beane e Gump, e assim por diante). Depois cobre cada papel, passa pelos portões com veto como checklist e abre cada parte da resposta com a assinatura do especialista correspondente (`🔎 Smith`, `🧨 Hunt`...).
 
-**Por que ele é o padrão:** a fábrica tem [evals](evals/) que rodam as mesmas tarefas com o time de especialistas e com um agente único. O agente único achou mais problemas (nota 0,99 contra 0,94), custou cerca de um terço e levou metade do tempo. Quando o trabalho é dividido, quem coordena esquece de chamar algum papel, e detalhes se perdem ao juntar as respostas. Veja a [conclusão](evals/resultados/CONCLUSAO.md).
+**Por que ele é o padrão:** o estúdio tem [evals](evals/) que rodam as mesmas tarefas com o time de especialistas e com um agente único. O agente único achou mais problemas (nota 0,99 contra 0,94), custou cerca de um terço e levou metade do tempo. Quando o trabalho é dividido, quem coordena esquece de chamar algum papel, e detalhes se perdem ao juntar as respostas. Veja a [conclusão](evals/resultados/CONCLUSAO.md).
 
-**Por que skills, e não um agente por papel:** é a tese da palestra "Don't Build Agents, Build Skills Instead" (Anthropic): um agente geral com conhecimento empacotado em skills, carregadas só quando precisa. Os evals da fábrica já tinham mostrado que um agente só ganha do time. Um protótipo com os papéis em skills mostrou o risco: deixado à vontade, o agente quase nunca carregava a skill de papel. Por isso o Neo tem a tabela de roteamento, lista na resposta as skills que carregou, e o Ego confere. Com o roteamento, ele carregou as skills em todas as tarefas dos evals e manteve a nota (0,99) e o custo (US$ 0,31 por tarefa, contra 0,29 antes e 0,34 do time, em Sonnet). Veja a [comparação](evals/resultados/CONCLUSAO.md).
+**Por que skills, e não um agente por papel:** é a tese da palestra "Don't Build Agents, Build Skills Instead" (Anthropic): um agente geral com conhecimento empacotado em skills, carregadas só quando precisa. Os evals do estúdio já tinham mostrado que um agente só ganha do time. Um protótipo com os papéis em skills mostrou o risco: deixado à vontade, o agente quase nunca carregava a skill de papel. Por isso o Neo tem a tabela de roteamento, lista na resposta as skills que carregou, e o Ego confere. Com o roteamento, ele carregou as skills em todas as tarefas dos evals e manteve a nota (0,99) e o custo (US$ 0,31 por tarefa, contra 0,29 antes e 0,34 do time, em Sonnet). Veja a [comparação](evals/resultados/CONCLUSAO.md).
 
 O Neo chama um agente revisor de verdade só quando precisa de pesquisa na web (Yoda, Atticus), quando você pede o papel pelo nome, ou para uma segunda opinião antes de uma mudança de alto risco. Diga "use o time" para que cada portão com veto seja revisado pelo agente dele.
 
@@ -36,11 +36,11 @@ O Neo chama um agente revisor de verdade só quando precisa de pesquisa na web (
 
 <img src="docs/avatars/ego-avaliador.svg" width="72" align="left">
 
-**Ego** (Ratatouille) é o crítico que prova antes de julgar. Toda tarefa feita por um agente da fábrica, seja do Neo ou de um especialista, passa por ele antes de chegar a você, sem você precisar pedir. Ele é outro agente: recebe o pedido original e a entrega, lê o material, roda os testes e confere cada responsabilidade que a tarefa toca. Ele só lê e roda checagens. Não edita nem refaz nada.
+**Ego** (Ratatouille) é o crítico que prova antes de julgar. Toda tarefa feita por um agente do estúdio, seja do Neo ou de um especialista, passa por ele antes de chegar a você, sem você precisar pedir. Ele é outro agente: recebe o pedido original e a entrega, lê o material, roda os testes e confere cada responsabilidade que a tarefa toca. Ele só lê e roda checagens. Não edita nem refaz nada.
 
 Se o Ego reprova, quem fez corrige e ele confere de novo, até duas rodadas. O que ainda ficar errado chega a você como bloqueante, nunca como "pronto". No fim de cada resposta aparece a linha `Avaliação (🧐 Ego): ...`, com o que foi corrigido por causa dela.
 
-**Por que um avaliador só, e não um por responsabilidade:** nos [evals dos avaliadores](evals/avaliadores/), um avaliador por responsabilidade achou um pouco mais de defeitos (80% contra 74%), mas reprovou 4 de 10 entregas que estavam certas (o Ego, 1 de 10), mais da metade dos bloqueantes dele não procediam, e custou seis vezes mais. Com o Ego no fluxo, o Neo continuou na frente do time de especialistas: 0,98 contra 0,88 com Haiku, e 0,99 com Sonnet. Veja a [conclusão](evals/avaliadores/resultados/CONCLUSAO.md). Para avaliar de novo, ou avaliar algo feito fora da fábrica, use `/fabrica:avaliar`.
+**Por que um avaliador só, e não um por responsabilidade:** nos [evals dos avaliadores](evals/avaliadores/), um avaliador por responsabilidade achou um pouco mais de defeitos (80% contra 74%), mas reprovou 4 de 10 entregas que estavam certas (o Ego, 1 de 10), mais da metade dos bloqueantes dele não procediam, e custou seis vezes mais. Com o Ego no fluxo, o Neo continuou na frente do time de especialistas: 0,98 contra 0,88 com Haiku, e 0,99 com Sonnet. Veja a [conclusão](evals/avaliadores/resultados/CONCLUSAO.md). Para avaliar de novo, ou avaliar algo feito fora do estúdio, use `/fabrica:avaliar`.
 
 <br clear="left">
 
@@ -93,7 +93,7 @@ Nas respostas seguintes, ele assina só com `🔎 Smith`. Cada retrato em texto 
 | Antigravity, Devin e outras | o agente principal mostra o cartão ao assumir o papel, pelo `AGENTS.md` |
 
 #### Cor e movimento no Claude Code (extra opcional)
-Texto escrito pelo agente não tem cor nem animação em nenhuma ferramenta. No Claude Code dá para ir além com o extra `fabrica-cena`: enquanto um agente da fábrica trabalha, o retrato dele aparece acima do prompt, na cor do personagem, piscando os olhos, e some quando ele entrega.
+Texto escrito pelo agente não tem cor nem animação em nenhuma ferramenta. No Claude Code dá para ir além com o extra `fabrica-cena`: enquanto um agente do estúdio trabalha, o retrato dele aparece acima do prompt, na cor do personagem, piscando os olhos, e some quando ele entrega.
 
 ```
 /plugin install fabrica-cena@fabrica-de-agentes
@@ -107,7 +107,7 @@ O retrato ilustrado (SVG) aparece no GitHub, na página do projeto e em editores
 
 Uma fonte única em [`src/`](src/) gera o formato nativo de cada ferramenta em [`dist/`](dist/). A base comum é o padrão aberto AGENTS.md mais Agent Skills (`SKILL.md`), que as principais ferramentas já leem. Cada papel vira uma skill. Onde a ferramenta tem subagentes, o Ego e os revisores com veto viram subagentes nativos com as permissões mínimas de cada um.
 
-| Ferramenta | O que ela lê da fábrica | Como o Neo e os 17 papéis funcionam |
+| Ferramenta | O que ela lê do estúdio | Como o Neo e os 17 papéis funcionam |
 |---|---|---|
 | **Claude Code** | plugin (`dist/claude-code`) | Neo como agente principal (veja a instalação); papéis como skills `fabrica:papel-<nome>`; Ego e revisores com veto como subagentes `fabrica:<nome>`, ferramentas restritas por papel |
 | **OpenAI Codex** | `AGENTS.md`, `.agents/skills/`, `.codex/agents/*.toml` | subagentes nativos; limites de ferramenta por instrução |
@@ -119,7 +119,7 @@ Uma fonte única em [`src/`](src/) gera o formato nativo de cada ferramenta em [
 
 Em todas, o `AGENTS.md` pede para o agente principal trabalhar como o Neo. Codex, Cursor e Copilot também recebem o Neo como agente nativo, para quem quiser escolhê-lo direto. Só o Claude Code foi testado de verdade; nas outras, o formato segue a documentação oficial de cada ferramenta.
 
-Em nenhuma delas a fábrica executa código: são só arquivos `.md`, `.toml` e imagens. Não há script de instalação.
+Em nenhuma delas o estúdio executa código: são só arquivos `.md`, `.toml` e imagens. Não há script de instalação.
 
 ## Instalação
 
@@ -175,7 +175,7 @@ Veja como o projeto trata prompt injection e cadeia de suprimentos em [SECURITY.
 | Entrega pronta | `/fabrica:fechar 2026-11-27-exportar-csv` ou `fabrica-fechar` | confere o pronto com a skill do M; skills de Gump e Maguire finalizam |
 | Fim do ciclo | `/fabrica:retro últimas 2 semanas` ou `fabrica-retro` | cada papel comenta, ações com a skill do M |
 
-Com o Neo como agente principal, ele mesmo faz as etapas dos rituais, cada uma com a assinatura do papel; peça "use o time" para que cada portão com veto vá para o agente revisor. Nas outras ferramentas, chame a skill pelo nome (ex.: `fabrica-missao`) ou peça em linguagem natural: *"abra uma missão da fábrica para exportar relatórios"*. Você também pode chamar um agente revisor direto: *"use o hunt-security-engineer para revisar o login"* (no Claude Code, `fabrica:hunt-security-engineer`).
+Com o Neo como agente principal, ele mesmo faz as etapas dos rituais, cada uma com a assinatura do papel; peça "use o time" para que cada portão com veto vá para o agente revisor. Nas outras ferramentas, chame a skill pelo nome (ex.: `fabrica-missao`) ou peça em linguagem natural: *"abra uma missão do estúdio para exportar relatórios"*. Você também pode chamar um agente revisor direto: *"use o hunt-security-engineer para revisar o login"* (no Claude Code, `fabrica:hunt-security-engineer`).
 
 Veja os [rituais](docs/rituais.md) em detalhe e o [exemplo de missão completa](examples/missao-exemplo/).
 

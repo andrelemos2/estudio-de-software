@@ -1,7 +1,7 @@
 ## O que muda
 <!-- resumo em 1 a 3 linhas e link da missão em docs/missoes/ -->
 
-## Portões da fábrica
+## Portões do estúdio
 - [ ] 007: code review aprovado
 - [ ] Smith: critérios de aceite passando
 - [ ] Murdock: acessibilidade conferida (se mexe em interface)
