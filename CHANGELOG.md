@@ -56,7 +56,7 @@ O modo padrão da fábrica passa a ser um agente único, o Neo. A decisão veio 
 - README, guia de adoção e FAQ começam pelo Neo.
 
 ## [0.5.0] - 2026-11-28
-Lições da primeira missão real (Ensaio, app Expo nas lojas): a prontidão foi aprovada, mas a primeira montagem nativa parou no `expo doctor`. Retrospectiva no repositório do projeto, em `docs/retros/2026-11-28.md`.
+Lições da primeira missão real (app Expo nas lojas): a prontidão foi aprovada, mas a primeira montagem nativa parou no `expo doctor`. Retrospectiva no repositório do projeto, em `docs/retros/2026-11-28.md`.
 
 ### Adicionado
 - Personagem em cena: cada agente tem um cartão em texto (retrato em ASCII, nome, papel e filme) e uma assinatura com emoji, mostrados ao entrar em uma etapa, inclusive no terminal. No Claude Code, cada agente também ganha cor própria (`color`). O método e o `AGENTS.md` pedem para a sessão que conduz mostrar o cartão ao passar a palavra. O validador confere assinatura única, tamanho do cartão e cor.
