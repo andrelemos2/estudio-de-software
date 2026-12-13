@@ -163,9 +163,9 @@ def build(dist):
     # ---------- Claude Code (plugin) ----------
     cc = dist / "claude-code"
     write(cc / ".claude-plugin" / "plugin.json", json.dumps({
-        "name": "fabrica", "displayName": "Fábrica de Agentes", "version": VERSION,
-        "description": "Um time de produto e engenharia em agentes: o Neo, agente único que faz o trabalho de ponta a ponta (modo padrão), o Ego, que avalia cada tarefa antes de ela chegar ao humano, os 17 papéis de produto e engenharia como skills que o Neo carrega quando o pedido toca neles, os 7 revisores com veto também como agentes, com contexto próprio, e o Indy, pesquisador de campo que só lê, mais rituais e templates. Não executa código: sem hooks, sem MCP, sem scripts.",
-        "author": {"name": "Fábrica de Agentes contributors"}, "license": "MIT", "icon": ".claude-plugin/icon.png",
+        "name": "fabrica", "displayName": "Estúdio de Software", "version": VERSION,
+        "description": "Estúdio de Software (antes Fábrica de Agentes): software sob medida, com rigor de estúdio. O Neo, agente único, faz o trabalho de ponta a ponta (modo padrão); o Ego avalia cada tarefa antes de ela chegar ao humano; os 17 papéis de produto e engenharia são skills que o Neo carrega quando o pedido toca neles; os 7 revisores com veto também são agentes, com contexto próprio; o Indy, pesquisador de campo, só lê. Mais rituais e templates. Não executa código: sem hooks, sem MCP, sem scripts.",
+        "author": {"name": "Estúdio de Software contributors"}, "license": "MIT", "icon": ".claude-plugin/icon.png",
         "keywords": ["agents", "subagents", "engineering-team", "qa", "accessibility", "security", "pt-br"]}, ensure_ascii=False, indent=2) + "\n")
     write(cc / ".claude-plugin" / "icon.png", (SRC / "assets" / "icon.png").read_bytes())
     for a in A:
@@ -219,8 +219,8 @@ def build(dist):
     ce = dist / "claude-code-cena"
     write(ce / ".claude-plugin" / "plugin.json", json.dumps({
         "name": "fabrica-cena", "version": VERSION,
-        "description": "Extra opcional da Fábrica de Agentes: mostra acima do prompt o retrato colorido e animado do agente que está trabalhando. Só desenha: sem rede, sem arquivos, sem comandos.",
-        "author": {"name": "Fábrica de Agentes contributors"}, "license": "MIT", "icon": ".claude-plugin/icon.png", "types": "./types/index.d.ts"}, ensure_ascii=False, indent=2) + "\n")
+        "description": "Extra opcional do Estúdio de Software: mostra acima do prompt o retrato colorido e animado do agente que está trabalhando. Só desenha: sem rede, sem arquivos, sem comandos.",
+        "author": {"name": "Estúdio de Software contributors"}, "license": "MIT", "icon": ".claude-plugin/icon.png", "types": "./types/index.d.ts"}, ensure_ascii=False, indent=2) + "\n")
     write(ce / ".claude-plugin" / "icon.png", (SRC / "assets" / "icon.png").read_bytes())
     write(ce / "hooks" / "hooks.json", json.dumps({"modules": ["./register.tsx"]}, indent=2) + "\n")
     write(ce / "hooks" / "register.tsx", (SRC / "cena" / "register.tsx").read_bytes())

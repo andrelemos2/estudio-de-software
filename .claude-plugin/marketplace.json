@@ -1,14 +1,14 @@
 {
   "name": "fabrica-de-agentes",
   "owner": {
-    "name": "Fábrica de Agentes contributors"
+    "name": "Estúdio de Software contributors"
   },
-  "description": "Marketplace da Fábrica de Agentes: um time de produto e engenharia feito de agentes para o Claude Code.",
+  "description": "Marketplace do Estúdio de Software (antes Fábrica de Agentes): software sob medida, com um elenco de especialistas em produto e engenharia para o Claude Code.",
   "plugins": [
     {
       "name": "fabrica",
       "source": "./dist/claude-code",
-      "description": "O Neo, agente único que faz o trabalho de ponta a ponta (modo padrão) carregando os 17 papéis como skills, o Ego, que avalia cada tarefa, os 7 revisores com veto e o Indy, pesquisador de campo, como agentes, mais rituais do dia a dia e templates."
+      "description": "Software sob medida, com rigor de estúdio: o Neo, agente único que faz o trabalho de ponta a ponta (modo padrão) carregando os 17 papéis como skills, o Ego, que avalia cada tarefa, os 7 revisores com veto e o Indy, pesquisador de campo, como agentes, mais rituais do dia a dia e templates."
     },
     {
       "name": "fabrica-cena",
