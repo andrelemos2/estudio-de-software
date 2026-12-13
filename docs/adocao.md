@@ -1,7 +1,7 @@
 # Guia de adoção
 
 ## Comece pelo Neo
-O jeito mais simples, e o que mediu melhor nos [evals](../evals/resultados/CONCLUSAO.md), é usar o Neo como agente principal: ele cobre os 17 papéis numa conversa só. No Claude Code, coloque `"agent": "fabrica:neo-agente-unico"` no `.claude/settings.json` do projeto. Nas outras ferramentas, o `AGENTS.md` já pede isso.
+O jeito mais simples de adotar o Estúdio de Software, e o que mediu melhor nos [evals](../evals/resultados/CONCLUSAO.md), é usar o Neo como agente principal: ele cobre os 17 papéis numa conversa só. No Claude Code, coloque `"agent": "fabrica:neo-agente-unico"` no `.claude/settings.json` do projeto. Nas outras ferramentas, o `AGENTS.md` já pede isso.
 
 Os níveis abaixo valem para quem quer o **modo time**, com cada papel num agente separado. Ligar todos os agentes no primeiro dia gera cerimônia demais para pouco ganho. Adote em níveis e só suba quando o nível atual estiver natural para o time.
 
