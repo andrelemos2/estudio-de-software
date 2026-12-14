@@ -14,4 +14,6 @@ Passos:
 1. Carregue a skill `estudio:papel-m-engineering-manager` e monte, com o pedido, um Plano de Missão no formato de `${CLAUDE_PLUGIN_ROOT}/skills/metodo/templates/00-plano-de-missao.md`. Escolha só os papéis necessários (bug simples não precisa do time inteiro).
 2. Crie a pasta `docs/missoes/<data de hoje AAAA-MM-DD>-<slug curto>/`.
 3. Salve o plano como `00-plano.md` e crie `STATUS.md` a partir de `${CLAUDE_PLUGIN_ROOT}/skills/metodo/templates/STATUS.md`, com uma linha por etapa do plano.
-4. Mostre o plano resumido (papéis, ordem, quem fecha) e pergunte se pode começar. Se o humano já pediu para seguir direto, carregue a skill do primeiro papel do plano e comece a etapa.
+4. Mostre o plano resumido (papéis, ordem, quem fecha) e pergunte se pode começar. Quando o humano disser que sim, registre na tabela "Aprovações" do `STATUS.md`. Se o humano já pediu para seguir direto, carregue a skill do primeiro papel do plano e comece a etapa.
+
+Retomada: se a pasta da missão já existe, não crie outra: leia o `STATUS.md` e continue a partir da primeira etapa que não está "feito" com avaliação do Ego. O "pode começar" do humano entra na tabela "Aprovações"; sem ele registrado, pergunte de novo.

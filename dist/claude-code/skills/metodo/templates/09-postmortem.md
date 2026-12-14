@@ -8,6 +8,10 @@ Quem, quanto, por quanto tempo.
 | Hora | O que aconteceu |
 |---|---|
 
+## Aprovações (ações em produção)
+| Data e hora (fuso) | Quem autorizou | Ação e alvo | Versão | Prova |
+|---|---|---|---|---|
+
 ## Mitigação
 ## Causa raiz
 ## O que funcionou / o que atrapalhou

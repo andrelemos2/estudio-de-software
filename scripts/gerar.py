@@ -12,7 +12,7 @@ import json, pathlib, re, shutil, sys, tempfile
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SRC = ROOT / "src"
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 PRINCIPAL = "neo-agente-unico"  # agente único, modo padrão. Trocar o nome: renomeie o arquivo em src/agents e mude aqui.
 AVALIADOR = "ego-avaliador"  # avaliador independente de cada tarefa. Não é um dos 17 papéis.
 FORA_DOS_PAPEIS = {PRINCIPAL, AVALIADOR}

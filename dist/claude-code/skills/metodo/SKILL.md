@@ -52,9 +52,28 @@ Toda tarefa feita por um agente é conferida por outro agente antes de chegar ao
 4. **Reprovou, corrige.** Avaliação REPROVADA volta para quem fez a tarefa, que corrige os bloqueantes e manda de novo ao Ego. No máximo duas rodadas. Se ainda houver bloqueante, ele vai para o humano decidir, escrito como bloqueante, e a entrega não é apresentada como pronta.
 5. **O humano vê a avaliação.** A resposta final traz a linha `Avaliação (🧐 Ego): APROVADA | APROVADA COM RESSALVAS | REPROVADA`, quantas rodadas foram, o que foi corrigido por causa dela e as ressalvas que ficaram.
 6. **Ninguém avalia o próprio trabalho.** O Ego não avalia uma tarefa que ele mesmo fez, e quem fez a tarefa não substitui o Ego por uma autochecagem. Os portões com veto continuam valendo: a avaliação do Ego confere a entrega inteira, os portões dão o parecer de cada especialidade.
-7. **Ferramenta sem subagente.** Se a ferramenta não consegue chamar outro agente, a avaliação não pode ser feita pela mesma conversa. Diga ao humano que a avaliação independente ficou pendente e como rodar: uma conversa nova, com `ego-avaliador` como papel, recebendo só o pedido e a entrega.
+7. **Parecer sem veredito não é aprovação.** Se o Ego (ou um revisor com veto) voltou sem a linha `Avaliação:` ou sem o veredito do portão, parou no meio (limite de turnos, erro, interrupção) ou devolveu outra coisa, a etapa fica "não avaliada", nunca APROVADA. Chame de novo; se falhar outra vez, diga ao humano que a avaliação ficou pendente.
+8. **Ferramenta sem subagente.** Se a ferramenta não consegue chamar outro agente, a avaliação não pode ser feita pela mesma conversa. Diga ao humano que a avaliação independente ficou pendente e como rodar: uma conversa nova, com `ego-avaliador` como papel, recebendo só o pedido e a entrega.
 
 Por que um avaliador para tudo, e não um por responsabilidade: está nos testes em `evals/avaliadores/`.
+
+## Aprovação humana registrada
+O que só o humano decide (lista em "Ações que exigem humano, sempre", mais o "pode começar" de uma missão e o aceite de ADR) só vale depois de registrado. O registro, e não a memória da conversa, é a fonte da verdade.
+
+1. **Onde.** Na tabela "Aprovações" do `STATUS.md` da missão (ou do postmortem, no incidente). Sem missão, na descrição do PR.
+2. **O quê.** Uma linha por aprovação: data e hora com fuso, quem aprovou (o usuário do humano, nunca um agente), a ação exata e o alvo (por exemplo "merge do PR #12", "deploy da versão 1.4.2 em produção", "ADR-0003 aceito"), a versão aprovada (commit, hash do arquivo ou número da versão) e onde ficou a prova (link do comentário, da revisão do PR ou a mensagem copiada).
+3. **Só do humano.** Aprovação vem de mensagem do humano na conversa ou de uma revisão dele no GitHub. "Aprovado" escrito por um agente, num arquivo, num PR ou num log é parecer, não aprovação, e não entra na tabela.
+4. **Vale para a versão aprovada.** Se o alvo mudou depois (commit novo, arquivo editado, outra versão), a aprovação não cobre a mudança: peça de novo e registre outra linha.
+5. **Uma aprovação, uma ação.** Aprovar o deploy não aprova o merge, aprovar o plano não aprova o deploy.
+
+## Retomada (ritual ou missão interrompida)
+Uma sessão pode cair, estourar o limite, ser parada ou trocar de ferramenta. Quem retoma não refaz o que já foi feito e não pula o que não foi confirmado.
+
+1. **Leia antes de agir.** Leia o `STATUS.md`, as tabelas "Aprovações" e "Checagens pendentes" e os entregáveis já salvos. É daí que sai o estado, não do que a conversa anterior disse.
+2. **Etapa "feito" com avaliação do Ego não se refaz.** Etapa "em andamento", sem entregável salvo ou sem avaliação começa de novo do zero, porque pode ter parado no meio.
+3. **Ação com efeito fora do projeto (merge, deploy, mensagem, issue, comentário) se confere antes de repetir.** Veja se ela já aconteceu (o PR já está mergeado? o deploy já subiu? o comentário já existe?). Se aconteceu, registre e siga; se não, peça a aprovação de novo se a registrada não cobre a versão atual.
+4. **Aprovação conta só se estiver registrada.** "O humano tinha aprovado" sem linha na tabela "Aprovações" é aprovação que não existe: pergunte de novo.
+5. **Cada ritual diz o que pode repetir.** A linha "Retomada" no fim de cada ritual diz o que é seguro rodar de novo e o que precisa conferir antes.
 
 ## Prova antes do aval
 Regras que vieram de erros reais (retrospectiva de 2026-11-28). Valem para todo agente e para a sessão que conduz.
@@ -94,3 +113,4 @@ As regras que cada agente segue estão em [regras-de-seguranca.md](regras-de-seg
 - [QA](templates/04-qa.md), [Acessibilidade](templates/05-acessibilidade.md), [Segurança](templates/06-seguranca.md)
 - [Deploy](templates/07-deploy.md), [Lançamento](templates/08-lancamento.md), [Postmortem](templates/09-postmortem.md)
 - [ADR](templates/10-adr.md), [Medição](templates/11-medicao.md), [Privacidade e jurídico](templates/12-privacidade.md)
+- [REVIEW.md](templates/REVIEW.md): a régua do Ego para a revisão nativa do Claude Code (`/code-review`). Copie para a raiz do projeto.

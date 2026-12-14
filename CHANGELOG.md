@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.1.0] - 2026-12-14
+Retomada sem refazer, aprovação humana registrada e a régua do Ego na revisão nativa do Claude Code.
+
+### Adicionado
+- Método, seção "Retomada": quem retoma um ritual ou missão interrompida lê o `STATUS.md`, as aprovações e os entregáveis antes de agir; etapa "feito" com avaliação do Ego não se refaz; ação fora do projeto se confere antes de repetir. Cada ritual ganhou uma linha "Retomada" com o que é seguro repetir.
+- Método, seção "Aprovação humana registrada": merge, deploy, aceite de ADR, mensagem para fora e o "pode começar" só valem com quem aprovou, quando, a ação, a versão aprovada e a prova. Tabela "Aprovações" no `STATUS.md` e no postmortem. Aprovação vale para a versão: mudou, aprova de novo. "Aprovado" escrito por agente é parecer.
+- Template `REVIEW.md` com a régua do Ego para o `/code-review` e o Code Review do GitHub, e um `REVIEW.md` na raiz deste repositório com as regras dele.
+- `docs/kanban.md`: os 8 rituais ligados a colunas de um quadro (GitHub Projects), com os resultados que movem o card (aprovado, retrabalho, bloqueado, aguardando humano), e a proposta, ainda não testada, de anexar plano e parecer do Ego à issue com `gh issue artifact`.
+
+### Mudado
+- Avaliação: parecer sem veredito (agente que parou no meio, estourou o limite de turnos ou não deu a linha `Avaliação:`) deixa a etapa "não avaliada", nunca aprovada. Vale também para portão sem parecer no `review`.
+- Versão dos plugins: `1.1.0`.
+
 ## [1.0.0] - 2026-12-13
 Corte limpo para **Estúdio de Software**. O nome visível já era esse; nesta versão os identificadores técnicos também saem de `fabrica` para `estudio`. Quem instalou uma versão anterior precisa instalar de novo. O site é [estudio.andrelemos.io](https://estudio.andrelemos.io/).
 

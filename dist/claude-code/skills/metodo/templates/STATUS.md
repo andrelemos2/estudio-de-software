@@ -25,5 +25,11 @@ Tudo o que algum agente marcou "a confirmar" ou "sem evidência". Só sai daqui 
 | Checagem | Quem pediu | Por que não rodou | Onde vai rodar (CI, máquina do humano, aparelho) | Dono | Antes de qual marco | Resultado |
 |---|---|---|---|---|---|---|
 
+## Aprovações
+Só o humano aprova, e só vale o que está aqui (método, "Aprovação humana registrada"). Na retomada, esta tabela é a fonte da verdade. Aprovação vale para a versão da linha: mudou o alvo, aprove de novo.
+
+| Data e hora (fuso) | Quem aprovou | Ação e alvo | Versão aprovada | Prova |
+|---|---|---|---|---|
+
 ## Decisões e bloqueios
 - AAAA-MM-DD: <decisão ou bloqueio, quem decidiu>

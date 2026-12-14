@@ -15,3 +15,5 @@ Faça a retrospectiva do Estúdio de Software sobre: o que o usuário pediu ao a
 5. Para cada tropeço, escreva a causa raiz no método (qual regra faltou ou não foi cumprida, e qual papel deveria ter pegado).
 6. Toda ação que muda o jeito de trabalhar aponta o arquivo do estúdio que muda (agente, skill ou template) ou a checagem automática nova no projeto. Ação sem arquivo não é ação.
 7. Salve em `docs/retros/<AAAA-MM-DD>.md`.
+
+Retomada: se `docs/retros/<AAAA-MM-DD>.md` já existe, complete o arquivo em vez de escrever outro. Os dados do passo 2 podem ser levantados de novo, porque só leem.
