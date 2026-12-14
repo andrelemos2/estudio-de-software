@@ -15,3 +15,5 @@ Faça a daily do Estúdio de Software. Filtro opcional: $ARGUMENTS
    - **Bloqueios:** portões reprovados, perguntas sem resposta, dependências.
 3. Termine com no máximo três ações, cada uma com dono (agente ou humano).
 Não chame subagentes nem altere arquivos nesta daily.
+
+Retomada: pode rodar de novo à vontade, porque só lê.

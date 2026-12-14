@@ -14,3 +14,5 @@ Feche a missão: o que o usuário pediu ao acionar este ritual
 4. Se a missão muda algo para o cliente, carregue `estudio-papel-maguire-customer-experience` e monte o kit de lançamento (`08-lancamento.md`).
 5. Se há métricas de sucesso, carregue `estudio-papel-beane-data-analyst` e escreva o plano de leitura dos resultados (quando e o que olhar).
 6. Marque `Estado: fechada` no `STATUS.md` com a data.
+
+Retomada: os passos 3 a 5 podem ser feitos de novo, mas antes confira o que já está no `CHANGELOG.md`, na documentação e no `08-lancamento.md` para não duplicar entradas. Se o `STATUS.md` já diz `Estado: fechada`, não feche de novo: mostre o que foi fechado e quando.

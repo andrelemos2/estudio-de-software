@@ -49,3 +49,16 @@ O PR template do repositório traz o mesmo checklist.
 
 ## Retro (a cada duas semanas)
 `/estudio:retro <período>` → números objetivos, uma linha de cada agente ("funcionou" e "atrapalhou"), até três ações com dono.
+
+## Retomada
+Se a sessão cair ou for parada no meio de um ritual, quem retoma lê o `STATUS.md`, a tabela "Aprovações" e os entregáveis salvos antes de agir. Etapa "feito" com avaliação do Ego não se refaz; etapa sem entregável ou sem avaliação começa de novo; ação fora do projeto (merge, deploy, mensagem) se confere antes de repetir. Cada ritual termina com uma linha "Retomada" que diz o que é seguro repetir.
+
+## Aprovação humana registrada
+Merge, deploy, aceite de ADR, mensagem para fora e o "pode começar" de uma missão só valem registrados na tabela "Aprovações" do `STATUS.md`: quem aprovou, quando, a ação, a versão aprovada e a prova. Mudou a versão, aprova de novo.
+
+## Revisão nativa do Claude Code
+O template [`REVIEW.md`](../src/skills/estudio-metodo/templates/REVIEW.md) leva a régua do Ego para o `/code-review` e para o Code Review do GitHub. Copie para a raiz do projeto e faça merge: a revisão lê o `REVIEW.md` da branch padrão, não do PR. Ele não substitui o Ego, que confere a entrega inteira contra o pedido.
+
+## Quadro
+Como ligar os rituais a colunas de um quadro, com o resultado que move cada card: [quadro guiado por resultado](kanban.md).
+
