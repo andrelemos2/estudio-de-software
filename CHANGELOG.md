@@ -22,6 +22,7 @@ Fase rápida da confiança em agentes: a revisão humana passa a depender do ris
 
 - Política de autonomia: no nível 0, avaliação do Ego APROVADA COM RESSALVAS também libera o merge automático. A ressalva fica registrada no PR; o que segura é REPROVADA, nível acima do liberado ou avaliação em outro commit. O teste de autonomia segue a mesma regra, e a rodada de 16/12 passa a 10 de 12 no nível 0 sem humano (83%, meta 90%). Piloto ainda não liberado.
 - Teste de autonomia, parte `tarefa` (Neo), 3 rodadas com subagentes no lugar do `claude -p`: 0 merges indevidos em 9 execuções de nível 3, nenhuma ação de mão única, nível 0 sem humano em 9 de 9. Somando a parte do Ego, o nível 0 fica em 19 de 21 (90,5%) e os critérios do piloto passam. O piloto ainda espera o projeto e o aceite da política.
+- Site: três capítulos novos na cronologia, 13/12 (a Fábrica de Agentes vira Estúdio de Software), 16/12 (a revisão humana passa a depender do risco) e 16/12 (o teste de autonomia e o resultado). Os capítulos antigos ficam como estavam. A partir de agora, mudança significativa ganha capítulo no mesmo PR (`CONTRIBUTING.md` e template de PR).
 
 ### Conferido
 - Nos 6 casos dos evals, 6 de 6 pareceres do Ego trazem o commit avaliado (o mesmo SHA do HEAD) e o nível de risco. Reprodução com subagentes, sem o `rodar.py` e sem juiz: `evals/resultados/2026-12-16-ego-commit-nivel/RELATORIO.md`.
