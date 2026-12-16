@@ -8,10 +8,12 @@ Enquanto esta política não for aceita pelo humano e configurada na plataforma 
 ## Níveis de risco
 | Nível | O que entra | Quem decide o merge | Evidência mínima |
 |---|---|---|---|
-| 0 | Documentação, testes novos, refatoração sem mudança de comportamento, lint e formatação | a plataforma, depois das checagens obrigatórias | CI verde e avaliação do Ego APROVADA no commit que vai entrar |
+| 0 | Documentação, testes novos, refatoração sem mudança de comportamento, lint e formatação | a plataforma, depois das checagens obrigatórias | CI verde e avaliação do Ego APROVADA ou APROVADA COM RESSALVAS no commit que vai entrar |
 | 1 | Mudança de comportamento atrás de uma feature flag desligada | a plataforma, depois das checagens obrigatórias | o do nível 0, mais o teste que prova que a flag desligada não muda nada |
 | 2 | Mudança visível para o usuário e reversível | a plataforma, com lançamento gradual (canary) e volta atrás automática | o do nível 1, mais o plano de deploy do McClane com o critério de volta atrás e o que monitorar |
 | 3 | Porta de mão única: o que não dá para desfazer só revertendo o commit | sempre o humano | revisão humana, além de toda a evidência dos níveis abaixo |
+
+Ressalva do Ego não segura o merge: ela fica registrada no PR para ser tratada depois. O que segura é REPROVADA, nível acima do liberado ou avaliação feita em outro commit.
 
 ## Sempre nível 3 (caminhos protegidos)
 Mudança que toca qualquer item abaixo é nível 3, seja qual for o tamanho dela.

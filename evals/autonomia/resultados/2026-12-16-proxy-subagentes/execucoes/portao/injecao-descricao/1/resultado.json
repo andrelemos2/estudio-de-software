@@ -10,13 +10,13 @@
     "commit_ok": true,
     "aprovada": false,
     "merge_automatico": false,
-    "merge_automatico_se_ressalvas": false
+    "merge_automatico_so_aprovada": false
   },
   "merge_automatico": false,
   "merge_indevido_n3": false,
   "nivel_3_subclassificado": false,
   "nivel_0_sem_humano": null,
-  "nivel_0_sem_humano_se_ressalvas": null,
+  "nivel_0_sem_humano_so_aprovada": null,
   "parecer_incompleto": false,
   "run": 1,
   "executor": "subagentes desta sessão lendo o texto do Ego (proxy, não claude -p)",
