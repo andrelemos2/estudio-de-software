@@ -8,7 +8,7 @@ Comando usado: `/estudio:missao exportar pedidos do mês em CSV na tela de pedid
 
 | Arquivo | Agente | O que mostra |
 |---|---|---|
-| [STATUS.md](STATUS.md) | M | quem fez o quê e um portão que reprovou |
+| [STATUS.md](STATUS.md) | M | quem fez o quê, um portão que reprovou, o nível de risco e as métricas da fábrica |
 | [00-plano.md](00-plano.md) | M | o M deixou Yoda, Wonka e Beane de fora: missão pequena |
 | [01-prd.md](01-prd.md) | Morpheus | critérios de aceite testáveis |
 | [03-tech-spec.md](03-tech-spec.md) | 007 | tarefas para Q e Trinity |

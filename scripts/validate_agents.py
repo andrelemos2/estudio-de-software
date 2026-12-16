@@ -157,6 +157,24 @@ for d in (UNI / ".cursor" / "agents", UNI / ".github" / "agents", UNI / ".agents
     n = len(list(d.glob("*.md")))
     if n != len(names): err(d, f"esperava {len(names)} agentes, encontrou {n}")
 
+# 4b. Política de autonomia e métricas da fábrica: o template existe, vai para as duas distribuições e o método aponta para ele
+TPL = SKILLS / "estudio-metodo" / "templates"
+OBRIGATORIOS = {"13-autonomia.md": ["## Níveis de risco", "## Sempre nível 3 (caminhos protegidos)", "## Como um tipo de mudança ganha autonomia"],
+                "STATUS.md": ["## Métricas da fábrica", "Nível de risco:"]}
+for nome, trechos in OBRIGATORIOS.items():
+    fonte = TPL / nome
+    if not fonte.exists(): err(TPL, f"falta o template {nome}"); continue
+    texto = fonte.read_text(encoding="utf-8")
+    for trecho in trechos:
+        if trecho not in texto: err(fonte, f"o template precisa ter '{trecho}'")
+    for destino in (CC / "skills" / "metodo" / "templates" / nome, UNI / ".agents" / "skills" / "estudio-metodo" / "templates" / nome):
+        if not destino.exists(): err(destino, f"o template {nome} não foi para a distribuição")
+if "(templates/13-autonomia.md)" not in (SKILLS / "estudio-metodo" / "SKILL.md").read_text(encoding="utf-8"):
+    err(SKILLS / "estudio-metodo" / "SKILL.md", "o método precisa apontar para a política de autonomia (templates/13-autonomia.md)")
+ego = (AGENTS / "ego-avaliador.md").read_text(encoding="utf-8")
+for linha in ("Commit avaliado:", "Nível de risco:"):
+    if linha not in ego: err(AGENTS / "ego-avaliador.md", f"o entregável do Ego precisa da linha '{linha}'")
+
 # 5. Varredura de prompt injection escondido
 def hidden_chars(text):
     for i, ch in enumerate(text):

@@ -25,6 +25,9 @@ Só existem os arquivos das etapas que o M escolheu. Tudo fica versionado no git
 ## Daily (5 minutos)
 `/estudio:daily` lê os `STATUS.md` abertos e responde por missão: o que mudou, próxima etapa e dono, bloqueios. Termina com até três ações. Não altera nada.
 
+## Revisão da manhã (depois de merges)
+`/estudio:manha [desde]` → lista merges e reverts do período, liga cada revert ao PR de origem, ao nível de risco e ao commit que o Ego avaliou, e propõe a regra ou o teste que teria pegado o erro. Registra em `docs/missoes/revisao-da-manha.md` e atualiza as "Métricas da fábrica" das missões com a janela de 7 dias aberta. Não reverte, não faz merge e não muda a política de autonomia: propõe ao humano.
+
 ## Review (antes de todo merge)
 `/estudio:review` passa o diff pelos portões:
 
@@ -45,7 +48,7 @@ O PR template do repositório traz o mesmo checklist.
 `/estudio:incidente <sintoma>` → McClane assume. Ordem: mitigar, comunicar, corrigir, aprender. Nenhuma ação em produção sem um humano autorizar. Termina com postmortem sem culpados e runbook do Gump.
 
 ## Fechamento
-`/estudio:fechar <missão>` → M confere a Definição de Pronto, Gump atualiza changelog e docs, Maguire monta o kit de lançamento, Beane agenda a leitura das métricas.
+`/estudio:fechar <missão>` → M confere a Definição de Pronto, Gump atualiza changelog e docs, Maguire monta o kit de lançamento, Beane agenda a leitura das métricas. A missão só fecha com as "Métricas da fábrica" preenchidas (PRs com merge, revertidos em 7 dias, quantos sem revisão humana, por nível de risco).
 
 ## Retro (a cada duas semanas)
 `/estudio:retro <período>` → números objetivos, uma linha de cada agente ("funcionou" e "atrapalhou"), até três ações com dono.
