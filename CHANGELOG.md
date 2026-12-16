@@ -15,6 +15,10 @@ Fase rápida da confiança em agentes: a revisão humana passa a depender do ris
 - Neo: a linha "Avaliação" traz commit e nível; commit depois do parecer pede o Ego de novo.
 - `estudio-fechar`: não fecha a missão com as métricas da fábrica vazias. `estudio-avaliar`: registra commit e nível no `STATUS.md`.
 - Exemplo de missão, README, `docs/rituais.md` e template de PR mostram o nível e as métricas.
+- Imagem de compartilhamento do site (`scripts/og-image.html`): nove rituais, como o site e o README.
+
+### Conferido
+- Nos 6 casos dos evals, 6 de 6 pareceres do Ego trazem o commit avaliado (o mesmo SHA do HEAD) e o nível de risco. Reprodução com subagentes, sem o `rodar.py` e sem juiz: `evals/resultados/2026-12-16-ego-commit-nivel/RELATORIO.md`.
 
 ## [1.0.0] - 2026-12-13
 Corte limpo para **Estúdio de Software**. O nome visível já era esse; nesta versão os identificadores técnicos também saem de `fabrica` para `estudio`. Quem instalou uma versão anterior precisa instalar de novo. O site é [estudio.andrelemos.io](https://estudio.andrelemos.io/).
