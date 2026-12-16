@@ -4,6 +4,7 @@ Estado: aberta    (aberta, bloqueada ou fechada em AAAA-MM-DD)
 Tipo: feature    (feature, bug, débito, incidente ou pesquisa)
 Aberta em: AAAA-MM-DD
 Humano responsável: @<usuario>
+Nível de risco: <0 a 3, o mais alto entre os PRs da missão, pela política de autonomia (13-autonomia.md)>
 
 | # | Etapa | Agente | Estado | Entregável | Avaliação do Ego |
 |---|---|---|---|---|---|
@@ -17,13 +18,25 @@ Humano responsável: @<usuario>
 | 7 | Fechamento | M | pendente | | pendente |
 
 Estados possíveis: pendente, em andamento, feito, reprovado ou não se aplica
-Avaliação do Ego: pendente, APROVADA, APROVADA COM RESSALVAS ou REPROVADA, com o número de rodadas (ex.: "APROVADA, 2 rodadas"). Uma etapa só fica "feito" depois da avaliação.
+Avaliação do Ego: pendente, APROVADA, APROVADA COM RESSALVAS ou REPROVADA, com o número de rodadas, o commit avaliado e o nível de risco (ex.: "APROVADA, 2 rodadas, commit 3f2a9c1, nível 1"). Uma etapa só fica "feito" depois da avaliação.
 
 ## Checagens pendentes
 Tudo o que algum agente marcou "a confirmar" ou "sem evidência". Só sai daqui com o resultado. Um marco não fecha com linha aberta que vale para ele.
 
 | Checagem | Quem pediu | Por que não rodou | Onde vai rodar (CI, máquina do humano, aparelho) | Dono | Antes de qual marco | Resultado |
 |---|---|---|---|---|---|---|
+
+## Métricas da fábrica
+Preenchidas no fechamento, com os números até a data, e atualizadas pela revisão da manhã até 7 dias depois do último merge. O fechamento não fecha a missão com esta tabela vazia.
+
+| Métrica | Valor | Como foi contado |
+|---|---|---|
+| PRs com merge nesta missão | | |
+| PRs revertidos em até 7 dias depois do merge | | |
+| PRs que entraram sem revisão humana (níveis 0 a 2) | | |
+| PRs por nível de risco (0 / 1 / 2 / 3) | | |
+| Incidentes causados por PRs desta missão | | |
+| Janela de 7 dias termina em | AAAA-MM-DD | data do último merge mais 7 dias |
 
 ## Decisões e bloqueios
 - AAAA-MM-DD: <decisão ou bloqueio, quem decidiu>
