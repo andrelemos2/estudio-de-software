@@ -1,5 +1,21 @@
 # Changelog
 
+## [Não lançado]
+Fase rápida da confiança em agentes: a revisão humana passa a depender do risco de cada mudança, e a fábrica passa a medir o que entra e o que volta.
+
+### Adicionado
+- Template `13-autonomia.md`, política de autonomia: níveis de risco de 0 a 3, caminhos protegidos que são sempre nível 3, como um tipo de mudança ganha autonomia (50 PRs, no máximo 2% revertidos em 7 dias, nenhum incidente) e como perde. Enquanto o humano não aceita e configura a política na plataforma, o nível é só registro. Nenhum agente faz merge em nenhum nível.
+- Ritual `estudio-manha` (`/estudio:manha`), revisão da manhã: liga cada revert ao PR de origem, ao nível e ao commit que o Ego avaliou, propõe a regra ou o teste que teria pegado o erro e registra em `docs/missoes/revisao-da-manha.md`.
+- Seção "Métricas da fábrica" no `STATUS.md`: PRs com merge, revertidos em até 7 dias, quantos sem revisão humana, por nível de risco, incidentes.
+- `validate_agents.py` confere que a política e as métricas estão nos templates e nas duas distribuições, que o método aponta para a política e que o entregável do Ego tem as linhas de commit e nível.
+
+### Mudado
+- Ego: o parecer diz qual commit conferiu (`git rev-parse HEAD`, e se havia mudança fora de commit) e o nível de risco, com o motivo. O parecer vale só para aquele commit.
+- Método: nova seção "Níveis de risco e autonomia"; a avaliação do Ego vale para um commit.
+- Neo: a linha "Avaliação" traz commit e nível; commit depois do parecer pede o Ego de novo.
+- `estudio-fechar`: não fecha a missão com as métricas da fábrica vazias. `estudio-avaliar`: registra commit e nível no `STATUS.md`.
+- Exemplo de missão, README, `docs/rituais.md` e template de PR mostram o nível e as métricas.
+
 ## [1.0.0] - 2026-12-13
 Corte limpo para **Estúdio de Software**. O nome visível já era esse; nesta versão os identificadores técnicos também saem de `fabrica` para `estudio`. Quem instalou uma versão anterior precisa instalar de novo. O site é [estudio.andrelemos.io](https://estudio.andrelemos.io/).
 

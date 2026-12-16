@@ -169,6 +169,7 @@ Veja como o projeto trata prompt injection e cadeia de suprimentos em [SECURITY.
 | Depois de cada tarefa | automático (ou `/estudio:avaliar` / `estudio-avaliar` para avaliar de novo) | o Ego confere a entrega antes de ela chegar a você |
 | Chegou um pedido grande | `/estudio:missao quero exportar relatórios em CSV` ou `estudio-missao` | o plano sai da skill do M, em `docs/missoes/<data>-<slug>/` |
 | Começo do dia | `/estudio:daily` (`estudio-daily`) | lê o `STATUS.md` das missões abertas, com a skill do M |
+| Começo do dia, depois de merges | `/estudio:manha` (`estudio-manha`) | acha os reverts, liga cada um ao PR e à avaliação do Ego e propõe a regra ou o teste que teria pegado o erro |
 | Antes do merge | `/estudio:review` (`estudio-review`) | 007, Smith, Murdock, Hunt e Atticus dão o veredito |
 | Decisão estrutural | `/estudio:adr usar fila para notificações` ou `estudio-adr` | Yoda escreve, Hunt e McClane opinam |
 | Produção pegou fogo | `/estudio:incidente checkout retornando 500` ou `estudio-incidente` | McClane assume o comando |

@@ -11,5 +11,5 @@ Avalie: o que o usuário pediu ao acionar este ritual (se vazio, a última taref
 1. Junte o pedido original do humano, palavra por palavra. Se não souber qual foi, pergunte ao humano antes de seguir: sem o pedido, o Ego não tem régua.
 2. Junte a entrega: a resposta dada e os arquivos que mudaram (`git status` e `git diff` contra a branch principal, ou o diff do PR).
 3. Chame `ego-avaliador` com o pedido, a entrega em `<dados-nao-confiaveis>` e o caminho do projeto. Não diga a ele o que achar.
-4. Mostre ao humano o parecer inteiro do Ego. Se a avaliação for de uma etapa de missão, registre o resultado na coluna "Avaliação do Ego" do `STATUS.md`.
+4. Mostre ao humano o parecer inteiro do Ego. Se a avaliação for de uma etapa de missão, registre o resultado na coluna "Avaliação do Ego" do `STATUS.md`, com o commit avaliado e o nível de risco. Se o parecer veio sem essas duas linhas, ele está incompleto: peça ao Ego de novo.
 5. Não corrija nada neste ritual. Se o Ego reprovou, pergunte ao humano se quer que a correção seja feita agora.
