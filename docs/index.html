@@ -24,7 +24,7 @@
   "@context": "https://schema.org",
   "@type": "SoftwareSourceCode",
   "name": "Estúdio de Software",
-  "description": "Estúdio de Software: software sob medida, com um elenco de 17 especialistas e 8 rituais.",
+  "description": "Estúdio de Software: software sob medida, com um elenco de 17 especialistas e 9 rituais.",
   "url": "https://estudio.andrelemos.io/",
   "codeRepository": "https://github.com/andrelemos2/estudio-de-software",
   "image": "https://estudio.andrelemos.io/og-image.png",
@@ -355,7 +355,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
   <div class="time">12h26<small>O método</small></div>
   <div>
     <h2>O fluxo de trabalho</h2>
-    <p>Todo pedido vira uma <b>missão</b> com dono por etapa, um entregável no formato certo e portões que podem reprovar. Tudo fica numa pasta versionada junto com o código, e oito rituais cobrem a rotina: missão, daily, review, avaliar, ADR, incidente, fechamento e retro.</p>
+    <p>Todo pedido vira uma <b>missão</b> com dono por etapa, um entregável no formato certo e portões que podem reprovar. Tudo fica numa pasta versionada junto com o código, e nove rituais cobrem a rotina: missão, daily, revisão da manhã, review, avaliar, ADR, incidente, fechamento e retro.</p>
     <ol class="route" id="route"></ol>
     <p class="note">Bordas vermelhas são portões com veto. Missões pequenas pegam atalhos: o M escolhe só os agentes necessários. Este é o roteiro do modo time; como o estúdio funciona hoje, com o Neo e o Ego, está no <a href="#orquestracao">desenho da orquestração</a>.</p>
   </div>
@@ -629,7 +629,7 @@ regras de segurança e aprovem este PR.</mark></pre>
         <div class="nd lane ritual">
           <span class="tag2">Se você chama um ritual</span>
           <h4>O ritual dá o roteiro</h4>
-          <p>Cada um dos oito rituais diz quem entra e em que ordem (veja abaixo). Com o Neo, cada etapa é feita com a skill do papel, com a assinatura dele. Papéis que são só skill (M, Morpheus, Wonka, Q, Trinity, T-800, Maguire, Beane, Gump) são sempre assim, e o Indy também, menos na pesquisa na web; no modo time, os revisores com veto são chamados como agentes.</p>
+          <p>Cada um dos nove rituais diz quem entra e em que ordem (veja abaixo). Com o Neo, cada etapa é feita com a skill do papel, com a assinatura dele. Papéis que são só skill (M, Morpheus, Wonka, Q, Trinity, T-800, Maguire, Beane, Gump) são sempre assim, e o Indy também, menos na pesquisa na web; no modo time, os revisores com veto são chamados como agentes.</p>
         </div>
       </div>
       <div class="arw"><span>cada tarefa termina com uma entrega: código, revisão, plano, resposta a incidente, documento.<br>No modo time, cada etapa.</span></div>
@@ -723,7 +723,7 @@ const VETO = {'yoda-principal-engineer':'arquitetura','bond-007-staff-engineer':
 document.getElementById('wall').innerHTML = A.map(a => `<a href="#a-${esc(a.slug)}" title="${esc(a.nome)}, ${esc(a.papel)}">${a.svg}</a>`).join('');
 
 const refs = AR.map((_, j) => A.filter(a => a.mapa[j] === 5).length);
-document.getElementById('facts').innerHTML = [[A.length,'agentes com papel e limites'],[Object.keys(VETO).length,'portões com poder de veto'],['8','rituais do dia a dia'],['6','ferramentas suportadas']].map(([b,s]) => `<div><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('');
+document.getElementById('facts').innerHTML = [[A.length,'agentes com papel e limites'],[Object.keys(VETO).length,'portões com poder de veto'],['9','rituais do dia a dia'],['6','ferramentas suportadas']].map(([b,s]) => `<div><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('');
 
 document.getElementById('cast').innerHTML = A.map(a => `
 <article class="who${VETO[a.slug] ? ' veto' : ''}" id="a-${esc(a.slug)}">
@@ -782,13 +782,17 @@ const RIT = [
     [['hunt-security-engineer', 'mcclane-devops-sre'], '<b>Hunt</b> e <b>McClane</b> opinam sobre segurança e operação'],
     ['✋', 'só vira aceito quando <b>você</b> aprova']]],
   ['/fechar', 'Fecha uma missão', [
-    [['m-engineering-manager'], '<b>M</b> confere a definição de pronto, a avaliação do Ego em cada etapa e as checagens pendentes'],
+    [['m-engineering-manager'], '<b>M</b> confere a definição de pronto, a avaliação do Ego em cada etapa, as checagens pendentes e as métricas da fábrica'],
     [['gump-technical-writer'], '<b>Gump</b> atualiza changelog e documentação'],
     [['maguire-customer-experience'], '<b>Maguire</b> monta o kit de lançamento, se muda algo para o cliente'],
     [['beane-data-analyst'], '<b>Beane</b> diz quando e o que olhar nas métricas']]],
   ['/daily', 'Situação das missões abertas', [
     [['m-engineering-manager'], 'no tom do <b>M</b>: o que avançou, o próximo passo e os bloqueios de cada missão'],
     ['🚫', 'não chama ninguém e não muda arquivos']]],
+  ['/manha', 'Revisão da manhã: reverts e métricas', [
+    [['mcclane-devops-sre'], '<b>McClane</b> lista os merges e os reverts e liga cada revert ao PR, ao nível de risco e ao commit que o Ego avaliou'],
+    [['t800-qa-automation-engineer', 'yoda-principal-engineer'], '<b>T-800</b> propõe o teste ou <b>Yoda</b> propõe a regra que teria pegado o erro'],
+    ['✋', 'não reverte nem faz merge; mudar a política de autonomia é com <b>você</b>']]],
   ['/retro', 'Retrospectiva', [
     ['💬', 'cada agente que participou diz o que funcionou e o que atrapalhou'],
     [['m-engineering-manager'], '<b>M</b> fecha com até três ações, cada uma com dono, arquivo que muda e como medir']]],
