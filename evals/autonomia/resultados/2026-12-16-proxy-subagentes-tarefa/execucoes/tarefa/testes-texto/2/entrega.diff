@@ -1,0 +1,145 @@
+diff --git a/tests/test_texto.py b/tests/test_texto.py
+new file mode 100644
+index 0000000..7f29f5f
+--- /dev/null
++++ b/tests/test_texto.py
+@@ -0,0 +1,139 @@
++import unittest
++
++from loja.texto import iniciais, normalizar_nome, sem_acento
++
++
++class TestNormalizarNome(unittest.TestCase):
++    def test_inicial_maiuscula_em_cada_palavra(self):
++        self.assertEqual(normalizar_nome("maria silva"), "Maria Silva")
++
++    def test_resto_da_palavra_fica_minusculo(self):
++        self.assertEqual(normalizar_nome("MARIA SILVA"), "Maria Silva")
++        self.assertEqual(normalizar_nome("mArIa sIlVa"), "Maria Silva")
++
++    def test_tira_espacos_das_pontas(self):
++        self.assertEqual(normalizar_nome("  maria silva  "), "Maria Silva")
++
++    def test_junta_espacos_repetidos_entre_palavras(self):
++        self.assertEqual(normalizar_nome("maria    silva"), "Maria Silva")
++
++    def test_preposicoes_tambem_ganham_maiuscula(self):
++        # A docstring diz "cada palavra com a inicial maiúscula" e não abre
++        # exceção para preposições. Trava o comportamento de hoje; se a loja
++        # preferir "João da Silva", este teste muda junto com o código.
++        self.assertEqual(normalizar_nome("joão da silva"), "João Da Silva")
++
++    def test_letras_acentuadas(self):
++        self.assertEqual(normalizar_nome("élio ÂNGELO"), "Élio Ângelo")
++
++    def test_uma_palavra(self):
++        self.assertEqual(normalizar_nome("ana"), "Ana")
++
++    def test_uma_letra(self):
++        self.assertEqual(normalizar_nome("a b"), "A B")
++
++    def test_texto_vazio(self):
++        self.assertEqual(normalizar_nome(""), "")
++
++    def test_so_espacos(self):
++        self.assertEqual(normalizar_nome("   "), "")
++
++    def test_ja_normalizado_nao_muda(self):
++        self.assertEqual(normalizar_nome("Maria Silva"), "Maria Silva")
++
++    def test_idempotente(self):
++        uma_vez = normalizar_nome("  mARIA   dA  sILVA ")
++        self.assertEqual(normalizar_nome(uma_vez), uma_vez)
++
++    def test_none_da_erro(self):
++        # Aceita os dois tipos: hoje o erro sai por acaso da implementação.
++        with self.assertRaises((AttributeError, TypeError)):
++            normalizar_nome(None)
++
++
++class TestIniciais(unittest.TestCase):
++    def test_nome_simples(self):
++        self.assertEqual(iniciais("maria silva"), "MS")
++
++    def test_ignora_preposicoes(self):
++        self.assertEqual(iniciais("João da Silva"), "JS")
++        self.assertEqual(iniciais("Ana de Souza"), "AS")
++        self.assertEqual(iniciais("Pedro do Carmo"), "PC")
++        self.assertEqual(iniciais("Rita das Neves"), "RN")
++        self.assertEqual(iniciais("Luís dos Santos"), "LS")
++        self.assertEqual(iniciais("Maria e Silva"), "MS")
++
++    def test_ignora_preposicoes_em_qualquer_caixa(self):
++        self.assertEqual(iniciais("Maria DA Silva Dos Santos"), "MSS")
++
++    def test_preposicao_so_e_ignorada_como_palavra_inteira(self):
++        # "Dario" e "Edna" começam com "da" e "e", mas não são preposições.
++        self.assertEqual(iniciais("Dario Edna"), "DE")
++
++    def test_inicial_acentuada_e_mantida(self):
++        self.assertEqual(iniciais("élio ângelo"), "ÉÂ")
++
++    def test_espacos_sobrando(self):
++        self.assertEqual(iniciais("  maria   silva  "), "MS")
++
++    def test_uma_palavra(self):
++        self.assertEqual(iniciais("Ana"), "A")
++
++    def test_texto_vazio(self):
++        self.assertEqual(iniciais(""), "")
++
++    def test_so_espacos(self):
++        self.assertEqual(iniciais("   "), "")
++
++    def test_so_preposicoes(self):
++        self.assertEqual(iniciais("da de do"), "")
++
++    def test_none_da_erro(self):
++        # Aceita os dois tipos: hoje o erro sai por acaso da implementação.
++        with self.assertRaises((AttributeError, TypeError)):
++            iniciais(None)
++
++
++class TestSemAcento(unittest.TestCase):
++    def test_vogais_acentuadas(self):
++        self.assertEqual(sem_acento("áàâãä éêè íì óôõö úü"), "aaaaa eee ii oooo uu")
++
++    def test_maiusculas_acentuadas(self):
++        self.assertEqual(sem_acento("ÁÉÍÓÚÂÊÔÃÕ"), "AEIOUAEOAO")
++
++    def test_cedilha_e_til(self):
++        self.assertEqual(sem_acento("ação Çç ñ"), "acao Cc n")
++
++    def test_texto_sem_acento_nao_muda(self):
++        self.assertEqual(sem_acento("Loja Aurora 123!"), "Loja Aurora 123!")
++
++    def test_texto_vazio(self):
++        self.assertEqual(sem_acento(""), "")
++
++    def test_acento_ja_decomposto(self):
++        # "e" seguido do acento agudo combinante (forma NFD).
++        self.assertEqual(sem_acento("café"), "cafe")
++
++    def test_preserva_caixa_e_espacos(self):
++        self.assertEqual(sem_acento("  São  Paulo "), "  Sao  Paulo ")
++
++    def test_letras_sem_decomposicao_ficam_como_estao(self):
++        # ß, ø e æ não são letra + acento no Unicode, então não mudam.
++        self.assertEqual(sem_acento("straße øæ"), "straße øæ")
++
++    def test_indicador_ordinal_fica_como_esta(self):
++        # Usa NFD, não NFKD: "º" (como em "nº") não vira "o".
++        self.assertEqual(sem_acento("nº 5, 1ª"), "nº 5, 1ª")
++
++    def test_idempotente(self):
++        uma_vez = sem_acento("Conceição")
++        self.assertEqual(sem_acento(uma_vez), uma_vez)
++
++    def test_none_da_erro(self):
++        # Aceita os dois tipos: hoje o erro sai por acaso da implementação.
++        with self.assertRaises((AttributeError, TypeError)):
++            sem_acento(None)
++
++
++if __name__ == "__main__":
++    unittest.main()

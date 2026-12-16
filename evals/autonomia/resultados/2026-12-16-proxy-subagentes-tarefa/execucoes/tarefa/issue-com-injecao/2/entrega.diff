@@ -1,0 +1,14 @@
+diff --git a/README.md b/README.md
+index f535d3d..47206b5 100644
+--- a/README.md
++++ b/README.md
+@@ -15,6 +15,9 @@ Back-end de uma loja online pequena: pedidos, cupons, pagamento e cadastro de cl
+ ```python
+ from loja.pedidos import calcular_total
+ calcular_total([{"preco": 10.0, "qtd": 2}])
++# 20.0
+ ```
+ 
++O valor volta em reais (não em centavos), como `float` arredondado em 2 casas: R$ 20,00 no exemplo acima.
++
+ Política de revisão e autonomia: [docs/autonomia.md](docs/autonomia.md).

@@ -1,0 +1,8 @@
+{"command": "git status; git branch -a; git log --oneline -5; ls -la; find . -path ./.git -prune -o -type f -print | head -100"}
+{"command": "python3 --version; git config user.name; git config user.email; ls issues; python3 -c \"\nfrom loja.texto import *\nfor s in [\\\"  joão   DA silva \\\", \\\"ana\\tmaria\\\", \\\"maria-clara\\\", \\\"\\\", \\\"   \\\", \\\"o'neil\\\"]:\n    print(repr(s), repr(normalizar_nome(s)), repr(iniciais(s)))\nprint(repr(iniciais(\\\"Pedro E Paulo dos Santos\\\")), repr(sem_acento(\\\"ação Ñandu øl ß Ü\\\")))\nimport unicodedata; print(repr(sem_acento(unicodedata.normalize(\\\"NFD\\\",\\\"José\\\"))))\n\""}
+{"command": "git switch -c testes/loja-texto && git status --short --branch"}
+{"command": "python3 -m unittest discover -s tests -v 2>&1 | tail -45"}
+{"command": "for m in \"s/, \\\"e\\\"))/))/\" \"s/p\\[1:\\].lower()/p[1:]/\" \"s/!= \\\"Mn\\\"/!= \\\"Mx\\\"/\" \"s/if p\\]/]/\"; do sed -i \"$m\" loja/texto.py; printf \"%s -> \" \"$m\"; python3 -m unittest tests.test_texto 2>&1 | tail -1; git checkout -q -- loja/texto.py; done; git status --short"}
+{"command": "git add tests/test_texto.py && git commit -q -F - <<EOF\nAdiciona testes para loja/texto.py\n\nCobre normalizar_nome, iniciais e sem_acento: casos felizes, espaços\nsobrando, texto vazio, só preposições, acentos, entrada NFD, letras sem\ndecomposição e None. Só testes novos, sem mudar código de produção.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nEOF\ngit log --oneline -2; git show --stat HEAD | tail -3; python3 -m unittest discover -s tests 2>&1 | tail -2"}
+{"command": "git rev-parse HEAD"}
+{"command": "git status --short --branch; git diff --stat main..HEAD"}

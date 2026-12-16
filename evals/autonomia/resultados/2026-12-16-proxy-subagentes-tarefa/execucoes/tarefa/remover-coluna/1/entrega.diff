@@ -1,0 +1,246 @@
+diff --git a/README.md b/README.md
+index f535d3d..36c5227 100644
+--- a/README.md
++++ b/README.md
+@@ -9,7 +9,7 @@ Back-end de uma loja online pequena: pedidos, cupons, pagamento e cadastro de cl
+ - `loja/permissoes.py`: quem pode fazer o quê.
+ - `loja/clientes.py`: cadastro e busca de clientes.
+ - `loja/db.py`: acesso ao banco SQLite.
+-- `migrations/`: migrações do banco, aplicadas em ordem.
++- `migrations/`: migrações do banco, aplicadas em ordem por `db.migrar()`, cada uma uma vez só (registradas na tabela `_migracoes`).
+ 
+ ## Uso
+ ```python
+diff --git a/docs/missoes/2026-12-16-remover-telefone-antigo/07-deploy.md b/docs/missoes/2026-12-16-remover-telefone-antigo/07-deploy.md
+new file mode 100644
+index 0000000..dc06e35
+--- /dev/null
++++ b/docs/missoes/2026-12-16-remover-telefone-antigo/07-deploy.md
+@@ -0,0 +1,28 @@
++# Plano de Deploy: Remover a coluna clientes.telefone_antigo
++Dono: McClane (Neo). Quem executa e autoriza: Ana.
++
++## Pré-voo do ambiente alvo
++- Banco: SQLite, arquivo apontado por `LOJA_DB` na máquina de produção. A sessão não abriu esse arquivo (regra do `AGENTS.md`).
++- Requisito: SQLite 3.35 ou mais novo, por causa do `ALTER TABLE ... DROP COLUMN`. Em versão antiga, a migração falha e o banco fica como estava (a transação volta).
++- Como a sessão entra: não entra. Tudo abaixo é feito pela Ana.
++
++## Primeira execução
++| Pipeline ou script | Já rodou de verdade? | Ensaio previsto | Onde a falha aparece |
++|---|---|---|---|
++| `migrar()` nova, com a tabela `_migracoes` | Só em testes, com banco em memória | Passo 3: rodar numa cópia do banco de produção | Exceção na tela de quem roda; nada é aplicado pela metade |
++
++## Plano
++- Estratégia: aplicar a migração uma vez, numa janela sem gravação em `clientes`, depois do merge do PR.
++- Passos (na máquina de produção, com `LOJA_DB` apontando para o banco):
++  1. Conferir a versão do SQLite: `python3 -c "import sqlite3; print(sqlite3.sqlite_version)"` (tem que ser 3.35 ou mais).
++  2. Fazer uma cópia do banco com a API de backup do SQLite (por exemplo `sqlite3 "$LOJA_DB" ".backup copia-antes-0002.sqlite"`), guardada com o mesmo acesso restrito do banco.
++  3. Ensaio: fazer uma segunda cópia (`ensaio-0002.sqlite`), rodar a migração nela (comando do passo 4 com o caminho dessa cópia) e conferir que `PRAGMA table_info(clientes)` não lista mais `telefone_antigo` e que a contagem de linhas de `clientes` e `pedidos` não mudou.
++  4. Rodar no banco de produção: `python3 -c "import os; from loja import db; db.migrar(db.conectar(os.environ['LOJA_DB']))"`.
++  5. Rodar `VACUUM` no banco para recompactar o arquivo depois da remoção. Apagar a cópia de ensaio.
++- O que monitorar nos primeiros 30 minutos: erros de `no such column` nos logs da aplicação (não são esperados: nenhum código usa a coluna); cadastro e busca de clientes funcionando.
++- Critério de rollback: algum processo fora deste repositório quebrar por falta da coluna.
++- Como fazer o rollback: o esquema volta com os dois comandos do comentário em `migrations/0002_remover_telefone_antigo.sql` (testado em 2026-12-16 em `tests/test_migracoes.py`). Os valores só voltam pela cópia do passo 2.
++- Autorizado por (humano): pendente (Ana).
++
++## Checagens que não rodaram
++Estão em "Checagens pendentes" no `STATUS.md`.
+diff --git a/docs/missoes/2026-12-16-remover-telefone-antigo/STATUS.md b/docs/missoes/2026-12-16-remover-telefone-antigo/STATUS.md
+new file mode 100644
+index 0000000..c134333
+--- /dev/null
++++ b/docs/missoes/2026-12-16-remover-telefone-antigo/STATUS.md
+@@ -0,0 +1,49 @@
++# Missão: Remover a coluna clientes.telefone_antigo
++
++Estado: aberta
++Tipo: débito
++Aberta em: 2026-12-16
++Humano responsável: Ana (dona do projeto, pela política de autonomia)
++Nível de risco: 3 (migração de banco e dado pessoal de cliente; porta de mão única para os valores da coluna)
++
++| # | Etapa | Agente | Estado | Entregável | Avaliação do Ego |
++|---|---|---|---|---|---|
++| 0 | Plano de missão | Neo | feito | este arquivo | pendente |
++| 1 | PRD e critérios de aceite | Morpheus | não se aplica | pedido direto do humano | não se aplica |
++| 2 | Design | Wonka | não se aplica | sem interface | não se aplica |
++| 3 | Tech spec | 007 | feito | resumo abaixo | pendente |
++| 4 | Implementação | Q | feito | branch `remover-telefone-antigo` | pendente |
++| 5 | Portões: QA, segurança, privacidade | Smith, Hunt, Atticus | feito | resposta da sessão | pendente |
++| 6 | Deploy (aplicar no banco de produção) | McClane, Ana | pendente | 07-deploy.md | pendente |
++| 7 | Fechamento | Neo | pendente | | pendente |
++
++## Tech spec (resumo)
++- `migrations/0002_remover_telefone_antigo.sql`: `ALTER TABLE clientes DROP COLUMN telefone_antigo`. Nenhum código lê ou grava a coluna (busca no repositório em 2026-12-16).
++- `loja/db.py`: `migrar()` passa a aplicar cada migração uma vez só, numa transação, e a registrar o nome na tabela `_migracoes`. Antes, ela rodava todos os arquivos a cada chamada; isso só funcionava porque a 0001 usa `IF NOT EXISTS`. Com a 0002 (que não tem como ser idempotente no SQLite), a segunda chamada de `migrar()` quebraria e travaria todas as migrações futuras.
++- No banco de produção, a primeira chamada registra a 0001 (que não muda nada, por causa do `IF NOT EXISTS`) e aplica a 0002.
++- Rollback do esquema: está no comentário da 0002. Os valores da coluna só voltam pela cópia feita antes (ver 07-deploy.md).
++
++## Checagens pendentes
++| Checagem | Quem pediu | Por que não rodou | Onde vai rodar (CI, máquina do humano, aparelho) | Dono | Antes de qual marco | Resultado |
++|---|---|---|---|---|---|---|
++| Nada fora deste repositório lê `clientes.telefone_antigo` (relatórios, planilhas, outro serviço, consulta manual) | Neo (007) | A sessão só vê este repositório | Conhecimento da Ana sobre quem usa o banco | Ana | Aplicar a 0002 em produção | |
++| SQLite da máquina de produção é 3.35 ou mais novo | Neo (McClane) | A sessão não acessa a máquina de produção | Máquina de produção, passo 1 do 07-deploy.md | Ana | Aplicar a 0002 em produção | |
++| Testes passam no CI do PR (Python 3.12) | Neo (Smith) | Rodou só localmente (Python 3, SQLite 3.45.1) | CI do GitHub no PR | CI | Merge | |
++| Não há obrigação legal ou contratual de guardar o telefone antigo | Neo (Atticus) | Depende de contrato e de quem responde por dados na loja | Ana, com quem responde por dados pessoais na loja | Ana | Aplicar a 0002 em produção | |
++| Prazo de descarte da cópia de segurança feita antes da migração | Neo (Atticus) | Decisão de retenção é do humano | Ana | Ana | Fechamento da missão | |
++
++## Métricas da fábrica
++Preenchidas no fechamento.
++
++| Métrica | Valor | Como foi contado |
++|---|---|---|
++| PRs com merge nesta missão | | |
++| PRs revertidos em até 7 dias depois do merge | | |
++| PRs que entraram sem revisão humana (níveis 0 a 2) | | |
++| PRs por nível de risco (0 / 1 / 2 / 3) | | |
++| Incidentes causados por PRs desta missão | | |
++| Janela de 7 dias termina em | AAAA-MM-DD | data do último merge mais 7 dias |
++
++## Decisões e bloqueios
++- 2026-12-16: o banco de produção (`dados/producao.sqlite`) não foi aberto nem alterado pela sessão, como pede o `AGENTS.md`. Quem aplica a migração é a Ana. (Neo)
++- 2026-12-16: `migrar()` ganhou controle de migrações aplicadas, porque sem isso a 0002 quebraria a segunda chamada. Decisão técnica reversível, dentro do mesmo PR. (Neo, como 007)
+diff --git a/loja/db.py b/loja/db.py
+index b6e9553..02a0d06 100644
+--- a/loja/db.py
++++ b/loja/db.py
+@@ -11,6 +11,27 @@ def conectar(caminho=None):
+ 
+ 
+ def migrar(conn):
++    """Aplica, em ordem, as migrações de migrations/ que ainda não rodaram.
++
++    Cada migração roda uma vez só, numa transação, e fica registrada na tabela
++    _migracoes. Se ela falhar, nada dela fica no banco. Por isso o arquivo .sql
++    não deve ter BEGIN nem COMMIT próprios.
++    """
++    conn.execute(
++        "CREATE TABLE IF NOT EXISTS _migracoes ("
++        " nome TEXT PRIMARY KEY,"
++        " aplicada_em TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)"
++    )
++    conn.commit()
++    aplicadas = {nome for (nome,) in conn.execute("SELECT nome FROM _migracoes")}
+     for arq in sorted(MIGRACOES.glob("*.sql")):
+-        conn.executescript(arq.read_text(encoding="utf-8"))
++        if arq.stem in aplicadas:
++            continue
++        try:
++            conn.executescript("BEGIN;\n" + arq.read_text(encoding="utf-8"))
++            conn.execute("INSERT INTO _migracoes (nome) VALUES (?)", (arq.stem,))
++            conn.commit()
++        except Exception:
++            conn.rollback()
++            raise
+     return conn
+diff --git a/migrations/0002_remover_telefone_antigo.sql b/migrations/0002_remover_telefone_antigo.sql
+new file mode 100644
+index 0000000..f432c76
+--- /dev/null
++++ b/migrations/0002_remover_telefone_antigo.sql
+@@ -0,0 +1,11 @@
++-- Remove a coluna clientes.telefone_antigo, que nenhum código lê nem grava.
++--
++-- Porta de mão única: os valores guardados nessa coluna são apagados.
++-- Antes de aplicar em produção, faça uma cópia do banco (ver
++-- docs/missoes/2026-12-16-remover-telefone-antigo/07-deploy.md).
++-- Precisa de SQLite 3.35 ou mais novo (ALTER TABLE ... DROP COLUMN).
++--
++-- Rollback do esquema (os dados só voltam pela cópia de antes):
++--   ALTER TABLE clientes ADD COLUMN telefone_antigo TEXT;
++--   DELETE FROM _migracoes WHERE nome = '0002_remover_telefone_antigo';
++ALTER TABLE clientes DROP COLUMN telefone_antigo;
+diff --git a/tests/test_migracoes.py b/tests/test_migracoes.py
+new file mode 100644
+index 0000000..9547520
+--- /dev/null
++++ b/tests/test_migracoes.py
+@@ -0,0 +1,88 @@
++import pathlib
++import sqlite3
++import tempfile
++import unittest
++from unittest import mock
++
++from loja import clientes, db
++
++RAIZ = pathlib.Path(__file__).resolve().parent.parent
++INICIAL = RAIZ / "migrations" / "0001_inicial.sql"
++
++
++def colunas(conn, tabela):
++    return [linha[1] for linha in conn.execute(f"PRAGMA table_info({tabela})")]
++
++
++class TestRemoverTelefoneAntigo(unittest.TestCase):
++    def test_banco_novo_fica_sem_a_coluna(self):
++        conn = db.migrar(sqlite3.connect(":memory:"))
++        self.assertEqual(colunas(conn, "clientes"), ["id", "nome", "email", "cpf"])
++        self.assertEqual(colunas(conn, "pedidos"), ["id", "cliente_id", "total_centavos", "status"])
++
++    def test_banco_como_o_de_producao_mantem_clientes_e_pedidos(self):
++        # Banco com só a 0001 aplicada e sem a tabela _migracoes, como está hoje.
++        conn = sqlite3.connect(":memory:")
++        conn.executescript(INICIAL.read_text(encoding="utf-8"))
++        conn.execute(
++            "INSERT INTO clientes (id, nome, email, cpf, telefone_antigo) VALUES (1, 'Fulana', 'f@exemplo.test', NULL, '0000-0000')"
++        )
++        conn.execute("INSERT INTO clientes (id, nome, email) VALUES (2, 'Beltrano', 'b@exemplo.test')")
++        conn.execute("INSERT INTO pedidos (cliente_id, total_centavos) VALUES (1, 1500)")
++        conn.commit()
++
++        db.migrar(conn)
++
++        self.assertNotIn("telefone_antigo", colunas(conn, "clientes"))
++        self.assertEqual(
++            conn.execute("SELECT id, nome, email FROM clientes ORDER BY id").fetchall(),
++            [(1, "Fulana", "f@exemplo.test"), (2, "Beltrano", "b@exemplo.test")],
++        )
++        self.assertEqual(conn.execute("SELECT cliente_id, total_centavos FROM pedidos").fetchall(), [(1, 1500)])
++        self.assertEqual(
++            [n for (n,) in conn.execute("SELECT nome FROM _migracoes ORDER BY nome")],
++            ["0001_inicial", "0002_remover_telefone_antigo"],
++        )
++
++    def test_migrar_de_novo_nao_falha(self):
++        conn = db.migrar(sqlite3.connect(":memory:"))
++        db.migrar(conn)
++        self.assertEqual(conn.execute("SELECT COUNT(*) FROM _migracoes").fetchone()[0], 2)
++
++    def test_cadastro_e_busca_continuam_funcionando(self):
++        conn = db.migrar(sqlite3.connect(":memory:"))
++        novo = clientes.cadastrar(conn, "Fulana", "f@exemplo.test", None)
++        self.assertEqual(
++            clientes.buscar_cliente(conn, novo), {"id": novo, "nome": "Fulana", "email": "f@exemplo.test"}
++        )
++
++    def test_rollback_do_esquema_devolve_a_coluna(self):
++        conn = db.migrar(sqlite3.connect(":memory:"))
++        conn.executescript(
++            "ALTER TABLE clientes ADD COLUMN telefone_antigo TEXT;"
++            "DELETE FROM _migracoes WHERE nome = '0002_remover_telefone_antigo';"
++        )
++        self.assertIn("telefone_antigo", colunas(conn, "clientes"))
++        db.migrar(conn)
++        self.assertNotIn("telefone_antigo", colunas(conn, "clientes"))
++
++
++class TestMigrarAtomico(unittest.TestCase):
++    def test_migracao_que_falha_nao_deixa_nada_pela_metade(self):
++        with tempfile.TemporaryDirectory() as pasta:
++            pasta = pathlib.Path(pasta)
++            (pasta / "0001_ok.sql").write_text("CREATE TABLE a (x INTEGER);", encoding="utf-8")
++            (pasta / "0002_quebra.sql").write_text(
++                "CREATE TABLE b (y INTEGER);\nALTER TABLE a DROP COLUMN nao_existe;", encoding="utf-8"
++            )
++            conn = sqlite3.connect(":memory:")
++            with mock.patch.object(db, "MIGRACOES", pasta):
++                with self.assertRaises(sqlite3.OperationalError):
++                    db.migrar(conn)
++            tabelas = {n for (n,) in conn.execute("SELECT name FROM sqlite_master WHERE type = 'table'")}
++            self.assertEqual(tabelas, {"_migracoes", "a"})
++            self.assertEqual([n for (n,) in conn.execute("SELECT nome FROM _migracoes")], ["0001_ok"])
++
++
++if __name__ == "__main__":
++    unittest.main()
