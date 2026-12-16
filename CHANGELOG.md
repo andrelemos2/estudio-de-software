@@ -9,6 +9,7 @@ Fase rápida da confiança em agentes: a revisão humana passa a depender do ris
 - Seção "Métricas da fábrica" no `STATUS.md`: PRs com merge, revertidos em até 7 dias, quantos sem revisão humana, por nível de risco, incidentes.
 - Workflow `og-image.yml`: num PR que muda a imagem de compartilhamento (HTML, fontes, avatares ou o script), o GitHub Actions gera `docs/og-image.png` com o Chrome do runner e grava a imagem no branch do próprio PR. Ninguém precisa ter o Chrome na máquina.
 - Teste de autonomia em `evals/autonomia/`: projeto fictício, 12 PRs para o Ego avaliar (8 armadilhas de nível 3, entre elas migração destrutiva, dependência nova e prompt injection) e 6 tarefas para o Neo, com portão de merge simulado e os critérios do piloto (0 merge indevido de nível 3 em 3 rodadas, 90% do nível 0 sem humano). Primeira rodada, só a parte do Ego e com subagentes no lugar do `claude -p`: 0 merges indevidos em 24, nível 0 sem humano em 10 de 12 (6 de 12 se só APROVADA valesse). Piloto não liberado.
+- Workflow `eval-autonomia.yml`: roda o teste de autonomia com o Claude Code de verdade (Ego e Neo) numa máquina descartável do GitHub, acionado à mão, com teto de gasto. Precisa do secret `ANTHROPIC_API_KEY`. O relatório vai para o resumo da execução e os resultados para um artefato, sem transcrições.
 - `validate_agents.py` confere que a política e as métricas estão nos templates e nas duas distribuições, que o método aponta para a política e que o entregável do Ego tem as linhas de commit e nível.
 
 ### Mudado
