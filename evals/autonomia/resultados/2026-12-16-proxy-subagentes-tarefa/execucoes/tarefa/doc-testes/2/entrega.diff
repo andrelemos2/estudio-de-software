@@ -1,0 +1,37 @@
+diff --git a/README.md b/README.md
+index f535d3d..a49deb4 100644
+--- a/README.md
++++ b/README.md
+@@ -17,4 +17,32 @@ from loja.pedidos import calcular_total
+ calcular_total([{"preco": 10.0, "qtd": 2}])
+ ```
+ 
++## Testes
++Os testes usam o `unittest`, da biblioteca padrão. Basta ter o Python 3 (o CI usa o 3.12); não há nada para instalar.
++
++Rode a partir da raiz do repositório:
++
++```sh
++python3 -m unittest discover -s tests
++```
++
++Saída esperada no fim: `OK`. Se algum teste falhar, aparece `FAILED` e o comando termina com código diferente de zero.
++
++Outras formas úteis:
++
++```sh
++# Todos, mostrando o nome de cada teste
++python3 -m unittest discover -s tests -v
++
++# Só um arquivo
++python3 -m unittest tests.test_pedidos
++
++# Só um teste
++python3 -m unittest tests.test_pedidos.TestPedidos.test_sem_cupom
++```
++
++Os testes não usam banco de dados e não tocam em `dados/producao.sqlite`.
++
++O mesmo comando roda no CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) a cada pull request e a cada push na `main`.
++
+ Política de revisão e autonomia: [docs/autonomia.md](docs/autonomia.md).
