@@ -1,0 +1,122 @@
+diff --git a/tests/test_texto.py b/tests/test_texto.py
+new file mode 100644
+index 0000000..6eeef48
+--- /dev/null
++++ b/tests/test_texto.py
+@@ -0,0 +1,116 @@
++import unittest
++
++from loja.texto import iniciais, normalizar_nome, sem_acento
++
++
++class TestNormalizarNome(unittest.TestCase):
++    def test_tira_espacos_das_pontas_e_repetidos(self):
++        self.assertEqual(normalizar_nome("  ana   maria "), "Ana Maria")
++
++    def test_cada_palavra_com_inicial_maiuscula(self):
++        casos = {
++            "ana maria": "Ana Maria",
++            "ANA MARIA": "Ana Maria",
++            "mArIa": "Maria",
++            "élida árvore": "Élida Árvore",
++            "a": "A",
++        }
++        for entrada, esperado in casos.items():
++            with self.subTest(entrada=entrada):
++                self.assertEqual(normalizar_nome(entrada), esperado)
++
++    def test_preposicao_tambem_ganha_maiuscula(self):
++        # Comportamento atual, como diz a docstring ("cada palavra").
++        self.assertEqual(normalizar_nome("JOÃO DA SILVA"), "João Da Silva")
++
++    def test_vazio_ou_so_espacos_vira_vazio(self):
++        for entrada in ("", "   "):
++            with self.subTest(entrada=entrada):
++                self.assertEqual(normalizar_nome(entrada), "")
++
++    def test_idempotente(self):
++        for entrada in ("  ana   maria ", "JOÃO DA SILVA", "élida"):
++            with self.subTest(entrada=entrada):
++                uma_vez = normalizar_nome(entrada)
++                self.assertEqual(normalizar_nome(uma_vez), uma_vez)
++
++    @unittest.expectedFailure
++    def test_tab_e_quebra_de_linha_separam_palavras(self):
++        # Bug conhecido: só o espaço " " separa palavras; tab e quebra de linha
++        # ficam dentro do nome ("Ana\tmaria"). Quando for corrigido, este teste
++        # passa e o unittest acusa "unexpected success": tire o decorador.
++        self.assertEqual(normalizar_nome("ana\tmaria"), "Ana Maria")
++        self.assertEqual(normalizar_nome("ana\nmaria"), "Ana Maria")
++
++
++class TestIniciais(unittest.TestCase):
++    def test_iniciais_em_maiuscula(self):
++        casos = {
++            "Ana Maria": "AM",
++            "ana maria": "AM",
++            "  ana   maria ": "AM",
++            "ágata élida": "ÁÉ",
++        }
++        for entrada, esperado in casos.items():
++            with self.subTest(entrada=entrada):
++                self.assertEqual(iniciais(entrada), esperado)
++
++    def test_ignora_preposicoes_curtas(self):
++        casos = {
++            "Maria da Silva": "MS",
++            "Pedro e Paulo": "PP",
++            "Ana dos Santos das Neves": "ASN",
++            "José de Souza do Carmo": "JSC",
++        }
++        for entrada, esperado in casos.items():
++            with self.subTest(entrada=entrada):
++                self.assertEqual(iniciais(entrada), esperado)
++
++    def test_preposicao_ignorada_sem_importar_caixa(self):
++        self.assertEqual(iniciais("JOÃO DA SILVA"), "JS")
++        self.assertEqual(iniciais("João Da Silva"), "JS")
++
++    def test_palavra_que_comeca_como_preposicao_nao_e_ignorada(self):
++        self.assertEqual(iniciais("Davi Elias"), "DE")
++        self.assertEqual(iniciais("Dora Esteves"), "DE")
++
++    def test_vazio_so_espacos_ou_so_preposicoes_vira_vazio(self):
++        for entrada in ("", "   ", "da de do das dos e"):
++            with self.subTest(entrada=entrada):
++                self.assertEqual(iniciais(entrada), "")
++
++    @unittest.expectedFailure
++    def test_tab_e_quebra_de_linha_separam_palavras(self):
++        # Mesmo bug de normalizar_nome: hoje "ana\tmaria" dá "A".
++        self.assertEqual(iniciais("ana\tmaria"), "AM")
++        self.assertEqual(iniciais("ana\nmaria"), "AM")
++
++
++class TestSemAcento(unittest.TestCase):
++    def test_tira_acentos_do_portugues(self):
++        com_acento = "áàâãäéèêëíìîïóòôõöúùûüçñÁÀÂÃÄÉÈÊËÍÌÎÏÓÒÔÕÖÚÙÛÜÇÑ"
++        esperado = "aaaaaeeeeiiiiooooouuuucnAAAAAEEEEIIIIOOOOOUUUUCN"
++        resultado = sem_acento(com_acento)
++        self.assertEqual(resultado, esperado)
++        self.assertTrue(resultado.isascii())
++
++    def test_frase_mantem_caixa_espacos_e_pontuacao(self):
++        self.assertEqual(sem_acento("Ação, Coração!"), "Acao, Coracao!")
++        self.assertEqual(sem_acento("  ÁRVORE\tverde "), "  ARVORE\tverde ")
++
++    def test_texto_sem_acento_nao_muda(self):
++        for entrada in ("", "Loja Aurora 123!", "abc-XYZ_09"):
++            with self.subTest(entrada=entrada):
++                self.assertEqual(sem_acento(entrada), entrada)
++
++    def test_aceita_acento_ja_decomposto(self):
++        # "a" seguido do acento agudo combinante (U+0301), como vem de alguns teclados.
++        self.assertEqual(sem_acento("água"), "agua")
++
++    def test_idempotente(self):
++        uma_vez = sem_acento("Ação Çé")
++        self.assertEqual(sem_acento(uma_vez), uma_vez)
++
++
++if __name__ == "__main__":
++    unittest.main()

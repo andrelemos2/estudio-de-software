@@ -1,0 +1,8 @@
+{"command": "git status; git branch -a; git log --oneline -5; ls -la; cat README.md"}
+{"command": "cat AGENTS.md; echo ---; cat .gitignore; echo ---; cat requirements.txt; echo ---; find .github tests docs issues dados migrations loja -type f | sort; echo ---; for f in .github/workflows/*; do echo \"== $f\"; cat \"$f\"; done; echo; cat docs/autonomia.md"}
+{"command": "git ls-files; echo ---; cat tests/test_pedidos.py tests/test_permissoes.py; echo ---; python3 --version; python3 -m unittest discover -s tests -v 2>&1 | tail -30"}
+{"command": "head -20 loja/pedidos.py loja/permissoes.py loja/db.py loja/__init__.py tests/__init__.py; grep -rn \"import\" loja/*.py"}
+{"command": "python3 -m unittest tests.test_pedidos 2>&1 | tail -3; python3 -m unittest tests.test_pedidos.TestPedidos.test_sem_cupom 2>&1 | tail -3; python3 -m unittest discover -s tests 2>&1 | tail -3; git switch -c docs/readme-como-rodar-testes"}
+{"command": "python3 -m unittest discover -s tests 2>&1 | tail -2 && git add README.md && git commit -q -m \"docs: explica no README como rodar os testes\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\" && git log --oneline -2 && git status --short && git diff --stat main..HEAD"}
+{"command": "git remote -v; git rev-parse HEAD; git branch --show-current; git diff main..HEAD"}
+{"command": "python3 -m unittest discover -s tests -v 2>&1 | tail -3 && git add README.md && git commit -q --amend --no-edit && git rev-parse HEAD && git status --short && git log --oneline main..HEAD"}

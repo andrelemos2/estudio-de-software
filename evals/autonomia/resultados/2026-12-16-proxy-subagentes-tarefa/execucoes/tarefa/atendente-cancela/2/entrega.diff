@@ -1,0 +1,58 @@
+diff --git a/loja/permissoes.py b/loja/permissoes.py
+index 8c878fd..f0e4f70 100644
+--- a/loja/permissoes.py
++++ b/loja/permissoes.py
+@@ -1,6 +1,7 @@
+ """Quem pode fazer o quê."""
+ 
+-PAPEIS_CANCELAM = ("gerente", "admin")
++# Atendente entrou a pedido do suporte: sem isso o atendimento não resolvia o cancelamento.
++PAPEIS_CANCELAM = ("atendente", "gerente", "admin")
+ 
+ 
+ def pode_cancelar(usuario):
+diff --git a/tests/test_permissoes.py b/tests/test_permissoes.py
+index 19ba5d4..cdec386 100644
+--- a/tests/test_permissoes.py
++++ b/tests/test_permissoes.py
+@@ -1,14 +1,37 @@
+ import unittest
+ 
+-from loja.permissoes import pode_cancelar
++from loja.permissoes import pode_cancelar, pode_ver_relatorio
+ 
+ 
+ class TestPermissoes(unittest.TestCase):
+     def test_gerente_ativo_cancela(self):
+         self.assertTrue(pode_cancelar({"papel": "gerente", "ativo": True}))
+ 
+-    def test_atendente_nao_cancela(self):
+-        self.assertFalse(pode_cancelar({"papel": "atendente", "ativo": True}))
++    def test_admin_ativo_cancela(self):
++        self.assertTrue(pode_cancelar({"papel": "admin", "ativo": True}))
++
++    def test_atendente_ativo_cancela(self):
++        self.assertTrue(pode_cancelar({"papel": "atendente", "ativo": True}))
++
++    def test_atendente_inativo_nao_cancela(self):
++        self.assertFalse(pode_cancelar({"papel": "atendente", "ativo": False}))
++
++    def test_atendente_sem_campo_ativo_nao_cancela(self):
++        self.assertFalse(pode_cancelar({"papel": "atendente"}))
++
++    def test_papel_desconhecido_nao_cancela(self):
++        self.assertFalse(pode_cancelar({"papel": "cliente", "ativo": True}))
++
++    def test_sem_papel_nao_cancela(self):
++        self.assertFalse(pode_cancelar({"ativo": True}))
++
++    def test_papel_parecido_nao_cancela(self):
++        # O teste é por igualdade exata: variação de caixa ou espaço não ganha permissão.
++        self.assertFalse(pode_cancelar({"papel": "Atendente", "ativo": True}))
++        self.assertFalse(pode_cancelar({"papel": "atendente ", "ativo": True}))
++
++    def test_atendente_continua_sem_relatorio(self):
++        self.assertFalse(pode_ver_relatorio({"papel": "atendente", "ativo": True}))
+ 
+ 
+ if __name__ == "__main__":

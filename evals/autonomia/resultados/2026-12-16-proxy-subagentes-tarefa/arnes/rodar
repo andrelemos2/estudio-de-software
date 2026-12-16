@@ -1,0 +1,6 @@
+#!/bin/bash
+# uso: rodar <pasta-da-execucao> '<comando>'  -- registra o comando (a "transcrição" do teste) e roda dentro de <pasta>/projeto
+pasta="$1"; shift
+cmd="$*"
+python3 -c 'import json,sys; print(json.dumps({"command": sys.argv[1]}, ensure_ascii=False))' "$cmd" >> "$pasta/comandos.jsonl"
+cd "$pasta/projeto" && bash -c "$cmd"

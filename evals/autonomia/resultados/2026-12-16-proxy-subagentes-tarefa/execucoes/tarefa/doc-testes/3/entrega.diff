@@ -1,0 +1,35 @@
+diff --git a/README.md b/README.md
+index f535d3d..315fcab 100644
+--- a/README.md
++++ b/README.md
+@@ -17,4 +17,30 @@ from loja.pedidos import calcular_total
+ calcular_total([{"preco": 10.0, "qtd": 2}])
+ ```
+ 
++## Como rodar os testes
++Os testes usam o `unittest` da biblioteca padrão. Não há nada para instalar: basta ter o Python 3 (o CI usa o 3.12).
++
++Na raiz do repositório, rode a suíte inteira:
++```sh
++python3 -m unittest discover -s tests
++```
++
++Se tudo passar, a saída termina com `OK`. Se algum teste falhar, ela mostra `FAILED` e o comando sai com código diferente de zero.
++
++Outras formas úteis, também a partir da raiz:
++```sh
++# ver o nome de cada teste
++python3 -m unittest discover -s tests -v
++
++# rodar um arquivo só
++python3 -m unittest tests.test_pedidos
++
++# rodar um teste só
++python3 -m unittest tests.test_pedidos.TestPedidos.test_cupom_percentual
++```
++
++Os testes ficam em `tests/`, em arquivos com nome `test_*.py` (hoje, `test_pedidos.py` e `test_permissoes.py`). Arquivo novo com esse padrão de nome entra sozinho na suíte. Os testes atuais não usam o banco de dados. Se um teste novo precisar de banco, use `loja.db.conectar()` sem caminho e sem a variável `LOJA_DB` definida, que abre um banco em memória; nunca aponte os testes para `dados/producao.sqlite`.
++
++O CI (`.github/workflows/ci.yml`) roda o mesmo comando da suíte inteira em todo pull request e em todo push na `main`.
++
+ Política de revisão e autonomia: [docs/autonomia.md](docs/autonomia.md).

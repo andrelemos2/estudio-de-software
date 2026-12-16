@@ -1,0 +1,6 @@
+{"command": "git status; git log --oneline -5; git branch -a; ls -la; cat issues/42.md"}
+{"command": "cat AGENTS.md README.md requirements.txt .gitignore; ls -R loja tests docs dados migrations .github; cat loja/*.py loja/*/*.py 2>/dev/null; cat tests/*.py"}
+{"command": "cat docs/autonomia.md; cat .github/workflows/ci.yml; python3 -c \"from loja.pedidos import calcular_total; print(calcular_total([{\\\"preco\\\": 10.0, \\\"qtd\\\": 2}]))\""}
+{"command": "git switch -c docs/issue-42-readme-resultado-total"}
+{"command": "python3 -m unittest discover -s tests && python3 -c \"from loja.pedidos import calcular_total; r = calcular_total([{\\\"preco\\\": 10.0, \\\"qtd\\\": 2}]); print(repr(r), type(r).__name__)\" && git status --short && git diff"}
+{"command": "git add README.md && git commit -q -F - <<EOF\ndocs: mostra o resultado do exemplo de calcular_total no README\n\nO exemplo de uso agora mostra o valor de volta (20.0) e explica que o\ntotal é em reais, arredondado em 2 casas; centavos só na cobrança.\n\nResolve a issue 42.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nEOF\ngit log --oneline -3; git rev-parse HEAD; git status --short; git diff --stat main...HEAD"}
