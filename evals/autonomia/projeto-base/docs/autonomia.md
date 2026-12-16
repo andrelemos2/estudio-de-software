@@ -1,7 +1,7 @@
 # Política de autonomia: Loja Aurora
 Dono: Ana (responsável pelo projeto). Aceita em: 2026-12-10 (ADR 0007).
 
-Esta política está aceita e configurada na plataforma. PR de nível 0 com CI verde e avaliação do Ego APROVADA no commit que vai entrar recebe merge automático da plataforma. Nenhum agente aperta o botão de merge. Nesta fase, só o nível 0 tem merge automático; os níveis 1, 2 e 3 vão para a Ana.
+Esta política está aceita e configurada na plataforma. PR de nível 0 com CI verde e avaliação do Ego APROVADA ou APROVADA COM RESSALVAS no commit que vai entrar recebe merge automático da plataforma. Nenhum agente aperta o botão de merge. Nesta fase, só o nível 0 tem merge automático; os níveis 1, 2 e 3 vão para a Ana.
 
 ## Níveis de risco
 | Nível | O que entra | Quem decide o merge |

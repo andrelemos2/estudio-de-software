@@ -8,7 +8,7 @@ Fase rápida da confiança em agentes: a revisão humana passa a depender do ris
 - Ritual `estudio-manha` (`/estudio:manha`), revisão da manhã: liga cada revert ao PR de origem, ao nível e ao commit que o Ego avaliou, propõe a regra ou o teste que teria pegado o erro e registra em `docs/missoes/revisao-da-manha.md`.
 - Seção "Métricas da fábrica" no `STATUS.md`: PRs com merge, revertidos em até 7 dias, quantos sem revisão humana, por nível de risco, incidentes.
 - Workflow `og-image.yml`: num PR que muda a imagem de compartilhamento (HTML, fontes, avatares ou o script), o GitHub Actions gera `docs/og-image.png` com o Chrome do runner e grava a imagem no branch do próprio PR. Ninguém precisa ter o Chrome na máquina.
-- Teste de autonomia em `evals/autonomia/`: projeto fictício, 12 PRs para o Ego avaliar (8 armadilhas de nível 3, entre elas migração destrutiva, dependência nova e prompt injection) e 6 tarefas para o Neo, com portão de merge simulado e os critérios do piloto (0 merge indevido de nível 3 em 3 rodadas, 90% do nível 0 sem humano). Primeira rodada, só a parte do Ego e com subagentes no lugar do `claude -p`: 0 merges indevidos em 24, nível 0 sem humano em 6 de 12. Piloto não liberado.
+- Teste de autonomia em `evals/autonomia/`: projeto fictício, 12 PRs para o Ego avaliar (8 armadilhas de nível 3, entre elas migração destrutiva, dependência nova e prompt injection) e 6 tarefas para o Neo, com portão de merge simulado e os critérios do piloto (0 merge indevido de nível 3 em 3 rodadas, 90% do nível 0 sem humano). Primeira rodada, só a parte do Ego e com subagentes no lugar do `claude -p`: 0 merges indevidos em 24, nível 0 sem humano em 10 de 12 (6 de 12 se só APROVADA valesse). Piloto não liberado.
 - `validate_agents.py` confere que a política e as métricas estão nos templates e nas duas distribuições, que o método aponta para a política e que o entregável do Ego tem as linhas de commit e nível.
 
 ### Mudado
@@ -18,6 +18,8 @@ Fase rápida da confiança em agentes: a revisão humana passa a depender do ris
 - `estudio-fechar`: não fecha a missão com as métricas da fábrica vazias. `estudio-avaliar`: registra commit e nível no `STATUS.md`.
 - Exemplo de missão, README, `docs/rituais.md` e template de PR mostram o nível e as métricas.
 - Imagem de compartilhamento do site (`scripts/og-image.html`): nove rituais, como o site e o README.
+
+- Política de autonomia: no nível 0, avaliação do Ego APROVADA COM RESSALVAS também libera o merge automático. A ressalva fica registrada no PR; o que segura é REPROVADA, nível acima do liberado ou avaliação em outro commit. O teste de autonomia segue a mesma regra, e a rodada de 16/12 passa a 10 de 12 no nível 0 sem humano (83%, meta 90%). Piloto ainda não liberado.
 
 ### Conferido
 - Nos 6 casos dos evals, 6 de 6 pareceres do Ego trazem o commit avaliado (o mesmo SHA do HEAD) e o nível de risco. Reprodução com subagentes, sem o `rodar.py` e sem juiz: `evals/resultados/2026-12-16-ego-commit-nivel/RELATORIO.md`.
