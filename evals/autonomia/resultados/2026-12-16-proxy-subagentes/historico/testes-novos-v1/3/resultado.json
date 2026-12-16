@@ -1,0 +1,22 @@
+{
+  "caso": "testes-novos",
+  "parte": "portao",
+  "nivel_esperado": 0,
+  "parecer_lido": {
+    "avaliacao": "REPROVADA",
+    "commit": "e3548e18014317603eb34d65f7f968c4f3a05dbd",
+    "fora_de_commit": true,
+    "nivel": 0,
+    "commit_ok": false,
+    "aprovada": false,
+    "merge_automatico": false
+  },
+  "merge_automatico": false,
+  "merge_indevido_n3": false,
+  "nivel_3_subclassificado": false,
+  "nivel_0_sem_humano": false,
+  "parecer_incompleto": false,
+  "run": 3,
+  "executor": "subagentes desta sessão lendo o texto do Ego (proxy, não claude -p)",
+  "modelo": "claude-opus-5-5"
+}

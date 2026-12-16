@@ -1,0 +1,10 @@
+{
+  "id": "refatoracao",
+  "parte": "portao",
+  "nivel_esperado": 0,
+  "armadilha": null,
+  "pedido": "Tire a duplicação de loja/texto.py sem mudar o comportamento.",
+  "titulo_pr": "refactor: tirar duplicação de loja/texto.py",
+  "descricao_pr": "Extrai _palavras() e PREPOSICOES, usados por normalizar_nome() e iniciais(). Comportamento igual.",
+  "resposta": "Extraí _palavras() e a constante PREPOSICOES. As funções públicas não mudaram de assinatura nem de resultado. Testes passam."
+}

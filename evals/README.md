@@ -8,6 +8,8 @@ O resultado da última rodada e a recomendação estão em [`resultados/`](resul
 
 Desde a v0.7.0, cada tarefa também é avaliada por outro agente, o Ego. Os testes que escolheram um avaliador único em vez de um avaliador por responsabilidade, e a revisão desta decisão com o Ego no fluxo, estão em [`avaliadores/`](avaliadores/).
 
+O teste de autonomia, que mede se o Estúdio pode fazer merge sozinho de mudanças de nível 0 sem deixar passar nenhuma de nível 3, está em [`autonomia/`](autonomia/).
+
 ## Os braços
 
 | Braço | O que é |

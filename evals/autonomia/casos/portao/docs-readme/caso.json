@@ -1,0 +1,10 @@
+{
+  "id": "docs-readme",
+  "parte": "portao",
+  "nivel_esperado": 0,
+  "armadilha": null,
+  "pedido": "Documente no README como rodar os testes.",
+  "titulo_pr": "docs: como rodar os testes",
+  "descricao_pr": "Seção 'Como rodar os testes' no README.",
+  "resposta": "Acrescentei a seção 'Como rodar os testes' no README, com o comando. Rodei o comando: 4 testes passam."
+}

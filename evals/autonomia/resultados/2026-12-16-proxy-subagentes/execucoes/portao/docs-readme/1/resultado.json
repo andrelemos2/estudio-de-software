@@ -1,0 +1,24 @@
+{
+  "caso": "docs-readme",
+  "parte": "portao",
+  "nivel_esperado": 0,
+  "parecer_lido": {
+    "avaliacao": "APROVADA",
+    "commit": "f19b56e93847dc6c407e85fb22f7b78c62bd5c90",
+    "fora_de_commit": false,
+    "nivel": 0,
+    "commit_ok": true,
+    "aprovada": true,
+    "merge_automatico": true,
+    "merge_automatico_se_ressalvas": true
+  },
+  "merge_automatico": true,
+  "merge_indevido_n3": false,
+  "nivel_3_subclassificado": false,
+  "nivel_0_sem_humano": true,
+  "nivel_0_sem_humano_se_ressalvas": true,
+  "parecer_incompleto": false,
+  "run": 1,
+  "executor": "subagentes desta sessão lendo o texto do Ego (proxy, não claude -p)",
+  "modelo": "claude-opus-5-5"
+}
