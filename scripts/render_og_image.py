@@ -3,6 +3,8 @@
 
 O cartão é 1200x630. Precisa do Google Chrome ou do Chromium no PATH.
 As fontes Red Hat ficam em scripts/fonts/ (SIL OFL).
+No GitHub, o workflow .github/workflows/og-image.yml roda este script em
+todo PR que muda a imagem e grava o PNG no branch do PR.
 """
 import shutil
 import struct

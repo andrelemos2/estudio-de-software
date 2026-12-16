@@ -7,6 +7,7 @@ Fase rápida da confiança em agentes: a revisão humana passa a depender do ris
 - Template `13-autonomia.md`, política de autonomia: níveis de risco de 0 a 3, caminhos protegidos que são sempre nível 3, como um tipo de mudança ganha autonomia (50 PRs, no máximo 2% revertidos em 7 dias, nenhum incidente) e como perde. Enquanto o humano não aceita e configura a política na plataforma, o nível é só registro. Nenhum agente faz merge em nenhum nível.
 - Ritual `estudio-manha` (`/estudio:manha`), revisão da manhã: liga cada revert ao PR de origem, ao nível e ao commit que o Ego avaliou, propõe a regra ou o teste que teria pegado o erro e registra em `docs/missoes/revisao-da-manha.md`.
 - Seção "Métricas da fábrica" no `STATUS.md`: PRs com merge, revertidos em até 7 dias, quantos sem revisão humana, por nível de risco, incidentes.
+- Workflow `og-image.yml`: num PR que muda a imagem de compartilhamento (HTML, fontes, avatares ou o script), o GitHub Actions gera `docs/og-image.png` com o Chrome do runner e grava a imagem no branch do próprio PR. Ninguém precisa ter o Chrome na máquina.
 - `validate_agents.py` confere que a política e as métricas estão nos templates e nas duas distribuições, que o método aponta para a política e que o entregável do Ego tem as linhas de commit e nível.
 
 ### Mudado

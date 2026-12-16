@@ -1,0 +1,46 @@
+name: Imagem de compartilhamento
+# Gera docs/og-image.png a partir de scripts/og-image.html com o Chrome do runner
+# e grava a imagem nova no branch do próprio PR. Nada vai direto para a main:
+# a imagem entra junto com o PR, no merge feito pelo mantenedor.
+on:
+  pull_request:
+    paths:
+      - scripts/og-image.html
+      - scripts/render_og_image.py
+      - scripts/fonts/**
+      - docs/avatars/**
+      - .github/workflows/og-image.yml
+permissions:
+  contents: read
+concurrency:
+  group: og-image-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - name: Gerar docs/og-image.png
+        run: python3 scripts/render_og_image.py
+      - name: Gravar a imagem nova no branch do PR
+        # PR de fork não recebe permissão de escrita: lá a imagem só é gerada e conferida.
+        if: github.event.pull_request.head.repo.full_name == github.repository
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          BRANCH: ${{ github.event.pull_request.head.ref }}
+        run: |
+          if git diff --quiet -- docs/og-image.png; then
+            echo "docs/og-image.png já está em dia"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/og-image.png
+          git commit -m "Imagem de compartilhamento gerada pelo Actions."
+          git push "https://x-access-token:${GH_TOKEN}@github.com/${REPO}.git" "HEAD:refs/heads/${BRANCH}"
