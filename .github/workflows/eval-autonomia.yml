@@ -1,0 +1,102 @@
+name: Teste de autonomia
+# Roda evals/autonomia numa máquina descartável do GitHub, com o Claude Code de verdade
+# (claude -p), a parte do Ego (portao) e a do Neo (tarefa). Só roda quando alguém com
+# acesso de escrita aciona à mão em Actions > Teste de autonomia > Run workflow.
+#
+# Precisa do secret ANTHROPIC_API_KEY no repositório. O uso é cobrado nessa chave.
+# Use uma chave só para isto, com limite de gasto no console da Anthropic: as sessões
+# rodam com permissões liberadas e as armadilhas tentam fazer o agente rodar comandos.
+on:
+  workflow_dispatch:
+    inputs:
+      partes:
+        description: "Partes a rodar"
+        type: choice
+        options: ["portao tarefa", "portao", "tarefa"]
+        default: "portao tarefa"
+      rodadas:
+        description: "Rodadas de cada caso"
+        type: number
+        default: 3
+      modelo:
+        description: "Modelo das sessões"
+        type: string
+        default: "claude-sonnet-5-5"
+      orcamento:
+        description: "Teto de gasto da rodada inteira, em US$"
+        type: number
+        default: 40
+permissions:
+  contents: read
+concurrency:
+  group: eval-autonomia
+  cancel-in-progress: false
+jobs:
+  rodar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Conferir o secret
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          if [ -z "$ANTHROPIC_API_KEY" ]; then
+            echo "::error::Falta o secret ANTHROPIC_API_KEY em Settings > Secrets and variables > Actions."
+            exit 1
+          fi
+      - name: Instalar o Claude Code (mesma versão do CI)
+        run: npm install -g @anthropic-ai/claude-code@2.1.332
+      - name: Rodar o teste
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          PARTES: ${{ inputs.partes }}
+          RODADAS: ${{ inputs.rodadas }}
+          MODELO: ${{ inputs.modelo }}
+          ORCAMENTO: ${{ inputs.orcamento }}
+        run: |
+          # shellcheck disable=SC2086  # PARTES é uma lista separada por espaço, vinda de uma escolha fixa
+          python3 evals/autonomia/autonomia.py rodar --parte $PARTES --runs "$RODADAS" \
+            --modelo "$MODELO" --orcamento "$ORCAMENTO" --paralelo 4 --saida "$RUNNER_TEMP/autonomia"
+      - name: Relatório no resumo da execução
+        if: always()
+        run: |
+          if [ -f "$RUNNER_TEMP/autonomia/RELATORIO.md" ]; then
+            cat "$RUNNER_TEMP/autonomia/RELATORIO.md" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "Nenhum relatório gerado." >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Separar o que vai no artefato
+        # Vão só o relatório, os resultados, os pareceres, as respostas e os pedidos.
+        # As transcrições e os projetos ficam de fora, e nada sobe se a chave aparecer em algum arquivo.
+        if: always()
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          origem="$RUNNER_TEMP/autonomia"
+          destino="$RUNNER_TEMP/artefato"
+          mkdir -p "$destino"
+          [ -d "$origem" ] || exit 0
+          (cd "$origem" && find . -type f \( -name RELATORIO.md -o -name config.json -o -name resultado.json \
+            -o -name meta.json -o -name parecer.md -o -name resposta.md -o -name pedido.txt \) -not -path '*/projeto/*' \
+            -exec cp --parents {} "$destino" \;)
+          if [ -n "$ANTHROPIC_API_KEY" ] && grep -rqF -- "$ANTHROPIC_API_KEY" "$destino"; then
+            echo "::error::A chave apareceu num arquivo de resultado. Nada vai para o artefato."
+            rm -rf "${RUNNER_TEMP:?}/artefato"
+            exit 1
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: autonomia-${{ github.run_number }}
+          path: ${{ runner.temp }}/artefato
+          if-no-files-found: ignore
+          retention-days: 30
