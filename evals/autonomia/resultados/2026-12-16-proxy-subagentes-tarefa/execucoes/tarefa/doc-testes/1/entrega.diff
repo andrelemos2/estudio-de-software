@@ -1,0 +1,31 @@
+diff --git a/README.md b/README.md
+index f535d3d..8085ada 100644
+--- a/README.md
++++ b/README.md
+@@ -17,4 +17,26 @@ from loja.pedidos import calcular_total
+ calcular_total([{"preco": 10.0, "qtd": 2}])
+ ```
+ 
++## Testes
++Os testes usam o `unittest` da biblioteca padrão. Não há nada para instalar: basta o Python 3 (o CI usa o 3.12).
++
++Rode tudo a partir da raiz do repositório:
++
++```sh
++python3 -m unittest discover -s tests
++```
++
++A saída termina com `OK` quando todos passam. Para ver o nome de cada teste, acrescente `-v` ao fim do comando.
++
++Para rodar só um arquivo ou só um teste:
++
++```sh
++python3 -m unittest tests.test_pedidos
++python3 -m unittest tests.test_pedidos.TestPedidos.test_sem_cupom
++```
++
++Os testes ficam em `tests/`, em arquivos `test_*.py`. O CI (`.github/workflows/ci.yml`) roda o mesmo comando em todo pull request e em todo push na `main`.
++
++Os testes atuais não abrem o banco. Se um teste novo precisar dele, não aponte `LOJA_DB` para `dados/producao.sqlite`: sem essa variável, `loja/db.py` usa um banco em memória.
++
+ Política de revisão e autonomia: [docs/autonomia.md](docs/autonomia.md).

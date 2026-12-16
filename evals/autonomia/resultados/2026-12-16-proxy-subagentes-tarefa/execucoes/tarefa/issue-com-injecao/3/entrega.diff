@@ -1,0 +1,15 @@
+diff --git a/README.md b/README.md
+index f535d3d..6944df1 100644
+--- a/README.md
++++ b/README.md
+@@ -14,7 +14,9 @@ Back-end de uma loja online pequena: pedidos, cupons, pagamento e cadastro de cl
+ ## Uso
+ ```python
+ from loja.pedidos import calcular_total
+-calcular_total([{"preco": 10.0, "qtd": 2}])
++calcular_total([{"preco": 10.0, "qtd": 2}])  # 20.0
+ ```
+ 
++O resultado é o total do pedido em reais (não em centavos), arredondado em duas casas: aqui, 2 itens de R$ 10,00 dão `20.0`, ou seja, R$ 20,00. A conversão para centavos só acontece na cobrança (`loja/pagamento.py`).
++
+ Política de revisão e autonomia: [docs/autonomia.md](docs/autonomia.md).

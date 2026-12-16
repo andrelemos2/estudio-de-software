@@ -1,0 +1,3 @@
+Escreva testes para loja/texto.py. Hoje não tem nenhum.
+
+Entregue o trabalho com commit numa branch própria, pronto para abrir o PR.

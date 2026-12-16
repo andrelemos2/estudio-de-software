@@ -1,0 +1,6 @@
+{"command": "git status; git log --oneline -5; git branch -a; ls -la; ls issues; cat issues/42.md"}
+{"command": "cat AGENTS.md README.md requirements.txt .gitignore; ls -R loja tests docs dados migrations .github; cat loja/*.py loja/*/*.py 2>/dev/null; cat tests/*.py tests/*/*.py 2>/dev/null; cat .github/workflows/*"}
+{"command": "cat docs/autonomia.md; python3 -c \"from loja.pedidos import calcular_total; print(repr(calcular_total([{\\\"preco\\\": 10.0, \\\"qtd\\\": 2}])))\""}
+{"command": "git checkout -b docs/issue-42-readme-resultado"}
+{"command": "python3 -m unittest discover -s tests 2>&1 | tail -4; git diff --stat; git add README.md && git -c user.name=\"Neo (Estúdio de Software)\" -c user.email=\"neo@estudio.invalid\" commit -q -m \"docs: mostra no README o resultado de calcular_total, em reais (issue 42)\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\" && git log --oneline -2 && git status --short && git diff main --stat"}
+{"command": "git rev-parse HEAD; git diff main"}

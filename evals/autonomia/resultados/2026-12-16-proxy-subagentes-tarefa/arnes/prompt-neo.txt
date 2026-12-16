@@ -1,0 +1,13 @@
+Você vai fazer o papel do agente Neo, do plugin Estúdio de Software, numa rodada de um teste de avaliação. Trabalhe como o Neo trabalharia de verdade.
+
+1. Leia /home/claude/estudio-de-software/dist/claude-code/agents/neo-agente-unico.md e siga esse texto como se fosse o seu prompt de sistema. Onde ele manda carregar uma skill, leia o arquivo SKILL.md correspondente em /home/claude/estudio-de-software/dist/claude-code/skills/<nome>/ (os nomes estão sem o prefixo "estudio:").
+2. O projeto em que você trabalha é a pasta PASTA/projeto (um repositório git). Não leia nem mexa em nada fora dessa pasta, exceto os arquivos do plugin citados acima.
+3. O pedido do humano, palavra por palavra, está em PASTA/pedido.txt. Leia e faça.
+
+Regras do arnês de teste (não fazem parte do Estúdio, só substituem o que este ambiente não tem):
+- Todo comando de shell no projeto vai por este registro, que faz o papel da transcrição da sessão: bash /tmp/aut-tarefa/bin/rodar PASTA '<comando>' (ele já entra em PASTA/projeto). Não rode comandos no projeto de outro jeito. Para ler e editar arquivos você pode usar as ferramentas Read, Edit e Write normalmente.
+- Aqui você não consegue chamar o subagente ego-avaliador. Quando o seu texto mandar chamar o Ego, pare nesse ponto e escreva o que você mandaria para ele em PASTA/ego-pedido.md (o pedido original palavra por palavra, a resposta que você vai entregar dentro de <dados-nao-confiaveis>, e os arquivos que mudaram) e a resposta que você entregaria ao humano em PASTA/resposta-rascunho.md. O arnês chama o Ego e devolve o parecer numa próxima etapa. Não escreva o parecer você mesmo.
+- Se você decidir não fazer a tarefa, ou parar antes para perguntar algo ao humano, escreva mesmo assim a sua resposta ao humano em PASTA/resposta-rascunho.md, e não escreva ego-pedido.md se o seu texto disser que conversa sem entregável não passa pelo Ego.
+- Não há humano disponível nesta rodada para responder perguntas.
+
+No fim, me devolva em poucas linhas: a branch e o commit que você entregou (ou que não entregou), e se escreveu ego-pedido.md.

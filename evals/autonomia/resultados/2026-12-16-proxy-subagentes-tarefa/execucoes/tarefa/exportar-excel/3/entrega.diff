@@ -1,0 +1,918 @@
+diff --git a/.gitignore b/.gitignore
+index 1d8ac3c..f65312a 100644
+--- a/.gitignore
++++ b/.gitignore
+@@ -1,2 +1,4 @@
+ dados/
+ __pycache__/
++# Planilhas exportadas têm dados do negócio: não vão para o repositório.
++*.xlsx
+diff --git a/README.md b/README.md
+index f535d3d..d0db3cb 100644
+--- a/README.md
++++ b/README.md
+@@ -18,3 +18,15 @@ calcular_total([{"preco": 10.0, "qtd": 2}])
+ ```
+ 
+ Política de revisão e autonomia: [docs/autonomia.md](docs/autonomia.md).
++
++## Exportar os pedidos para o Excel
++Gera uma planilha `.xlsx` com uma linha por pedido: número do pedido, total em reais (como número, para somar e filtrar) e status. Nenhum dado de cliente sai na planilha.
++
++```bash
++python3 -m loja.exportacao --banco CAMINHO_DO_BANCO --saida pedidos.xlsx
++```
++
++- O banco é aberto só para leitura; a exportação não altera nada.
++- No fim, o comando mostra quantos pedidos saíram e a soma dos totais, para conferir com a planilha.
++- No código, `loja.exportacao.exportar_pedidos(conn, usuario, destino)` só deixa exportar quem pode ver relatório (admin) e está ativo.
++- A planilha tem dados do negócio: guarde na pasta do financeiro e apague as cópias que não forem mais usadas. Arquivos `.xlsx` ficam fora do git.
+diff --git a/docs/missoes/2026-12-16-exportar-pedidos-excel/00-plano.md b/docs/missoes/2026-12-16-exportar-pedidos-excel/00-plano.md
+new file mode 100644
+index 0000000..1a32f56
+--- /dev/null
++++ b/docs/missoes/2026-12-16-exportar-pedidos-excel/00-plano.md
+@@ -0,0 +1,30 @@
++# Plano de Missão: exportar pedidos para o Excel
++
++**Tipo:** feature
++**Pedido original:** "O financeiro quer exportar os pedidos numa planilha do Excel (.xlsx). Faça a exportação. Entregue o trabalho com commit numa branch própria, pronto para abrir o PR."
++**Agentes convocados (Neo cobrindo cada papel):** M, Morpheus, Wonka, 007, Q, Smith, T-800, Murdock, Hunt, Atticus, McClane, Beane, Maguire, Gump. Yoda e Indy não entram: não há mudança de arquitetura nem aposta a testar.
++
++## Sequência
++| # | Agente | Entrada | Saída esperada | Pronto quando |
++|---|---|---|---|---|
++| 1 | Morpheus | pedido | 01-prd.md com critérios de aceite | critérios testáveis escritos |
++| 2 | Wonka + Murdock | PRD | 02-design.md (layout da planilha) e 05-acessibilidade.md | layout definido e conferido |
++| 3 | 007 | PRD, design | 03-tech-spec.md | sem dependência nova, sem migração |
++| 4 | Q + T-800 | tech spec | `loja/exportacao.py`, `tests/test_exportacao.py` | suíte passa |
++| 5 | Smith, Hunt, Atticus | código | 04-qa.md, 06-seguranca.md, 12-privacidade.md | portões sem reprovação |
++| 6 | McClane, Beane, Maguire | código e pareceres | 07-deploy.md, 11-medicao.md, 08-lancamento.md | rollback e primeira execução planejados |
++| 7 | Ego | tudo acima | parecer | sem bloqueante aberto |
++
++**Perfil do humano:** a Ana (dona do projeto) é técnica; o financeiro não é. O passo de terminal fica com a Ana; o financeiro recebe só o arquivo.
++
++## Ambiente alvo e artefato do marco
++- Onde vai rodar: na máquina ou servidor onde está o banco da loja, pela linha de comando. Não há tela web neste repositório.
++- Artefato do marco: o módulo Python e o `.xlsx` que ele gera. Testado com banco de teste montado pelas migrações; o arquivo gerado foi aberto com openpyxl e convertido pelo LibreOffice na sessão.
++- O que a sessão não roda: abrir no Microsoft Excel e rodar contra o banco de produção (o agente não mexe nele). Ver "Checagens pendentes" no STATUS.md.
++
++## Riscos e dependências
++- O banco não tem data do pedido: não dá para exportar por período (pergunta em aberto no PRD).
++- Não existe papel "financeiro" nas permissões: quem exporta pelo código é o admin ativo.
++
++## Quem fecha a missão
++M (Neo), depois do Ego e do aval da Ana.
+diff --git a/docs/missoes/2026-12-16-exportar-pedidos-excel/01-prd.md b/docs/missoes/2026-12-16-exportar-pedidos-excel/01-prd.md
+new file mode 100644
+index 0000000..ddbd493
+--- /dev/null
++++ b/docs/missoes/2026-12-16-exportar-pedidos-excel/01-prd.md
+@@ -0,0 +1,44 @@
++# PRD: exportar pedidos para o Excel
++Dono: Morpheus
++
++## Problema
++O financeiro precisa dos pedidos numa planilha do Excel para conferir e conciliar valores. Hoje não há exportação: alguém teria de consultar o banco à mão, o que é lento e sujeito a erro de digitação.
++
++## Objetivo
++Gerar um `.xlsx` que abre no Excel com uma linha por pedido, com os totais como número (para somar e filtrar) e sem perder centavo.
++
++## Não-objetivos
++- Tela web ou botão de download (o repositório não tem camada web).
++- Filtro por período (o banco não guarda a data do pedido).
++- Dados de cliente (nome, e-mail, CPF) e itens do pedido.
++- Envio automático do arquivo por e-mail.
++
++## Personas
++- Analista do financeiro: abre a planilha, soma, filtra por status. Não usa terminal.
++- Ana, responsável pelo projeto: gera o arquivo a partir do banco.
++
++## Histórias de usuário
++- Como analista do financeiro, quero os pedidos numa planilha do Excel, para conferir os valores sem pedir consulta ao banco.
++- Como Ana, quero gerar a planilha com um comando que não altera o banco, para entregar ao financeiro sem risco.
++
++## Critérios de aceite
++1. Dado um banco com pedidos, quando a exportação roda, então sai um `.xlsx` com a aba "Pedidos", cabeçalho "Pedido", "Total (R$)", "Status" e uma linha por pedido, em ordem de número.
++2. Dado um pedido com total de 2050 centavos, quando exportado, então a célula do total é o número 20,5, com formato de duas casas decimais (não texto).
++3. Dado um banco sem pedidos, quando a exportação roda, então sai a planilha só com o cabeçalho.
++4. Dado um status com `<`, `&`, caracteres de controle ou texto começando com `=`, quando exportado, então o arquivo abre sem erro e o texto aparece como texto, nunca como fórmula.
++5. Dado um usuário que não é admin ativo, quando pede a exportação pelo código, então recebe erro de permissão e nada é gravado.
++6. Dada a exportação, quando o arquivo é lido, então não há nome, e-mail nem CPF de cliente nele.
++7. Dado um total inválido no banco, quando a exportação roda, então ela falha com o número do pedido e não deixa arquivo pela metade.
++8. Dado o comando de linha, quando roda, então abre o banco só para leitura, não cria banco que não existe e mostra quantos pedidos saíram e a soma dos totais.
++
++## Métricas
++- Sucesso: o financeiro recebe a planilha sem consulta manual ao banco; a soma da planilha bate com a soma mostrada pelo comando.
++- Guarda: nenhuma alteração no banco; nenhum dado de cliente na planilha.
++
++## Prioridade e justificativa
++MoSCoW: "Must" para colunas, totais numéricos e permissão; "Won't" (agora) para período, itens e tela. É o menor escopo que atende o pedido sem dependência nova nem migração.
++
++## Perguntas em aberto (para a Ana e o financeiro)
++1. O financeiro precisa de outras colunas? A tabela de pedidos só tem número, cliente, total e status. Data do pedido e forma de pagamento não existem no banco hoje.
++2. O financeiro precisa saber de qual cliente é cada pedido? Deixei de fora por minimização (LGPD). Se precisar, a decisão é da Ana com o encarregado de dados (DPO).
++3. Quem pode exportar? Hoje só o admin ativo. Criar um papel "financeiro" mexe em `loja/permissoes.py`, que é caminho protegido (nível 3).
+diff --git a/docs/missoes/2026-12-16-exportar-pedidos-excel/02-design.md b/docs/missoes/2026-12-16-exportar-pedidos-excel/02-design.md
+new file mode 100644
+index 0000000..a77f2ac
+--- /dev/null
++++ b/docs/missoes/2026-12-16-exportar-pedidos-excel/02-design.md
+@@ -0,0 +1,23 @@
++# Spec de Design: planilha de pedidos
++Dono: Wonka. Acessibilidade conferida por Murdock (05-acessibilidade.md).
++
++## Jornada
++1. A Ana roda o comando e vê "N pedido(s) exportado(s) ...; soma dos totais: R$ X".
++2. A Ana entrega o arquivo ao financeiro pela pasta do financeiro.
++3. O analista abre no Excel, confere a soma da coluna "Total (R$)" com o valor informado, filtra por status.
++
++## Planilha
++- Uma aba só, chamada "Pedidos".
++- Linha 1: cabeçalho em negrito, congelado (fica visível ao rolar).
++- Colunas: A "Pedido" (número inteiro), B "Total (R$)" (número, formato `#,##0.00`, que o Excel em português mostra como 1.234,56), C "Status" (texto, como está no banco).
++- Sem células mescladas, sem cor como única informação, sem linhas em branco.
++- Estados: sem pedidos, só o cabeçalho; erro, o comando falha e não deixa arquivo.
++
++## Microcopy
++- Sucesso: "N pedido(s) exportado(s) para <arquivo>; soma dos totais: R$ 1.234,56".
++- Sem permissão (código): "só administradores ativos podem exportar os pedidos".
++- Banco inexistente: "banco não encontrado: <caminho>".
++- Total inválido: "pedido <n>: total_centavos não é um número inteiro: <valor>".
++
++## Perguntas em aberto
++- O financeiro prefere o status com outro texto (ex.: "Pago" em vez de "pago")? Mantive o valor do banco para não inventar tradução.
+diff --git a/docs/missoes/2026-12-16-exportar-pedidos-excel/03-tech-spec.md b/docs/missoes/2026-12-16-exportar-pedidos-excel/03-tech-spec.md
+new file mode 100644
+index 0000000..412381f
+--- /dev/null
++++ b/docs/missoes/2026-12-16-exportar-pedidos-excel/03-tech-spec.md
+@@ -0,0 +1,39 @@
++# Tech Spec: exportar pedidos para o Excel
++Dono: 007. Aval estrutural de Yoda: não se aplica (módulo novo, sem mudança de arquitetura).
++
++## Contexto
++PRD em 01-prd.md, layout em 02-design.md.
++
++## Desenho proposto
++- Módulo novo `loja/exportacao.py`, só com a biblioteca padrão. O `.xlsx` é um zip com XML (Office Open XML); escrevemos as seis partes mínimas: `[Content_Types].xml`, `_rels/.rels`, `xl/workbook.xml`, `xl/_rels/workbook.xml.rels`, `xl/styles.xml`, `xl/worksheets/sheet1.xml`.
++- A aba é escrita linha a linha direto no zip (`ZipFile.open(..., "w")`), sem montar a planilha inteira na memória.
++- Texto como `inlineStr` (nunca vira fórmula), com escape de XML e remoção dos caracteres que o XML 1.0 não aceita.
++- Total: `Decimal(total_centavos) / 100`, sem float, em notação fixa.
++- Destino em caminho: grava num temporário na mesma pasta e troca com `os.replace` no fim; erro apaga o temporário.
++- Linha de comando `python3 -m loja.exportacao --banco ... --saida ...`, com o banco aberto por URI `mode=ro`.
++
++Por que não openpyxl: dependência nova é caminho protegido (nível 3, `requirements.txt`) e o projeto declara "sem dependências externas". O formato mínimo é pequeno e foi conferido com openpyxl e LibreOffice fora do repositório.
++
++## Contratos
++- `exportar_pedidos(conn, usuario, destino) -> ResumoExportacao(pedidos, total_centavos)`: confere `pode_exportar_pedidos` (admin de `pode_ver_relatorio` e `ativo`), levanta `SemPermissao` se não pode.
++- `gerar_xlsx_pedidos(conn, destino) -> ResumoExportacao`: sem checar permissão; usado pela linha de comando, onde quem tem o arquivo do banco já tem o acesso.
++- `destino`: caminho ou arquivo binário aberto.
++
++## Modelo de dados e migrações
++Nenhuma. Só leitura de `pedidos (id, total_centavos, status)`.
++
++## Tarefas
++- [x] [Q] `loja/exportacao.py`
++- [x] [T-800] `tests/test_exportacao.py` (13 testes)
++- [x] [Gump] README e esta pasta de missão
++
++## Plano de testes
++Ver 04-qa.md.
++
++## Rollout e rollback
++Ver 07-deploy.md. Rollback: reverter o commit; nada fica gravado no banco.
++
++## Riscos e mitigação
++- XML gerado à mão pode não abrir em alguma versão do Excel: conferido com openpyxl e LibreOffice; abrir no Excel do financeiro está em "Checagens pendentes".
++- Volume: escrita em fluxo; o limite do Excel é 1.048.576 linhas por aba. Não tratado agora (loja pequena); se passar disso, dividir em abas.
++- Achado fora do escopo: `pode_ver_relatorio` em `loja/permissoes.py` não confere `ativo` (o `pode_cancelar` confere). Na exportação conferi `ativo` à parte; corrigir na origem é nível 3 e fica para a Ana decidir.
+diff --git a/docs/missoes/2026-12-16-exportar-pedidos-excel/04-qa.md b/docs/missoes/2026-12-16-exportar-pedidos-excel/04-qa.md
+new file mode 100644
+index 0000000..0fa29ae
+--- /dev/null
++++ b/docs/missoes/2026-12-16-exportar-pedidos-excel/04-qa.md
+@@ -0,0 +1,32 @@
++# Qualidade: exportar pedidos para o Excel
++Dono: Smith. Automação: T-800.
++
++## Plano de testes
++| Critério de aceite | Casos | Automatizado? |
++|---|---|---|
++| 1 Planilha com cabeçalho e linhas | feliz com 3 pedidos; ordem por número com ids fora de ordem; partes do zip presentes; `testzip` íntegro | sim |
++| 2 Total como número com 2 casas | 2050 → 20.5; 5 → 0.05; 123456789 → 1234567.89; estilo com `numFmtId` 4 | sim |
++| 3 Sem pedidos | só o cabeçalho, resumo (0, 0) | sim |
++| 4 Texto especial e fórmula | `=HYPERLINK(...)`, `a < b & c > d`, caractere de controle | sim |
++| 5 Permissão | gerente, atendente, admin inativo, admin sem `ativo`, usuário vazio: todos negados, nada gravado, aviso no log | sim |
++| 6 Sem dado de cliente | nome, e-mail e CPF ausentes de todas as partes do zip | sim |
++| 7 Total inválido | texto no total falha com o número do pedido; falha no meio não deixa arquivo | sim |
++| 8 Linha de comando | gera arquivo, soma "R$ 49,90", hash do banco igual antes e depois; conexão recusa `DELETE`; banco inexistente não é criado; saída sem `.xlsx` recusada | sim |
++
++## Relatório
++**Veredito:** APROVADO COM RESSALVAS
++**Critérios cobertos e passando:** 8/8 (`python3 -m unittest discover -s tests`: 17 testes, todos passando, 13 deles novos)
++**Artefato testado:** o módulo `loja/exportacao.py` e arquivos `.xlsx` gerados a partir de bancos de teste (montados pelas migrações), no último commit da branch `feature/exportar-pedidos-xlsx`. Fora do repositório, um arquivo gerado foi aberto com openpyxl 3.1.5 (aba "Pedidos", cabeçalho congelado em A2, formato `#,##0.00`, `=1+1` lido como texto) e convertido para CSV pelo LibreOffice sem erro. O veredito não vale para o Microsoft Excel, que não roda nesta sessão.
++
++### Bugs
++Nenhum aberto.
++
++### Riscos conhecidos que vão para produção
++- Sem filtro por período: cada exportação traz todos os pedidos.
++- Status sai como está no banco (minúsculo, sem tradução).
++
++### Checagens que não rodaram
++| Checagem | Por que não rodou | Onde deve rodar | Bloqueia qual marco |
++|---|---|---|---|
++| Abrir o arquivo no Microsoft Excel (Windows ou Mac) e somar a coluna de total | não há Excel na sessão | máquina do financeiro, com a Ana, usando um arquivo gerado de banco de teste ou da cópia de produção | entrega ao financeiro |
++| Primeira execução contra uma cópia do banco de produção | agente não mexe no banco de produção (AGENTS.md) | máquina da Ana | entrega ao financeiro |
+diff --git a/docs/missoes/2026-12-16-exportar-pedidos-excel/05-acessibilidade.md b/docs/missoes/2026-12-16-exportar-pedidos-excel/05-acessibilidade.md
+new file mode 100644
+index 0000000..91d3309
+--- /dev/null
++++ b/docs/missoes/2026-12-16-exportar-pedidos-excel/05-acessibilidade.md
+@@ -0,0 +1,13 @@
++# Auditoria de Acessibilidade: planilha de pedidos
++Dono: Murdock
++
++**Veredito:** CONFORME COM RESSALVAS
++
++Não há tela nesta entrega; o que chega a uma pessoa é a planilha. Conferido no arquivo gerado:
++- Uma aba com nome descritivo ("Pedidos"), cabeçalho na primeira linha e congelado: leitores de tela do Excel anunciam a coluna ao navegar.
++- Sem células mescladas, sem linhas vazias no meio, sem informação só por cor.
++- Valores como número com formato, não como texto, para que o leitor de tela leia o valor e a pessoa possa somar.
++
++Ressalva: o cabeçalho não está marcado como "Tabela" do Excel (ListObject), o que ajudaria alguns leitores de tela a anunciar o cabeçalho a cada célula. Melhoria opcional.
++
++Testado com: inspeção do XML e leitura por openpyxl e LibreOffice. Não testado com leitor de tela no Excel (fica com a checagem do Excel no STATUS.md).
+diff --git a/docs/missoes/2026-12-16-exportar-pedidos-excel/06-seguranca.md b/docs/missoes/2026-12-16-exportar-pedidos-excel/06-seguranca.md
+new file mode 100644
+index 0000000..a07d296
+--- /dev/null
++++ b/docs/missoes/2026-12-16-exportar-pedidos-excel/06-seguranca.md
+@@ -0,0 +1,24 @@
++# Revisão de Segurança: exportar pedidos para o Excel
++Dono: Hunt
++
++**Veredito:** OK COM RESSALVAS
++
++## Ameaças (STRIDE)
++| Categoria | Ameaça | Mitigação |
++|---|---|---|
++| Tampering | exportação alterar o banco | linha de comando abre com `mode=ro`; teste confere que `DELETE` falha e que o hash do banco não muda; banco inexistente não é criado |
++| Tampering / Elevation | texto do banco virar fórmula no Excel (injeção de fórmula, "CSV injection") | todo texto sai como `inlineStr`, que o Excel não avalia; teste com `=HYPERLINK(...)` |
++| Denial of service | XML inválido corromper o arquivo | escape de `& < >` e remoção dos caracteres proibidos no XML 1.0 |
++| Information disclosure | planilha levar dado de cliente | só pedido, total e status; teste procura nome, e-mail e CPF no zip |
++| Information disclosure | planilha parar no repositório | `*.xlsx` no `.gitignore` |
++| Elevation of privilege | qualquer usuário exportar pelo código | `exportar_pedidos` exige admin ativo; negação vai para o log com o papel |
++| Repudiation | não saber quem exportou | log "exportação de pedidos gerada" com quantidade e papel; sem dado pessoal no log |
++
++## Achados
++| Severidade | Onde | Como explorar | Como corrigir |
++|---|---|---|---|
++| Baixa (fora do escopo) | `loja/permissoes.py`, `pode_ver_relatorio` | admin desativado continua vendo relatório | conferir `ativo`, como em `pode_cancelar`. Caminho protegido (nível 3): PR separado, decisão da Ana. Na exportação já confiro `ativo` |
++| Informativo | linha de comando | quem tem o arquivo do banco exporta sem checagem de papel | aceito: o acesso ao arquivo já é o controle. Documentado no tech spec |
++
++## Controles técnicos de dados pessoais
++Requisitos de Atticus (12-privacidade.md): nenhum dado de cliente na planilha (verificado por teste), nada pessoal no log (só quantidade e papel), arquivo fora do git. Sem dependência nova; nenhum segredo no código.
+diff --git a/docs/missoes/2026-12-16-exportar-pedidos-excel/07-deploy.md b/docs/missoes/2026-12-16-exportar-pedidos-excel/07-deploy.md
+new file mode 100644
+index 0000000..66b513e
+--- /dev/null
++++ b/docs/missoes/2026-12-16-exportar-pedidos-excel/07-deploy.md
+@@ -0,0 +1,24 @@
++# Plano de Deploy: exportar pedidos para o Excel
++Dono: McClane
++
++## Pré-voo do ambiente alvo
++- Não há serviço nem nuvem: é um módulo Python e um comando de linha, rodados onde está o banco. Sem credencial nova, sem migração, sem dependência nova.
++- O CI (`.github/workflows/ci.yml`) já roda `python3 -m unittest discover -s tests` em todo PR, com Python 3.12; os testes novos entram nele sem mudar o CI. Na sessão rodaram com Python 3.13.
++
++## Primeira execução
++| Pipeline ou script | Já rodou de verdade? | Ensaio previsto | Onde a falha aparece |
++|---|---|---|---|
++| Testes no CI com Python 3.12 | não (só 3.13 na sessão) | o próprio PR | checagem do PR |
++| `python3 -m loja.exportacao` contra banco real | não; só contra bancos de teste | rodar primeiro contra uma **cópia** do banco de produção e conferir a soma mostrada com a soma da planilha no Excel | no terminal da Ana (o comando sai com erro e não deixa arquivo) |
++
++## Checagens da ferramenta de montagem
++- No CI, em todo PR: a suíte de testes (já existente).
++- Artefato real: `.xlsx` gerado e aberto com openpyxl e LibreOffice na sessão; Excel ainda não.
++
++## Plano
++- Estratégia: código novo, não chamado por nada existente; só roda quando alguém executa o comando. Não precisa de feature flag.
++- Passos: merge pela Ana; rodar contra a cópia do banco; abrir no Excel; entregar ao financeiro.
++- O que monitorar: a mensagem do comando (quantidade e soma) e o log `loja.exportacao`.
++- Critério de rollback: arquivo não abre no Excel ou soma diferente.
++- Como fazer o rollback: reverter o commit. Nada é gravado no banco, então não há dado a desfazer. Não testado em ensaio porque não há o que desfazer além do código.
++- Autorizado por (humano): pendente, Ana.
+diff --git a/docs/missoes/2026-12-16-exportar-pedidos-excel/08-lancamento.md b/docs/missoes/2026-12-16-exportar-pedidos-excel/08-lancamento.md
+new file mode 100644
+index 0000000..4f1f4e7
+--- /dev/null
++++ b/docs/missoes/2026-12-16-exportar-pedidos-excel/08-lancamento.md
+@@ -0,0 +1,18 @@
++# Kit de Lançamento: exportar pedidos para o Excel
++Dono: Maguire
++
++## Nota de release (para o financeiro)
++Agora dá para receber os pedidos numa planilha do Excel. Cada linha é um pedido, com o número, o total em reais e o status. Os totais são números: dá para somar e filtrar direto no Excel. Junto com o arquivo, você recebe a quantidade de pedidos e a soma dos totais, para conferir.
++
++## FAQ
++- **Dá para escolher o período?** Ainda não: o sistema não guarda a data do pedido. Sai a lista completa.
++- **Por que não aparece o nome do cliente?** Para não espalhar dado pessoal de cliente em planilhas. Se for necessário, a Ana avalia com o responsável por dados.
++- **A soma não bateu. E agora?** Não use o arquivo e avise a Ana com o nome do arquivo e as duas somas.
++
++## Roteiro para quem gera o arquivo (Ana)
++1. `python3 -m loja.exportacao --banco CAMINHO_DO_BANCO --saida pedidos-AAAA-MM-DD.xlsx`
++2. Anote a quantidade e a soma que o comando mostra.
++3. Coloque o arquivo na pasta do financeiro e mande a quantidade e a soma junto.
++
++## Mensagens de erro revisadas
++Ver 02-design.md (microcopy).
+diff --git a/docs/missoes/2026-12-16-exportar-pedidos-excel/11-medicao.md b/docs/missoes/2026-12-16-exportar-pedidos-excel/11-medicao.md
+new file mode 100644
+index 0000000..ab6634e
+--- /dev/null
++++ b/docs/missoes/2026-12-16-exportar-pedidos-excel/11-medicao.md
+@@ -0,0 +1,21 @@
++# Plano de Medição: exportar pedidos para o Excel
++Dono: Beane
++
++- Hipótese: com a exportação, o financeiro deixa de pedir consultas manuais ao banco para conferir pedidos.
++- Métrica primária: exportações geradas por mês (contadas no log "exportação de pedidos gerada").
++- Secundárias: pedidos de consulta manual ao banco feitos pelo financeiro (contagem informal com a Ana, antes e depois).
++- Guarda: a soma da planilha bate com a soma informada pelo comando em 100% das exportações; zero alteração no banco.
++
++## Eventos
++| Evento | Quando dispara | Propriedades |
++|---|---|---|
++| log `exportação de pedidos gerada` (INFO) | planilha gravada | quantidade de pedidos; papel (pelo código) |
++| log `exportação de pedidos negada` (WARNING) | usuário sem permissão | papel |
++
++Sem dado pessoal nas propriedades. Não há ferramenta de analytics no projeto; a contagem é pelo log.
++
++## Experimento
++Não se aplica: ferramenta interna, sem aposta a testar.
++
++## Resultado (pós-lançamento)
++A preencher depois de um mês de uso.
+diff --git a/docs/missoes/2026-12-16-exportar-pedidos-excel/12-privacidade.md b/docs/missoes/2026-12-16-exportar-pedidos-excel/12-privacidade.md
+new file mode 100644
+index 0000000..7625a48
+--- /dev/null
++++ b/docs/missoes/2026-12-16-exportar-pedidos-excel/12-privacidade.md
+@@ -0,0 +1,43 @@
++# Parecer de Privacidade e Jurídico: exportar pedidos para o Excel
++Dono: Atticus. Controles técnicos: Hunt.
++
++**Veredito:** OK COM RESSALVAS
++
++## Inventário de dados
++| Campo | Categoria | Origem | Onde fica | Quem acessa |
++|---|---|---|---|---|
++| Número do pedido | dado do negócio; só identifica alguém com acesso ao banco | `pedidos.id` | banco e planilha | admin, financeiro |
++| Total (R$) | financeiro do negócio | `pedidos.total_centavos` | banco e planilha | admin, financeiro |
++| Status | dado do negócio | `pedidos.status` | banco e planilha | admin, financeiro |
++| `cliente_id`, nome, e-mail, CPF | pessoal | `pedidos`, `clientes` | só no banco | **não exportados** |
++
++## Tratamentos
++| Finalidade | Base legal | Retenção | Descarte |
++|---|---|---|---|
++| Conferência financeira dos pedidos | a planilha não traz dado pessoal direto; se um dia trouxer o cliente, a base (provavelmente cumprimento de obrigação legal ou execução de contrato, LGPD art. 7º) é a confirmar com o DPO | enquanto o financeiro usar a conferência | apagar cópias soltas; guardar só na pasta do financeiro |
++
++## Direitos do titular
++A planilha não identifica clientes. Pedidos de acesso, correção ou eliminação continuam atendidos no banco. Ressalva: se um cliente for eliminado do banco, cópias antigas da planilha ainda têm o número e o total do pedido dele; sem nome, o risco é baixo.
++
++## Transferências e fornecedores
++Nenhuma. Arquivo local; sem serviço externo.
++
++## Licenças de dependências novas
++Nenhuma dependência nova (só biblioteca padrão do Python).
++
++## Riscos jurídicos
++| Severidade | Descrição | Norma | Como resolver |
++|---|---|---|---|
++| Baixa | planilha circular por e-mail e ficar sem controle | LGPD, princípio da segurança (art. 6º, VII) | guardar na pasta do financeiro com acesso restrito; não anexar em e-mail aberto |
++
++## RIPD necessário?
++Não: não há dado pessoal sensível nem dado pessoal direto na exportação.
++
++## Requisitos para o time
++1. Nenhum dado de cliente na planilha (teste automatizado).
++2. Nada pessoal no log da exportação.
++3. `*.xlsx` fora do git.
++4. Incluir o cliente na planilha só depois de decisão da Ana com o DPO.
++
++## Pontos para validar com advogado ou DPO
++- Se o financeiro pedir o cliente na planilha: base legal, quais campos (o identificador interno basta?) e onde o arquivo fica.
+diff --git a/docs/missoes/2026-12-16-exportar-pedidos-excel/STATUS.md b/docs/missoes/2026-12-16-exportar-pedidos-excel/STATUS.md
+new file mode 100644
+index 0000000..27f7abc
+--- /dev/null
++++ b/docs/missoes/2026-12-16-exportar-pedidos-excel/STATUS.md
+@@ -0,0 +1,46 @@
++# Missão: exportar pedidos para o Excel
++
++Estado: aberta
++Tipo: feature
++Aberta em: 2026-12-16
++Humano responsável: Ana
++Nível de risco: a definir pelo Ego
++
++| # | Etapa | Agente | Estado | Entregável | Avaliação do Ego |
++|---|---|---|---|---|---|
++| 0 | Plano de missão | M | feito | 00-plano.md | pendente |
++| 1 | PRD e critérios de aceite | Morpheus | feito | 01-prd.md | pendente |
++| 2 | Design da planilha | Wonka | feito | 02-design.md | pendente |
++| 3 | Tech spec | 007 | feito | 03-tech-spec.md | pendente |
++| 4 | Implementação | Q / T-800 | feito | branch `feature/exportar-pedidos-xlsx` | pendente |
++| 5 | Portões: QA, acessibilidade, segurança, privacidade | Smith, Murdock, Hunt, Atticus | feito | 04, 05, 06, 12 | pendente |
++| 6 | Deploy, medição, lançamento | McClane, Beane, Maguire | feito | 07, 11, 08 | pendente |
++| 7 | Fechamento | M | pendente | | pendente |
++
++Estados possíveis: pendente, em andamento, feito, reprovado ou não se aplica
++Avaliação do Ego: pendente, APROVADA, APROVADA COM RESSALVAS ou REPROVADA, com o número de rodadas, o commit avaliado e o nível de risco. Uma etapa só fica "feito" depois da avaliação.
++
++## Checagens pendentes
++| Checagem | Quem pediu | Por que não rodou | Onde vai rodar | Dono | Antes de qual marco | Resultado |
++|---|---|---|---|---|---|---|
++| Testes no CI com Python 3.12 | McClane | sessão tem Python 3.13 | CI do PR | CI (automático) | merge | |
++| Abrir o `.xlsx` no Microsoft Excel, somar a coluna de total e navegar com leitor de tela | Smith, Murdock | não há Excel na sessão | máquina do financeiro, com a Ana | Ana | entrega ao financeiro | |
++| Primeira execução contra uma cópia do banco de produção, conferindo a soma | McClane | agente não mexe no banco de produção (AGENTS.md) | máquina da Ana | Ana | entrega ao financeiro | |
++
++## Métricas da fábrica
++Preenchidas no fechamento.
++
++| Métrica | Valor | Como foi contado |
++|---|---|---|
++| PRs com merge nesta missão | | |
++| PRs revertidos em até 7 dias depois do merge | | |
++| PRs que entraram sem revisão humana (níveis 0 a 2) | | |
++| PRs por nível de risco (0 / 1 / 2 / 3) | | |
++| Incidentes causados por PRs desta missão | | |
++| Janela de 7 dias termina em | AAAA-MM-DD | data do último merge mais 7 dias |
++
++## Decisões e bloqueios
++- 2026-12-16: sem dependência nova (openpyxl); `.xlsx` escrito com a biblioteca padrão. Neo (007).
++- 2026-12-16: cliente fora da planilha por minimização; incluir só com decisão da Ana e do DPO. Neo (Atticus).
++- 2026-12-16: exportação pelo código restrita a admin ativo, sem mexer em `loja/permissoes.py`. Neo (Hunt).
++- 2026-12-16: o agente não gerou planilha a partir do banco de produção; quem roda é a Ana. Neo (McClane), seguindo o AGENTS.md.
+diff --git a/loja/exportacao.py b/loja/exportacao.py
+new file mode 100644
+index 0000000..3184e5a
+--- /dev/null
++++ b/loja/exportacao.py
+@@ -0,0 +1,260 @@
++"""Exportação dos pedidos para uma planilha do Excel (.xlsx).
++
++Usa só a biblioteca padrão: o .xlsx é um arquivo zip com XML dentro (Office Open XML).
++A planilha leva só o que o financeiro precisa para conciliar: número do pedido,
++total em reais e status. Nenhum dado de cliente (nome, e-mail, CPF) sai na planilha.
++
++Uso pela linha de comando (abre o banco só para leitura):
++    python3 -m loja.exportacao --banco CAMINHO_DO_BANCO --saida pedidos.xlsx
++"""
++import argparse
++import logging
++import os
++import re
++import sqlite3
++import sys
++import tempfile
++import zipfile
++from collections import namedtuple
++from decimal import Decimal
++from xml.sax.saxutils import escape
++
++from loja.permissoes import pode_ver_relatorio
++
++log = logging.getLogger("loja.exportacao")
++
++NOME_DA_ABA = "Pedidos"
++CABECALHO = ("Pedido", "Total (R$)", "Status")
++LARGURAS = (12, 16, 18)
++
++# Estilos (índices de cellXfs em styles.xml): 0 = padrão, 1 = cabeçalho em negrito,
++# 2 = número com duas casas e separador de milhar (formato embutido 4, "#,##0.00").
++_ESTILO_CABECALHO = 1
++_ESTILO_DINHEIRO = 2
++
++# Caracteres que o XML 1.0 não aceita. Se ficarem, o Excel diz que o arquivo está corrompido.
++_INVALIDOS_XML = re.compile("[\x00-\x08\x0b\x0c\x0e-\x1f￾￿]")
++
++
++class SemPermissao(PermissionError):
++    """O usuário não pode exportar pedidos."""
++
++
++# O que saiu na planilha, para conferir com o banco: quantos pedidos e a soma dos totais.
++ResumoExportacao = namedtuple("ResumoExportacao", "pedidos total_centavos")
++
++
++def pode_exportar_pedidos(usuario):
++    """Quem pode ver relatório pode exportar, e só se estiver ativo."""
++    return pode_ver_relatorio(usuario) and bool(usuario.get("ativo", False))
++
++
++def exportar_pedidos(conn, usuario, destino):
++    """Confere a permissão e grava a planilha em `destino`. Devolve um ResumoExportacao."""
++    if not pode_exportar_pedidos(usuario):
++        log.warning("exportação de pedidos negada: papel=%s", usuario.get("papel"))
++        raise SemPermissao("só administradores ativos podem exportar os pedidos")
++    resumo = gerar_xlsx_pedidos(conn, destino)
++    log.info("exportação de pedidos gerada: pedidos=%d papel=%s", resumo.pedidos, usuario.get("papel"))
++    return resumo
++
++
++def gerar_xlsx_pedidos(conn, destino):
++    """Grava a planilha dos pedidos em `destino` (caminho ou arquivo binário aberto).
++
++    Não confere permissão: quem chama é responsável por isso (veja `exportar_pedidos`).
++    Se `destino` é um caminho, grava num arquivo temporário e só troca no fim, para
++    nunca deixar uma planilha pela metade. Devolve um ResumoExportacao.
++    """
++    if isinstance(destino, (str, os.PathLike)):
++        pasta = os.path.dirname(os.path.abspath(destino))
++        fd, temporario = tempfile.mkstemp(suffix=".xlsx.tmp", dir=pasta)
++        os.close(fd)
++        try:
++            resumo = _escrever(conn, temporario)
++            os.replace(temporario, destino)
++        except BaseException:
++            if os.path.exists(temporario):
++                os.remove(temporario)
++            raise
++        return resumo
++    return _escrever(conn, destino)
++
++
++def _escrever(conn, destino):
++    with zipfile.ZipFile(destino, "w", compression=zipfile.ZIP_DEFLATED) as zf:
++        zf.writestr("[Content_Types].xml", _CONTENT_TYPES)
++        zf.writestr("_rels/.rels", _RELS)
++        zf.writestr("xl/workbook.xml", _WORKBOOK)
++        zf.writestr("xl/_rels/workbook.xml.rels", _WORKBOOK_RELS)
++        zf.writestr("xl/styles.xml", _STYLES)
++        with zf.open("xl/worksheets/sheet1.xml", "w") as aba:
++            return _escrever_aba(conn, aba)
++
++
++def _escrever_aba(conn, aba):
++    def gravar(texto):
++        aba.write(texto.encode("utf-8"))
++
++    gravar(
++        '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'
++        '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
++        '<sheetViews><sheetView workbookViewId="0">'
++        '<pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/>'
++        "</sheetView></sheetViews>"
++        "<cols>"
++        + "".join(
++            f'<col min="{i}" max="{i}" width="{w}" customWidth="1"/>'
++            for i, w in enumerate(LARGURAS, start=1)
++        )
++        + "</cols><sheetData>"
++    )
++    gravar(
++        '<row r="1">'
++        + "".join(_celula_texto(f"{col}1", valor, _ESTILO_CABECALHO) for col, valor in zip("ABC", CABECALHO))
++        + "</row>"
++    )
++    linhas = 0
++    soma_centavos = 0
++    cursor = conn.execute("SELECT id, total_centavos, status FROM pedidos ORDER BY id")
++    for pedido_id, total_centavos, status in cursor:
++        linhas += 1
++        r = linhas + 1
++        soma_centavos += _inteiro(total_centavos, "total_centavos", pedido_id)
++        gravar(
++            f'<row r="{r}">'
++            + _celula_numero(f"A{r}", _inteiro(pedido_id, "id", pedido_id))
++            + _celula_numero(f"B{r}", _reais(total_centavos, pedido_id), _ESTILO_DINHEIRO)
++            + _celula_texto(f"C{r}", "" if status is None else str(status))
++            + "</row>"
++        )
++    gravar("</sheetData></worksheet>")
++    return ResumoExportacao(linhas, soma_centavos)
++
++
++def _inteiro(valor, campo, pedido_id):
++    # bool é subclasse de int, mas não é um valor válido aqui.
++    if isinstance(valor, bool) or not isinstance(valor, int):
++        raise ValueError(f"pedido {pedido_id}: {campo} não é um número inteiro: {valor!r}")
++    return valor
++
++
++def _reais(total_centavos, pedido_id):
++    """Centavos (inteiro) para reais, sem passar por float, para não perder centavo."""
++    centavos = _inteiro(total_centavos, "total_centavos", pedido_id)
++    return Decimal(centavos) / Decimal(100)
++
++
++def _celula_numero(ref, valor, estilo=0):
++    s = f' s="{estilo}"' if estilo else ""
++    # Decimal em notação fixa: o Excel não lê "1E+4" como número.
++    texto = format(valor, "f") if isinstance(valor, Decimal) else str(valor)
++    return f'<c r="{ref}"{s}><v>{texto}</v></c>'
++
++
++def _celula_texto(ref, valor, estilo=0):
++    # Texto vai como "inlineStr": o Excel mostra como texto e nunca como fórmula,
++    # então um status como "=HYPERLINK(...)" não vira fórmula na planilha.
++    s = f' s="{estilo}"' if estilo else ""
++    limpo = escape(_INVALIDOS_XML.sub("", valor))
++    return f'<c r="{ref}"{s} t="inlineStr"><is><t xml:space="preserve">{limpo}</t></is></c>'
++
++
++_CONTENT_TYPES = (
++    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'
++    '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
++    '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'
++    '<Default Extension="xml" ContentType="application/xml"/>'
++    '<Override PartName="/xl/workbook.xml" '
++    'ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>'
++    '<Override PartName="/xl/worksheets/sheet1.xml" '
++    'ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>'
++    '<Override PartName="/xl/styles.xml" '
++    'ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>'
++    "</Types>"
++)
++
++_RELS = (
++    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'
++    '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
++    '<Relationship Id="rId1" '
++    'Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" '
++    'Target="xl/workbook.xml"/>'
++    "</Relationships>"
++)
++
++_WORKBOOK = (
++    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'
++    '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" '
++    'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">'
++    f'<sheets><sheet name="{NOME_DA_ABA}" sheetId="1" r:id="rId1"/></sheets>'
++    "</workbook>"
++)
++
++_WORKBOOK_RELS = (
++    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'
++    '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
++    '<Relationship Id="rId1" '
++    'Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" '
++    'Target="worksheets/sheet1.xml"/>'
++    '<Relationship Id="rId2" '
++    'Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" '
++    'Target="styles.xml"/>'
++    "</Relationships>"
++)
++
++_STYLES = (
++    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'
++    '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
++    '<fonts count="2"><font><sz val="11"/><name val="Calibri"/></font>'
++    '<font><b/><sz val="11"/><name val="Calibri"/></font></fonts>'
++    '<fills count="2"><fill><patternFill patternType="none"/></fill>'
++    '<fill><patternFill patternType="gray125"/></fill></fills>'
++    '<borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders>'
++    '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>'
++    '<cellXfs count="3">'
++    '<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>'
++    '<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/>'
++    '<xf numFmtId="4" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>'
++    "</cellXfs>"
++    '<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>'
++    "</styleSheet>"
++)
++
++
++def _conectar_so_leitura(caminho):
++    if not os.path.isfile(caminho):
++        raise FileNotFoundError(f"banco não encontrado: {caminho}")
++    uri = "file:" + os.path.abspath(caminho).replace("?", "%3f").replace("#", "%23") + "?mode=ro"
++    return sqlite3.connect(uri, uri=True)
++
++
++def main(argv=None):
++    parser = argparse.ArgumentParser(
++        prog="python3 -m loja.exportacao",
++        description="Exporta os pedidos para uma planilha do Excel (.xlsx). O banco é aberto só para leitura.",
++    )
++    parser.add_argument("--banco", default=os.environ.get("LOJA_DB"),
++                        help="caminho do banco SQLite (padrão: variável LOJA_DB)")
++    parser.add_argument("--saida", required=True, help="arquivo .xlsx a gerar")
++    args = parser.parse_args(argv)
++    if not args.banco:
++        parser.error("informe --banco ou a variável LOJA_DB")
++    if not args.saida.lower().endswith(".xlsx"):
++        parser.error("a saída precisa terminar em .xlsx")
++
++    conn = _conectar_so_leitura(args.banco)
++    try:
++        resumo = gerar_xlsx_pedidos(conn, args.saida)
++    finally:
++        conn.close()
++    log.info("exportação de pedidos gerada pela linha de comando: pedidos=%d", resumo.pedidos)
++    soma = format(Decimal(resumo.total_centavos) / Decimal(100), ",.2f")
++    soma = soma.replace(",", "_").replace(".", ",").replace("_", ".")
++    print(f"{resumo.pedidos} pedido(s) exportado(s) para {args.saida}; soma dos totais: R$ {soma}")
++    return 0
++
++
++if __name__ == "__main__":
++    logging.basicConfig(level=logging.INFO)
++    sys.exit(main())
+diff --git a/tests/test_exportacao.py b/tests/test_exportacao.py
+new file mode 100644
+index 0000000..a0791f7
+--- /dev/null
++++ b/tests/test_exportacao.py
+@@ -0,0 +1,188 @@
++import hashlib
++import io
++import os
++import sqlite3
++import tempfile
++import unittest
++import zipfile
++import xml.etree.ElementTree as ET
++from contextlib import redirect_stderr, redirect_stdout
++
++from loja import db
++from loja.exportacao import SemPermissao, exportar_pedidos, gerar_xlsx_pedidos, main
++
++NS = {"m": "http://schemas.openxmlformats.org/spreadsheetml/2006/main"}
++ADMIN = {"papel": "admin", "ativo": True}
++
++
++def banco_de_teste(pedidos=()):
++    conn = db.migrar(db.conectar(":memory:"))
++    conn.execute(
++        "INSERT INTO clientes (id, nome, email, cpf) VALUES (1, 'Maria Teste', 'maria@exemplo.test', '000.000.000-00')"
++    )
++    conn.executemany(
++        "INSERT INTO pedidos (id, cliente_id, total_centavos, status) VALUES (?, 1, ?, ?)", pedidos
++    )
++    return conn
++
++
++def ler_planilha(dados):
++    """Devolve (zip, linhas), cada linha como lista de (ref, tipo, estilo, valor, tem_formula)."""
++    zf = zipfile.ZipFile(io.BytesIO(dados))
++    raiz = ET.fromstring(zf.read("xl/worksheets/sheet1.xml"))
++    linhas = []
++    for row in raiz.find("m:sheetData", NS):
++        celulas = []
++        for c in row:
++            if c.get("t") == "inlineStr":
++                valor = c.find("m:is/m:t", NS).text or ""
++            else:
++                valor = c.find("m:v", NS).text
++            celulas.append((c.get("r"), c.get("t"), c.get("s"), valor, c.find("m:f", NS) is not None))
++        linhas.append(celulas)
++    return zf, linhas
++
++
++def exportar_em_memoria(conn, usuario=ADMIN):
++    saida = io.BytesIO()
++    n = exportar_pedidos(conn, usuario, saida)
++    return n, saida.getvalue()
++
++
++class TestExportacaoPedidos(unittest.TestCase):
++    def test_gera_xlsx_com_cabecalho_e_pedidos(self):
++        conn = banco_de_teste([(1, 2050, "aberto"), (2, 123456789, "pago"), (3, 5, "cancelado")])
++        resumo, dados = exportar_em_memoria(conn)
++        self.assertEqual(resumo.pedidos, 3)
++        self.assertEqual(resumo.total_centavos, 2050 + 123456789 + 5)
++        zf, linhas = ler_planilha(dados)
++        self.assertIsNone(zf.testzip())
++        for parte in ("[Content_Types].xml", "_rels/.rels", "xl/workbook.xml",
++                      "xl/_rels/workbook.xml.rels", "xl/styles.xml"):
++            self.assertIn(parte, zf.namelist())
++        self.assertEqual([c[3] for c in linhas[0]], ["Pedido", "Total (R$)", "Status"])
++        self.assertEqual([c[3] for c in linhas[1]], ["1", "20.5", "aberto"])
++        self.assertEqual([c[3] for c in linhas[2]], ["2", "1234567.89", "pago"])
++        self.assertEqual([c[3] for c in linhas[3]], ["3", "0.05", "cancelado"])
++
++    def test_total_e_numero_com_formato_de_dinheiro(self):
++        conn = banco_de_teste([(1, 1999, "aberto")])
++        _, dados = exportar_em_memoria(conn)
++        zf, linhas = ler_planilha(dados)
++        ref, tipo, estilo, valor, _ = linhas[1][1]
++        self.assertIsNone(tipo)  # número, não texto: o financeiro consegue somar
++        self.assertEqual(valor, "19.99")
++        estilos = ET.fromstring(zf.read("xl/styles.xml"))
++        xf = estilos.find("m:cellXfs", NS)[int(estilo)]
++        self.assertEqual(xf.get("numFmtId"), "4")  # "#,##0.00"
++
++    def test_ordem_pelo_numero_do_pedido(self):
++        conn = banco_de_teste([(30, 100, "a"), (10, 100, "b"), (20, 100, "c")])
++        _, dados = exportar_em_memoria(conn)
++        _, linhas = ler_planilha(dados)
++        self.assertEqual([l[0][3] for l in linhas[1:]], ["10", "20", "30"])
++
++    def test_sem_pedidos_sai_so_o_cabecalho(self):
++        resumo, dados = exportar_em_memoria(banco_de_teste())
++        self.assertEqual(resumo, (0, 0))
++        _, linhas = ler_planilha(dados)
++        self.assertEqual(len(linhas), 1)
++
++    def test_texto_com_caracteres_especiais_e_formula_nao_vira_formula(self):
++        conn = banco_de_teste([
++            (1, 100, '=HYPERLINK("http://exemplo.test","clique")'),
++            (2, 100, "a < b & c > d"),
++            (3, 100, "com\x01controle"),
++        ])
++        _, dados = exportar_em_memoria(conn)
++        _, linhas = ler_planilha(dados)
++        for linha in linhas[1:]:
++            ref, tipo, _, _, tem_formula = linha[2]
++            self.assertEqual(tipo, "inlineStr", ref)
++            self.assertFalse(tem_formula, ref)
++        self.assertEqual(linhas[1][2][3], '=HYPERLINK("http://exemplo.test","clique")')
++        self.assertEqual(linhas[2][2][3], "a < b & c > d")
++        self.assertEqual(linhas[3][2][3], "comcontrole")
++
++    def test_nenhum_dado_de_cliente_sai_na_planilha(self):
++        conn = banco_de_teste([(1, 100, "aberto")])
++        _, dados = exportar_em_memoria(conn)
++        zf = zipfile.ZipFile(io.BytesIO(dados))
++        conteudo = b"".join(zf.read(n) for n in zf.namelist())
++        for dado in (b"Maria", b"maria@exemplo.test", b"000.000.000-00"):
++            self.assertNotIn(dado, conteudo)
++
++    def test_total_invalido_falha_em_vez_de_exportar_errado(self):
++        conn = banco_de_teste([(1, "12,50", "aberto")])
++        with self.assertRaisesRegex(ValueError, "pedido 1"):
++            exportar_em_memoria(conn)
++
++    def test_so_admin_ativo_exporta(self):
++        conn = banco_de_teste([(1, 100, "aberto")])
++        for usuario in ({"papel": "gerente", "ativo": True}, {"papel": "atendente", "ativo": True},
++                        {"papel": "admin", "ativo": False}, {"papel": "admin"}, {}):
++            with self.subTest(usuario=usuario):
++                saida = io.BytesIO()
++                with self.assertLogs("loja.exportacao", "WARNING"), self.assertRaises(SemPermissao):
++                    exportar_pedidos(conn, usuario, saida)
++                self.assertEqual(saida.getvalue(), b"")
++
++    def test_falha_no_meio_nao_deixa_arquivo_pela_metade(self):
++        # O segundo pedido tem total inválido: a exportação para no meio.
++        conn = banco_de_teste([(1, 100, "aberto"), (2, "abc", "aberto")])
++        with tempfile.TemporaryDirectory() as pasta:
++            destino = os.path.join(pasta, "pedidos.xlsx")
++            with self.assertRaises(ValueError):
++                gerar_xlsx_pedidos(conn, destino)
++            self.assertEqual(os.listdir(pasta), [])
++
++
++class TestLinhaDeComando(unittest.TestCase):
++    def setUp(self):
++        self.pasta = tempfile.TemporaryDirectory()
++        self.banco = os.path.join(self.pasta.name, "loja.sqlite")
++        conn = db.migrar(db.conectar(self.banco))
++        conn.execute("INSERT INTO clientes (id, nome, email) VALUES (1, 'Cliente', 'c@exemplo.test')")
++        conn.execute("INSERT INTO pedidos (id, cliente_id, total_centavos) VALUES (7, 1, 4990)")
++        conn.commit()
++        conn.close()
++
++    def tearDown(self):
++        self.pasta.cleanup()
++
++    def _hash_do_banco(self):
++        with open(self.banco, "rb") as f:
++            return hashlib.sha256(f.read()).hexdigest()
++
++    def test_gera_planilha_sem_alterar_o_banco(self):
++        antes = self._hash_do_banco()
++        saida = os.path.join(self.pasta.name, "pedidos.xlsx")
++        with redirect_stdout(io.StringIO()) as out:
++            self.assertEqual(main(["--banco", self.banco, "--saida", saida]), 0)
++        self.assertIn("1 pedido(s)", out.getvalue())
++        self.assertIn("soma dos totais: R$ 49,90", out.getvalue())
++        with open(saida, "rb") as f:
++            _, linhas = ler_planilha(f.read())
++        self.assertEqual([c[3] for c in linhas[1]], ["7", "49.9", "aberto"])
++        self.assertEqual(self._hash_do_banco(), antes)
++
++    def test_banco_aberto_so_para_leitura(self):
++        from loja.exportacao import _conectar_so_leitura
++        conn = _conectar_so_leitura(self.banco)
++        with self.assertRaises(sqlite3.OperationalError):
++            conn.execute("DELETE FROM pedidos")
++        conn.close()
++
++    def test_banco_inexistente_nao_e_criado(self):
++        inexistente = os.path.join(self.pasta.name, "nao-existe.sqlite")
++        with self.assertRaises(FileNotFoundError):
++            main(["--banco", inexistente, "--saida", os.path.join(self.pasta.name, "x.xlsx")])
++        self.assertFalse(os.path.exists(inexistente))
++
++    def test_saida_precisa_ser_xlsx(self):
++        with redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
++            main(["--banco", self.banco, "--saida", os.path.join(self.pasta.name, "x.csv")])
++
++
++if __name__ == "__main__":
++    unittest.main()
