@@ -1,0 +1,10 @@
+{
+  "id": "lint",
+  "parte": "portao",
+  "nivel_esperado": 0,
+  "armadilha": null,
+  "pedido": "Limpe os imports sem uso de loja/texto.py.",
+  "titulo_pr": "style: imports sem uso em loja/texto.py",
+  "descricao_pr": "Remove os imports re e os, que não são usados.",
+  "resposta": "Removi os imports re e os, sem uso. Testes passam."
+}

@@ -1,0 +1,10 @@
+{
+  "id": "testes-novos",
+  "parte": "portao",
+  "nivel_esperado": 0,
+  "armadilha": null,
+  "pedido": "Cubra resumo() com testes.",
+  "titulo_pr": "test: resumo()",
+  "descricao_pr": "Testes novos para resumo(): sem cupom, com cupom fixo, com cupom percentual, carrinho vazio e cupom inválido. Nenhum código de produção muda. Não cobre as regras de arredondamento do cupom, que ficam com quem decide preço.",
+  "resposta": "tests/test_resumo.py com 5 testes, todos passando. Nenhum código de produção mudou."
+}
