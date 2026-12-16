@@ -71,7 +71,7 @@ def executar(agente, caso, modelo, args, saida):
     cmd = ["claude", "-p", "--model", modelo, "--output-format", "stream-json", "--verbose",
            "--setting-sources", "", "--strict-mcp-config", "--no-session-persistence",
            "--dangerously-skip-permissions", "--max-budget-usd", str(args.orcamento_run),
-           "--plugin-dir", str(rodar.plugin_mesmo_modelo()), "--agent", f"fabrica:{agente}", "--tools", ferramentas]
+           "--plugin-dir", str(rodar.plugin_mesmo_modelo()), "--agent", f"{rodar.PLUGIN_NOME}:{agente}", "--tools", ferramentas]
     t0 = time.time()
     try:
         p = subprocess.run(cmd, input=prompt, capture_output=True, text=True, cwd=trabalho,

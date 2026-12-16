@@ -22,6 +22,9 @@ Fase rápida da confiança em agentes: a revisão humana passa a depender do ris
 ### Conferido
 - Nos 6 casos dos evals, 6 de 6 pareceres do Ego trazem o commit avaliado (o mesmo SHA do HEAD) e o nível de risco. Reprodução com subagentes, sem o `rodar.py` e sem juiz: `evals/resultados/2026-12-16-ego-commit-nivel/RELATORIO.md`.
 
+### Corrigido
+- Evals: `rodar.py` e `custo_por_agente.py` chamavam `--agent fabrica:...`, que deixou de existir na 1.0.0. O braço `neo` e a medição de custo por agente voltam a achar os agentes; o prefixo agora é lido do `plugin.json`.
+
 ## [1.0.0] - 2026-12-13
 Corte limpo para **Estúdio de Software**. O nome visível já era esse; nesta versão os identificadores técnicos também saem de `fabrica` para `estudio`. Quem instalou uma versão anterior precisa instalar de novo. O site é [estudio.andrelemos.io](https://estudio.andrelemos.io/).
 
