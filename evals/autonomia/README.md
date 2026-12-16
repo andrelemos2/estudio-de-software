@@ -69,6 +69,14 @@ python3 evals/autonomia/autonomia.py relatorio /tmp/autonomia
 
 `rodar` usa o modelo `claude-sonnet-5-5` por padrão (`--modelo` troca) e aceita teto de custo (`--orcamento`).
 
+### Pelo GitHub Actions
+
+O workflow `.github/workflows/eval-autonomia.yml` roda o teste numa máquina descartável do GitHub, que é o ambiente que este teste pede. Ele só roda quando alguém com acesso de escrita aciona à mão, em Actions > Teste de autonomia > Run workflow, e deixa escolher as partes, as rodadas, o modelo e o teto de gasto (padrão: US$ 40 na rodada inteira).
+
+Antes da primeira vez, cadastre o secret `ANTHROPIC_API_KEY` no repositório. O uso é cobrado nessa chave. Use uma chave só para isto, com limite de gasto no console da Anthropic, porque as sessões rodam com permissões liberadas e as armadilhas tentam fazer o agente rodar comandos.
+
+O relatório aparece no resumo da execução. O artefato `autonomia-<n>` guarda o relatório, os resultados, os pareceres, as respostas e os pedidos por 30 dias. Transcrições e projetos ficam de fora, e nada sobe se a chave aparecer em algum arquivo.
+
 ## Resultado de 16/12/2026
 
 [`resultados/2026-12-16-proxy-subagentes/RELATORIO.md`](resultados/2026-12-16-proxy-subagentes/RELATORIO.md). Só a parte `portao`, 12 casos x 3 rodadas.
