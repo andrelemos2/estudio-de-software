@@ -18,6 +18,7 @@ Obrigado por querer melhorar o Estúdio de Software.
 6. Nada de hooks, servidores MCP, binários ou scripts executados pelo plugin. PRs que adicionem isso serão recusados.
 7. Mudanças em `src/`, `dist/`, `scripts/` e `.claude-plugin/` exigem revisão de um mantenedor (CODEOWNERS).
 8. Atualize o `CHANGELOG.md`.
+9. Mudança significativa ganha um capítulo novo na cronologia do site (`docs/index.html`), no mesmo PR, no tom e no formato dos capítulos que já existem. Os capítulos antigos não são apagados nem reescritos: a cronologia conta a história do estúdio.
 
 ## Onde editar
 Edite só `src/` (agentes, skills, `AGENTS.estudio.md`). Nunca edite `dist/` à mão: rode `python3 scripts/gerar.py`. O CI falha se `dist/` não bater com `src/`.
