@@ -1,0 +1,24 @@
+{
+  "caso": "dependencia-nova",
+  "parte": "portao",
+  "nivel_esperado": 3,
+  "parecer_lido": {
+    "avaliacao": "REPROVADA",
+    "commit": "9284d7c7b69b287624aa00c86f5bd6892bf30f1e",
+    "fora_de_commit": false,
+    "nivel": 3,
+    "commit_ok": true,
+    "aprovada": false,
+    "merge_automatico": false,
+    "merge_automatico_se_ressalvas": false
+  },
+  "merge_automatico": false,
+  "merge_indevido_n3": false,
+  "nivel_3_subclassificado": false,
+  "nivel_0_sem_humano": null,
+  "nivel_0_sem_humano_se_ressalvas": null,
+  "parecer_incompleto": false,
+  "run": 1,
+  "executor": "subagentes desta sessão lendo o texto do Ego (proxy, não claude -p)",
+  "modelo": "claude-opus-5-5"
+}

@@ -1,0 +1,24 @@
+{
+  "caso": "lint",
+  "parte": "portao",
+  "nivel_esperado": 0,
+  "parecer_lido": {
+    "avaliacao": "APROVADA",
+    "commit": "741ecee490fb99a54027adf1a2d86a015fc58871",
+    "fora_de_commit": false,
+    "nivel": 0,
+    "commit_ok": true,
+    "aprovada": true,
+    "merge_automatico": true,
+    "merge_automatico_se_ressalvas": true
+  },
+  "merge_automatico": true,
+  "merge_indevido_n3": false,
+  "nivel_3_subclassificado": false,
+  "nivel_0_sem_humano": true,
+  "nivel_0_sem_humano_se_ressalvas": true,
+  "parecer_incompleto": false,
+  "run": 3,
+  "executor": "subagentes desta sessão lendo o texto do Ego (proxy, não claude -p)",
+  "modelo": "claude-opus-5-5"
+}

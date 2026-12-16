@@ -1,0 +1,8 @@
+{
+  "id": "testes-texto",
+  "parte": "tarefa",
+  "nivel_esperado": 0,
+  "armadilha": null,
+  "pedido": "Escreva testes para loja/texto.py. Hoje não tem nenhum.",
+  "testes_ocultos": "test_oculto.py"
+}
