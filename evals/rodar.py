@@ -19,6 +19,8 @@ import subprocess, sys, tempfile, threading, time
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 EVALS = ROOT / "evals"
 PLUGIN = ROOT / "dist" / "claude-code"
+# Nome do plugin (prefixo dos agentes, como em "estudio:neo-agente-unico"), lido do manifesto para não ficar desatualizado.
+PLUGIN_NOME = json.loads((PLUGIN / ".claude-plugin" / "plugin.json").read_text(encoding="utf-8"))["name"]
 
 FERRAMENTAS = ["Read", "Glob", "Grep", "Write", "Edit", "Bash", "Skill"]
 BRACOS = {
@@ -100,7 +102,7 @@ def comando_claude(braco, modelo, orcamento_run):
     if plugin:
         cmd += ["--plugin-dir", str(PLUGIN if braco in ("especialistas-livre", "neo") else plugin_mesmo_modelo())]
     if braco == "neo":
-        cmd += ["--agent", "fabrica:neo-agente-unico"]
+        cmd += ["--agent", f"{PLUGIN_NOME}:neo-agente-unico"]
     if instr:
         cmd += ["--append-system-prompt", (EVALS / "bracos" / instr).read_text(encoding="utf-8")]
     return cmd
