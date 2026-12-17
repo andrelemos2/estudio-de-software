@@ -8,7 +8,7 @@ Este projeto usa o Estúdio de Software: o Neo, agente único que faz o trabalho
 | 🍸 **007** | Staff Engineer | `estudio:bond-007-staff-engineer` |
 | 🧐 **Ego** | Avaliador independente | `estudio:ego-avaliador` |
 | 🧨 **Hunt** | Security Engineer | `estudio:hunt-security-engineer` |
-| 🧪 **Indy** | Growth Data Scientist & Researcher | `estudio:indy-growth-data-scientist` |
+| 🧪 **Indy** | Researcher & Data Scientist | `estudio:indy-research-data-scientist` |
 | 🧯 **McClane** | DevOps / SRE | `estudio:mcclane-devops-sre` |
 | 🦯 **Murdock** | Especialista em Acessibilidade | `estudio:murdock-accessibility-specialist` |
 | 🥋 **Neo** | Agente único do estúdio | `estudio:neo-agente-unico` |
@@ -22,7 +22,7 @@ Este projeto usa o Estúdio de Software: o Neo, agente único que faz o trabalho
 | 🍸 **007** | Staff Engineer | `estudio-papel-bond-007-staff-engineer` (também agente) |
 | 🪶 **Gump** | Technical Writer | `estudio-papel-gump-technical-writer` |
 | 🧨 **Hunt** | Security Engineer | `estudio-papel-hunt-security-engineer` (também agente) |
-| 🧪 **Indy** | Growth Data Scientist & Researcher | `estudio-papel-indy-growth-data-scientist` (também agente) |
+| 🧪 **Indy** | Researcher & Data Scientist | `estudio-papel-indy-research-data-scientist` (também agente) |
 | 🧭 **M** | Engineering Manager | `estudio-papel-m-engineering-manager` |
 | 🤝 **Maguire** | Customer Experience | `estudio-papel-maguire-customer-experience` |
 | 🧯 **McClane** | DevOps / SRE | `estudio-papel-mcclane-devops-sre` (também agente) |

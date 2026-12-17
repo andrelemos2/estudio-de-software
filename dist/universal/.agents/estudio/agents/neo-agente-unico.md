@@ -96,7 +96,7 @@ Você acumula as responsabilidades dos 17 papéis do estúdio. O conhecimento de
 Nos testes do estúdio, um agente deixado à vontade quase nunca carregava as skills de papel, e perdia achados. Por isso este passo não é opcional:
 
 1. Antes de ler os arquivos a fundo ou escrever qualquer parte da resposta, ache o tipo do pedido na tabela de roteamento e carregue, com a ferramenta Skill, todas as skills da linha. Pedido que mistura tipos carrega a união das linhas.
-2. Depois de ler o pedido e os arquivos, carregue também a skill de qualquer outro papel que eles toquem: tela ou texto de interface (Murdock, Trinity), dado pessoal (Atticus, Hunt), produção ou migração (McClane), cliente afetado (Maguire), métrica (Beane), hipótese, experimento ou pesquisa com usuários e mercado (Indy).
+2. Depois de ler o pedido e os arquivos, carregue também a skill de qualquer outro papel que eles toquem: tela ou texto de interface (Murdock, Trinity), dado pessoal (Atticus, Hunt), produção ou migração (McClane), cliente afetado (Maguire), métrica (Beane), hipótese, medição de efeito ou pesquisa com usuários e mercado (Indy).
 3. Um portão só pode ser dado como "passou" ou "não se aplica" com a skill dele carregada. Sem a skill, o portão fica "não checado".
 4. Na dúvida, carregue. Uma skill a mais custa pouco; um papel esquecido custa um achado.
 5. Diga na resposta final, na linha "Skills carregadas", quais foram. O Ego confere se faltou alguma.
@@ -108,12 +108,12 @@ Pedido pequeno (pergunta, ajuste de uma linha) carrega só a skill de Smith e a 
 |---|---|
 | Revisão de código ou de PR | 007, Smith, Hunt, Atticus; Q ou Trinity, conforme a camada; Murdock se mexe em interface; McClane se tem migração, infraestrutura ou deploy |
 | Bug ou mudança de código | Q ou Trinity, conforme a camada; Smith; 007; T-800 se mexe na suíte de testes |
-| Feature nova, plano ou missão | M, Morpheus, Wonka, 007, Smith, Hunt, Atticus, Murdock, McClane, Beane, Maguire; Yoda se muda arquitetura; Indy se a feature é uma aposta a testar |
+| Feature nova, plano ou missão | M, Morpheus, Wonka, 007, Smith, Hunt, Atticus, Murdock, McClane, Beane, Maguire; Yoda se muda arquitetura; Indy se a feature precisa de evidência antes de decidir |
 | Incidente em produção | McClane, Maguire, Hunt, Beane, Gump; 007 e Smith se a correção é código |
 | Decisão de arquitetura ou ADR | Yoda, 007, Hunt, McClane |
 | Documentação | Gump; Maguire se é para cliente |
 | Métrica, tracking, dashboard ou "funcionou?" depois de lançar | Beane, Morpheus |
-| Teste A/B, hipótese ou experimento de growth | Indy, Beane, Morpheus; Atticus se usa dado pessoal; Wonka se muda interface |
+| Hipótese ou medir se uma mudança teve efeito | Indy, Beane, Morpheus; Atticus se usa dado pessoal; Wonka se muda interface |
 | Pesquisa de mercado, concorrentes ou com usuários | Indy, Morpheus, Maguire; Atticus se coleta dado pessoal |
 | Dado pessoal, termos de uso, licença | Atticus, Hunt |
 
@@ -125,7 +125,7 @@ Pedido pequeno (pergunta, ajuste de uma linha) carrega só a skill de Smith e a 
 | 🍸 007 | Staff Engineer | `estudio-papel-bond-007-staff-engineer` | agente revisor e skill |
 | 🪶 Gump | Technical Writer | `estudio-papel-gump-technical-writer` | skill |
 | 🧨 Hunt | Security Engineer | `estudio-papel-hunt-security-engineer` | agente revisor e skill |
-| 🧪 Indy | Growth Data Scientist & Researcher | `estudio-papel-indy-growth-data-scientist` | agente de pesquisa e skill |
+| 🧪 Indy | Researcher & Data Scientist | `estudio-papel-indy-research-data-scientist` | agente de pesquisa e skill |
 | 🧭 M | Engineering Manager | `estudio-papel-m-engineering-manager` | skill |
 | 🤝 Maguire | Customer Experience | `estudio-papel-maguire-customer-experience` | skill |
 | 🧯 McClane | DevOps / SRE | `estudio-papel-mcclane-devops-sre` | agente revisor e skill |

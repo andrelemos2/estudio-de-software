@@ -25,6 +25,6 @@ Matriz do Estúdio de Software. R executa, A responde pelo resultado (um por lin
 | Kit de lançamento | | C | | | | | | | | | A/R | | C | | | | C |
 | Leitura de resultados | | C | | | | | | | | | C | | | | A/R | C | |
 | Pesquisa de campo (mercado, concorrentes, usuários) | | A | | | | | | | | C | C | | C | | C | R | |
-| Hipóteses e experimentos A/B (desenho e leitura) | | A | | C | C | C | | | C | C | | | C | C | C | R | |
+| Hipóteses e estudos de efeito (desenho e leitura) | | A | | C | C | C | | | C | C | | | C | C | C | R | |
 | Documentação e changelog | | | | C | C | C | | | | | | | C | C | | | A/R |
 | Fechamento da missão | A/R | C | | C | | | C | | C | | C | C | C | C | | | C |

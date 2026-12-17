@@ -16,7 +16,7 @@ VERSION = "1.0.0"
 PRINCIPAL = "neo-agente-unico"  # agente único, modo padrão. Trocar o nome: renomeie o arquivo em src/agents e mude aqui.
 AVALIADOR = "ego-avaliador"  # avaliador independente de cada tarefa. Não é um dos 17 papéis.
 FORA_DOS_PAPEIS = {PRINCIPAL, AVALIADOR}
-PESQUISADORES = {"indy-growth-data-scientist"}  # agentes de src/agents sem poder de veto: só leem arquivos e a web, para pesquisa de campo.
+PESQUISADORES = {"indy-research-data-scientist"}  # agentes de src/agents sem poder de veto: só leem arquivos e a web, para pesquisa de campo.
 PAPEIS_SO_SKILL = SRC / "papeis"  # papéis que existem só como skill. Os de src/agents (menos Neo, Ego e os pesquisadores) são os revisores com veto: agente e skill.
 
 def fm_split(text):
