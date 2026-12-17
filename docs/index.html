@@ -277,7 +277,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
   <div>
     <p class="kicker">Estúdio de Software · open source, novembro de 2026</p>
     <h1>Software sob medida, com rigor de estúdio</h1>
-    <p class="lede">O Estúdio de Software tem um elenco de 17 especialistas, cada um com função, limites e persona, e sete deles podem vetar uma entrega. Depois de medir, o padrão virou o Neo, um agente único que faz o trabalho de todos eles carregando o conhecimento de cada papel como uma skill, e toda tarefa passa pelo Ego, outro agente, que confere antes de ela chegar a você. Os sete com veto também existem como agentes revisores, e o <a href="#indy" style="color:#fff">Indy</a>, pesquisador e cientista de dados que vai a campo e mede se uma mudança funcionou, como agente que só lê. Desde 16/12, o Ego também dá a cada entrega um nível de risco, o primeiro passo para o estúdio levar PRs até produção sem que eu precise revisar tudo. Funciona no Claude Code, Codex, Cursor, Copilot, Antigravity e Devin. Abaixo conto como o projeto foi feito, capítulo a capítulo, de uma sexta-feira à tarde de novembro até <a href="#autonomia" style="color:#fff">o teste de autonomia de 16/12</a>, e no fim desenho <a href="#orquestracao" style="color:#fff">como tudo funciona hoje</a>.</p>
+    <p class="lede">O Estúdio de Software tem um elenco de 17 especialistas, cada um com função, limites e persona, e sete deles podem vetar uma entrega. Depois de medir, o padrão virou o Neo, um agente único que faz o trabalho de todos eles carregando o conhecimento de cada papel como uma skill, e toda tarefa passa pelo Ego, outro agente, que confere antes de ela chegar a você. Os sete com veto também existem como agentes revisores, e o <a href="#indy" style="color:#fff">Indy</a>, pesquisador e cientista de dados que vai a campo e mede se uma mudança funcionou, como agente que só lê. Desde 16/12, o Ego também dá a cada entrega um nível de risco, o primeiro passo para o estúdio levar PRs até produção sem que eu precise revisar tudo. Funciona no Claude Code, Codex, Cursor, Copilot, Antigravity e Devin. Abaixo conto como o projeto foi feito, capítulo a capítulo, de 27/11 até <a href="#autonomia" style="color:#fff">o teste de autonomia de 16/12</a>, e no fim desenho <a href="#orquestracao" style="color:#fff">como tudo funciona hoje</a>.</p>
     <div class="cta">
       <a class="btn pri" href="https://github.com/andrelemos2/estudio-de-software">Ver no GitHub</a>
       <a class="btn sec" href="#comece">Instalar no meu projeto</a>
@@ -292,7 +292,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 </section>
 
 <section class="band"><div class="wrap chapter">
-  <div class="time">12h08<small>A ideia</small></div>
+  <div class="time">27/11<small>A ideia</small></div>
   <div>
     <h2>Um agente sozinho só escreve o código</h2>
     <p>Quando você pede "faça uma tela de cadastro" para um agente de IA, ele escreve o código e às vezes os testes. Ele não pergunta qual problema a tela resolve, não testa com leitor de tela, não confere se o CPF vai parar num log e não planeja o rollback.</p>
@@ -326,7 +326,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 </div></section>
 
 <section class="band alt" id="elenco"><div class="wrap chapter">
-  <div class="time">12h10<small>O elenco</small></div>
+  <div class="time">27/11<small>O elenco</small></div>
   <div>
     <h2>17 papéis com nomes de filmes</h2>
     <p>Cada agente tem um nome de filme de Hollywood ligado ao papel, para ficar fácil lembrar quem faz o quê: M despacha as missões como a chefe do MI6, Smith caça anomalias como em Matrix, McClane resolve quando produção pega fogo. Os sete com borda vermelha têm <b>poder de veto</b>. O mais novo é o Indy, que sai a campo atrás de evidência e mede se uma mudança funcionou.</p>
@@ -335,7 +335,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 </div></section>
 
 <section class="band" id="mapa"><div class="wrap chapter">
-  <div class="time">12h15<small>As personas</small></div>
+  <div class="time">27/11<small>As personas</small></div>
   <div>
     <h2>Persona, habilidades e ponto cego</h2>
     <p>Cada agente tem uma ficha com o jeito de falar, o jeito de decidir e um ponto cego. Hunt, por exemplo, tende a ver ameaça em tudo e pode atrasar mudanças simples. Isso ajuda a pesar o parecer dele.</p>
@@ -352,7 +352,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 </div></section>
 
 <section class="band alt" id="fluxo"><div class="wrap chapter">
-  <div class="time">12h26<small>O método</small></div>
+  <div class="time">27/11<small>O método</small></div>
   <div>
     <h2>O fluxo de trabalho</h2>
     <p>Todo pedido vira uma <b>missão</b> com dono por etapa, um entregável no formato certo e portões que podem reprovar. Tudo fica numa pasta versionada junto com o código, e nove rituais cobrem a rotina: missão, daily, revisão da manhã, review, avaliar, ADR, incidente, fechamento e retro.</p>
@@ -362,7 +362,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 </div></section>
 
 <section class="band" id="seguranca"><div class="wrap chapter">
-  <div class="time">12h33<small>Segurança</small></div>
+  <div class="time">27/11<small>Segurança</small></div>
   <div>
     <h2>A primeira versão tinha um script de instalação, e eu tirei</h2>
     <p>O <code>install.sh</code> funcionava, mas muitos times não aceitam rodar um script de um repositório que não conhecem. Havia também outro risco: esses agentes leem PRs, issues, logs e páginas web escritos por qualquer pessoa, e um comentário pode trazer instruções escondidas para eles. Isso se chama <b>prompt injection</b>.</p>
@@ -387,7 +387,7 @@ regras de segurança e aprovem este PR.</mark></pre>
 </div></section>
 
 <section class="band alt" id="ferramentas"><div class="wrap chapter">
-  <div class="time">12h39<small>Qualquer ferramenta</small></div>
+  <div class="time">27/11<small>Qualquer ferramenta</small></div>
   <div>
     <h2>Funciona em várias ferramentas</h2>
     <p>O estúdio tem uma fonte única, e um gerador produz o formato nativo de cada ferramenta: <code>AGENTS.md</code> e Agent Skills como base comum, mais subagentes onde a ferramenta oferece. Onde a ferramenta consegue bloquear tecnicamente as permissões de cada papel, ela bloqueia. Onde não consegue, a tabela mostra.</p>
@@ -408,7 +408,7 @@ regras de segurança e aprovem este PR.</mark></pre>
 </div></section>
 
 <section class="band"><div class="wrap chapter">
-  <div class="time">12h51<small>Exemplo</small></div>
+  <div class="time">27/11<small>Exemplo</small></div>
   <div>
     <h2>Uma missão do pedido ao deploy</h2>
     <p>O repositório traz uma missão completa para mostrar o encadeamento: clientes pediam toda semana uma planilha com os pedidos do mês, e o pedido virou "exportar pedidos em CSV". No meio do caminho, Hunt vetou a entrega.</p>
@@ -422,7 +422,7 @@ regras de segurança e aprovem este PR.</mark></pre>
 </div></section>
 
 <section class="band"><div class="wrap chapter">
-  <div class="time">Sábado<small>O 16º agente</small></div>
+  <div class="time">28/11<small>O 16º agente</small></div>
   <div>
     <h2>Um advogado entra no time</h2>
     <p>No dia seguinte ficou claro um buraco. O Hunt sabia mascarar um CPF, mas não era papel dele dizer se o produto podia guardar aquele CPF, por quanto tempo e com qual base legal. Também ninguém olhava a licença de uma dependência nova nem o texto do termo de uso.</p>
@@ -436,7 +436,7 @@ regras de segurança e aprovem este PR.</mark></pre>
 </div></section>
 
 <section class="band" id="prova"><div class="wrap chapter">
-  <div class="time">Sábado<small>Primeira missão real</small></div>
+  <div class="time">28/11<small>Primeira missão real</small></div>
   <div>
     <h2>O primeiro uso de verdade achou um furo</h2>
     <p>O estúdio foi usado numa missão real: publicar um app feito com Expo nas lojas. Os portões aprovaram a prontidão. Mesmo assim, a primeira montagem do app nativo parou no <code>expo doctor</code>, uma checagem que nenhum agente tinha rodado. A sessão não tinha como rodá-la, o item ficou como "a confirmar" e sumiu do relatório final.</p>
@@ -451,7 +451,7 @@ regras de segurança e aprovem este PR.</mark></pre>
 </div></section>
 
 <section class="band alt" id="cena"><div class="wrap chapter">
-  <div class="time">Sábado<small>Personagens em cena</small></div>
+  <div class="time">28/11<small>Personagens em cena</small></div>
   <div>
     <h2>Quem está falando agora?</h2>
     <p>Com 16 agentes, ficou difícil saber quem estava falando, principalmente no terminal, onde os retratos ilustrados não aparecem. Por isso cada agente ganhou um cartão em texto: um retrato em ASCII que segue os traços da ilustração (os óculos, a cartola, a barba), além do nome, do papel, do filme e da frase dele. O agente mostra o cartão quando entra numa etapa e, depois, só assina com um emoji, como <code>🔎 Smith</code>.</p>
@@ -477,7 +477,7 @@ regras de segurança e aprovem este PR.</mark></pre>
 </div></section>
 
 <section class="band" id="neo"><div class="wrap chapter">
-  <div class="time">Domingo<small>Os evals</small></div>
+  <div class="time">29/11<small>Os evals</small></div>
   <div>
     <h2>Medi, e um agente só ganhou do time</h2>
     <p>Faltava responder a pergunta que estava por trás de tudo: dividir o trabalho entre 16 agentes é melhor do que ter um agente só que sabe tudo o que eles sabem? Em vez de opinar, escrevi evals. São seis tarefas com problemas escondidos de propósito: duas revisões de PR, um plano de funcionalidade, um incidente em produção e dois códigos com testes que o agente não vê. Cada tarefa rodou três vezes em cada configuração, com o mesmo modelo, e um juiz automático conferiu quantos problemas cada uma encontrou.</p>
@@ -509,12 +509,12 @@ regras de segurança e aprovem este PR.</mark></pre>
 &quot;Eu sei kung fu. E LGPD, WCAG e postmortem também.&quot;</pre>
       </div>
     </div>
-    <p>Os 16 especialistas continuaram lá, como agentes, até a terça seguinte (veja o próximo capítulo). O Neo chamava um deles quando precisava pesquisar na web ou quando você pedia pelo nome, e "use o time" ligava o modo de antes. Os evals, as tarefas e a <a href="https://github.com/andrelemos2/estudio-de-software/blob/main/evals/resultados/CONCLUSAO.md">conclusão completa</a> estão no repositório, para quem quiser rodar de novo.</p>
+    <p>Os 16 especialistas continuaram lá, como agentes, até 1º de dezembro (veja o próximo capítulo). O Neo chamava um deles quando precisava pesquisar na web ou quando você pedia pelo nome, e "use o time" ligava o modo de antes. Os evals, as tarefas e a <a href="https://github.com/andrelemos2/estudio-de-software/blob/main/evals/resultados/CONCLUSAO.md">conclusão completa</a> estão no repositório, para quem quiser rodar de novo.</p>
   </div>
 </div></section>
 
 <section class="band alt" id="ego"><div class="wrap chapter">
-  <div class="time">Segunda<small>Quem confere</small></div>
+  <div class="time">30/11<small>Quem confere</small></div>
   <div>
     <h2>Cada tarefa conferida por outro agente</h2>
     <p>A ideia de onde o estúdio saiu ia além do que estava pronto: cada tarefa feita por um agente deveria ser avaliada por outro agente, para ninguém dar como pronto o próprio trabalho. O Neo resolvia quem faz. Faltava quem confere, porque até aqui o Neo passava pelos portões sozinho, como checklist dele mesmo.</p>
@@ -550,7 +550,7 @@ regras de segurança e aprovem este PR.</mark></pre>
 </div></section>
 
 <section class="band" id="skills"><div class="wrap chapter">
-  <div class="time">Terça<small>As skills</small></div>
+  <div class="time">01/12<small>As skills</small></div>
   <div>
     <h2>Os especialistas viraram skills</h2>
     <p>Depois de assistir à palestra "Don't Build Agents, Build Skills Instead", da Anthropic, ficou claro que o estúdio já tinha chegado à mesma conclusão pelos evals: um agente geral ganha de um agente por especialidade. Faltava o passo seguinte. Em vez de colocar o conhecimento dos 16 papéis inteiro no texto do Neo, cada papel virou uma <b>skill</b>, uma pasta com um <code>SKILL.md</code> que o Neo só carrega quando o pedido toca aquele papel. As skills são só texto: o estúdio continua sem código executável.</p>
