@@ -3,6 +3,9 @@
 ## [Não lançado]
 Fase rápida da confiança em agentes: a revisão humana passa a depender do risco de cada mudança, e a fábrica passa a medir o que entra e o que volta.
 
+### Quebrado
+- Indy passa a ser pesquisador e cientista de dados. O agente e a skill ganham nomes novos (`indy-research-data-scientist` e `papel-indy-research-data-scientist`), e o nome antigo deixa de existir, e quem chamava o Indy pelo nome antigo passa a usar estes. Missão, responsabilidades, entregável e definição de pronto falam em estudo, hipótese e medição de efeito; o trabalho, os limites e as regras de segurança são os mesmos. Beane, Neo, Ego, método, RACI, README, galeria e site acompanham, inclusive o capítulo de 12/12, reescrito com a descrição nova. Evals históricos ficam como rodaram.
+
 ### Adicionado
 - Template `13-autonomia.md`, política de autonomia: níveis de risco de 0 a 3, caminhos protegidos que são sempre nível 3, como um tipo de mudança ganha autonomia (50 PRs, no máximo 2% revertidos em 7 dias, nenhum incidente) e como perde. Enquanto o humano não aceita e configura a política na plataforma, o nível é só registro. Nenhum agente faz merge em nenhum nível.
 - Ritual `estudio-manha` (`/estudio:manha`), revisão da manhã: liga cada revert ao PR de origem, ao nível e ao commit que o Ego avaliou, propõe a regra ou o teste que teria pegado o erro e registra em `docs/missoes/revisao-da-manha.md`.
@@ -31,9 +34,6 @@ Fase rápida da confiança em agentes: a revisão humana passa a depender do ris
 
 ### Corrigido
 - Evals: `rodar.py` e `custo_por_agente.py` chamavam `--agent fabrica:...`, que deixou de existir na 1.0.0. O braço `neo` e a medição de custo por agente voltam a achar os agentes; o prefixo agora é lido do `plugin.json`.
-
-### Quebrado
-- Indy passa a ser pesquisador e cientista de dados. O agente e a skill ganham nomes novos, e o nome antigo deixa de existir (`indy-research-data-scientist` e `papel-indy-research-data-scientist`), e quem chamava o Indy pelo nome antigo passa a usar estes. Missão, responsabilidades, entregável e definição de pronto falam em estudo, hipótese e medição de efeito; o trabalho, os limites e as regras de segurança são os mesmos. Beane, Neo, Ego, método, RACI, README, galeria e site acompanham, inclusive o capítulo de 12/12, reescrito com a descrição nova. Evals históricos ficam como rodaram.
 
 ## [1.0.0] - 2026-12-13
 Corte limpo para **Estúdio de Software**. O nome visível já era esse; nesta versão os identificadores técnicos também saem de `fabrica` para `estudio`. Quem instalou uma versão anterior precisa instalar de novo. O site é [estudio.andrelemos.io](https://estudio.andrelemos.io/).
