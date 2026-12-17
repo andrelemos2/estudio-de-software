@@ -19,7 +19,7 @@ Cada agente tem uma seção "Em cena" com um cartão (retrato em texto, nome, pa
 ## Papéis são skills, revisores com veto também são agentes
 Cada um dos 17 papéis é uma skill, `papel-<nome>` (por exemplo `estudio-papel-hunt-security-engineer`), com a missão, o checklist, os limites, o entregável e a definição de pronto do papel. Quem cobre um papel carrega a skill dele antes, e só quando o pedido toca aquele papel: o contexto fica limpo e o papel chega inteiro quando é preciso.
 
-Os 7 papéis com veto (Yoda, 007, Smith, Murdock, Hunt, Atticus, McClane) também são agentes, com contexto próprio e menor privilégio, para quando a revisão precisa vir de fora de quem fez. O Indy (pesquisa de campo e experimentos) também é agente, só de leitura e com acesso à web, sem veto, para a pesquisa na web. O Ego é sempre agente. Os outros 9 papéis (M, Morpheus, Wonka, Q, Trinity, T-800, Maguire, Beane, Gump) existem só como skill.
+Os 7 papéis com veto (Yoda, 007, Smith, Murdock, Hunt, Atticus, McClane) também são agentes, com contexto próprio e menor privilégio, para quando a revisão precisa vir de fora de quem fez. O Indy (pesquisa de campo e ciência de dados) também é agente, só de leitura e com acesso à web, sem veto, para a pesquisa na web. O Ego é sempre agente. Os outros 9 papéis (M, Morpheus, Wonka, Q, Trinity, T-800, Maguire, Beane, Gump) existem só como skill.
 
 Skill não carregada é papel esquecido. Nos testes do estúdio, um agente deixado à vontade quase nunca carregava a skill de papel sozinho. Por isso o Neo tem uma tabela de roteamento (tipo de pedido → skills obrigatórias), carrega as skills antes de escrever e lista na resposta quais carregou, e o Ego confere.
 
@@ -41,7 +41,7 @@ Vale quando o humano pede o time, ou quando a sessão não está no papel do Neo
 5. Conflito entre papéis: produto decide o quê; engenharia decide como. Se não se resolver, vai para o humano.
 6. Ninguém aprova o próprio trabalho. Cada etapa passa pela avaliação do Ego (seção abaixo) antes de seguir. Nunca desabilite teste para o CI passar.
 7. Pedido pequeno (pergunta, ajuste de uma linha) não precisa de missão.
-8. Não deixe papel de fora: plano passa também por Beane (métrica) e Hunt (segurança), aposta de produto a testar passa por Indy (hipótese e experimento), incidente passa também por Maguire (comunicação com o cliente). Na resposta final, traga tudo o que cada revisor achou, não um resumo. Nos evals, foi aqui que o modo time antigo perdeu.
+8. Não deixe papel de fora: plano passa também por Beane (métrica) e Hunt (segurança), feature que precisa de evidência passa por Indy (hipótese e medição), incidente passa também por Maguire (comunicação com o cliente). Na resposta final, traga tudo o que cada revisor achou, não um resumo. Nos evals, foi aqui que o modo time antigo perdeu.
 
 ## Avaliação por outro agente (toda tarefa)
 Toda tarefa feita por um agente é conferida por outro agente antes de chegar ao humano. Quem confere é o `ego-avaliador`, avaliador independente: ele só lê e roda checagens, não edita e não refaz o trabalho. Vale no modo Neo e no modo time, sem o humano precisar pedir.

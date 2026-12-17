@@ -14,6 +14,6 @@
 | 7 | Smith | critérios + build | relatório | aprovado |
 | 8 | McClane | tech spec | deploy com flag | flag ligada para 100% |
 
-**Fora desta missão:** Yoda (sem mudança estrutural), Wonka (reaproveita botão do design system), Beane (sem experimento).
+**Fora desta missão:** Yoda (sem mudança estrutural), Wonka (reaproveita botão do design system), Beane (sem estudo de efeito).
 **Riscos:** volume (cliente grande tem 200 mil pedidos/mês); dados pessoais no arquivo.
 **Quem fecha:** M.

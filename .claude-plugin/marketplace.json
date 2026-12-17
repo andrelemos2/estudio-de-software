@@ -8,7 +8,7 @@
     {
       "name": "estudio",
       "source": "./dist/claude-code",
-      "description": "Software sob medida, com rigor de estúdio: o Neo, agente único que faz o trabalho de ponta a ponta (modo padrão) carregando os 17 papéis como skills, o Ego, que avalia cada tarefa, os 7 revisores com veto e o Indy, pesquisador de campo, como agentes, mais rituais do dia a dia e templates."
+      "description": "Software sob medida, com rigor de estúdio: o Neo, agente único que faz o trabalho de ponta a ponta (modo padrão) carregando os 17 papéis como skills, o Ego, que avalia cada tarefa, os 7 revisores com veto e o Indy, pesquisador e cientista de dados, como agentes, mais rituais do dia a dia e templates."
     },
     {
       "name": "estudio-cena",
