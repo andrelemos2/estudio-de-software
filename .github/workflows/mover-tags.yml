@@ -31,21 +31,23 @@ jobs:
         run: |
           set -euo pipefail
           git fetch --force --tags origin
+          # Primeiro confere as 6; só depois move todas num push único e atômico.
           # tag  commit antigo  commit novo
+          mover=()
           while read -r tag antigo novo; do
             [ -z "$tag" ] && continue
             if ! git merge-base --is-ancestor "$novo" origin/main; then
-              echo "::error::$novo ($tag) não está no histórico da main"; exit 1
+              echo "::error::$novo ($tag) não está no histórico da main; nenhuma tag foi mexida"; exit 1
             fi
             atual=$(git rev-parse -q --verify "refs/tags/$tag^{commit}" || echo nenhum)
             if [ "$atual" = "$novo" ]; then
               echo "$tag já está em $novo"
             elif [ "$atual" = "$antigo" ] || [ "$atual" = nenhum ]; then
-              git tag -f "$tag" "$novo"
-              git push --force origin "refs/tags/$tag"
+              git tag -f "$tag" "$novo" </dev/null
+              mover+=("refs/tags/$tag")
               echo "$tag: $atual -> $novo"
             else
-              echo "::error::$tag está em $atual, que não é o commit antigo esperado; nada foi mexido"; exit 1
+              echo "::error::$tag está em $atual, que não é o commit antigo esperado; nenhuma tag foi mexida"; exit 1
             fi
           done <<'TAGS'
           v0.3.0 ce1917e7098d5a7664a749fb0bd2bea87bd7e2bd e4a34b2122e644ca035218ae60da838d7e684606
@@ -55,6 +57,8 @@ jobs:
           v0.7.0 a01050a501fab3d94f33b69ffc99accc8eb5d74a d3b4d6775d5702eef93b7c725a271f8069611ac9
           v1.0.0 8a677a295f7e7ab36e0befe9bd19203223562173 1b90ffe125cd8fd2a954bd6639ba33e443f684d0
           TAGS
+          if [ ${#mover[@]} -eq 0 ]; then echo "Nada a mover"; exit 0; fi
+          git push --atomic --force origin "${mover[@]}" </dev/null
       - name: Conferir
         run: |
           git fetch --force --tags origin
