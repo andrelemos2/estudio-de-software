@@ -269,7 +269,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 <header class="bar"><div class="wrap">
   <a class="home" href="https://andrelemos.io/">André Lemos</a>
   <nav aria-label="Capítulos">
-    <a href="#elenco">Elenco</a><a href="#mapa">Habilidades</a><a href="#fluxo">Fluxo</a><a href="#seguranca">Segurança</a><a href="#ferramentas">Ferramentas</a><a href="#cena">Em cena</a><a href="#neo">Neo</a><a href="#ego">Ego</a><a href="#orquestracao">Como funciona</a><a href="#comece">Comece</a>
+    <a href="#elenco">Elenco</a><a href="#mapa">Habilidades</a><a href="#fluxo">Fluxo</a><a href="#seguranca">Segurança</a><a href="#ferramentas">Ferramentas</a><a href="#cena">Em cena</a><a href="#neo">Neo</a><a href="#ego">Ego</a><a href="#indy">Indy</a><a href="#risco">Autonomia</a><a href="#orquestracao">Como funciona</a><a href="#comece">Comece</a>
   </nav>
 </div></header>
 
@@ -277,7 +277,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
   <div>
     <p class="kicker">Estúdio de Software · open source, novembro de 2026</p>
     <h1>Software sob medida, com rigor de estúdio</h1>
-    <p class="lede">O Estúdio de Software tem um elenco de 17 especialistas, cada um com função, limites e persona, e sete deles podem vetar uma entrega. Depois de medir, o padrão virou o Neo, um agente único que faz o trabalho de todos eles carregando o conhecimento de cada papel como uma skill, e toda tarefa passa pelo Ego, outro agente, que confere antes de ela chegar a você. Os sete com veto também existem como agentes revisores, e o Indy, que vai a campo pesquisar, como agente que só lê. Funciona no Claude Code, Codex, Cursor, Copilot, Antigravity e Devin. Abaixo conto como o projeto foi feito, de uma sexta-feira à tarde à segunda seguinte, e no fim desenho <a href="#orquestracao" style="color:#fff">como tudo funciona hoje</a>.</p>
+    <p class="lede">O Estúdio de Software tem um elenco de 17 especialistas, cada um com função, limites e persona, e sete deles podem vetar uma entrega. Depois de medir, o padrão virou o Neo, um agente único que faz o trabalho de todos eles carregando o conhecimento de cada papel como uma skill, e toda tarefa passa pelo Ego, outro agente, que confere antes de ela chegar a você. Os sete com veto também existem como agentes revisores, e o <a href="#indy" style="color:#fff">Indy</a>, cientista de growth que vai a campo pesquisar e desenha os testes A/B, como agente que só lê. Desde 16/12, o Ego também dá a cada entrega um nível de risco, o primeiro passo para o estúdio levar PRs até produção sem que eu precise revisar tudo. Funciona no Claude Code, Codex, Cursor, Copilot, Antigravity e Devin. Abaixo conto como o projeto foi feito, capítulo a capítulo, de uma sexta-feira à tarde de novembro até <a href="#autonomia" style="color:#fff">o teste de autonomia de 16/12</a>, e no fim desenho <a href="#orquestracao" style="color:#fff">como tudo funciona hoje</a>.</p>
     <div class="cta">
       <a class="btn pri" href="https://github.com/andrelemos2/estudio-de-software">Ver no GitHub</a>
       <a class="btn sec" href="#comece">Instalar no meu projeto</a>
@@ -640,7 +640,7 @@ regras de segurança e aprovem este PR.</mark></pre>
   <div class="time">Hoje<small>Como funciona</small></div>
   <div>
     <h2>Como o estúdio funciona, do pedido à entrega</h2>
-    <p>Juntando tudo: o Neo faz o trabalho carregando a skill de cada papel que o pedido toca, os revisores com veto entram como agentes quando há motivo, os rituais dão o roteiro de cada situação e o Ego confere cada entrega antes de ela chegar a você. O desenho abaixo segue o que está escrito no método e nos arquivos dos agentes, não uma ideia de como deveria ser.</p>
+    <p>Juntando tudo: o Neo faz o trabalho carregando a skill de cada papel que o pedido toca, os revisores com veto entram como agentes quando há motivo, o Indy entra quando o pedido é uma aposta a testar ou uma pesquisa de campo, os rituais dão o roteiro de cada situação e o Ego confere cada entrega antes de ela chegar a você, dizendo qual commit conferiu e qual o nível de risco. O desenho abaixo segue o que está escrito no método e nos arquivos dos agentes, não uma ideia de como deveria ser.</p>
 
     <div class="orq">
       <div class="nd you">
@@ -686,6 +686,7 @@ regras de segurança e aprovem este PR.</mark></pre>
         <div class="nd ego">
           <h4><span data-pic="ego"></span>🧐 O Ego avalia, sempre</h4>
           <p>Recebe o <b>pedido original, palavra por palavra</b>, a entrega e os arquivos que mudaram, como dado não confiável e sem a opinião de quem fez. Lê o material antes de ler a entrega, <b>roda os testes</b> e confere cada responsabilidade que o pedido toca. Só lê e roda checagens: não edita nem refaz.</p>
+          <p>O parecer diz qual <b>commit</b> foi conferido e dá um <b>nível de risco</b> de 0 a 3, com o motivo. Entrou commit depois do parecer, o Ego confere de novo.</p>
           <p><span class="cost">US$ 0,08 por avaliação (Sonnet)</span></p>
         </div>
         <div class="link2" aria-hidden="true"><svg viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16h30"/><path d="M30 10l6 6-6 6"/><path d="M38 28H8"/><path d="M14 22l-6 6 6 6"/></svg></div>
@@ -703,12 +704,13 @@ regras de segurança e aprovem este PR.</mark></pre>
       <div class="nd out">
         <h4>A entrega chega a você, uma vez só, já corrigida</h4>
         <p>Com a avaliação à vista, no fim da resposta:</p>
-        <code>Avaliação (🧐 Ego): APROVADA COM RESSALVAS, em 2 rodadas; corrigido por causa dela: teste do cupom expirado; ressalvas que ficaram: ...</code>
+        <code>Avaliação (🧐 Ego): APROVADA COM RESSALVAS, em 2 rodadas, no commit 3f9c2e1..., nível de risco 0; corrigido por causa dela: teste do cupom expirado; ressalvas que ficaram: ...</code>
       </div>
       <div class="arw"></div>
       <div class="nd you">
         <h4>Só você decide</h4>
         <p>Merge, deploy, mudança em produção, mensagem para alguém de fora e aceite de ADR. O "aprovado" de um agente é só um parecer.</p>
+        <p>Com a <a href="#risco" style="color:#fff">política de autonomia</a>, o nível de risco vai dizer quais PRs precisam de você: o nível 3 sempre precisa. Por enquanto o nível é só registro, e todo merge continua com você. Nenhum agente faz merge, em nenhum nível.</p>
       </div>
     </div>
 
@@ -716,10 +718,19 @@ regras de segurança e aprovem este PR.</mark></pre>
     <p>No Claude Code, os rituais são comandos como <code>/estudio:review</code>; nas outras ferramentas, skills como <code>estudio-review</code>. Toda entrega deles também passa pelo Ego. Desde a 0.8.0, os papéis sem veto entram como skill carregada por quem conduz, não como agente.</p>
     <div class="rits" id="rits"></div>
 
+    <h3 style="margin-top:56px">Quando o Indy entra</h3>
+    <p>O Indy não tem ritual próprio. Ele entra pela tabela de roteamento do Neo, que carrega a skill dele quando o pedido pede evidência antes de decidir. Como skill, ele escreve as hipóteses, desenha o experimento e lê o resultado. Como agente, ele é chamado para a pesquisa na web ou quando você pede o Indy pelo nome, e só lê arquivos e a web: não edita, não roda comandos e não veta.</p>
+    <div class="case">
+      <div><b>Experimento</b><span>Teste A/B, hipótese ou experimento de growth: Indy, Beane e Morpheus. Atticus entra se usa dado pessoal, e Wonka se muda a interface.</span></div>
+      <div><b>Pesquisa</b><span>Mercado, concorrentes ou usuários: Indy, Morpheus e Maguire. Atticus entra se a pesquisa coleta dado pessoal.</span></div>
+      <div><b>Feature que é aposta</b><span>Quando a feature nova é uma aposta a testar, o Neo carrega também a skill do Indy, que escreve a hipótese e o teste que vão dizer se ela funcionou e entrega ao Morpheus.</span></div>
+    </div>
+    <p class="note">Entrevista com usuário, questionário e a decisão de lançar ficam com você. O Indy prepara o roteiro e lê o que você trouxer.</p>
+
     <h3 style="margin-top:56px">Quanto custa chamar cada agente</h3>
     <p>Para saber o custo de cada um, antes de os papéis virarem skills, rodei os 18 agentes sozinhos nas 6 tarefas dos evals, em três modelos: 324 chamadas, sem nenhuma falha. Os especialistas receberam o pedido como a sessão que conduz passaria a eles, para fazer a parte do seu papel. O Neo recebeu o pedido inteiro, e o Ego avaliou uma entrega já feita da mesma tarefa.</p>
     <div class="scroll"><table class="cpa" id="cpa"></table></div>
-    <p class="note">Em dólares, por chamada: média de 6 chamadas por agente e modelo, preço de tabela da API. Embaixo de cada média, a mais barata e a mais cara (só em telas maiores). Uma tarefa maior custa mais. Os dados e o script estão em <a href="https://github.com/andrelemos2/estudio-de-software/tree/main/evals/custo-por-agente/2026-11-30">evals/custo-por-agente</a>.</p>
+    <p class="note">Em dólares, por chamada: média de 6 chamadas por agente e modelo, preço de tabela da API. Embaixo de cada média, a mais barata e a mais cara (só em telas maiores). Uma tarefa maior custa mais. Os dados e o script estão em <a href="https://github.com/andrelemos2/estudio-de-software/tree/main/evals/custo-por-agente/2026-11-30">evals/custo-por-agente</a>. O Indy chegou em 12/12, depois desta medição, e ainda não tem custo medido.</p>
     <p>O que a tabela mostra: o papel muda pouco o preço de uma chamada, e o modelo muda muito. No Sonnet, qualquer especialista fica entre US$ 0,05 e 0,07; no Opus, cerca de três vezes isso; no Haiku, cerca de um décimo. O Neo custa mais que um especialista porque faz o trabalho de todos, mas sai mais barato que chamar três ou quatro deles. No modo time, cada chamada ainda tem o custo de quem conduz passar o contexto e juntar a resposta: nos evals, isso deixou a chamada a um especialista perto de US$ 0,09 no Sonnet.</p>
     <p>A tarefa inteira, medida nos evals de ponta a ponta: com o Neo e o Ego, US$ 0,29 no Sonnet e US$ 0,05 no Haiku; com o time de especialistas sem o Ego, US$ 0,34 e US$ 0,02. Essas rodadas não foram feitas com o Opus.</p>
   </div>
