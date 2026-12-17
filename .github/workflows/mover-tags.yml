@@ -1,0 +1,65 @@
+name: Mover tags de versão
+# Roda uma vez, sozinho, no push na main que traz este arquivo (o merge do PR).
+# Reaponta as 6 tags de versão para os commits equivalentes do histórico atual
+# da main. Só mexe numa tag que ainda está no commit antigo esperado: se a tag
+# já está no commit novo, não faz nada; se está num terceiro commit, para sem
+# mexer. Rodar de novo não muda nada. Usa só o GITHUB_TOKEN, sem secret.
+# As releases ficam ligadas pelo nome da tag e continuam no lugar.
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/mover-tags.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: mover-tags
+  cancel-in-progress: false
+jobs:
+  mover:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+          fetch-tags: true
+      - name: Mover as tags
+        run: |
+          set -euo pipefail
+          git fetch --force --tags origin
+          # Primeiro confere as 6; só depois move todas num push único e atômico.
+          # tag  commit antigo  commit novo
+          mover=()
+          while read -r tag antigo novo; do
+            [ -z "$tag" ] && continue
+            if ! git merge-base --is-ancestor "$novo" origin/main; then
+              echo "::error::$novo ($tag) não está no histórico da main; nenhuma tag foi mexida"; exit 1
+            fi
+            atual=$(git rev-parse -q --verify "refs/tags/$tag^{commit}" || echo nenhum)
+            if [ "$atual" = "$novo" ]; then
+              echo "$tag já está em $novo"
+            elif [ "$atual" = "$antigo" ] || [ "$atual" = nenhum ]; then
+              git tag -f "$tag" "$novo" </dev/null
+              mover+=("refs/tags/$tag")
+              echo "$tag: $atual -> $novo"
+            else
+              echo "::error::$tag está em $atual, que não é o commit antigo esperado; nenhuma tag foi mexida"; exit 1
+            fi
+          done <<'TAGS'
+          v0.3.0 ce1917e7098d5a7664a749fb0bd2bea87bd7e2bd e4a34b2122e644ca035218ae60da838d7e684606
+          v0.4.0 54881f427f607005eab16e5513b203bd0eaf3729 4dbe9d04c8b3e48e7a7bb4d0858551189e6f7638
+          v0.5.0 642eb637e1ad0e985989ec29aa8d6bae6c78678b e8c3ff35a9f9d8f30971dece51cf06444f5d11e6
+          v0.6.0 0b5168bd36a1f08c20bdef08e03b683d0cc8fc05 fb2226c2c4a8cf535dcf9086c498a026f7142af9
+          v0.7.0 a01050a501fab3d94f33b69ffc99accc8eb5d74a d3b4d6775d5702eef93b7c725a271f8069611ac9
+          v1.0.0 8a677a295f7e7ab36e0befe9bd19203223562173 1b90ffe125cd8fd2a954bd6639ba33e443f684d0
+          TAGS
+          if [ ${#mover[@]} -eq 0 ]; then echo "Nada a mover"; exit 0; fi
+          git push --atomic --force origin "${mover[@]}" </dev/null
+      - name: Conferir
+        run: |
+          git fetch --force --tags origin
+          git show-ref --tags
