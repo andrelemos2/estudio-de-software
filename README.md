@@ -48,7 +48,7 @@ Se o Ego reprova, quem fez corrige e ele confere de novo, até duas rodadas. O q
 
 Todos existem como skill `papel-<nome>`. Os que têm veto também existem como agente revisor (`estudio:<nome>` no Claude Code), com ferramentas restritas. O Indy também existe como agente, sem veto, para a pesquisa de campo na web: só lê, não edita nem roda comandos.
 
-**Beane e Indy não se sobrepõem.** Beane mede o que existe: métricas, tracking, dashboards e a leitura de um lançamento. Indy pergunta e testa: vai a campo (mercado, concorrentes, usuários), escreve hipóteses, desenha e lê os estudos de efeito. Num experimento, Beane dá a linha de base e confere a qualidade dos dados; Indy decide o desenho e lê o resultado.
+**Beane e Indy não se sobrepõem.** Beane mede o que existe: métricas, tracking, dashboards e a leitura de um lançamento. Indy pergunta e mede o efeito: vai a campo (mercado, concorrentes, usuários), escreve hipóteses, desenha e lê os estudos que dizem se uma mudança funcionou. Num estudo, Beane dá a linha de base e confere a qualidade dos dados; Indy decide o desenho e lê o resultado.
 
 | | Papel (filme) | Responsabilidade | Veto (também agente) |
 |---|---|---|---|
@@ -67,7 +67,7 @@ Todos existem como skill `papel-<nome>`. Os que têm veto também existem como a
 | <img src="docs/avatars/atticus-privacy-legal-counsel.svg" width="48"> | **Atticus** (O Sol é para Todos) | Privacidade e jurídico de software (LGPD, GDPR, licenças, termos) | privacidade e jurídico |
 | <img src="docs/avatars/mcclane-devops-sre.svg" width="48"> | **McClane** (Duro de Matar) | DevOps / SRE | deploy |
 | <img src="docs/avatars/beane-data-analyst.svg" width="48"> | **Beane** (O Homem que Mudou o Jogo) | Dados e analytics | |
-| <img src="docs/avatars/indy-research-data-scientist.svg" width="48"> | **Indy** (Indiana Jones) | Pesquisador e cientista de dados: hipóteses, estudos de efeito, pesquisa de mercado e com usuários | sem veto; agente de pesquisa que só lê arquivos e a web |
+| <img src="docs/avatars/indy-research-data-scientist.svg" width="48"> | **Indy** (Indiana Jones) | Pesquisador e cientista de dados: pesquisa de mercado e com usuários, hipóteses e análise estatística do efeito de uma mudança | sem veto; agente de pesquisa que só lê arquivos e a web |
 | <img src="docs/avatars/gump-technical-writer.svg" width="48"> | **Gump** (Forrest Gump) | Technical Writer | |
 
 Cada arquivo em [`src/agents/`](src/agents/) (revisores com veto, Indy, Neo e Ego) e em [`src/papeis/`](src/papeis/) (papéis que são só skill) traz: persona (arquétipo, jeito de falar e de decidir, ponto cego), soft e hard skills com nível de 1 a 5, mapa de habilidades em 10 áreas, missão, responsabilidades, fora do escopo, formato do entregável e handoffs.
