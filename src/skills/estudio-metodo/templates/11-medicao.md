@@ -10,7 +10,7 @@ Dono: Beane
 | Evento | Quando dispara | Propriedades |
 |---|---|---|
 
-## Experimento
+## Estudo de efeito
 Grupos, amostra mínima, duração, regra de decisão.
 
 ## Resultado (pós-lançamento)
