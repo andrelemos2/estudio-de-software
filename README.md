@@ -28,7 +28,7 @@ Cada papel tem um nome de filme de Hollywood, para o time lembrar fácil de quem
 
 **Por que skills, e não um agente por papel:** é a tese da palestra "Don't Build Agents, Build Skills Instead" (Anthropic): um agente geral com conhecimento empacotado em skills, carregadas só quando precisa. Os evals do estúdio já tinham mostrado que um agente só ganha do time. Um protótipo com os papéis em skills mostrou o risco: deixado à vontade, o agente quase nunca carregava a skill de papel. Por isso o Neo tem a tabela de roteamento, lista na resposta as skills que carregou, e o Ego confere. Com o roteamento, ele carregou as skills em todas as tarefas dos evals e manteve a nota (0,99) e o custo (US$ 0,31 por tarefa, contra 0,29 antes e 0,34 do time, em Sonnet). Veja a [comparação](evals/resultados/CONCLUSAO.md).
 
-O Neo chama um agente revisor de verdade só quando precisa de pesquisa na web (Yoda, Atticus), quando você pede o papel pelo nome, ou para uma segunda opinião antes de uma mudança de alto risco. Diga "use o time" para que cada portão com veto seja revisado pelo agente dele.
+O Neo chama outro agente de verdade só quando precisa de pesquisa na web (Yoda para tecnologia, Atticus para lei e licença, Indy para mercado, concorrentes e estudos), quando você pede o papel pelo nome, ou para uma segunda opinião antes de uma mudança de alto risco. Diga "use o time" para que cada portão com veto seja revisado pelo agente dele.
 
 <br clear="left">
 
