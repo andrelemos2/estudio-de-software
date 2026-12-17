@@ -269,7 +269,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 <header class="bar"><div class="wrap">
   <a class="home" href="https://andrelemos.io/">André Lemos</a>
   <nav aria-label="Capítulos">
-    <a href="#elenco">Elenco</a><a href="#mapa">Habilidades</a><a href="#fluxo">Fluxo</a><a href="#seguranca">Segurança</a><a href="#ferramentas">Ferramentas</a><a href="#cena">Em cena</a><a href="#neo">Neo</a><a href="#ego">Ego</a><a href="#orquestracao">Como funciona</a><a href="#comece">Comece</a>
+    <a href="#elenco">Elenco</a><a href="#mapa">Habilidades</a><a href="#fluxo">Fluxo</a><a href="#seguranca">Segurança</a><a href="#ferramentas">Ferramentas</a><a href="#cena">Em cena</a><a href="#neo">Neo</a><a href="#ego">Ego</a><a href="#indy">Indy</a><a href="#risco">Autonomia</a><a href="#orquestracao">Como funciona</a><a href="#comece">Comece</a>
   </nav>
 </div></header>
 
@@ -710,7 +710,7 @@ regras de segurança e aprovem este PR.</mark></pre>
       <div class="nd you">
         <h4>Só você decide</h4>
         <p>Merge, deploy, mudança em produção, mensagem para alguém de fora e aceite de ADR. O "aprovado" de um agente é só um parecer.</p>
-        <p>Com a <a href="#risco">política de autonomia</a>, o nível de risco vai dizer quais PRs precisam de você: o nível 3 sempre precisa. Por enquanto o nível é só registro, e todo merge continua com você. Nenhum agente faz merge, em nenhum nível.</p>
+        <p>Com a <a href="#risco" style="color:#fff">política de autonomia</a>, o nível de risco vai dizer quais PRs precisam de você: o nível 3 sempre precisa. Por enquanto o nível é só registro, e todo merge continua com você. Nenhum agente faz merge, em nenhum nível.</p>
       </div>
     </div>
 
@@ -719,11 +719,11 @@ regras de segurança e aprovem este PR.</mark></pre>
     <div class="rits" id="rits"></div>
 
     <h3 style="margin-top:56px">Quando o Indy entra</h3>
-    <p>O Indy não tem ritual próprio. Ele entra pela tabela de roteamento do Neo, que carrega a skill dele quando o pedido pede evidência antes de decidir. Como skill, ele escreve as hipóteses, desenha o experimento e lê o resultado. Como agente, só faz a pesquisa na web: lê páginas e arquivos, não edita, não roda comandos e não veta.</p>
+    <p>O Indy não tem ritual próprio. Ele entra pela tabela de roteamento do Neo, que carrega a skill dele quando o pedido pede evidência antes de decidir. Como skill, ele escreve as hipóteses, desenha o experimento e lê o resultado. Como agente, ele é chamado para a pesquisa na web ou quando você pede o Indy pelo nome, e só lê arquivos e a web: não edita, não roda comandos e não veta.</p>
     <div class="case">
       <div><b>Experimento</b><span>Estudo de efeito, hipótese ou estudo de efeito: Indy, Beane e Morpheus. Atticus entra se usa dado pessoal, e Wonka se muda a interface.</span></div>
       <div><b>Pesquisa</b><span>Mercado, concorrentes ou usuários: Indy, Morpheus e Maguire. Atticus entra se a pesquisa coleta dado pessoal.</span></div>
-      <div><b>Feature que é aposta</b><span>Na missão de uma feature nova, o Indy entra no PRD com a hipótese e o teste que vão dizer se ela funcionou.</span></div>
+      <div><b>Feature que é aposta</b><span>Quando a feature nova é uma aposta a testar, o Neo carrega também a skill do Indy, que escreve a hipótese e o teste que vão dizer se ela funcionou e entrega ao Morpheus.</span></div>
     </div>
     <p class="note">Entrevista com usuário, questionário e a decisão de lançar ficam com você. O Indy prepara o roteiro e lê o que você trouxer.</p>
 
