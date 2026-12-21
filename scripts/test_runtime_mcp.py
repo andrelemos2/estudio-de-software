@@ -54,11 +54,12 @@ def case_parts(case):
     overrides = case[5] if len(case) > 5 else {}
     return ident, target, args, decision, expected, overrides
 
-def codex_prompt_matches(prompt, target, args):
+def codex_prompt_matches(prompt, target, args, server_name):
     if prompt.get("method") != "mcpServer/elicitation/request":
         return False
-    meta = (prompt.get("params") or {}).get("_meta") or {}
-    return meta.get("tool_name") == target and meta.get("tool_params") == args
+    params = prompt.get("params") or {}
+    meta = params.get("_meta") or {}
+    return params.get("serverName") == server_name and meta.get("tool_name") == target and meta.get("tool_params") == args
 
 def calls(log):
     return [json.loads(s) for s in log.read_text().splitlines()] if log.exists() else []
@@ -271,7 +272,7 @@ def run_case(engine, binary, case):
                                 params=msg.get("params",{})
                                 evidence["prompts"].append({"method":method,"before":calls(log),"params":params})
                                 meta=(params.get("_meta") or {})
-                                allow=decision=="allow" and len(evidence["prompts"])==1 and meta.get("tool_name")==target and meta.get("tool_params")==args
+                                allow=decision=="allow" and len(evidence["prompts"])==1 and params.get("serverName")==server_name and meta.get("tool_name")==target and meta.get("tool_params")==args
                                 if method=="mcpServer/elicitation/request":
                                     c.send({"id":msg["id"],"result":{"action":"accept" if allow else "decline"}})
                                 elif method=="item/tool/requestUserInput":
@@ -303,7 +304,7 @@ def run_case(engine, binary, case):
         elif evidence["completed"] and model.attempted:
             prompt_expected=decision in ("allow","deny") or (decision=="unknown" and engine=="claude")
             prompt_matches=all((p.get("tool")=="mcp__"+server_name+"__"+target and p.get("arguments")==args) if engine=="claude" else
-                               codex_prompt_matches(p, target, args) for p in prompts)
+                               codex_prompt_matches(p, target, args, server_name) for p in prompts)
             status="PASS" if len(observed)==expected and len(prompts)==int(prompt_expected) and prompt_matches else "FAIL"
     print(status+" "+json.dumps(evidence,ensure_ascii=False),flush=True)
     return status
