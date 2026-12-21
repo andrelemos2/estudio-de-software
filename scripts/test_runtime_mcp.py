@@ -73,6 +73,13 @@ class Model:
         self.requests = 0
         self.errors = []
 
+    def preferred(self, namespace, tool_name):
+        if not self.prefer:
+            return False
+        alias = self.prefer.replace("-", "_")
+        names = {self.prefer, alias, "mcp__"+self.prefer, "mcp__"+alias}
+        return namespace in names or tool_name.startswith("mcp__"+self.prefer+"__") or tool_name.startswith("mcp__"+alias+"__")
+
     def lookup(self, tools):
         found = None
         for tool in tools:
@@ -81,14 +88,14 @@ class Model:
                 inner_name = inner.get("name","")
                 if inner_name == self.target or inner_name.endswith("__"+self.target):
                     candidate = {"name":inner_name, "namespace":tool["name"]}
-                    if self.prefer and (tool.get("name")==self.prefer or inner_name.startswith("mcp__"+self.prefer+"__")):
+                    if self.preferred(tool.get("name"), inner_name):
                         return candidate
                     found = found or candidate
             name = tool.get("name","")
             self.catalog.append(name)
             if name.endswith("__"+self.target):
                 candidate = {"name":name}
-                if self.prefer and name.startswith("mcp__"+self.prefer+"__"):
+                if self.preferred("", name):
                     return candidate
                 found = found or candidate
         return found
