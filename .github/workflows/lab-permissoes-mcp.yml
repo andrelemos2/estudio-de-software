@@ -1,0 +1,42 @@
+name: Laboratório de permissões MCP
+on:
+  pull_request:
+    paths:
+      - 'docs/adocao.md'
+      - 'scripts/test_runtime_mcp.py'
+      - 'scripts/mcp_permissoes_mock.py'
+      - '.github/workflows/lab-permissoes-mcp.yml'
+permissions:
+  contents: read
+jobs:
+  runtime:
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - engine: claude
+            package: '@anthropic-ai/claude-code@2.1.353'
+          - engine: codex
+            package: '@openai/codex@0.172.0-alpha.2'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Instalar CLI fixado no runner descartável
+        env:
+          LAB_PACKAGE: ${{ matrix.package }}
+        run: |
+          npm install --prefix "$RUNNER_TEMP/lab-cli" --no-audit --no-fund "$LAB_PACKAGE"
+          echo "$RUNNER_TEMP/lab-cli/node_modules/.bin" >> "$GITHUB_PATH"
+      - name: Exercitar política com MCP e modelo sintéticos
+        env:
+          LAB_ENGINE: ${{ matrix.engine }}
+        run: python3 scripts/test_runtime_mcp.py "$LAB_ENGINE"
