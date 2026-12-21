@@ -8,7 +8,7 @@ Fase rápida da confiança em agentes: a revisão humana passa a depender do ris
 
 ### Adicionado
 - `REVIEW.md` na raiz: régua de `/code-review` e `/eval-builder`, com o que é bloqueante ou veto e o que é só ressalva, tirada do Ego, dos revisores, de `docs/raci.md`, de `docs/rituais.md` e da política de autonomia.
-- Guia de adoção: exemplos de `ask` e `deny` por parâmetro de ferramenta MCP no Claude Code 2.1.352+, e distribuição corporativa do plugin auditado com `pluginRedirects`.
+- Guia de adoção: regras MCP por ferramenta inteira, casos de parâmetros omitidos, controles equivalentes no Codex, testes de contrato offline e matriz de laboratório; distribuição corporativa auditada com `pluginRedirects` e referência 2.1.353. CI valida o contrato e usa Claude Code 2.1.353 para os manifestos.
 - Template `13-autonomia.md`, política de autonomia: níveis de risco de 0 a 3, caminhos protegidos que são sempre nível 3, como um tipo de mudança ganha autonomia (50 PRs, no máximo 2% revertidos em 7 dias, nenhum incidente) e como perde. Enquanto o humano não aceita e configura a política na plataforma, o nível é só registro. Nenhum agente faz merge em nenhum nível.
 - Ritual `estudio-manha` (`/estudio:manha`), revisão da manhã: liga cada revert ao PR de origem, ao nível e ao commit que o Ego avaliou, propõe a regra ou o teste que teria pegado o erro e registra em `docs/missoes/revisao-da-manha.md`.
 - Seção "Métricas da fábrica" no `STATUS.md`: PRs com merge, revertidos em até 7 dias, quantos sem revisão humana, por nível de risco, incidentes.

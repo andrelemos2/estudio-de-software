@@ -70,7 +70,7 @@ Caminho protegido é nível de risco 3, mesmo em diff pequeno: migração e dado
 ## Sempre confira
 - Pedido do PR cumprido, inclusive o que o pedido exige sem dizer: código com teste, correção com prova, doc que bate com o comportamento.
 - Critério de aceite da missão em `docs/missoes/`, quando o PR cita uma.
-- Teste novo ou ajustado cobre o comportamento que mudou. Teste desligado, pulado ou afrouxado para o CI passar é bloqueante.
+- Teste novo ou ajustado cobre o comportamento que mudou. Para permissões MCP, valide a versão efetiva, o schema real, argumentos omitidos, aliases e o efeito observado num servidor simulado; validação de manifesto ou teste de contrato offline não prova enforcement do CLI. Teste desligado, pulado ou afrouxado para o CI passar é bloqueante.
 - Segredo fora de código, log, exemplo e entregável.
 - `src/` editado, `dist/` regenerado, nada editado à mão em `dist/`.
 - Número de papéis, nome de agente e prefixo do plugin iguais entre `src/`, README, método, Neo, Ego e scripts de eval que chamam o plugin atual.
@@ -99,6 +99,6 @@ Use `/eval-builder` neste repositório para ver quais defeitos antigos o `/code-
    - o PR do cartão Open Graph (#12) entrou com `docs/og-image.png` em que o título encostava no subtítulo. O #17 corrigiu a entrelinha.
 4. Casos saudáveis: mudança só de texto, ritual ou site que não introduziu defeito depois corrigido, por exemplo o #32.
 5. Defeito pego conta quando a revisão marca Important. Comentário em PR saudável conta como ruído, salvo quando for defeito real.
-6. Para mudar esta régua, edite o `REVIEW.md` da raiz, rode o eval de novo e só então faça merge. Sem uns 20 PRs com defeito o placar oscila; use o histórico que houver e diga o tamanho do conjunto.
+6. Para mudar esta régua, edite o `REVIEW.md` da raiz, rode o eval de novo e encaminhe o resultado ao humano; só ele autoriza o merge. Sem uns 20 PRs com defeito o placar oscila; use o histórico que houver e diga o tamanho do conjunto.
 
 Não use resultado antigo de eval como se fosse defeito do PR que só gravou a rodada.
