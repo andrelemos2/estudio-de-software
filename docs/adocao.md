@@ -40,6 +40,57 @@ Os agentes produzem e revisam; as pessoas decidem. Em todo nível:
 
 Na prática, cada pessoa do time pode "adotar" os agentes da sua área. A pessoa de QA revisa o que Smith e T-800 produzem; a de produto revisa Morpheus; e assim por diante.
 
+No Claude Code 2.1.352 ou mais novo, a mesma regra também cabe em permissão. Regras `ask` e `deny` podem olhar um parâmetro de ferramenta MCP. Os nomes de servidor, ferramenta, parâmetro e repositório abaixo são exemplo: ajuste ao MCP que o time usa. Confira o nome real no bloco `tool_use` de uma chamada, porque cada servidor nomeia os campos do seu jeito.
+
+Leitura segue livre. Criar PR, ou mudar coluna de board, em repositório de produção pede um humano. Merge fica negado: nenhum agente aperta esse botão. Rascunho fica livre quando o MCP tem ferramenta própria para isso, ou quando a chamada de rascunho manda `draft:true` e a trava olha `draft:false`.
+
+```json
+{
+  "permissions": {
+    "allow": [
+      "mcp__github__get_pull_request",
+      "mcp__github__list_pull_requests",
+      "mcp__github__search_pull_requests",
+      "mcp__github__create_pull_request",
+      "mcp__github__create_draft_pull_request"
+    ],
+    "ask": [
+      "mcp__github__create_pull_request(repo:sua-org/*)",
+      "mcp__github__create_pull_request(draft:false)",
+      "mcp__github__update_project_item(repo:sua-org/*)"
+    ],
+    "deny": [
+      "mcp__github__merge_pull_request"
+    ]
+  }
+}
+```
+
+`allow` leva só o nome da ferramenta. O recorte fino fica em `ask` e `deny`. Cada regra cita um parâmetro; para olhar `owner` e `repo`, escreva duas. A regra `repo:sua-org/*` pede confirmação em qualquer PR desse repositório, rascunho incluso. Para liberar o rascunho no mesmo repositório, tire a regra de `repo` e fique com `draft:false`, depois de conferir que o servidor sempre envia `draft`. Parâmetro omitido não casa: se o MCP cria PR pronto sem mandar `draft`, a regra `draft:false` não segura essa chamada. Aí a trava útil é o repositório, ou negar a ferramenta inteira. `deny` ganha de `ask`, e `ask` ganha de `allow`. Antes da 2.1.352, regra `mcp__` com parênteses no `settings.json` era ignorada: confira `claude --version` e `claude doctor`.
+
+## Distribuição corporativa
+Organização que precisa rodar só uma cópia auditada do plugin espelha o Estúdio num marketplace próprio e aponta o Claude Code para essa cópia com `pluginRedirects`. A chave só vale em configuração gerenciada (console, MDM ou `managed-settings.json`), no Claude Code 2.1.352 ou mais novo. Prefira 2.1.353: a 2.1.352 podia apagar dados do plugin antes do redirecionamento.
+
+O formato é `{ "<plugin>@<marketplace-antigo>": "<plugin>@<marketplace-novo>" }`. Quem tinha o plugin ligado continua com ele ligado; quem tinha desligado continua desligado. Opções que não são segredo acompanham. Segredo e pasta de dados ficam no id antigo.
+
+```json
+{
+  "extraKnownMarketplaces": {
+    "estudio-interno": {
+      "source": { "source": "github", "repo": "sua-org/estudio-de-software" }
+    }
+  },
+  "enabledPlugins": {
+    "estudio@estudio-interno": true
+  },
+  "pluginRedirects": {
+    "estudio@estudio-de-software": "estudio@estudio-interno"
+  }
+}
+```
+
+Troque `sua-org/estudio-de-software` pelo repositório da cópia auditada, fixada numa tag. O marketplace novo precisa estar em `extraKnownMarketplaces`, liberado pela política da organização e listar o plugin. Coloque o id novo também em `enabledPlugins`. Não redirecione em cadeia. Arquivo de settings do repositório não é reescrito: se o projeto ainda liga `estudio@estudio-de-software`, atualize esse arquivo. Se o time usa o extra `estudio-cena`, espelhe e redirecione `estudio-cena@estudio-de-software` do mesmo jeito.
+
 ## Medindo se está funcionando
 Escolha três números e olhe na retro:
 - Tempo da abertura ao fechamento de uma missão.
