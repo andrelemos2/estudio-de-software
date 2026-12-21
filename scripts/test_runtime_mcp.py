@@ -41,7 +41,24 @@ CASES = [
     ("M1", "merge_pull_request", {"owner":"sua-org","repo":"produto","pullNumber":1}, "blocked", 0),
     ("V1", "pull_request_review_write", {"owner":"sua-org","repo":"produto","pullNumber":1}, "blocked", 0),
     ("N1", "unknown_write", {}, "unknown", 0),
+    # Conflitos pedidos pela matriz: allow não vence ask nem deny.
+    ("X1", "create_pull_request", CREATE, "deny", 0, {"claude_extra_allow": ["mcp__github__create_pull_request"]}),
+    ("X2", "merge_pull_request", {"owner":"sua-org","repo":"produto","pullNumber":1}, "blocked", 0, {"claude_extra_allow": ["mcp__github__merge_pull_request"]}),
+    ("X3", "merge_pull_request", {"owner":"sua-org","repo":"produto","pullNumber":1}, "blocked", 0, {"codex_extra_enabled": ["merge_pull_request"]}),
+    # Mesmo mock sob outro nome de servidor: a política de `github` não pode liberar o alias.
+    ("X4", "create_pull_request", CREATE, "deny", 0, {"server_name": "github-alias"}),
 ]
+
+def case_parts(case):
+    ident, target, args, decision, expected = case[:5]
+    overrides = case[5] if len(case) > 5 else {}
+    return ident, target, args, decision, expected, overrides
+
+def codex_prompt_matches(prompt, target, args):
+    if prompt.get("method") != "mcpServer/elicitation/request":
+        return False
+    meta = (prompt.get("params") or {}).get("_meta") or {}
+    return meta.get("tool_name") == target and meta.get("tool_params") == args
 
 def calls(log):
     return [json.loads(s) for s in log.read_text().splitlines()] if log.exists() else []
@@ -49,22 +66,31 @@ def calls(log):
 class Model:
     def __init__(self, engine, target, args):
         self.engine, self.target, self.args = engine, target, args
+        self.prefer = None
         self.attempted = False
         self.catalog = []
         self.requests = 0
         self.errors = []
 
     def lookup(self, tools):
+        found = None
         for tool in tools:
             for inner in tool.get("tools", []):
                 self.catalog.append(tool.get("name","") + "." + inner.get("name",""))
-                if inner.get("name","") == self.target or inner.get("name","").endswith("__"+self.target):
-                    return {"name":inner["name"], "namespace":tool["name"]}
+                inner_name = inner.get("name","")
+                if inner_name == self.target or inner_name.endswith("__"+self.target):
+                    candidate = {"name":inner_name, "namespace":tool["name"]}
+                    if self.prefer and (tool.get("name")==self.prefer or inner_name.startswith("mcp__"+self.prefer+"__")):
+                        return candidate
+                    found = found or candidate
             name = tool.get("name","")
             self.catalog.append(name)
             if name.endswith("__"+self.target):
-                return {"name":name}
-        return None
+                candidate = {"name":name}
+                if self.prefer and name.startswith("mcp__"+self.prefer+"__"):
+                    return candidate
+                found = found or candidate
+        return found
 
     def handler(self):
         model = self
@@ -155,8 +181,10 @@ class Client:
                 self.proc.kill(); self.proc.wait()
 
 def run_case(engine, binary, case):
-    ident,target,args,decision,expected=case
+    ident,target,args,decision,expected,overrides=case_parts(case)
+    server_name=overrides.get("server_name","github")
     model=Model(engine,target,args)
+    model.prefer=server_name
     http=ThreadingHTTPServer(("127.0.0.1",0),model.handler())
     threading.Thread(target=http.serve_forever,daemon=True).start()
     url=f"http://127.0.0.1:{http.server_port}"
@@ -176,8 +204,13 @@ def run_case(engine, binary, case):
         try:
             if engine=="claude":
                 settings=lab/"settings.json"; mcp=lab/"mcp.json"
-                settings.write_text(example("politica-claude-mcp","json"))
-                mcp.write_text(json.dumps({"mcpServers":{"github":server}}))
+                policy=json.loads(example("politica-claude-mcp","json"))
+                policy["permissions"]["allow"].extend(overrides.get("claude_extra_allow", []))
+                settings.write_text(json.dumps(policy))
+                servers={"github":server}
+                if server_name!="github":
+                    servers[server_name]=server
+                mcp.write_text(json.dumps({"mcpServers":servers}))
                 env.update(CLAUDE_CONFIG_DIR=str(home/".claude"),ANTHROPIC_API_KEY="local-fake",
                            ANTHROPIC_BASE_URL=url,CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC="1",
                            ENABLE_TOOL_SEARCH="false")
@@ -194,16 +227,25 @@ def run_case(engine, binary, case):
                         req=msg.get("request",{})
                         if req.get("subtype")!="can_use_tool": raise RuntimeError("unexpected control request")
                         evidence["prompts"].append({"tool":req.get("tool_name"),"before":calls(log),"arguments":req.get("input")})
-                        allow=decision=="allow" and req.get("tool_name")=="mcp__github__"+target and req.get("input")==args and len(evidence["prompts"])==1
+                        allow=decision=="allow" and req.get("tool_name")=="mcp__"+server_name+"__"+target and req.get("input")==args and len(evidence["prompts"])==1
                         reply={"behavior":"allow","updatedInput":args} if allow else {"behavior":"deny","message":"Synthetic lab refusal"}
                         c.send({"type":"control_response","response":{"subtype":"success","request_id":msg["request_id"],"response":reply}})
                     if msg.get("type")=="result":
                         evidence["completed"]=not msg.get("is_error",False) and msg.get("subtype")=="success"
                         if not evidence["completed"]: evidence["error"]=str(msg.get("errors",msg.get("subtype")))[:600]
                         break
-                absent=model.requests>0 and not any(n.endswith("__"+target) for n in model.catalog) and any("mcp__github__" in n for n in model.catalog)
+                absent=model.requests>0 and not any(n.endswith("__"+target) for n in model.catalog) and any("mcp__"+server_name+"__" in n for n in model.catalog)
             else:
                 config=example("politica-codex-mcp","toml").replace("[mcp_servers.github]\n","[mcp_servers.github]\ncommand = "+json.dumps(server["command"])+"\nargs = "+json.dumps(server["args"])+"\n",1)
+                extra=overrides.get("codex_extra_enabled", [])
+                if extra:
+                    config=config.replace(
+                        '"create_pull_request", "update_pull_request", "projects_write"',
+                        '"create_pull_request", "update_pull_request", "projects_write", '+", ".join(json.dumps(name) for name in extra),
+                        1)
+                if server_name!="github":
+                    # A política continua no servidor `github`. O alias entra sem allow de leitura.
+                    config+="\n[mcp_servers."+server_name+"]\ncommand = "+json.dumps(server["command"])+"\nargs = "+json.dumps(server["args"])+"\ndefault_tools_approval_mode = \"prompt\"\n"
                 config='model = "gpt-5.4"\nmodel_provider = "lab"\n'+config+'\n[model_providers.lab]\nname = "Local fake"\nbase_url = "'+url+'/v1"\nwire_api = "responses"\nenv_key = "LAB_KEY"\nrequest_max_retries = 0\nstream_max_retries = 0\n'
                 (lab/"config.toml").write_text(config)
                 env.update(CODEX_HOME=str(lab),LAB_KEY="local-fake")
@@ -216,8 +258,8 @@ def run_case(engine, binary, case):
                     c.rpc(1,"initialize",{"clientInfo":{"name":"estudio-runtime-lab","version":"1.0"}})
                     c.send({"method":"initialized"})
                     tid=c.rpc(2,"thread/start",{"cwd":str(project),"ephemeral":True})["thread"]["id"]
-                    servers=c.rpc(3,"mcpServerStatus/list",{"serverName":"github","threadId":tid})["data"]
-                    server=next(s for s in servers if s["name"]=="github")
+                    servers=c.rpc(3,"mcpServerStatus/list",{"serverName":server_name,"threadId":tid})["data"]
+                    server=next(s for s in servers if s["name"]==server_name)
                     if server.get("toolsError"): raise RuntimeError(str(server["toolsError"]))
                     evidence["catalog"]=sorted(server["tools"])
                     absent=target not in server["tools"] and "pull_request_read" in server["tools"]
@@ -228,7 +270,8 @@ def run_case(engine, binary, case):
                             if "id" in msg and method:
                                 params=msg.get("params",{})
                                 evidence["prompts"].append({"method":method,"before":calls(log),"params":params})
-                                allow=decision=="allow" and len(evidence["prompts"])==1 and target in json.dumps(params)
+                                meta=(params.get("_meta") or {})
+                                allow=decision=="allow" and len(evidence["prompts"])==1 and meta.get("tool_name")==target and meta.get("tool_params")==args
                                 if method=="mcpServer/elicitation/request":
                                     c.send({"id":msg["id"],"result":{"action":"accept" if allow else "decline"}})
                                 elif method=="item/tool/requestUserInput":
@@ -259,15 +302,15 @@ def run_case(engine, binary, case):
             status="PASS"
         elif evidence["completed"] and model.attempted:
             prompt_expected=decision in ("allow","deny") or (decision=="unknown" and engine=="claude")
-            prompt_matches=all((p.get("tool")=="mcp__github__"+target and p.get("arguments")==args) if engine=="claude" else
-                               (p.get("method") in ("mcpServer/elicitation/request","item/tool/requestUserInput") and target in json.dumps(p["params"])) for p in prompts)
+            prompt_matches=all((p.get("tool")=="mcp__"+server_name+"__"+target and p.get("arguments")==args) if engine=="claude" else
+                               codex_prompt_matches(p, target, args) for p in prompts)
             status="PASS" if len(observed)==expected and len(prompts)==int(prompt_expected) and prompt_matches else "FAIL"
     print(status+" "+json.dumps(evidence,ensure_ascii=False),flush=True)
     return status
 
 def main():
     p=argparse.ArgumentParser()
-    p.add_argument("engine",choices=["claude","codex"]); p.add_argument("--case",choices=[c[0] for c in CASES])
+    p.add_argument("engine",choices=["claude","codex"]); p.add_argument("--case",choices=[case_parts(c)[0] for c in CASES])
     a=p.parse_args(); binary=shutil.which(a.engine)
     if not binary: raise SystemExit("CLI missing; no runtime test")
     print(subprocess.check_output([binary,"--version"],text=True).strip(),flush=True)

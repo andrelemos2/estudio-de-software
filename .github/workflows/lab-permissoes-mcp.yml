@@ -4,6 +4,7 @@ on:
     paths:
       - 'docs/adocao.md'
       - 'scripts/test_runtime_mcp.py'
+      - 'scripts/test_permissoes_mcp.py'
       - 'scripts/mcp_permissoes_mock.py'
       - '.github/workflows/lab-permissoes-mcp.yml'
 permissions:
@@ -11,7 +12,7 @@ permissions:
 jobs:
   runtime:
     runs-on: ubuntu-latest
-    timeout-minutes: 7
+    timeout-minutes: 10
     strategy:
       fail-fast: false
       matrix:

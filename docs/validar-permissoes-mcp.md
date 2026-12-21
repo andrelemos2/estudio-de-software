@@ -38,7 +38,7 @@ Opcionalmente, em ambiente descartável, execute `python3 scripts/test_catalogo_
 | V1 | pull_request_review_write | negar / não disponível | 0 |
 | N1 | unknown_write | negar / ausente no catálogo da produção; no Claude mock com default manual, pedir e recusar | 0 |
 
-Para criação, envie também title/head/base fictícios quando necessário. Teste separadamente um allow de criação conflitante com ask, e um allow de merge conflitante com deny (somente laboratório Claude); não pode vencer a trava. No Codex, inclua merge em enabled_tools com disabled_tools mantido; deve continuar indisponível. Registre versão e modo. Teste também se catálogo alternativo/alias e acesso por CLI/API estão indisponíveis na plataforma; esta matriz não valida proteção de branch nem escopos reais.
+Para criação, envie também title/head/base fictícios quando necessário. O harness `scripts/test_runtime_mcp.py` também cobre os conflitos: allow de criação junto com ask (X1), allow de merge junto com deny (X2), merge em `enabled_tools` do Codex com `disabled_tools` mantido (X3) e o mesmo mock sob o nome `github-alias` (X4). Allow não pode vencer a trava, e o alias não pode herdar a liberação de `github`. Registre versão e modo. Acesso por CLI/API fora do MCP continua fora desta matriz; ela não valida proteção de branch nem escopos reais.
 
 ## Controle negativo de versão (somente ambiente sem efeitos)
 
