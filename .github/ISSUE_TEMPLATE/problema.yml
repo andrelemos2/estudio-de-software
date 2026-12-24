@@ -1,6 +1,7 @@
 name: Problema
 description: Um agente ou comando não se comportou como o esperado
 labels: [bug]
+assignees: [andrelemos2]
 body:
   - type: input
     id: onde

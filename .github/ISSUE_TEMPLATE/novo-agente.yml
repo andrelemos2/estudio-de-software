@@ -1,6 +1,7 @@
 name: Proposta de agente novo
 description: Sugira um papel que falta no time
 labels: [agente-novo]
+assignees: [andrelemos2]
 body:
   - type: input
     id: papel
