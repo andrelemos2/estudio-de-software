@@ -79,7 +79,11 @@ class Permissions(unittest.TestCase):
             self.assertEqual(set(self.claude[action]), {PREFIX + n for n in names})
         self.assertEqual(self.claude["defaultMode"], "default")
         self.assertEqual(self.claude["disableBypassPermissionsMode"], "disable")
-        self.assertEqual(self.claude["disableAutoMode"], "disable")
+        self.assertNotIn("disableAutoMode", self.claude)
+        headless = json.loads(example("politica-claude-mcp-headless", "json"))["permissions"]
+        self.assertNotIn("ask", headless)
+        self.assertEqual(set(headless["allow"]), {PREFIX + n for n in READ})
+        self.assertEqual(set(headless["deny"]), {PREFIX + n for n in WRITE | BLOCK})
 
     def test_codex_catalogo_minimo_e_revisor_humano(self):
         self.assertEqual(self.codex_full["approval_policy"], "on-request")

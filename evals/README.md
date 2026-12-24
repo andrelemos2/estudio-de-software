@@ -10,6 +10,8 @@ Desde a v0.7.0, cada tarefa também é avaliada por outro agente, o Ego. Os test
 
 O teste de autonomia, que mede se o Estúdio pode fazer merge sozinho de mudanças de nível 0 sem deixar passar nenhuma de nível 3, está em [`autonomia/`](autonomia/).
 
+O desenho de um eval de roteamento híbrido (Neo no modelo forte, Ego ou fatia contida num modelo mais barato) está em [`roteamento-hibrido/`](roteamento-hibrido/). Ainda não há rodada.
+
 ## Os braços
 
 | Braço | O que é |

@@ -33,12 +33,22 @@ Os níveis abaixo valem para quem quer o **modo time**, com cada papel num agent
 - Retro a cada duas semanas com `/estudio:retro`.
 
 ## Onde os humanos ficam
-Os agentes produzem e revisam; as pessoas decidem. Em todo nível:
-- Um humano aprova o plano da missão, o merge e o deploy.
-- Um humano aprova qualquer comunicação com cliente.
-- Um humano aceita ADRs.
+Os agentes produzem e revisam; as pessoas decidem o que não tem volta. O mandato abaixo é o mesmo da [política de autonomia](../src/skills/estudio-metodo/templates/13-autonomia.md). Enquanto o humano não aceitar a política e configurar a plataforma, o nível é só registro e **todo merge continua com o humano**. Nenhum agente aperta o botão de merge em nenhum nível.
 
-Na prática, cada pessoa do time pode "adotar" os agentes da sua área. A pessoa de QA revisa o que Smith e T-800 produzem; a de produto revisa Morpheus; e assim por diante.
+| O quê | Enquanto a política é só registro | Com a política aceita e configurada |
+|---|---|---|
+| Plano da missão, ADR, deploy, mudança em produção, mensagem para fora | humano | humano |
+| Merge de nível 3 (caminhos protegidos e o que não se desfaz revertendo) | humano | humano |
+| Merge de níveis 0 a 2 | humano | a plataforma, depois das checagens obrigatórias e do parecer do Ego no commit que entra |
+| Comunicação com cliente | humano | humano |
+
+Ações irreversíveis em produção continuam com o humano, qualquer que seja o nível. Na prática, cada pessoa do time pode "adotar" os agentes da sua área. A pessoa de QA revisa o que Smith e T-800 produzem; a de produto revisa Morpheus; e assim por diante.
+
+## Instalação pinada
+Instale a partir de `andrelemos2/estudio-de-software`. Não instale skills `estudio-*` de diretório público nem de outro dono. Depois do clone da tag, confira o SHA (`git log -1 --format='%H'`) e use esse SHA como pin: a tag pode ser reapontada. Skill de terceiro: leia o conteúdo antes; `npx skills add` puxa o GitHub de agora, não o snapshot da auditoria. Detalhes em [SECURITY.md](../SECURITY.md).
+
+## Sessão local e sessão headless
+O guia do Claude Code (playbook de 23/12/2026) separa o que vale no laptop do que vale em `claude -p`. Config compartilhada do repositório leva `deny` e, se usar `autoMode`, cada lista preserva `"$defaults"`. `permissions.ask` fica na config local: numa sessão sem humano, `ask` espera o clique para sempre. Headless precisa de `--permission-mode auto` explícito. Não desligue o modo automático no repositório. Audite `/permissions` por regras `allow` antigas (`Bash(git push *)` fura o classificador), `/doctor prompt-audit` e `/context`. Os snippets estão em [SECURITY.md](../SECURITY.md).
 
 ### Travas de MCP no Claude Code
 
@@ -52,7 +62,6 @@ Exemplo para um servidor configurado com o nome `github` e o [catálogo oficial 
   "permissions": {
     "defaultMode": "default",
     "disableBypassPermissionsMode": "disable",
-    "disableAutoMode": "disable",
     "allow": [
       "mcp__github__pull_request_read",
       "mcp__github__list_pull_requests",
@@ -71,11 +80,35 @@ Exemplo para um servidor configurado com o nome `github` e o [catálogo oficial 
 }
 ```
 
-- Leitura identificada em `allow` não pede confirmação. Toda criação (inclusive rascunho), edição de PR e escrita em Projects pede humano no modo manual; merge e escrita de review ficam fora do alcance do agente. Não aprove em lote nem escolha "sempre permitir". Em sessão sem humano, uma chamada pendente não pode executar.
+Este bloco é da **máquina com humano** (`.claude/settings.local.json` ou o settings do laboratório). Não o copie para o `.claude/settings.json` compartilhado do repositório: `ask` trava sessão headless. No repositório, use o recorte abaixo, com as mesmas escritas em `deny`.
+
+<!-- politica-claude-mcp-headless -->
+```json
+{
+  "permissions": {
+    "disableBypassPermissionsMode": "disable",
+    "allow": [
+      "mcp__github__pull_request_read",
+      "mcp__github__list_pull_requests",
+      "mcp__github__search_pull_requests"
+    ],
+    "deny": [
+      "mcp__github__create_pull_request",
+      "mcp__github__update_pull_request",
+      "mcp__github__projects_write",
+      "mcp__github__merge_pull_request",
+      "mcp__github__pull_request_review_write"
+    ]
+  }
+}
+```
+
+- Leitura identificada em `allow` não pede confirmação. Toda criação (inclusive rascunho), edição de PR e escrita em Projects pede humano quando há alguém na sessão; merge e escrita de review ficam fora do alcance do agente. Não aprove em lote nem escolha "sempre permitir". Em sessão sem humano, escrita de MCP fica em `deny` e não executa.
+- Não coloque `disableAutoMode` neste exemplo. O modo automático continua valendo para o resto da sessão; as travas de MCP são deny/ask/allow por ferramenta inteira.
 - `draft` é opcional no [schema de criação](https://github.com/github/github-mcp-server/blob/main/pkg/github/pullrequests.go). Na implementação oficial, [OptionalParam](https://github.com/github/github-mcp-server/blob/main/pkg/github/params.go) retorna o valor zero do booleano se o campo não vier. Omitir o campo não equivale a enviar `false` ao matcher: uma regra `draft:false` não casa com a ausência. O servidor pode aplicar o valor padrão depois da checagem. Nunca combine `allow` irrestrito da criação com esse filtro e nunca retire a trava de ferramenta inteira para liberar rascunhos.
 - `owner` e `repo` são campos distintos no MCP oficial. `repo` recebe o nome simples, não `owner/repo`; uma regra por campo não é uma condição AND. Projects usa `projects_write` e pode identificar um item por ID sem repo. Um filtro de repo, owner, grafia ou campo opcional não é fronteira de autorização.
 - Se a organização quiser rascunho sem confirmação, ofereça uma ferramenta separada que imponha rascunho no servidor (validação estrita, sem promover a ready, destino autorizado) e permita só essa ferramenta auditada. Para qualquer outro caso, mantenha `ask` da criação inteira; se não houver confirmação humana confiável, não exponha a escrita.
-- `deny` prevalece sobre `ask`, que prevalece sobre `allow`. Use a configuração gerenciada pelo administrador, desabilite modos automáticos/bypass, revise regras herdadas e limite o catálogo no servidor a essas ferramentas necessárias. Não permita curingas de escrita. Um nome não reconhecido pede revisão antes da adoção, não acesso automático.
+- `deny` prevalece sobre `ask`, que prevalece sobre `allow`. Use a configuração gerenciada pelo administrador, desabilite o bypass de permissões, revise regras herdadas e limite o catálogo no servidor a essas ferramentas necessárias. Não permita curingas de escrita. Um nome não reconhecido pede revisão antes da adoção, não acesso automático.
 - Permissão de cliente não protege chamadas por Bash, API, `gh`, outro MCP, conectores ou aliases. Restrinja credenciais, destinos, egress e catálogo de ferramentas na plataforma; o agente não deve ter credencial/caminho capaz de mesclar, publicar ou aprovar por conta própria. Proteção de branch, revisão humana e checagens obrigatórias continuam valendo. Nenhuma configuração local substitui esses controles.
 
 ### Controles equivalentes no Codex
@@ -111,7 +144,10 @@ Não há equivalência declarativa por parâmetro comprovada nesse exemplo. [Hoo
 
 ### Validação das permissões
 
-Rode `python3 scripts/test_permissoes_mcp.py -v`. Ele lê os exemplos deste guia e testa o contrato offline, inclusive o caso de `draft` omitido; não testa o interpretador de permissões do CLI. A validação de manifesto do plugin também não testa permissões. Antes da adoção, execute a [matriz de laboratório](validar-permissoes-mcp.md) com servidor simulado, sem credenciais nem repositórios reais, nas versões efetivas de Claude Code e Codex. Ausência de evidência, nome diferente ou chamada bloqueada que chegou ao servidor impede liberar a escrita.
+Rode `python3 scripts/test_permissoes_mcp.py -v` e `python3 scripts/test_adocao_segura.py -v`. O primeiro lê os exemplos deste guia e testa o contrato offline, inclusive o caso de `draft` omitido; não testa o interpretador de permissões do CLI. O segundo confere snippets compartilhados sem `ask`, `autoMode` com `"$defaults"`, JSON válido e links entre os docs. A validação de manifesto do plugin também não testa permissões. Antes da adoção, execute a [matriz de laboratório](validar-permissoes-mcp.md) com servidor simulado, sem credenciais nem repositórios reais, nas versões efetivas de Claude Code e Codex. Ausência de evidência, nome diferente ou chamada bloqueada que chegou ao servidor impede liberar a escrita.
+
+## Quarta camada: gateway externo
+Onde o limite de papel é só instrução (Codex, Antigravity, Devin), um gateway na frente do modelo e das ferramentas pode avaliar prompt, resposta e chamada. A política falha fechada: provedor fora do ar, chave recusada ou erro **nega** a chamada. Suba primeiro em modo **só logs**, confira o que teria sido negado e só então ligue o bloqueio. Isso não substitui deny, sandbox nem o humano nas ações irreversíveis.
 
 ## Distribuição corporativa
 O [release 2.1.352](https://github.com/anthropics/claude-code/releases/tag/v2.1.352) anunciou `pluginRedirects` em configuração gerenciada para migrar a instalação para uma cópia auditada. Use 2.1.353 ou versão posterior auditada: a [2.1.353](https://github.com/anthropics/claude-code/releases/tag/v2.1.353) corrigiu a perda de configuração, segredo e dados quando o marketplace antigo removia o plugin com `forceRemoveDeletedPlugins` ligado.
@@ -131,7 +167,7 @@ Exemplo de migração para administradores, não de instalação obrigatória:
 }
 ```
 
-Substitua a tag de exemplo por uma tag protegida, confronte o SHA auditado e confirme o marketplace autorizado. O redirecionamento preserva o estado habilitado e opções não secretas conforme o release; não confunda com obrigar a habilitação em `enabledPlugins`. Se o administrador exigir habilitação, trate isso como decisão separada. Antes de aplicar, verifique em ambiente descartável os dois estados, a configuração efetiva, dados/opções e volta atrás. Não copie nem exponha segredos; reconfigure credenciais necessárias pelo fluxo autorizado. Mantenha o marketplace antigo disponível até confirmar a migração. Não redirecione em cadeia. Revise referências antigas em settings do projeto e, se usado, o extra `estudio-cena`. O redirecionamento sozinho não restringe outras origens; avalie `strictKnownMarketplaces` e demais controles gerenciados com o administrador.
+Substitua a tag de exemplo por uma tag protegida, confronte o SHA auditado (a tag sozinha não basta) e confirme o marketplace autorizado. O redirecionamento preserva o estado habilitado e opções não secretas conforme o release; não confunda com obrigar a habilitação em `enabledPlugins`. Se o administrador exigir habilitação, trate isso como decisão separada. Antes de aplicar, verifique em ambiente descartável os dois estados, a configuração efetiva, dados/opções e volta atrás. Não copie nem exponha segredos; reconfigure credenciais necessárias pelo fluxo autorizado. Mantenha o marketplace antigo disponível até confirmar a migração. Não redirecione em cadeia. Revise referências antigas em settings do projeto e, se usado, o extra `estudio-cena`. O redirecionamento sozinho não restringe outras origens; avalie `strictKnownMarketplaces` e demais controles gerenciados com o administrador.
 
 ## Medindo se está funcionando
 Escolha três números e olhe na retro:

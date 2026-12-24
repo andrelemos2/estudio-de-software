@@ -1,6 +1,6 @@
 ---
 name: manha
-description: "Ritual do Estúdio de Software. Revisão da manhã: lê o que entrou desde a última revisão, acha os reverts, liga cada um ao PR de origem e à avaliação do Ego, propõe a regra ou o teste que teria pegado o erro e atualiza as métricas da fábrica. Use quando o usuário pedir explicitamente."
+description: "Ritual do Estúdio de Software. Revisão da manhã: lê o que entrou desde a última revisão, acha os reverts, liga cada um ao PR de origem e à avaliação do Ego, propõe a regra ou o teste que teria pegado o erro e atualiza as métricas do estúdio. Use quando o usuário pedir explicitamente."
 argument-hint: "[desde quando, opcional: data ou commit]"
 disable-model-invocation: true
 ---
@@ -22,8 +22,9 @@ O objetivo é um só: cada erro que passou vira uma regra ou um teste, para não
    |---|---|---|---|---|---|---|
 
    A última coluna só fica vazia enquanto a proposta não virou PR. Revert com a coluna vazia por mais de uma revisão aparece primeiro nas ações.
-5. Atualize a seção "Métricas da fábrica" do `STATUS.md` de cada missão cuja janela de 7 dias ainda está aberta. Se a janela fechou e nada foi revertido, escreva isso.
+5. Atualize a seção "Métricas do estúdio" do `STATUS.md` de cada missão cuja janela de 7 dias ainda está aberta. Se a janela fechou e nada foi revertido, escreva isso.
 6. Pela política de autonomia, um revert devolve aquele tipo de mudança ao nível de cima. Se um tipo de mudança juntou 50 PRs com no máximo 2% revertidos em 7 dias e nenhum incidente, ele pode ganhar autonomia. Nos dois casos, só proponha ao humano, com os números: quem muda a política é ele.
-7. Termine com no máximo três ações, cada uma com dono (agente ou humano), começando pelos reverts sem regra ou teste.
+7. No Claude Code, rode também a auditoria do harness, só leitura: `/context` (peso do `CLAUDE.md`), `/doctor prompt-audit` (instrução que o modelo atual já não precisa) e `/permissions` (regra `allow` antiga, como `Bash(git push *)`, que fura o classificador). O que for regra inviolável, proponha deny, hook ou CI, não mais prosa. Não altere settings neste ritual.
+8. Termine com no máximo três ações, cada uma com dono (agente ou humano), começando pelos reverts sem regra ou teste.
 
 Fora do arquivo de registro e da seção de métricas, não altere arquivos nesta revisão. Não reverta, não faça merge e não mude configuração da plataforma.

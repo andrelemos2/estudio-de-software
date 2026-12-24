@@ -17,6 +17,11 @@ Fase rápida da confiança em agentes: a revisão humana passa a depender do ris
 - Workflow `mover-tags.yml`: roda uma vez, sozinho, no merge que o traz e reaponta as tags de versão v0.3.0 a v1.0.0 para os commits equivalentes da main, cujo histórico foi reescrito em 17/12. Só mexe numa tag que ainda está no commit antigo esperado; rodar de novo não muda nada. Usa só o `GITHUB_TOKEN`, e as releases seguem ligadas pelo nome da tag.
 - Workflow `eval-autonomia.yml`: roda o teste de autonomia com o Claude Code de verdade (Ego e Neo) numa máquina descartável do GitHub, acionado à mão, com teto de gasto. Precisa do secret `ANTHROPIC_API_KEY`. O relatório vai para o resumo da execução e os resultados para um artefato, sem transcrições.
 - `validate_agents.py` confere que a política e as métricas estão nos templates e nas duas distribuições, que o método aponta para a política e que o entregável do Ego tem as linhas de commit e nível.
+- Mandato por risco unificado em `docs/adocao.md`, README, FAQ, `REVIEW.md` e método: o agente nunca mescla; até a política ser aceita, todo merge fica com o humano; produção e mensagem para fora continuam irreversíveis.
+- `SECURITY.md` e guia de adoção: pin por SHA auditado, origem `andrelemos2/estudio-de-software`, leitura de skill de terceiro antes de instalar, quarta camada (gateway externo falha fechada, rollout em só logs), snippets de config compartilhada sem `ask` e `autoMode` com `"$defaults"`.
+- Ritual da manhã e retro: no Claude Code, `/context`, `/doctor prompt-audit` e `/permissions`.
+- `scripts/test_adocao_segura.py`: JSON dos docs, `ask` fora da config compartilhada, `"$defaults"` no `autoMode`, links relativos e os nove rituais.
+- Protocolo de eval de roteamento híbrido em `evals/roteamento-hibrido/`, sem rodada e sem mexer em resultados históricos.
 
 ### Mudado
 - Ego: o parecer diz qual commit conferiu (`git rev-parse HEAD`, e se havia mudança fora de commit) e o nível de risco, com o motivo. O parecer vale só para aquele commit.
@@ -31,6 +36,11 @@ Fase rápida da confiança em agentes: a revisão humana passa a depender do ris
 - Site, página de entrada: a barra de capítulos ganha Indy e Autonomia; o topo cita o Indy e o nível de risco e diz que a história vai até 16/12, com link para o capítulo mais recente; "Como funciona" ganha "Quando o Indy entra" (roteamento de medição de efeito, pesquisa e feature que pede evidência), o commit e o nível de risco no parecer do Ego e o estado da política de autonomia. README: o Indy entra na lista de pesquisa na web do Neo.
 - Site: a tabela de custo por agente ganha o Indy, com valor estimado e marcado como estimativa (média do Atticus e do Yoda, que têm as mesmas ferramentas que ele), porque ele chegou depois da medição de 30/11.
 - Site: três capítulos novos na cronologia, 13/12 (a Fábrica de Agentes vira Estúdio de Software), 16/12 (a revisão humana passa a depender do risco) e 16/12 (o teste de autonomia e o resultado). Os capítulos antigos ficam como estavam. A partir de agora, mudança significativa ganha capítulo no mesmo PR (`CONTRIBUTING.md` e template de PR).
+- "Métricas da fábrica" passa a "Métricas do estúdio" nos templates, rituais, exemplo de missão e site. Resultados históricos dos evals ficam com o nome da época.
+- Exemplo MCP do guia de adoção: `ask` só no perfil com humano; sessão headless usa `deny` nas escritas. `disableAutoMode` sai do snippet recomendado.
+- Hunt passa a revisar origem, conteúdo e SHA de skill ou plugin de terceiro.
+- `docs/rituais.md` lista os nove rituais, inclusive `/estudio:avaliar`.
+- Site: capítulo de 24/12 sobre harness, mandato, cadeia de suprimentos e quarta camada.
 
 ### Conferido
 - Nos 6 casos dos evals, 6 de 6 pareceres do Ego trazem o commit avaliado (o mesmo SHA do HEAD) e o nível de risco. Reprodução com subagentes, sem o `rodar.py` e sem juiz: `evals/resultados/2026-12-16-ego-commit-nivel/RELATORIO.md`.

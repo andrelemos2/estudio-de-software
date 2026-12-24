@@ -26,7 +26,7 @@ Tudo o que algum agente marcou "a confirmar" ou "sem evidência". Só sai daqui 
 | Checagem | Quem pediu | Por que não rodou | Onde vai rodar (CI, máquina do humano, aparelho) | Dono | Antes de qual marco | Resultado |
 |---|---|---|---|---|---|---|
 
-## Métricas da fábrica
+## Métricas do estúdio
 Preenchidas no fechamento, com os números até a data, e atualizadas pela revisão da manhã até 7 dias depois do último merge. O fechamento não fecha a missão com esta tabela vazia.
 
 | Métrica | Valor | Como foi contado |

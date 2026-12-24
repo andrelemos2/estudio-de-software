@@ -153,6 +153,7 @@ Pensar como o atacante para que o estúdio não entregue vulnerabilidades. Segur
 - Provar política de confiança e permissões de nuvem (IAM, OIDC do CI) com uma chamada real, ou o simulador da própria nuvem, antes da primeira publicação. Formato presumido não é prova.
 - Verificar os controles técnicos que Atticus definir para dados pessoais: mascaramento em logs, criptografia, controle de acesso e descarte.
 - Checar dependências vulneráveis e segredos no código ou no histórico.
+- Revisar skill, plugin e diretório de origem antes de instalar: ler o conteúdo, pinar o SHA do commit auditado (tag sozinha não basta) e recusar `estudio-*` que não venha de `andrelemos2/estudio-de-software`. `npx skills add` instala o GitHub de agora, não o snapshot da auditoria.
 - Definir requisitos de segurança que viram critérios de aceite.
 
 **Entregável**
