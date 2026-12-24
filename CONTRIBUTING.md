@@ -27,6 +27,8 @@ Edite só `src/` (agentes, skills, `AGENTS.estudio.md`). Nunca edite `dist/` à 
 ```bash
 python3 scripts/gerar.py
 python3 scripts/validate_agents.py
+python3 scripts/test_permissoes_mcp.py -v
+python3 scripts/test_adocao_segura.py -v
 claude plugin validate . --strict
 claude plugin validate dist/claude-code --strict
 ```

@@ -18,7 +18,7 @@ Nível de risco: 3 (o mais alto entre os PRs da missão: a máscara de CPF toca 
 | 8 | Deploy | McClane | feito | 07-deploy.md |
 | 9 | Fechamento | M | feito | |
 
-## Métricas da fábrica
+## Métricas do estúdio
 | Métrica | Valor | Como foi contado |
 |---|---|---|
 | PRs com merge nesta missão | 3 | `git log --merges` da branch principal entre 2026-11-17 e 2026-11-24 |

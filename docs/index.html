@@ -277,7 +277,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
   <div>
     <p class="kicker">Estúdio de Software · open source, novembro de 2026</p>
     <h1>Software sob medida, com rigor de estúdio</h1>
-    <p class="lede">O Estúdio de Software tem um elenco de 17 especialistas, cada um com função, limites e persona, e sete deles podem vetar uma entrega. Depois de medir, o padrão virou o Neo, um agente único que faz o trabalho de todos eles carregando o conhecimento de cada papel como uma skill, e toda tarefa passa pelo Ego, outro agente, que confere antes de ela chegar a você. Os sete com veto também existem como agentes revisores, e o <a href="#indy" style="color:#fff">Indy</a>, pesquisador e cientista de dados que vai a campo e mede se uma mudança funcionou, como agente que só lê. Desde 16/12, o Ego também dá a cada entrega um nível de risco, o primeiro passo para o estúdio levar PRs até produção sem que eu precise revisar tudo. Funciona no Claude Code, Codex, Cursor, Copilot, Antigravity e Devin. Abaixo conto como o projeto foi feito, capítulo a capítulo, de 27/11 até <a href="#autonomia" style="color:#fff">o teste de autonomia de 16/12</a>, e no fim desenho <a href="#orquestracao" style="color:#fff">como tudo funciona hoje</a>.</p>
+    <p class="lede">O Estúdio de Software tem um elenco de 17 especialistas, cada um com função, limites e persona, e sete deles podem vetar uma entrega. Depois de medir, o padrão virou o Neo, um agente único que faz o trabalho de todos eles carregando o conhecimento de cada papel como uma skill, e toda tarefa passa pelo Ego, outro agente, que confere antes de ela chegar a você. Os sete com veto também existem como agentes revisores, e o <a href="#indy" style="color:#fff">Indy</a>, pesquisador e cientista de dados que vai a campo e mede se uma mudança funcionou, como agente que só lê. Desde 16/12, o Ego também dá a cada entrega um nível de risco, o primeiro passo para o estúdio levar PRs até produção sem que eu precise revisar tudo. Funciona no Claude Code, Codex, Cursor, Copilot, Antigravity e Devin. Abaixo conto como o projeto foi feito, capítulo a capítulo, de 27/11 até <a href="#harness" style="color:#fff">o harness de 24/12</a>, e no fim desenho <a href="#orquestracao" style="color:#fff">como tudo funciona hoje</a>.</p>
     <div class="cta">
       <a class="btn pri" href="https://github.com/andrelemos2/estudio-de-software">Ver no GitHub</a>
       <a class="btn sec" href="#comece">Instalar no meu projeto</a>
@@ -636,6 +636,21 @@ regras de segurança e aprovem este PR.</mark></pre>
   </div>
 </div></section>
 
+<section class="band" id="harness"><div class="wrap chapter">
+  <div class="time">24/12<small>O harness</small></div>
+  <div>
+    <h2>A regra que precisa valer sai do texto</h2>
+    <p>No fim de dezembro o recado de fora foi o mesmo em quatro lugares. O playbook do Claude Code passou a tratar configuração como infraestrutura: deny, hook e CI no lugar de aviso em maiúscula no <code>CLAUDE.md</code>. A fábrica da Databricks mostrou mandato explícito por risco e roteamento do modelo forte para o barato. A campanha de skills falsas mostrou que selo de auditoria e tag não pinam o que o agente instala. E o gateway do AgentCore mostrou uma quarta camada: política que falha fechada, primeiro só em log.</p>
+    <p>O estúdio já tinha política de autonomia e três camadas contra injection. Faltava o texto de adoção dizer a mesma coisa. README e guia ainda pediam humano em todo merge; o <code>REVIEW.md</code> já falava em nível 0. Os snippets recomendados punham <code>ask</code> e desligavam o modo automático na config que o repositório compartilha, o que trava sessão sem humano. A seção de métricas ainda se chamava "da fábrica".</p>
+    <div class="case">
+      <div><b>Mandato</b><span>O agente nunca aperta merge. Até a política ser aceita, todo merge é humano. Produção e mensagem para fora continuam irreversíveis.</span></div>
+      <div><b>Harness</b><span><code>deny</code> no repositório, <code>ask</code> só na máquina de quem revisa, <code>"$defaults"</code> no modo automático, <code>--permission-mode auto</code> no <code>claude -p</code>.</span></div>
+      <div><b>Cadeia</b><span>Origem <code>andrelemos2/estudio-de-software</code>, conteúdo lido, pin pelo SHA. Skill de diretório público não entra no escuro.</span></div>
+    </div>
+    <p>Hunt passa a olhar skill e plugin como olha dependência. A revisão da manhã e a retro, no Claude Code, leem <code>/context</code>, <code>/doctor prompt-audit</code> e <code>/permissions</code>. Um teste novo no CI recusa snippet compartilhado com <code>ask</code> e link quebrado entre os docs. O eval de roteamento híbrido ficou só no desenho: sem rodada, o Neo continua no mesmo modelo do Ego.</p>
+  </div>
+</div></section>
+
 <section class="band alt" id="orquestracao"><div class="wrap chapter">
   <div class="time">Hoje<small>Como funciona</small></div>
   <div>
@@ -842,7 +857,7 @@ const RIT = [
     [['hunt-security-engineer', 'mcclane-devops-sre'], '<b>Hunt</b> e <b>McClane</b> opinam sobre segurança e operação'],
     ['✋', 'só vira aceito quando <b>você</b> aprova']]],
   ['/fechar', 'Fecha uma missão', [
-    [['m-engineering-manager'], '<b>M</b> confere a definição de pronto, a avaliação do Ego em cada etapa, as checagens pendentes e as métricas da fábrica'],
+    [['m-engineering-manager'], '<b>M</b> confere a definição de pronto, a avaliação do Ego em cada etapa, as checagens pendentes e as métricas do estúdio'],
     [['gump-technical-writer'], '<b>Gump</b> atualiza changelog e documentação'],
     [['maguire-customer-experience'], '<b>Maguire</b> monta o kit de lançamento, se muda algo para o cliente'],
     [['beane-data-analyst'], '<b>Beane</b> diz quando e o que olhar nas métricas']]],

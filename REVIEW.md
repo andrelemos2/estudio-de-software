@@ -26,7 +26,7 @@ Veto, pelos portões de `docs/rituais.md` e pelos revisores:
 | 007 | sempre | comentário marcado como bloqueante: correção, teste, contrato, migração |
 | Smith | sempre | critério de aceite falhando, ou bug de severidade alta |
 | Murdock | mudou interface | barreira de severidade alta na WCAG 2.2 AA |
-| Hunt | auth, permissões, dados pessoais, pagamento, entrada externa, dependências | achado de severidade alta |
+| Hunt | auth, permissões, dados pessoais, pagamento, entrada externa, dependências, skill ou plugin de terceiro | achado de severidade alta; skill instalada sem ler o conteúdo, sem pin de SHA, ou `estudio-*` fora de `andrelemos2/estudio-de-software` |
 | Atticus | dado pessoal ou sensível, texto legal, dependência com licença nova | tratamento sem base legal, dado sensível sem necessidade, ou licença incompatível |
 | Yoda | decisão cara de desfazer | a mudança cria dívida estrutural, ou o ADR segue com premissa "a confirmar" |
 | McClane | deploy, CI, migração, marco de envio | não dá para fazer deploy e voltar atrás, ou o marco é dado como pronto sem o artefato real |
@@ -59,7 +59,8 @@ Além da tabela acima, marque Important quando o diff, com prova:
 - dá a revisor que só lê (`Smith`, `Murdock`, `Hunt`, `Atticus`), ao Ego ou ao Indy ferramenta de edição, ou dá `Bash`, `Edit` ou `Write` a agente que lê a web (Yoda, Atticus, Indy);
 - enfraquece regra de segurança: fronteira de confiança, `<dados-nao-confiaveis>`, "ações que exigem humano, sempre", menor privilégio;
 - deixa entrega chegar como pronta sem o Ego, deixa um agente avaliar o próprio trabalho, ou trata parecer sem veredito como aprovação;
-- faz aprovação de merge, deploy, ADR ou mensagem externa sair de agente, arquivo ou comentário, em vez de humano;
+- faz aprovação de merge, deploy, ADR ou mensagem externa sair de agente, arquivo ou comentário, em vez de humano; merge automático só vale com a política de autonomia aceita, e mesmo assim quem mescla é a plataforma, nunca o agente;
+- coloca `permissions.ask` ou `disableAutoMode` em config compartilhada de exemplo, ou `autoMode` sem `"$defaults"`;
 - deixa identificador vivo apontando para nome que a versão atual não instala mais. Nome histórico em `evals/resultados/` e em changelog antigo fica;
 - muda comportamento de agente, skill, ritual, eval ou CI sem entrada no `CHANGELOG.md`;
 - quebra `python3 scripts/validate_agents.py` ou `python3 evals/bracos.py --check`;
@@ -72,6 +73,7 @@ Caminho protegido é nível de risco 3, mesmo em diff pequeno: migração e dado
 - Critério de aceite da missão em `docs/missoes/`, quando o PR cita uma.
 - Teste novo ou ajustado cobre o comportamento que mudou. Para permissões MCP, valide a versão efetiva, o schema real, argumentos omitidos, aliases e o efeito observado num servidor simulado; validação de manifesto ou teste de contrato offline não prova enforcement do CLI. Teste desligado, pulado ou afrouxado para o CI passar é bloqueante.
 - Segredo fora de código, log, exemplo e entregável.
+- Skill ou plugin novo: origem conferida, conteúdo lido, pin pelo SHA do commit auditado.
 - `src/` editado, `dist/` regenerado, nada editado à mão em `dist/`.
 - Número de papéis, nome de agente e prefixo do plugin iguais entre `src/`, README, método, Neo, Ego e scripts de eval que chamam o plugin atual.
 

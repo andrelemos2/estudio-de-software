@@ -21,7 +21,7 @@ Funciona fora do Claude Code?
 Sim. Em todas, o `AGENTS.md` pede para o agente principal trabalhar como o Neo. Codex, Cursor e GitHub Copilot também recebem o Neo, o Ego e os agentes do estúdio como agentes nativos. Antigravity, Devin e outras ferramentas que leem `AGENTS.md` usam o mesmo conteúdo, com o agente principal assumindo o Neo. Os rituais são Agent Skills (`estudio-missao`, `estudio-review`...). Veja a tabela no README.
 
 Isso substitui o time humano?
-Não. Os agentes produzem e revisam; pessoas aprovam plano, merge, deploy, ADRs e comunicação com cliente.
+Não. Os agentes produzem e revisam. Pessoas aprovam plano, deploy, ADRs e comunicação com cliente. Merge segue o mandato por risco: o agente nunca aperta o botão; até a política de autonomia ser aceita, todo merge fica com o humano.
 
 Funciona em inglês?
 Os agentes estão em português do Brasil. Traduções são bem-vindas (veja CONTRIBUTING).

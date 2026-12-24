@@ -157,10 +157,10 @@ for d in (UNI / ".cursor" / "agents", UNI / ".github" / "agents", UNI / ".agents
     n = len(list(d.glob("*.md")))
     if n != len(names): err(d, f"esperava {len(names)} agentes, encontrou {n}")
 
-# 4b. Política de autonomia e métricas da fábrica: o template existe, vai para as duas distribuições e o método aponta para ele
+# 4b. Política de autonomia e métricas do estúdio: o template existe, vai para as duas distribuições e o método aponta para ele
 TPL = SKILLS / "estudio-metodo" / "templates"
 OBRIGATORIOS = {"13-autonomia.md": ["## Níveis de risco", "## Sempre nível 3 (caminhos protegidos)", "## Como um tipo de mudança ganha autonomia"],
-                "STATUS.md": ["## Métricas da fábrica", "Nível de risco:"]}
+                "STATUS.md": ["## Métricas do estúdio", "Nível de risco:"]}
 for nome, trechos in OBRIGATORIOS.items():
     fonte = TPL / nome
     if not fonte.exists(): err(TPL, f"falta o template {nome}"); continue

@@ -56,4 +56,4 @@ A regra que vale é a da plataforma, não a deste arquivo. Registre aqui o que e
 | Volta atrás automática no nível 2 | <ferramenta de deploy> | AAAA-MM-DD |
 
 ## Números que mantêm a política honesta
-Ficam na seção "Métricas da fábrica" do `STATUS.md` de cada missão e no registro de reverts da revisão da manhã.
+Ficam na seção "Métricas do estúdio" do `STATUS.md` de cada missão e no registro de reverts da revisão da manhã.
