@@ -1,0 +1,32 @@
+name: Atribuir issues
+# Issue aberta sem assignee vai para o mantenedor. Os templates já atribuem;
+# este workflow cobre issue em branco e qualquer abertura sem responsável.
+on:
+  issues:
+    types: [opened]
+permissions:
+  issues: write
+jobs:
+  atribuir:
+    if: github.event.issue.assignee == null
+    runs-on: ubuntu-latest
+    steps:
+      - name: Atribuir andrelemos2
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+        run: |
+          set -euo pipefail
+          case "$ISSUE_NUMBER" in
+            ''|*[!0-9]*)
+              echo "::error::Número da issue inválido"
+              exit 1
+              ;;
+          esac
+          assignees=$(gh api "repos/${REPO}/issues/${ISSUE_NUMBER}" --jq '.assignees | length')
+          if [ "$assignees" -eq 0 ]; then
+            gh issue edit "$ISSUE_NUMBER" --repo "$REPO" --add-assignee andrelemos2
+          else
+            echo "Issue #${ISSUE_NUMBER} já tem assignee"
+          fi
