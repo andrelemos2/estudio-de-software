@@ -18,11 +18,13 @@ import re
 import subprocess
 import sys
 import tempfile
+import time
 from typing import Any, Callable
 
 SCHEMA_VERSION = "1.0.0"
 EXECUTORES_VALIDOS = ("antigravity", "codex", "claude", "humano")
 VEREDITOS_EGO_APROVADOS = ("APROVADA", "APROVADA COM RESSALVAS")
+CONCLUSOES_CHECK_PENDENTES = ("in_progress", "queued", "pending", "waiting", "requested")
 FASES_LEDGER_VALIDAS = ("intencao", "concluida")
 MISSION_ID_RE = re.compile(r"^([1-9][0-9]*)-t([1-9][0-9]*)$")
 SHA_RE = re.compile(r"^[0-9a-fA-F]{7,40}$")
@@ -440,10 +442,15 @@ def avaliar_evidencia(
         raise ValueError("fontes deve ser um objeto JSON")
 
     motivos_tecnicos: list[str] = []
+    pendencias_tecnicas: list[str] = []
 
     def reprovar_tecnico(codigo: str) -> None:
         if codigo not in motivos_tecnicos:
             motivos_tecnicos.append(codigo)
+
+    def registrar_pendencia(codigo: str) -> None:
+        if codigo not in pendencias_tecnicas:
+            pendencias_tecnicas.append(codigo)
 
     campos_ignorados = _coletar_campos_aprovacao_ignorados(fontes)
 
@@ -555,11 +562,14 @@ def avaliar_evidencia(
     checks_in = ci_in.get("checks")
     checks_norm: list[dict[str, Any]] = []
     checks_obrigatorios_falhos: list[str] = []
+    checks_obrigatorios_pendentes: list[str] = []
+    ha_check_invalido = False
     if not isinstance(checks_in, list) or len(checks_in) == 0:
         reprovar_tecnico("ci_sem_checks")
     else:
         for chk in checks_in:
             if not isinstance(chk, dict):
+                ha_check_invalido = True
                 reprovar_tecnico("ci_check_invalido")
                 continue
             nome = str(chk.get("nome") or "").strip()
@@ -568,38 +578,62 @@ def avaliar_evidencia(
                 str(conclusao_raw).strip().lower()
                 if conclusao_raw is not None
                 else "pending"
-            )
+            ) or "pending"
             obrigatorio = bool(chk.get("obrigatorio"))
             if not nome:
+                ha_check_invalido = True
                 reprovar_tecnico("ci_check_invalido")
+                continue
+            if nome.lower() == "evidencia":
                 continue
             checks_norm.append(
                 {"nome": nome, "conclusao": conclusao, "obrigatorio": obrigatorio}
             )
             if obrigatorio and conclusao != "success":
-                checks_obrigatorios_falhos.append(nome)
+                if conclusao in CONCLUSOES_CHECK_PENDENTES:
+                    checks_obrigatorios_pendentes.append(nome)
+                else:
+                    checks_obrigatorios_falhos.append(nome)
+        if not checks_norm and not ha_check_invalido:
+            reprovar_tecnico("ci_sem_checks")
 
-    obrigatorios_ok = len(checks_norm) > 0 and len(checks_obrigatorios_falhos) == 0
+    obrigatorios_ok = (
+        len(checks_norm) > 0
+        and len(checks_obrigatorios_falhos) == 0
+        and len(checks_obrigatorios_pendentes) == 0
+    )
     if checks_obrigatorios_falhos:
         reprovar_tecnico("check_obrigatorio_falhando")
+    if checks_obrigatorios_pendentes:
+        registrar_pendencia("check_obrigatorio_pendente")
 
     # 3. Ego: veredito e commit_avaliado
     ego_in = fontes.get("ego") if isinstance(fontes.get("ego"), dict) else {}
     ego_veredito = str(ego_in.get("veredito") or "").strip().upper()
     ego_commit = str(ego_in.get("commit_avaliado") or "").strip()
-    ego_veredito_ok = ego_veredito in VEREDITOS_EGO_APROVADOS
-    ego_commit_ok = bool(head_sha) and ego_commit == head_sha
-    if not ego_veredito_ok:
-        reprovar_tecnico("ego_reprovado")
-    if not ego_commit_ok:
-        reprovar_tecnico("ego_commit_divergente")
+    if not ego_veredito or ego_veredito == "AUSENTE":
+        ego_veredito_ok = False
+        ego_commit_ok = False
+        registrar_pendencia("parecer_ego_pendente")
+    else:
+        ego_veredito_ok = ego_veredito in VEREDITOS_EGO_APROVADOS
+        ego_commit_ok = bool(head_sha) and (not ego_commit or ego_commit == head_sha)
+        if not ego_veredito_ok:
+            reprovar_tecnico("ego_reprovado")
+        if ego_commit and ego_commit != head_sha:
+            reprovar_tecnico("ego_commit_divergente")
 
     # 4. Execução e integridade dos artefatos (nunca assume exit_code 0 quando ausente)
     exec_in = fontes.get("execucao") if isinstance(fontes.get("execucao"), dict) else {}
+    exec_em_andamento = bool(exec_in.get("em_andamento"))
+    exit_code_ausente = "exit_code" not in exec_in or exec_in.get("exit_code") is None
     exit_code: int | None
-    if "exit_code" not in exec_in or exec_in.get("exit_code") is None:
+    if exit_code_ausente:
         exit_code = None
-        reprovar_tecnico("execucao_exit_code_ausente")
+        if exec_em_andamento:
+            registrar_pendencia("execucao_em_andamento")
+        else:
+            reprovar_tecnico("execucao_exit_code_ausente")
     else:
         exit_code_raw = exec_in.get("exit_code")
         if isinstance(exit_code_raw, int) and not isinstance(exit_code_raw, bool):
@@ -659,6 +693,7 @@ def avaliar_evidencia(
     if artefatos_sha_divergente:
         reprovar_tecnico("artefato_sha_divergente")
 
+    exec_pendente = exit_code_ausente and exec_em_andamento
     exec_ok = (
         exit_code == 0
         and esperados_declarados
@@ -667,18 +702,21 @@ def avaliar_evidencia(
     if exec_ok:
         exec_status = "OK"
         exec_detalhe = "artefatos verificados"
-    elif exit_code is None:
-        exec_status = "FALHA"
-        exec_detalhe = "exit_code ausente ou inválido"
-    elif exit_code != 0:
-        exec_status = "FALHA"
-        exec_detalhe = f"exit_code={exit_code}"
+    elif exec_pendente and esperados_declarados and not sem_artefato_produzido:
+        exec_status = "OK"
+        exec_detalhe = "execução em andamento"
     elif not esperados_declarados:
         exec_status = "FALHA"
         exec_detalhe = "artefatos esperados não declarados"
-    else:
+    elif sem_artefato_produzido:
         exec_status = "FALHA"
         exec_detalhe = "execução sem artefato esperado ou com sha divergente"
+    elif exit_code is None:
+        exec_status = "FALHA"
+        exec_detalhe = "exit_code ausente ou inválido"
+    else:
+        exec_status = "FALHA"
+        exec_detalhe = f"exit_code={exit_code}"
 
     # 5. Pacote base do REVIEW.md
     diff_resumo_raw = fontes.get("diff_resumo")
@@ -711,14 +749,23 @@ def avaliar_evidencia(
         concluidas = []
 
     evidencia_tecnica_ok = len(motivos_tecnicos) == 0
-    motivos_gerais = list(motivos_tecnicos)
-    if estado_aprovacao == "bloqueada" and "merge_sem_aprovacao_humana" not in motivos_gerais:
-        motivos_gerais.append("aprovacao_humana_bloqueada")
+    motivos_falha = list(motivos_tecnicos)
+    if estado_aprovacao == "bloqueada" and "merge_sem_aprovacao_humana" not in motivos_falha:
+        motivos_falha.append("aprovacao_humana_bloqueada")
 
-    aprovada = evidencia_tecnica_ok and estado_aprovacao == "aprovada"
+    motivos_gerais = motivos_falha if motivos_falha else list(pendencias_tecnicas)
+
+    aprovada = (
+        evidencia_tecnica_ok
+        and not pendencias_tecnicas
+        and estado_aprovacao == "aprovada"
+    )
     if aprovada:
         status_geral = "APROVADA"
-    elif evidencia_tecnica_ok and estado_aprovacao == "pendente":
+    elif evidencia_tecnica_ok and (
+        estado_aprovacao == "pendente"
+        or (pendencias_tecnicas and estado_aprovacao != "bloqueada")
+    ):
         status_geral = "PENDENTE_APROVACAO_HUMANA"
     else:
         status_geral = "REPROVADA"
@@ -981,6 +1028,7 @@ def coletar_fontes_github(
     ci_run_id: int | str = 0
     ci_head_sha = ""
     ci_exit_code: int | None = None
+    ci_em_andamento = False
     checks: list[dict[str, Any]] = []
 
     if run_id is not None:
@@ -1006,54 +1054,88 @@ def coletar_fontes_github(
                 }
             )
     else:
-        runs_data = _gh_api_get(
-            f"repos/{repo_slug}/actions/runs?head_sha={head_sha}&per_page=20"
-        )
-        wf_runs = runs_data.get("workflow_runs", []) if isinstance(runs_data, dict) else []
-        escolhido: dict[str, Any] | None = None
-        for cand in wf_runs:
-            if not isinstance(cand, dict):
-                continue
-            if current_env_run and str(cand.get("id")) == current_env_run and cand.get("status") != "completed":
-                continue
-            if cand.get("status") == "completed":
-                escolhido = cand
+        espera_raw = os.environ.get("EVIDENCIA_ESPERA_S", "").strip()
+        try:
+            espera_s = int(espera_raw) if espera_raw else 0
+        except ValueError:
+            espera_s = 0
+        if espera_s < 0:
+            espera_s = 0
+
+        def _filtrar_outros_runs(runs_payload: Any) -> list[dict[str, Any]]:
+            brutos = (
+                runs_payload.get("workflow_runs", [])
+                if isinstance(runs_payload, dict)
+                else []
+            )
+            resultado: list[dict[str, Any]] = []
+            for cand in brutos:
+                if not isinstance(cand, dict):
+                    continue
+                nome_wf = str(cand.get("name") or "").strip()
+                if nome_wf.lower() == "evidence gate":
+                    continue
+                cand_id = str(cand.get("id") or "").strip()
+                if current_env_run and cand_id == current_env_run:
+                    continue
+                resultado.append(cand)
+            return resultado
+
+        def _filtrar_outros_checks(checks_payload: Any) -> list[dict[str, Any]]:
+            brutos = (
+                checks_payload.get("check_runs", [])
+                if isinstance(checks_payload, dict)
+                else []
+            )
+            resultado: list[dict[str, Any]] = []
+            for cr in brutos:
+                if not isinstance(cr, dict):
+                    continue
+                nome_cr = str(cr.get("name") or "").strip()
+                if nome_cr.lower() == "evidencia":
+                    continue
+                resultado.append(cr)
+            return resultado
+
+        esperado_s = 0
+        while True:
+            runs_data = _gh_api_get(
+                f"repos/{repo_slug}/actions/runs?head_sha={head_sha}&per_page=20"
+            )
+            checks_data = _gh_api_get(
+                f"repos/{repo_slug}/commits/{head_sha}/check-runs?per_page=100"
+            )
+            if not head_sha or espera_s <= 0 or esperado_s >= espera_s:
                 break
-        if escolhido is None:
-            for cand in wf_runs:
-                if isinstance(cand, dict) and cand.get("conclusion"):
-                    escolhido = cand
-                    break
-        if escolhido is None and wf_runs and isinstance(wf_runs[0], dict):
-            escolhido = wf_runs[0]
+            outros_runs_poll = _filtrar_outros_runs(runs_data)
+            outros_checks_poll = _filtrar_outros_checks(checks_data)
+            checks_concluidos = all(
+                str(cr.get("status") or "").strip().lower() == "completed"
+                for cr in outros_checks_poll
+            )
+            ha_run_concluido = any(
+                str(r.get("status") or "").strip().lower() == "completed"
+                for r in outros_runs_poll
+            )
+            if checks_concluidos and ha_run_concluido:
+                break
+            passo = min(15, espera_s - esperado_s)
+            time.sleep(passo)
+            esperado_s += passo
 
-        if isinstance(escolhido, dict):
-            ci_run_id = int(escolhido.get("id") or 0)
-            ci_head_sha = str(escolhido.get("head_sha") or "").strip()
-            ci_exit_code = _exit_code_de_execucao_ci(escolhido)
-        elif current_env_run.isdigit():
-            ci_run_id = int(current_env_run)
-            ci_head_sha = head_sha
-            ci_exit_code = None
-
-        checks_data = _gh_api_get(
-            f"repos/{repo_slug}/commits/{head_sha}/check-runs?per_page=100"
-        )
-        por_nome: dict[str, tuple[int, dict[str, Any]]] = {}
-        for cr in checks_data.get("check_runs", []) if isinstance(checks_data, dict) else []:
-            if not isinstance(cr, dict):
-                continue
+        por_nome: dict[str, tuple[int, dict[str, Any], bool]] = {}
+        for cr in _filtrar_outros_checks(checks_data):
             nome = str(cr.get("name") or "").strip()
-            status = str(cr.get("status") or "")
-            details_url = str(cr.get("details_url") or "")
-            if (
-                current_env_run
-                and f"/runs/{current_env_run}/" in details_url
-                and status != "completed"
-            ):
-                continue
-            cr_id = int(cr.get("id") or 0)
-            conclusao = str(cr.get("conclusion") or status or "pending").lower()
+            status_norm = str(cr.get("status") or "").strip().lower()
+            try:
+                cr_id = int(cr.get("id") or 0)
+            except (TypeError, ValueError):
+                cr_id = 0
+            concluido_cr = status_norm == "completed"
+            if not concluido_cr:
+                conclusao = status_norm or "pending"
+            else:
+                conclusao = str(cr.get("conclusion") or "").strip().lower() or "pending"
             registro = {
                 "nome": nome,
                 "conclusao": conclusao,
@@ -1061,8 +1143,72 @@ def coletar_fontes_github(
             }
             anterior = por_nome.get(nome)
             if anterior is None or cr_id >= anterior[0]:
-                por_nome[nome] = (cr_id, registro)
+                por_nome[nome] = (cr_id, registro, concluido_cr)
         checks = [item[1] for item in por_nome.values()]
+        ha_outro_check_em_andamento = any(not item[2] for item in por_nome.values())
+
+        def _chave_recencia_run(
+            idx_cand: tuple[int, dict[str, Any]],
+        ) -> tuple[str, int, int]:
+            idx, cand = idx_cand
+            ts = str(
+                cand.get("created_at")
+                or cand.get("run_started_at")
+                or cand.get("updated_at")
+                or ""
+            ).strip()
+            try:
+                cand_id = int(cand.get("id") or 0)
+            except (TypeError, ValueError):
+                cand_id = 0
+            return (ts, cand_id, -idx)
+
+        outros_runs = _filtrar_outros_runs(runs_data)
+        runs_concluidos = [
+            (idx, cand)
+            for idx, cand in enumerate(outros_runs)
+            if str(cand.get("status") or "").strip().lower() == "completed"
+        ]
+        if runs_concluidos:
+            escolhido = max(runs_concluidos, key=_chave_recencia_run)[1]
+            ci_run_id = int(escolhido.get("id") or 0)
+            ci_head_sha = str(escolhido.get("head_sha") or "").strip()
+            ci_exit_code = _exit_code_de_execucao_ci(escolhido)
+        elif outros_runs:
+            escolhido = max(enumerate(outros_runs), key=_chave_recencia_run)[1]
+            ci_run_id = int(escolhido.get("id") or 0)
+            ci_head_sha = str(escolhido.get("head_sha") or "").strip()
+            ci_exit_code = None
+            ci_em_andamento = True
+        elif ha_outro_check_em_andamento:
+            ci_exit_code = None
+            ci_em_andamento = True
+            ci_head_sha = head_sha
+            if current_env_run.isdigit():
+                ci_run_id = int(current_env_run)
+            elif current_env_run:
+                ci_run_id = current_env_run
+            else:
+                wf_brutos = (
+                    runs_data.get("workflow_runs", [])
+                    if isinstance(runs_data, dict)
+                    else []
+                )
+                run_fallback = next(
+                    (
+                        int(r["id"])
+                        for r in wf_brutos
+                        if isinstance(r, dict)
+                        and str(r.get("id") or "").strip().isdigit()
+                        and int(r["id"]) > 0
+                    ),
+                    0,
+                )
+                ci_run_id = run_fallback if run_fallback > 0 else "pendente"
+        elif current_env_run.isdigit():
+            ci_run_id = int(current_env_run)
+            ci_head_sha = head_sha
+            ci_exit_code = None
 
     produzidos: list[dict[str, str]] = []
     if isinstance(files_raw, list):
@@ -1106,6 +1252,7 @@ def coletar_fontes_github(
         "ego": ego_final,
         "execucao": {
             "exit_code": ci_exit_code,
+            "em_andamento": ci_em_andamento,
             "fonte_esperados": f"issue#{issue_num}",
             "artefatos_esperados": esperados,
             "artefatos_produzidos": produzidos,

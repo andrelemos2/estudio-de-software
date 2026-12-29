@@ -48,6 +48,7 @@ Fase rápida da confiança em agentes: a revisão humana passa a depender do ris
 
 ### Corrigido
 - Evals: `rodar.py` e `custo_por_agente.py` chamavam `--agent fabrica:...`, que deixou de existir na 1.0.0. O braço `neo` e a medição de custo por agente voltam a achar os agentes; o prefixo agora é lido do `plugin.json`.
+- Evidence Gate (`#36`): ignora o próprio check `evidencia` e runs do próprio gate, espera os demais checks (`EVIDENCIA_ESPERA_S`) e reexecuta ao fim do workflow `"Validar plugin"` (`workflow_run`); trata check obrigatório em andamento (`check_obrigatorio_pendente`), run em andamento (`execucao_em_andamento`) e parecer do Ego ainda ausente (`parecer_ego_pendente`) como pendências sem quebrar o job técnico, mantendo falha para check falho, run concluído sem conclusão (`execucao_exit_code_ausente`), Ego `REPROVADA` ou em outro SHA e execução sem artefato.
 
 ## [1.0.0] - 2026-12-13
 Corte limpo para **Estúdio de Software**. O nome visível já era esse; nesta versão os identificadores técnicos também saem de `fabrica` para `estudio`. Quem instalou uma versão anterior precisa instalar de novo. O site é [estudio.andrelemos.io](https://estudio.andrelemos.io/).

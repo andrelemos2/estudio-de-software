@@ -437,6 +437,7 @@ class EvidenciaGateTests(unittest.TestCase):
         self.assertFalse(ev1["aprovada"])
         self.assertFalse(ev1["evidencia_tecnica"]["ok"])
         self.assertIn("ego_reprovado", ev1["motivos_reprovacao"])
+        validar_contra_schema(ev1, SCHEMA)
 
         # Ego aprovou, mas avaliou um commit anterior ao HEAD atual do PR.
         fontes_outro_commit = fontes_caso_feliz()
@@ -445,6 +446,7 @@ class EvidenciaGateTests(unittest.TestCase):
         self.assertFalse(ev2["aprovada"])
         self.assertFalse(ev2["evidencia_tecnica"]["ok"])
         self.assertIn("ego_commit_divergente", ev2["motivos_reprovacao"])
+        validar_contra_schema(ev2, SCHEMA)
 
     def test_sucesso_sem_artefato_detectado_como_falha(self) -> None:
         # Caso real: exit_code 0, porém nenhum artefato produzido.
@@ -462,6 +464,7 @@ class EvidenciaGateTests(unittest.TestCase):
         self.assertEqual(
             ev_vazio["execucao"]["artefatos_ausentes"], ["scripts/evidencia_gate.py"]
         )
+        validar_contra_schema(ev_vazio, SCHEMA)
 
         # Caso com exit_code 0, mas artefato produzido com SHA diferente do esperado.
         fontes_sha_diff = fontes_caso_feliz()
@@ -474,6 +477,7 @@ class EvidenciaGateTests(unittest.TestCase):
         self.assertEqual(
             ev_sha["execucao"]["artefatos_sha_divergente"], ["scripts/evidencia_gate.py"]
         )
+        validar_contra_schema(ev_sha, SCHEMA)
 
         # Caso sem nenhum artefato esperado declarado: reprova, não aprova por omissão.
         fontes_sem_decl = fontes_caso_feliz()
@@ -484,6 +488,7 @@ class EvidenciaGateTests(unittest.TestCase):
         self.assertIn(
             "artefatos_esperados_nao_declarados", ev_sem_decl["motivos_reprovacao"]
         )
+        validar_contra_schema(ev_sem_decl, SCHEMA)
 
     def test_exit_code_ausente_nunca_assume_zero(self) -> None:
         fontes_ausente = fontes_caso_feliz()
@@ -509,9 +514,59 @@ class EvidenciaGateTests(unittest.TestCase):
         fontes["ci"]["checks"][0]["conclusao"] = "failure"
         ev = evidencia_gate.avaliar_evidencia("36-t1", "claude", fontes)
         self.assertFalse(ev["aprovada"])
+        self.assertFalse(ev["evidencia_tecnica"]["ok"])
+        self.assertEqual(ev["status"], "REPROVADA")
         self.assertFalse(ev["ci"]["obrigatorios_ok"])
         self.assertEqual(ev["ci"]["checks_obrigatorios_falhos"], ["validate"])
         self.assertIn("check_obrigatorio_falhando", ev["motivos_reprovacao"])
+        validar_contra_schema(ev, SCHEMA)
+
+    def test_check_obrigatorio_in_progress_fica_pendente(self) -> None:
+        fontes = fontes_caso_feliz()
+        fontes["ci"]["checks"][0] = {
+            "nome": "validate",
+            "conclusao": "in_progress",
+            "obrigatorio": True,
+        }
+        ev = evidencia_gate.avaliar_evidencia("36-t1", "antigravity", fontes)
+        self.assertTrue(ev["evidencia_tecnica"]["ok"])
+        self.assertEqual(ev["evidencia_tecnica"]["status"], "ok")
+        self.assertEqual(ev["evidencia_tecnica"]["motivos"], [])
+        self.assertFalse(ev["aprovada"])
+        self.assertEqual(ev["status"], "PENDENTE_APROVACAO_HUMANA")
+        self.assertIn("check_obrigatorio_pendente", ev["motivos_reprovacao"])
+        self.assertNotIn("check_obrigatorio_falhando", ev["motivos_reprovacao"])
+        validar_contra_schema(ev, SCHEMA)
+
+    def test_check_evidencia_com_failure_eh_ignorado(self) -> None:
+        fontes = fontes_caso_feliz()
+        fontes["ci"]["checks"] = [
+            {"nome": "validate", "conclusao": "success", "obrigatorio": True},
+            {"nome": "evidencia", "conclusao": "failure", "obrigatorio": True},
+        ]
+        ev = evidencia_gate.avaliar_evidencia("36-t1", "antigravity", fontes)
+        self.assertTrue(ev["evidencia_tecnica"]["ok"])
+        self.assertTrue(ev["aprovada"])
+        self.assertEqual(ev["status"], "APROVADA")
+        self.assertEqual(ev["motivos_reprovacao"], [])
+        self.assertEqual([c["nome"] for c in ev["ci"]["checks"]], ["validate"])
+        validar_contra_schema(ev, SCHEMA)
+
+    def test_parecer_ego_ausente_fica_pendente(self) -> None:
+        fontes = fontes_caso_feliz()
+        fontes["ego"] = {
+            "veredito": "AUSENTE",
+            "commit_avaliado": "",
+        }
+        ev = evidencia_gate.avaliar_evidencia("36-t1", "antigravity", fontes)
+        self.assertTrue(ev["evidencia_tecnica"]["ok"])
+        self.assertFalse(ev["aprovada"])
+        self.assertFalse(ev["ego"]["aprovado"])
+        self.assertEqual(ev["status"], "PENDENTE_APROVACAO_HUMANA")
+        self.assertIn("parecer_ego_pendente", ev["motivos_reprovacao"])
+        self.assertNotIn("ego_reprovado", ev["motivos_reprovacao"])
+        self.assertNotIn("ego_commit_divergente", ev["motivos_reprovacao"])
+        validar_contra_schema(ev, SCHEMA)
 
     def test_aprovacao_de_bot_nao_conta(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -817,7 +872,7 @@ class EvidenciaGateTests(unittest.TestCase):
             self.assertIsNone(ev["execucao"]["exit_code"])
             self.assertEqual(ev["execucao"]["fonte_esperados"], "issue#36")
             self.assertEqual(ev["execucao"]["artefatos_ausentes"], ["docs/evidencia.md"])
-            self.assertIn("execucao_exit_code_ausente", ev["motivos_reprovacao"])
+            self.assertNotIn("execucao_exit_code_ausente", ev["motivos_reprovacao"])
             self.assertIn("execucao_sem_artefato", ev["motivos_reprovacao"])
             validar_contra_schema(ev, SCHEMA)
 
@@ -916,6 +971,184 @@ class EvidenciaGateTests(unittest.TestCase):
             self.assertEqual(proc_local.returncode, 0, msg=proc_local.stderr)
             ev_local = json.loads(saida_local.read_text(encoding="utf-8"))
             self.assertEqual(ev_local["execucao"]["fonte_esperados"], "manifesto:issue-local.md")
+
+    def test_modo_github_ignora_run_evidence_gate_e_fica_pendente_com_validar_plugin_in_progress(
+        self,
+    ) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            fake_gh, chamadas_log = _criar_fake_gh(
+                tmp_path,
+                ci_runs=[
+                    {
+                        "id": 554,
+                        "name": "Evidence Gate",
+                        "head_sha": HEAD_SHA,
+                        "status": "completed",
+                        "conclusion": "failure",
+                    },
+                    {
+                        "id": 555,
+                        "name": "Validar plugin",
+                        "head_sha": HEAD_SHA,
+                        "status": "in_progress",
+                        "conclusion": None,
+                    },
+                ],
+                check_runs=[
+                    {
+                        "id": 1,
+                        "name": "validate",
+                        "status": "completed",
+                        "conclusion": "success",
+                    },
+                    {
+                        "id": 2,
+                        "name": "evidencia",
+                        "status": "completed",
+                        "conclusion": "failure",
+                    },
+                ],
+            )
+            saida = tmp_path / "ev-em-andamento.json"
+            env = os.environ.copy()
+            env.pop("GITHUB_RUN_ID", None)
+            env.pop("EVIDENCIA_ESPERA_S", None)
+            env["GH_BIN"] = str(fake_gh)
+            env["FAKE_GH_LOG"] = str(chamadas_log)
+            proc = subprocess.run(
+                [
+                    sys.executable,
+                    str(ROOT / "scripts" / "evidencia_gate.py"),
+                    "--mission-id",
+                    "36-t1",
+                    "--executor",
+                    "antigravity",
+                    "--github",
+                    "37",
+                    "--repo",
+                    "andrelemos2/estudio-de-software",
+                    "--saida",
+                    str(saida),
+                ],
+                env=env,
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(proc.returncode, 0, msg=proc.stderr or proc.stdout)
+            ev = json.loads(saida.read_text(encoding="utf-8"))
+            self.assertTrue(ev["evidencia_tecnica"]["ok"])
+            self.assertFalse(ev["aprovada"])
+            self.assertEqual(ev["status"], "PENDENTE_APROVACAO_HUMANA")
+            self.assertIsNone(ev["execucao"]["exit_code"])
+            self.assertNotIn("execucao_exit_code_ausente", ev["motivos_reprovacao"])
+            self.assertNotIn("execucao_falhou", ev["motivos_reprovacao"])
+            self.assertIn("execucao_em_andamento", ev["motivos_reprovacao"])
+            validar_contra_schema(ev, SCHEMA)
+
+    def test_modo_github_run_completed_com_conclusion_null_gera_exit_code_ausente(
+        self,
+    ) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            fake_gh, chamadas_log = _criar_fake_gh(
+                tmp_path,
+                ci_runs=[
+                    {
+                        "id": 555,
+                        "name": "Validar plugin",
+                        "head_sha": HEAD_SHA,
+                        "status": "completed",
+                        "conclusion": None,
+                    }
+                ],
+            )
+            saida = tmp_path / "ev-conclusion-null.json"
+            env = os.environ.copy()
+            env.pop("GITHUB_RUN_ID", None)
+            env.pop("EVIDENCIA_ESPERA_S", None)
+            env["GH_BIN"] = str(fake_gh)
+            env["FAKE_GH_LOG"] = str(chamadas_log)
+            proc = subprocess.run(
+                [
+                    sys.executable,
+                    str(ROOT / "scripts" / "evidencia_gate.py"),
+                    "--mission-id",
+                    "36-t1",
+                    "--executor",
+                    "antigravity",
+                    "--github",
+                    "37",
+                    "--repo",
+                    "andrelemos2/estudio-de-software",
+                    "--saida",
+                    str(saida),
+                ],
+                env=env,
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(proc.returncode, 1)
+            ev = json.loads(saida.read_text(encoding="utf-8"))
+            self.assertFalse(ev["evidencia_tecnica"]["ok"])
+            self.assertFalse(ev["aprovada"])
+            self.assertEqual(ev["status"], "REPROVADA")
+            self.assertIsNone(ev["execucao"]["exit_code"])
+            self.assertEqual(ev["execucao"]["status"], "FALHA")
+            self.assertIn("execucao_exit_code_ausente", ev["motivos_reprovacao"])
+            validar_contra_schema(ev, SCHEMA)
+
+    def test_modo_github_check_obrigatorio_concluido_com_failure_falha(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            fake_gh, chamadas_log = _criar_fake_gh(
+                tmp_path,
+                check_runs=[
+                    {
+                        "id": 1,
+                        "name": "validate",
+                        "status": "completed",
+                        "conclusion": "failure",
+                    }
+                ],
+            )
+            saida = tmp_path / "ev-check-failure.json"
+            env = os.environ.copy()
+            env.pop("GITHUB_RUN_ID", None)
+            env.pop("EVIDENCIA_ESPERA_S", None)
+            env["GH_BIN"] = str(fake_gh)
+            env["FAKE_GH_LOG"] = str(chamadas_log)
+            proc = subprocess.run(
+                [
+                    sys.executable,
+                    str(ROOT / "scripts" / "evidencia_gate.py"),
+                    "--mission-id",
+                    "36-t1",
+                    "--executor",
+                    "claude",
+                    "--github",
+                    "37",
+                    "--repo",
+                    "andrelemos2/estudio-de-software",
+                    "--saida",
+                    str(saida),
+                ],
+                env=env,
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(proc.returncode, 1)
+            ev = json.loads(saida.read_text(encoding="utf-8"))
+            self.assertFalse(ev["evidencia_tecnica"]["ok"])
+            self.assertFalse(ev["aprovada"])
+            self.assertEqual(ev["status"], "REPROVADA")
+            self.assertFalse(ev["ci"]["obrigatorios_ok"])
+            self.assertEqual(ev["ci"]["checks_obrigatorios_falhos"], ["validate"])
+            self.assertIn("check_obrigatorio_falhando", ev["motivos_reprovacao"])
+            validar_contra_schema(ev, SCHEMA)
 
     def test_documentacao_e_workflow_consistentes(self) -> None:
         doc = ROOT / "docs" / "evidencia.md"
