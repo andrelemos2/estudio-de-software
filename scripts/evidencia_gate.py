@@ -1,0 +1,1272 @@
+#!/usr/bin/env python3
+"""Evidence Gate determinístico por missão (Python 3.9+, biblioteca padrão).
+
+Monta e valida `evidencia-<mission_id>.json` a partir das fontes primárias
+(GitHub, Issue da missão, CI, Ego, execução e pacote de revisão do REVIEW.md),
+separa `evidencia_tecnica` de `aprovacao_humana` e mantém um ledger JSON
+write-ahead idempotente por `mission_id` para retomadas após queda e repetição
+de chamadas sem reexecutar operações.
+"""
+from __future__ import annotations
+
+import argparse
+from datetime import datetime, timezone
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+import sys
+import tempfile
+from typing import Any, Callable
+
+SCHEMA_VERSION = "1.0.0"
+EXECUTORES_VALIDOS = ("antigravity", "codex", "claude", "humano")
+VEREDITOS_EGO_APROVADOS = ("APROVADA", "APROVADA COM RESSALVAS")
+FASES_LEDGER_VALIDAS = ("intencao", "concluida")
+MISSION_ID_RE = re.compile(r"^([1-9][0-9]*)-t([1-9][0-9]*)$")
+SHA_RE = re.compile(r"^[0-9a-fA-F]{7,40}$")
+CAMPOS_APROVACAO_IGNORADOS = ("approved", "aprovado", "human_approved", "aprovacao_humana")
+
+
+def validar_mission_id(mission_id: str) -> tuple[int, int]:
+    """Valida `<issue>-t<tentativa>` (ex.: `36-t1`) e devolve `(issue, tentativa)`."""
+    if not isinstance(mission_id, str):
+        raise ValueError("mission_id deve ser texto no formato '<issue>-t<tentativa>'")
+    match = MISSION_ID_RE.fullmatch(mission_id.strip())
+    if not match:
+        raise ValueError(
+            f"mission_id inválido '{mission_id}': use '<issue>-t<tentativa>' (ex.: 36-t1)"
+        )
+    return int(match.group(1)), int(match.group(2))
+
+
+def validar_executor(executor: str) -> str:
+    """Valida o executor da missão."""
+    if not isinstance(executor, str) or executor.strip() not in EXECUTORES_VALIDOS:
+        opcoes = ", ".join(EXECUTORES_VALIDOS)
+        raise ValueError(f"executor inválido '{executor}': esperado um de {opcoes}")
+    return executor.strip()
+
+
+def _caminho_ledger_padrao(ledger_path: str | Path | None = None) -> Path:
+    if ledger_path is not None:
+        return Path(ledger_path)
+    env_path = os.environ.get("EVIDENCIA_LEDGER")
+    if env_path:
+        return Path(env_path)
+    return Path(tempfile.gettempdir()) / "estudio-evidencia-ledger.json"
+
+
+def carregar_ledger(ledger_path: str | Path | None = None) -> dict[str, Any]:
+    """Lê o ledger JSON ou devolve estrutura vazia caso ainda não exista."""
+    path = _caminho_ledger_padrao(ledger_path)
+    if not path.exists():
+        return {"missoes": {}}
+    dados = json.loads(path.read_text(encoding="utf-8"))
+    if not isinstance(dados, dict) or not isinstance(dados.get("missoes"), dict):
+        raise ValueError(f"ledger inválido em {path}")
+    return dados
+
+
+def _gravar_json_atomico(path: Path, payload: dict[str, Any]) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    conteudo = json.dumps(payload, indent=2, ensure_ascii=False) + "\n"
+    fd, tmp_name = tempfile.mkstemp(
+        prefix=f".{path.name}.", suffix=".tmp", dir=str(path.parent)
+    )
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as handle:
+            handle.write(conteudo)
+            handle.flush()
+            os.fsync(handle.fileno())
+        os.replace(tmp_name, path)
+    except Exception:
+        if os.path.exists(tmp_name):
+            os.unlink(tmp_name)
+        raise
+
+
+def _fase_registro_operacao(registro: Any) -> str | None:
+    if not isinstance(registro, dict):
+        return None
+    fase = registro.get("fase")
+    if fase in FASES_LEDGER_VALIDAS:
+        return str(fase)
+    if "registrada_em" in registro or "concluida_em" in registro:
+        return "concluida"
+    return None
+
+
+def _garantir_entrada_missao(
+    ledger: dict[str, Any], mission_id: str, issue: int, tentativa: int
+) -> dict[str, Any]:
+    missoes = ledger.setdefault("missoes", {})
+    missao = missoes.setdefault(
+        mission_id,
+        {"issue": issue, "tentativa": tentativa, "operacoes": {}},
+    )
+    operacoes = missao.setdefault("operacoes", {})
+    if not isinstance(operacoes, dict):
+        missao["operacoes"] = {}
+    return missao["operacoes"]
+
+
+def registrar_operacao(
+    mission_id: str,
+    chave: str,
+    ledger_path: str | Path | None = None,
+    operacao: Callable[[], Any] | None = None,
+    *,
+    ja_ocorreu: Callable[[], bool] | None = None,
+    fase: str | None = None,
+) -> str:
+    """Registra operação idempotente por `mission_id` em modo write-ahead.
+
+    Grava `"intencao"` antes de executar `operacao` e marca `"concluida"` após a
+    execução:
+    - Primeira conclusão completa: devolve `"executada"`.
+    - Chave já `"concluida"`: devolve `"ja_registrada"` sem executar.
+    - Chave em `"intencao"` (queda entre intenção e conclusão): NÃO repete a
+      operação e devolve `"intencao_pendente"`, salvo quando `ja_ocorreu` for
+      informado (`True` => marca `"concluida"` sem executar e devolve
+      `"ja_registrada"`; `False` => executa, marca `"concluida"` e devolve
+      `"executada"`).
+    - Com `fase="intencao"` ou `fase="concluida"`, controla as etapas
+      separadamente (ex.: uso via CLI antes e depois de comando externo).
+    """
+    issue, tentativa = validar_mission_id(mission_id)
+    mission_limpo = mission_id.strip()
+    if not isinstance(chave, str) or not chave.strip():
+        raise ValueError("chave idempotente não pode ser vazia")
+    if fase is not None and fase not in FASES_LEDGER_VALIDAS:
+        raise ValueError(f"fase inválida '{fase}': esperado intencao ou concluida")
+
+    chave_limpa = chave.strip()
+    path = _caminho_ledger_padrao(ledger_path)
+    ledger = carregar_ledger(path)
+    operacoes = _garantir_entrada_missao(ledger, mission_limpo, issue, tentativa)
+    registro_atual = operacoes.get(chave_limpa)
+    fase_atual = _fase_registro_operacao(registro_atual)
+
+    if fase == "intencao":
+        if fase_atual == "concluida":
+            return "ja_registrada"
+        if fase_atual == "intencao":
+            return "intencao_pendente"
+        agora = datetime.now(timezone.utc).isoformat()
+        operacoes[chave_limpa] = {
+            "fase": "intencao",
+            "intencao_em": agora,
+        }
+        _gravar_json_atomico(path, ledger)
+        return "intencao"
+
+    if fase == "concluida":
+        if fase_atual == "concluida":
+            return "ja_registrada"
+        agora = datetime.now(timezone.utc).isoformat()
+        intencao_em = (
+            registro_atual.get("intencao_em", agora)
+            if isinstance(registro_atual, dict)
+            else agora
+        )
+        operacoes[chave_limpa] = {
+            "fase": "concluida",
+            "intencao_em": intencao_em,
+            "concluida_em": agora,
+            "registrada_em": agora,
+        }
+        _gravar_json_atomico(path, ledger)
+        return "concluida"
+
+    # Fluxo padrão write-ahead: intenção -> execução -> conclusão.
+    if fase_atual == "concluida":
+        return "ja_registrada"
+
+    if fase_atual == "intencao":
+        if ja_ocorreu is None:
+            return "intencao_pendente"
+        if bool(ja_ocorreu()):
+            agora = datetime.now(timezone.utc).isoformat()
+            intencao_em = (
+                registro_atual.get("intencao_em", agora)
+                if isinstance(registro_atual, dict)
+                else agora
+            )
+            operacoes[chave_limpa] = {
+                "fase": "concluida",
+                "intencao_em": intencao_em,
+                "concluida_em": agora,
+                "registrada_em": agora,
+            }
+            _gravar_json_atomico(path, ledger)
+            return "ja_registrada"
+        intencao_em = (
+            registro_atual.get("intencao_em")
+            if isinstance(registro_atual, dict)
+            and isinstance(registro_atual.get("intencao_em"), str)
+            else datetime.now(timezone.utc).isoformat()
+        )
+    else:
+        intencao_em = datetime.now(timezone.utc).isoformat()
+        operacoes[chave_limpa] = {
+            "fase": "intencao",
+            "intencao_em": intencao_em,
+        }
+        _gravar_json_atomico(path, ledger)
+
+    if operacao is not None:
+        operacao()
+
+    # Recarrega o ledger antes de marcar concluída para não sobrescrever outras chaves
+    # eventualmente registradas durante `operacao()`.
+    ledger_pos = carregar_ledger(path)
+    operacoes_pos = _garantir_entrada_missao(ledger_pos, mission_limpo, issue, tentativa)
+    agora_fim = datetime.now(timezone.utc).isoformat()
+    operacoes_pos[chave_limpa] = {
+        "fase": "concluida",
+        "intencao_em": intencao_em,
+        "concluida_em": agora_fim,
+        "registrada_em": agora_fim,
+    }
+    _gravar_json_atomico(path, ledger_pos)
+    return "executada"
+
+
+def operacoes_concluidas(
+    mission_id: str, ledger_path: str | Path | None = None
+) -> list[str]:
+    """Lista apenas as chaves de operações em fase `concluida` para `mission_id`."""
+    validar_mission_id(mission_id)
+    ledger = carregar_ledger(ledger_path)
+    missao = ledger.get("missoes", {}).get(mission_id.strip(), {})
+    ops = missao.get("operacoes", {})
+    if not isinstance(ops, dict):
+        return []
+    return [
+        chave
+        for chave, reg in ops.items()
+        if _fase_registro_operacao(reg) == "concluida"
+    ]
+
+
+def _coletar_campos_aprovacao_ignorados(fontes: dict[str, Any]) -> list[str]:
+    achados: list[str] = []
+    for chave in CAMPOS_APROVACAO_IGNORADOS:
+        if chave in fontes:
+            achados.append(chave)
+    github = fontes.get("github")
+    if isinstance(github, dict):
+        for chave in CAMPOS_APROVACAO_IGNORADOS:
+            if chave in github:
+                achados.append(f"github.{chave}")
+        merge = github.get("merge")
+        if isinstance(merge, dict):
+            for chave in CAMPOS_APROVACAO_IGNORADOS:
+                if chave in merge:
+                    achados.append(f"github.merge.{chave}")
+    return achados
+
+
+def _normalizar_precheck(precheck: Any) -> list[str]:
+    if isinstance(precheck, str):
+        return [ln.strip() for ln in precheck.splitlines() if ln.strip()]
+    if isinstance(precheck, list) and all(isinstance(x, str) for x in precheck):
+        return [x.strip() for x in precheck if x.strip()]
+    return []
+
+
+def _normalizar_esperados(esperados_raw: Any) -> tuple[list[dict[str, str | None]], bool]:
+    if not isinstance(esperados_raw, list):
+        return [], False
+    normalizados: list[dict[str, str | None]] = []
+    for item in esperados_raw:
+        if isinstance(item, str) and item.strip():
+            normalizados.append({"nome": item.strip(), "sha": None})
+        elif isinstance(item, dict):
+            nome = item.get("nome")
+            sha = item.get("sha")
+            if not isinstance(nome, str) or not nome.strip():
+                return [], False
+            if sha is not None and (not isinstance(sha, str) or not sha.strip()):
+                return [], False
+            normalizados.append(
+                {"nome": nome.strip(), "sha": sha.strip() if isinstance(sha, str) else None}
+            )
+        else:
+            return [], False
+    return normalizados, True
+
+
+def _normalizar_produzidos(produzidos_raw: Any) -> tuple[list[dict[str, str]], bool]:
+    if not isinstance(produzidos_raw, list):
+        return [], False
+    normalizados: list[dict[str, str]] = []
+    for item in produzidos_raw:
+        if not isinstance(item, dict):
+            return [], False
+        nome = item.get("nome")
+        sha = item.get("sha")
+        if not isinstance(nome, str) or not nome.strip():
+            return [], False
+        if not isinstance(sha, str) or not sha.strip():
+            return [], False
+        normalizados.append({"nome": nome.strip(), "sha": sha.strip()})
+    return normalizados, True
+
+
+def extrair_artefatos_esperados_de_texto(texto: str) -> list[dict[str, str | None]]:
+    """Extrai artefatos esperados declarados em seção Markdown ou bloco JSON.
+
+    Aceita:
+    1. Seção `## Artefatos esperados` com itens de lista (`-`, `*`, `+`, `1.`),
+       com ou sem crases;
+    2. Bloco JSON cercado (```json ... ```) contendo `"artefatos_esperados"`;
+    3. Documento JSON puro (objeto com `"artefatos_esperados"` ou lista).
+    """
+    if not isinstance(texto, str) or not texto.strip():
+        return []
+
+    encontrados: list[dict[str, str | None]] = []
+    indice_por_nome: dict[str, int] = {}
+
+    def _adicionar(itens: list[dict[str, str | None]]) -> None:
+        for item in itens:
+            nome = item.get("nome")
+            sha = item.get("sha")
+            if not isinstance(nome, str) or not nome.strip():
+                continue
+            nome_limpo = nome.strip()
+            if nome_limpo in indice_por_nome:
+                idx = indice_por_nome[nome_limpo]
+                if encontrados[idx]["sha"] is None and isinstance(sha, str):
+                    encontrados[idx]["sha"] = sha
+            else:
+                indice_por_nome[nome_limpo] = len(encontrados)
+                encontrados.append({"nome": nome_limpo, "sha": sha})
+
+    # 1. Documento JSON puro (útil para --manifesto JSON).
+    bruto = texto.strip()
+    if bruto.startswith(("{", "[")):
+        try:
+            doc_json = json.loads(bruto)
+        except json.JSONDecodeError:
+            doc_json = None
+        if isinstance(doc_json, dict) and "artefatos_esperados" in doc_json:
+            norm, ok = _normalizar_esperados(doc_json.get("artefatos_esperados"))
+            if ok:
+                _adicionar(norm)
+                return encontrados
+        elif isinstance(doc_json, list):
+            norm, ok = _normalizar_esperados(doc_json)
+            if ok:
+                _adicionar(norm)
+                return encontrados
+
+    # 2. Blocos JSON cercados com chave "artefatos_esperados".
+    for bloco in re.findall(r"```(?:json)?\s*\r?\n(.*?)\r?\n```", texto, re.S | re.I):
+        try:
+            dados = json.loads(bloco.strip())
+        except json.JSONDecodeError:
+            continue
+        if isinstance(dados, dict) and "artefatos_esperados" in dados:
+            norm, ok = _normalizar_esperados(dados.get("artefatos_esperados"))
+            if ok:
+                _adicionar(norm)
+
+    # 3. Seção Markdown "## Artefatos esperados".
+    padrao_secao = re.compile(
+        r"^(#{1,6})\s+Artefatos\s+esperados\s*:?\s*$",
+        re.IGNORECASE | re.MULTILINE,
+    )
+    for match in padrao_secao.finditer(texto):
+        nivel = len(match.group(1))
+        restante = texto[match.end() :]
+        prox_titulo = re.search(
+            rf"^#{{1,{nivel}}}\s+\S",
+            restante,
+            re.MULTILINE,
+        )
+        corpo_secao = restante[: prox_titulo.start()] if prox_titulo else restante
+
+        em_bloco_codigo = False
+        for linha in corpo_secao.splitlines():
+            if linha.strip().startswith("```"):
+                em_bloco_codigo = not em_bloco_codigo
+                continue
+            if em_bloco_codigo:
+                continue
+            m_item = re.match(
+                r"^\s*(?:[-*+]|[0-9]+[.)])\s+(?:\[[ xX]\]\s+)?(.+?)\s*$",
+                linha,
+            )
+            if not m_item:
+                continue
+            conteudo = m_item.group(1).strip()
+            if not conteudo or conteudo.startswith("<!--"):
+                continue
+            if conteudo.startswith("`"):
+                m_crase = re.match(r"^`([^`]+)`(?:\s*(?:[-—:(\[]|$).*)?$", conteudo)
+                if m_crase and m_crase.group(1).strip():
+                    _adicionar([{"nome": m_crase.group(1).strip(), "sha": None}])
+                continue
+            caminho = re.split(r"\s+(?:—|--)\s+", conteudo, maxsplit=1)[0].strip()
+            if caminho:
+                _adicionar([{"nome": caminho, "sha": None}])
+
+    return encontrados
+
+
+def carregar_manifesto_esperados(caminho: str | Path) -> list[dict[str, str | None]]:
+    """Lê manifesto local (JSON ou Markdown) com artefatos esperados."""
+    path = Path(caminho)
+    conteudo = path.read_text(encoding="utf-8")
+    return extrair_artefatos_esperados_de_texto(conteudo)
+
+
+def avaliar_evidencia(
+    mission_id: str,
+    executor: str,
+    fontes: dict[str, Any],
+    *,
+    ledger_path: str | Path | None = None,
+    chave_operacao: str | None = None,
+) -> dict[str, Any]:
+    """Avalia deterministicamente as fontes e monta o dicionário da evidência."""
+    issue, tentativa = validar_mission_id(mission_id)
+    executor_limpo = validar_executor(executor)
+    if not isinstance(fontes, dict):
+        raise ValueError("fontes deve ser um objeto JSON")
+
+    motivos_tecnicos: list[str] = []
+
+    def reprovar_tecnico(codigo: str) -> None:
+        if codigo not in motivos_tecnicos:
+            motivos_tecnicos.append(codigo)
+
+    campos_ignorados = _coletar_campos_aprovacao_ignorados(fontes)
+
+    # 1. GitHub: PR, head_sha, reviews e merge
+    gh_in = fontes.get("github") if isinstance(fontes.get("github"), dict) else {}
+    pr_raw = gh_in.get("pr")
+    pr_num = (
+        pr_raw
+        if isinstance(pr_raw, int) and not isinstance(pr_raw, bool) and pr_raw > 0
+        else 0
+    )
+    if pr_num <= 0:
+        reprovar_tecnico("github_pr_invalido")
+
+    head_sha = str(gh_in.get("head_sha") or "").strip()
+    if not SHA_RE.fullmatch(head_sha):
+        reprovar_tecnico("github_head_sha_invalido")
+
+    reviews_in = gh_in.get("reviews") if isinstance(gh_in.get("reviews"), list) else []
+    reviews_norm: list[dict[str, str]] = []
+    estado_por_humano: dict[str, str] = {}
+    for item in reviews_in:
+        if not isinstance(item, dict):
+            continue
+        autor = str(item.get("autor") or "").strip()
+        tipo_autor = str(item.get("tipo_autor") or "").strip()
+        estado = str(item.get("estado") or "").strip().upper()
+        if not autor or not tipo_autor or not estado:
+            continue
+        reviews_norm.append(
+            {"autor": autor, "tipo_autor": tipo_autor, "estado": estado}
+        )
+        eh_humano = tipo_autor == "User" and not autor.lower().endswith("[bot]")
+        if eh_humano:
+            if estado == "APPROVED":
+                estado_por_humano[autor] = "APPROVED"
+            elif estado in ("CHANGES_REQUESTED", "DISMISSED"):
+                estado_por_humano[autor] = estado
+
+    aprovadores_review = sorted(
+        autor for autor, est in estado_por_humano.items() if est == "APPROVED"
+    )
+    bloqueios_review = sorted(
+        autor for autor, est in estado_por_humano.items() if est == "CHANGES_REQUESTED"
+    )
+    aprovado_por_review = bool(aprovadores_review) and not bloqueios_review
+
+    merge_in = gh_in.get("merge") if isinstance(gh_in.get("merge"), dict) else {}
+    merge_feito = merge_in.get("feito") is True
+    merge_por_raw = merge_in.get("por")
+    merge_por = (
+        str(merge_por_raw).strip()
+        if isinstance(merge_por_raw, str) and merge_por_raw.strip()
+        else None
+    )
+    merge_tipo_raw = merge_in.get("tipo_autor")
+    merge_tipo = (
+        str(merge_tipo_raw).strip()
+        if isinstance(merge_tipo_raw, str) and merge_tipo_raw.strip()
+        else None
+    )
+    aprovado_por_merge = (
+        merge_feito
+        and merge_tipo == "User"
+        and merge_por is not None
+        and not merge_por.lower().endswith("[bot]")
+        and not bloqueios_review
+    )
+
+    aprovacao_humana_ok = aprovado_por_review or aprovado_por_merge
+    fonte_aprovacao: str | None = None
+    aprovadores_finais = list(aprovadores_review)
+    if aprovado_por_review:
+        fonte_aprovacao = "review"
+    elif aprovado_por_merge and merge_por is not None:
+        fonte_aprovacao = "merge"
+        aprovadores_finais = [merge_por]
+
+    if merge_feito and not aprovacao_humana_ok:
+        reprovar_tecnico("merge_sem_aprovacao_humana")
+
+    if aprovacao_humana_ok:
+        estado_aprovacao = "aprovada"
+    elif merge_feito or bloqueios_review:
+        estado_aprovacao = "bloqueada"
+    else:
+        estado_aprovacao = "pendente"
+
+    # 2. CI: run_id, head_sha e checks obrigatórios
+    ci_in = fontes.get("ci") if isinstance(fontes.get("ci"), dict) else {}
+    run_id_raw = ci_in.get("run_id")
+    if isinstance(run_id_raw, int) and not isinstance(run_id_raw, bool) and run_id_raw > 0:
+        run_id: int | str = run_id_raw
+    elif isinstance(run_id_raw, str) and run_id_raw.strip():
+        run_id = run_id_raw.strip()
+    else:
+        run_id = 0
+        reprovar_tecnico("ci_run_id_invalido")
+
+    ci_head_sha = str(ci_in.get("head_sha") or "").strip()
+    sha_compativel = (
+        bool(head_sha)
+        and SHA_RE.fullmatch(head_sha) is not None
+        and ci_head_sha == head_sha
+    )
+    if not sha_compativel:
+        reprovar_tecnico("sha_divergente")
+
+    checks_in = ci_in.get("checks")
+    checks_norm: list[dict[str, Any]] = []
+    checks_obrigatorios_falhos: list[str] = []
+    if not isinstance(checks_in, list) or len(checks_in) == 0:
+        reprovar_tecnico("ci_sem_checks")
+    else:
+        for chk in checks_in:
+            if not isinstance(chk, dict):
+                reprovar_tecnico("ci_check_invalido")
+                continue
+            nome = str(chk.get("nome") or "").strip()
+            conclusao_raw = chk.get("conclusao")
+            conclusao = (
+                str(conclusao_raw).strip().lower()
+                if conclusao_raw is not None
+                else "pending"
+            )
+            obrigatorio = bool(chk.get("obrigatorio"))
+            if not nome:
+                reprovar_tecnico("ci_check_invalido")
+                continue
+            checks_norm.append(
+                {"nome": nome, "conclusao": conclusao, "obrigatorio": obrigatorio}
+            )
+            if obrigatorio and conclusao != "success":
+                checks_obrigatorios_falhos.append(nome)
+
+    obrigatorios_ok = len(checks_norm) > 0 and len(checks_obrigatorios_falhos) == 0
+    if checks_obrigatorios_falhos:
+        reprovar_tecnico("check_obrigatorio_falhando")
+
+    # 3. Ego: veredito e commit_avaliado
+    ego_in = fontes.get("ego") if isinstance(fontes.get("ego"), dict) else {}
+    ego_veredito = str(ego_in.get("veredito") or "").strip().upper()
+    ego_commit = str(ego_in.get("commit_avaliado") or "").strip()
+    ego_veredito_ok = ego_veredito in VEREDITOS_EGO_APROVADOS
+    ego_commit_ok = bool(head_sha) and ego_commit == head_sha
+    if not ego_veredito_ok:
+        reprovar_tecnico("ego_reprovado")
+    if not ego_commit_ok:
+        reprovar_tecnico("ego_commit_divergente")
+
+    # 4. Execução e integridade dos artefatos (nunca assume exit_code 0 quando ausente)
+    exec_in = fontes.get("execucao") if isinstance(fontes.get("execucao"), dict) else {}
+    exit_code: int | None
+    if "exit_code" not in exec_in or exec_in.get("exit_code") is None:
+        exit_code = None
+        reprovar_tecnico("execucao_exit_code_ausente")
+    else:
+        exit_code_raw = exec_in.get("exit_code")
+        if isinstance(exit_code_raw, int) and not isinstance(exit_code_raw, bool):
+            exit_code = exit_code_raw
+            if exit_code != 0:
+                reprovar_tecnico("execucao_falhou")
+        else:
+            exit_code = None
+            reprovar_tecnico("execucao_exit_code_invalido")
+
+    fonte_esperados_raw = exec_in.get("fonte_esperados")
+    esperados_norm, esperados_validos = _normalizar_esperados(
+        exec_in.get("artefatos_esperados")
+    )
+    esperados_declarados = esperados_validos and len(esperados_norm) > 0
+
+    if isinstance(fonte_esperados_raw, str) and fonte_esperados_raw.strip():
+        fonte_esperados: str | None = fonte_esperados_raw.strip()
+    elif esperados_declarados:
+        fonte_esperados = "fontes"
+    else:
+        fonte_esperados = None
+
+    produzidos_norm, produzidos_validos = _normalizar_produzidos(
+        exec_in.get("artefatos_produzidos")
+    )
+    produzidos_map = {item["nome"]: item["sha"] for item in produzidos_norm}
+
+    artefatos_ausentes: list[str] = []
+    artefatos_sha_divergente: list[str] = []
+
+    if not esperados_declarados:
+        reprovar_tecnico("artefatos_esperados_nao_declarados")
+
+    if not produzidos_validos:
+        reprovar_tecnico("execucao_sem_artefato")
+
+    for esp in esperados_norm:
+        nome_esp = esp["nome"]
+        sha_esp = esp["sha"]
+        if not isinstance(nome_esp, str):
+            continue
+        if nome_esp not in produzidos_map:
+            artefatos_ausentes.append(nome_esp)
+        elif sha_esp is not None and produzidos_map[nome_esp] != sha_esp:
+            artefatos_sha_divergente.append(nome_esp)
+
+    sem_artefato_produzido = (
+        not produzidos_validos
+        or (esperados_declarados and len(produzidos_norm) == 0)
+        or len(artefatos_ausentes) > 0
+        or len(artefatos_sha_divergente) > 0
+    )
+
+    if sem_artefato_produzido:
+        reprovar_tecnico("execucao_sem_artefato")
+    if artefatos_sha_divergente:
+        reprovar_tecnico("artefato_sha_divergente")
+
+    exec_ok = (
+        exit_code == 0
+        and esperados_declarados
+        and not sem_artefato_produzido
+    )
+    if exec_ok:
+        exec_status = "OK"
+        exec_detalhe = "artefatos verificados"
+    elif exit_code is None:
+        exec_status = "FALHA"
+        exec_detalhe = "exit_code ausente ou inválido"
+    elif exit_code != 0:
+        exec_status = "FALHA"
+        exec_detalhe = f"exit_code={exit_code}"
+    elif not esperados_declarados:
+        exec_status = "FALHA"
+        exec_detalhe = "artefatos esperados não declarados"
+    else:
+        exec_status = "FALHA"
+        exec_detalhe = "execução sem artefato esperado ou com sha divergente"
+
+    # 5. Pacote base do REVIEW.md
+    diff_resumo_raw = fontes.get("diff_resumo")
+    diff_resumo = diff_resumo_raw.strip() if isinstance(diff_resumo_raw, str) else ""
+    if not diff_resumo:
+        reprovar_tecnico("diff_resumo_ausente")
+
+    custo_raw = fontes.get("custo_fixo_mensal_usd")
+    if (
+        isinstance(custo_raw, (int, float))
+        and not isinstance(custo_raw, bool)
+        and custo_raw >= 0
+    ):
+        custo_fixo: int | float = custo_raw
+    else:
+        custo_fixo = 0
+        reprovar_tecnico("custo_fixo_invalido")
+
+    precheck_linhas = _normalizar_precheck(fontes.get("precheck"))
+    if not precheck_linhas:
+        reprovar_tecnico("precheck_ausente")
+
+    # 6. Ledger idempotente opcional
+    chave_efetiva = (chave_operacao or f"evidencia:{head_sha or 'sem-sha'}").strip()
+    if ledger_path is not None:
+        status_op = registrar_operacao(mission_id, chave_efetiva, ledger_path=ledger_path)
+        concluidas = operacoes_concluidas(mission_id, ledger_path=ledger_path)
+    else:
+        status_op = "sem_ledger"
+        concluidas = []
+
+    evidencia_tecnica_ok = len(motivos_tecnicos) == 0
+    motivos_gerais = list(motivos_tecnicos)
+    if estado_aprovacao == "bloqueada" and "merge_sem_aprovacao_humana" not in motivos_gerais:
+        motivos_gerais.append("aprovacao_humana_bloqueada")
+
+    aprovada = evidencia_tecnica_ok and estado_aprovacao == "aprovada"
+    if aprovada:
+        status_geral = "APROVADA"
+    elif evidencia_tecnica_ok and estado_aprovacao == "pendente":
+        status_geral = "PENDENTE_APROVACAO_HUMANA"
+    else:
+        status_geral = "REPROVADA"
+
+    return {
+        "schema_version": SCHEMA_VERSION,
+        "mission_id": mission_id.strip(),
+        "issue": issue,
+        "tentativa": tentativa,
+        "executor": executor_limpo,
+        "aprovada": aprovada,
+        "status": status_geral,
+        "motivos_reprovacao": motivos_gerais,
+        "evidencia_tecnica": {
+            "ok": evidencia_tecnica_ok,
+            "status": "ok" if evidencia_tecnica_ok else "falha",
+            "motivos": motivos_tecnicos,
+        },
+        "github": {
+            "pr": pr_num,
+            "head_sha": head_sha,
+            "reviews": reviews_norm,
+            "merge": {
+                "feito": merge_feito,
+                "por": merge_por,
+                "tipo_autor": merge_tipo,
+            },
+        },
+        "aprovacao_humana": {
+            "estado": estado_aprovacao,
+            "aprovado": aprovacao_humana_ok,
+            "fonte": fonte_aprovacao,
+            "aprovadores": aprovadores_finais,
+            "bloqueadores": bloqueios_review,
+            "campos_ignorados": campos_ignorados,
+        },
+        "ci": {
+            "run_id": run_id,
+            "head_sha": ci_head_sha,
+            "sha_compativel": sha_compativel,
+            "obrigatorios_ok": obrigatorios_ok,
+            "checks_obrigatorios_falhos": checks_obrigatorios_falhos,
+            "checks": checks_norm,
+        },
+        "ego": {
+            "veredito": ego_veredito,
+            "commit_avaliado": ego_commit,
+            "commit_compativel": ego_commit_ok,
+            "aprovado": ego_veredito_ok and ego_commit_ok,
+        },
+        "execucao": {
+            "exit_code": exit_code,
+            "status": exec_status,
+            "detalhe": exec_detalhe,
+            "fonte_esperados": fonte_esperados,
+            "artefatos_esperados": esperados_norm,
+            "artefatos_produzidos": produzidos_norm,
+            "artefatos_ausentes": artefatos_ausentes,
+            "artefatos_sha_divergente": artefatos_sha_divergente,
+        },
+        "diff_resumo": diff_resumo,
+        "custo_fixo_mensal_usd": custo_fixo,
+        "precheck": precheck_linhas,
+        "idempotencia": {
+            "chave_operacao": chave_efetiva,
+            "status_operacao": status_op,
+            "operacoes_concluidas": concluidas,
+        },
+    }
+
+
+def _gh_bin() -> str:
+    env_bin = os.environ.get("GH_BIN")
+    if env_bin:
+        return env_bin
+    local_gh = Path.home() / ".local" / "bin" / "gh"
+    if local_gh.exists():
+        return str(local_gh)
+    return "gh"
+
+
+def _gh_api_get(endpoint: str) -> Any:
+    """Executa chamada estritamente de leitura (`--method GET`) via `gh api`."""
+    cmd = [_gh_bin(), "api", "--method", "GET", endpoint]
+    proc = subprocess.run(cmd, capture_output=True, text=True, check=False, timeout=30)
+    if proc.returncode != 0:
+        detalhe = proc.stderr.strip() or proc.stdout.strip() or f"exit {proc.returncode}"
+        raise RuntimeError(f"falha em gh api GET {endpoint}: {detalhe}")
+    return json.loads(proc.stdout)
+
+
+def _descobrir_repo(repo: str | None) -> str:
+    if repo and repo.strip():
+        return repo.strip()
+    env_repo = os.environ.get("GITHUB_REPOSITORY", "").strip()
+    if env_repo:
+        return env_repo
+    proc = subprocess.run(
+        ["git", "remote", "get-url", "origin"],
+        capture_output=True,
+        text=True,
+        check=False,
+        timeout=5,
+    )
+    if proc.returncode == 0:
+        m = re.search(r"github\.com[:/]([^/]+/[^/\s]+?)(?:\.git)?$", proc.stdout.strip())
+        if m:
+            return m.group(1)
+    raise ValueError("informe --repo OWNER/REPO ou defina GITHUB_REPOSITORY")
+
+
+def _extrair_ego_de_textos(textos: list[str]) -> dict[str, str]:
+    veredito_re = re.compile(
+        r"Avalia[çc][ãa]o(?:\s*\([^)]*\))?\s*:\s*(APROVADA COM RESSALVAS|APROVADA|REPROVADA)",
+        re.IGNORECASE,
+    )
+    commit_re = re.compile(r"Commit avaliado\s*:\s*([^\r\n]+)", re.IGNORECASE)
+    for texto in reversed(textos):
+        if not texto:
+            continue
+        m_ver = veredito_re.search(texto)
+        m_sha = commit_re.search(texto)
+        if m_ver:
+            commit_val = m_sha.group(1).strip().strip("`") if m_sha else ""
+            return {
+                "veredito": m_ver.group(1).strip().upper(),
+                "commit_avaliado": commit_val,
+            }
+    return {"veredito": "AUSENTE", "commit_avaliado": ""}
+
+
+def _extrair_custo_fixo(texto: str) -> float:
+    m = re.search(r"US\$\s*([0-9]+(?:[.,][0-9]+)?)\s*/\s*m[êe]s", texto, re.IGNORECASE)
+    if not m:
+        return 0.0
+    return float(m.group(1).replace(",", "."))
+
+
+def _extrair_precheck(texto: str) -> list[str]:
+    m = re.search(
+        r"(?:pr[ée]-check[^\n]*\n)((?:\s*[-*0-9.]+\s+.+\n?){1,6})",
+        texto,
+        re.IGNORECASE,
+    )
+    if m:
+        linhas = [
+            re.sub(r"^\s*[-*0-9.]+\s+", "", ln).strip()
+            for ln in m.group(1).splitlines()
+            if ln.strip()
+        ]
+        if linhas:
+            return linhas[:3]
+    linhas_gerais = [
+        ln.strip()
+        for ln in texto.splitlines()
+        if ln.strip() and not ln.strip().startswith(("<!--", "#"))
+    ]
+    return linhas_gerais[:3] if linhas_gerais else ["PR lido via GitHub API"]
+
+
+def _exit_code_de_execucao_ci(run_obj: dict[str, Any] | None) -> int | None:
+    """Converte a conclusão real da execução do CI no GitHub em `exit_code`.
+
+    `conclusion == "success"` => 0; outra conclusão presente => 1;
+    sem conclusão (ou execução ainda não concluída) => `None` (ausente => falha).
+    """
+    if not isinstance(run_obj, dict):
+        return None
+    status = run_obj.get("status")
+    if isinstance(status, str) and status.strip() and status.strip().lower() != "completed":
+        return None
+    conclusao = run_obj.get("conclusion")
+    if not isinstance(conclusao, str) or not conclusao.strip():
+        return None
+    if conclusao.strip().lower() == "success":
+        return 0
+    return 1
+
+
+def coletar_fontes_github(
+    pr: int,
+    *,
+    mission_id: str | None = None,
+    issue: int | None = None,
+    repo: str | None = None,
+    run_id: int | None = None,
+    complemento: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Lê as fontes primárias do PR e da issue da missão no GitHub via `gh api`."""
+    if pr <= 0:
+        raise ValueError("número do PR deve ser inteiro positivo")
+    if mission_id is not None:
+        issue_da_missao, _ = validar_mission_id(mission_id)
+        if issue is not None and issue != issue_da_missao:
+            raise ValueError("número da issue diverge do mission_id")
+        issue_num = issue_da_missao
+    elif issue is not None:
+        if not isinstance(issue, int) or isinstance(issue, bool) or issue <= 0:
+            raise ValueError("número da issue deve ser inteiro positivo")
+        issue_num = issue
+    else:
+        raise ValueError("informe mission_id ou issue para ler os artefatos esperados da issue")
+
+    repo_slug = _descobrir_repo(repo)
+
+    pull = _gh_api_get(f"repos/{repo_slug}/pulls/{pr}")
+    reviews_raw = _gh_api_get(f"repos/{repo_slug}/pulls/{pr}/reviews?per_page=100")
+    files_raw = _gh_api_get(f"repos/{repo_slug}/pulls/{pr}/files?per_page=100")
+    comments_raw = _gh_api_get(f"repos/{repo_slug}/issues/{pr}/comments?per_page=100")
+    issue_raw = _gh_api_get(f"repos/{repo_slug}/issues/{issue_num}")
+
+    head_sha = str((pull.get("head") or {}).get("sha") or "").strip()
+    merged_by = pull.get("merged_by") or {}
+    reviews: list[dict[str, str]] = []
+    textos_avaliacao: list[str] = [str(pull.get("body") or "")]
+
+    if isinstance(reviews_raw, list):
+        for r in reviews_raw:
+            if not isinstance(r, dict):
+                continue
+            user = r.get("user") or {}
+            autor = str(user.get("login") or "").strip()
+            tipo_autor = str(user.get("type") or "").strip()
+            estado = str(r.get("state") or "").strip()
+            if autor and tipo_autor and estado:
+                reviews.append(
+                    {"autor": autor, "tipo_autor": tipo_autor, "estado": estado}
+                )
+            if r.get("body"):
+                textos_avaliacao.append(str(r["body"]))
+
+    if isinstance(comments_raw, list):
+        for c in comments_raw:
+            if isinstance(c, dict) and c.get("body"):
+                textos_avaliacao.append(str(c["body"]))
+
+    # Artefatos esperados vêm de fonte independente: a issue da missão.
+    issue_body = str(issue_raw.get("body") or "") if isinstance(issue_raw, dict) else ""
+    esperados = extrair_artefatos_esperados_de_texto(issue_body)
+    if not esperados:
+        if issue_num == pr:
+            issue_comments: Any = comments_raw
+        else:
+            try:
+                issue_comments = _gh_api_get(
+                    f"repos/{repo_slug}/issues/{issue_num}/comments?per_page=100"
+                )
+            except RuntimeError:
+                issue_comments = []
+        if isinstance(issue_comments, list):
+            for comentario in issue_comments:
+                if isinstance(comentario, dict) and comentario.get("body"):
+                    extraidos_comentario = extrair_artefatos_esperados_de_texto(
+                        str(comentario["body"])
+                    )
+                    if extraidos_comentario:
+                        esperados = extraidos_comentario
+
+    current_env_run = os.environ.get("GITHUB_RUN_ID", "").strip()
+    ci_run_id: int | str = 0
+    ci_head_sha = ""
+    ci_exit_code: int | None = None
+    checks: list[dict[str, Any]] = []
+
+    if run_id is not None:
+        run_data = _gh_api_get(f"repos/{repo_slug}/actions/runs/{run_id}")
+        ci_run_id = int(run_data.get("id") or run_id)
+        ci_head_sha = str(run_data.get("head_sha") or "").strip()
+        ci_exit_code = _exit_code_de_execucao_ci(
+            run_data if isinstance(run_data, dict) else None
+        )
+        jobs_data = _gh_api_get(f"repos/{repo_slug}/actions/runs/{run_id}/jobs?per_page=100")
+        for job in jobs_data.get("jobs", []):
+            if not isinstance(job, dict):
+                continue
+            status = str(job.get("status") or "")
+            if current_env_run and str(ci_run_id) == current_env_run and status != "completed":
+                continue
+            conclusao = job.get("conclusion") or status or "pending"
+            checks.append(
+                {
+                    "nome": str(job.get("name") or ""),
+                    "conclusao": str(conclusao).lower(),
+                    "obrigatorio": str(conclusao).lower() != "skipped",
+                }
+            )
+    else:
+        runs_data = _gh_api_get(
+            f"repos/{repo_slug}/actions/runs?head_sha={head_sha}&per_page=20"
+        )
+        wf_runs = runs_data.get("workflow_runs", []) if isinstance(runs_data, dict) else []
+        escolhido: dict[str, Any] | None = None
+        for cand in wf_runs:
+            if not isinstance(cand, dict):
+                continue
+            if current_env_run and str(cand.get("id")) == current_env_run and cand.get("status") != "completed":
+                continue
+            if cand.get("status") == "completed":
+                escolhido = cand
+                break
+        if escolhido is None:
+            for cand in wf_runs:
+                if isinstance(cand, dict) and cand.get("conclusion"):
+                    escolhido = cand
+                    break
+        if escolhido is None and wf_runs and isinstance(wf_runs[0], dict):
+            escolhido = wf_runs[0]
+
+        if isinstance(escolhido, dict):
+            ci_run_id = int(escolhido.get("id") or 0)
+            ci_head_sha = str(escolhido.get("head_sha") or "").strip()
+            ci_exit_code = _exit_code_de_execucao_ci(escolhido)
+        elif current_env_run.isdigit():
+            ci_run_id = int(current_env_run)
+            ci_head_sha = head_sha
+            ci_exit_code = None
+
+        checks_data = _gh_api_get(
+            f"repos/{repo_slug}/commits/{head_sha}/check-runs?per_page=100"
+        )
+        por_nome: dict[str, tuple[int, dict[str, Any]]] = {}
+        for cr in checks_data.get("check_runs", []) if isinstance(checks_data, dict) else []:
+            if not isinstance(cr, dict):
+                continue
+            nome = str(cr.get("name") or "").strip()
+            status = str(cr.get("status") or "")
+            details_url = str(cr.get("details_url") or "")
+            if (
+                current_env_run
+                and f"/runs/{current_env_run}/" in details_url
+                and status != "completed"
+            ):
+                continue
+            cr_id = int(cr.get("id") or 0)
+            conclusao = str(cr.get("conclusion") or status or "pending").lower()
+            registro = {
+                "nome": nome,
+                "conclusao": conclusao,
+                "obrigatorio": conclusao != "skipped",
+            }
+            anterior = por_nome.get(nome)
+            if anterior is None or cr_id >= anterior[0]:
+                por_nome[nome] = (cr_id, registro)
+        checks = [item[1] for item in por_nome.values()]
+
+    produzidos: list[dict[str, str]] = []
+    if isinstance(files_raw, list):
+        for arq in files_raw:
+            if not isinstance(arq, dict):
+                continue
+            if arq.get("status") == "removed":
+                continue
+            nome = str(arq.get("filename") or "").strip()
+            sha = str(arq.get("sha") or "").strip()
+            if nome and sha:
+                produzidos.append({"nome": nome, "sha": sha})
+
+    pr_body = str(pull.get("body") or "")
+    base = dict(complemento) if isinstance(complemento, dict) else {}
+    ego_github = _extrair_ego_de_textos(textos_avaliacao)
+    ego_final = (
+        ego_github
+        if ego_github.get("veredito") != "AUSENTE"
+        else (base.get("ego") if isinstance(base.get("ego"), dict) else ego_github)
+    )
+
+    # No modo --github, --fontes (complemento) NÃO substitui github, ci,
+    # artefatos_esperados, artefatos_produzidos nem exit_code vindos da fonte.
+    return {
+        "github": {
+            "pr": int(pull.get("number") or pr),
+            "head_sha": head_sha,
+            "reviews": reviews,
+            "merge": {
+                "feito": bool(pull.get("merged")),
+                "por": merged_by.get("login"),
+                "tipo_autor": merged_by.get("type"),
+            },
+        },
+        "ci": {
+            "run_id": ci_run_id,
+            "head_sha": ci_head_sha,
+            "checks": checks,
+        },
+        "ego": ego_final,
+        "execucao": {
+            "exit_code": ci_exit_code,
+            "fonte_esperados": f"issue#{issue_num}",
+            "artefatos_esperados": esperados,
+            "artefatos_produzidos": produzidos,
+        },
+        "diff_resumo": base.get("diff_resumo")
+        or (
+            f"+{int(pull.get('additions') or 0)} "
+            f"-{int(pull.get('deletions') or 0)} "
+            f"em {int(pull.get('changed_files') or 0)} arquivo(s)"
+        ),
+        "custo_fixo_mensal_usd": base.get(
+            "custo_fixo_mensal_usd", _extrair_custo_fixo(pr_body)
+        ),
+        "precheck": base.get("precheck") or _extrair_precheck(pr_body),
+    }
+
+
+def _main_registrar(argv: list[str]) -> int:
+    parser = argparse.ArgumentParser(
+        prog="evidencia_gate.py registrar",
+        description="Registra operação idempotente write-ahead no ledger da missão.",
+    )
+    parser.add_argument("--mission-id", required=True, help="Ex.: 36-t1")
+    parser.add_argument("--chave", required=True, help="Chave idempotente da operação")
+    parser.add_argument("--ledger", required=True, help="Caminho do ledger JSON")
+    parser.add_argument(
+        "--fase",
+        choices=FASES_LEDGER_VALIDAS,
+        default=None,
+        help="Fase opcional do protocolo write-ahead: intencao ou concluida",
+    )
+    args = parser.parse_args(argv)
+    try:
+        resultado = registrar_operacao(
+            args.mission_id,
+            args.chave,
+            ledger_path=args.ledger,
+            fase=args.fase,
+        )
+    except ValueError as exc:
+        print(f"ERRO: {exc}", file=sys.stderr)
+        return 2
+    print(resultado)
+    return 0
+
+
+def _main_avaliar(argv: list[str]) -> int:
+    parser = argparse.ArgumentParser(
+        prog="evidencia_gate.py",
+        description="Gate determinístico que monta evidencia-<mission_id>.json.",
+    )
+    parser.add_argument(
+        "--mission-id",
+        required=True,
+        help="Formato <issue>-t<tentativa> (ex.: 36-t1)",
+    )
+    parser.add_argument(
+        "--executor",
+        required=False,
+        default="humano",
+        help="Executor: antigravity, codex, claude ou humano",
+    )
+    parser.add_argument("--fontes", help="Arquivo JSON com as fontes offline")
+    parser.add_argument(
+        "--manifesto",
+        help="Arquivo local (JSON ou Markdown) com artefatos esperados (apenas modo offline/local)",
+    )
+    parser.add_argument(
+        "--github",
+        type=int,
+        metavar="PR",
+        help="Número do PR para leitura via gh api",
+    )
+    parser.add_argument("--repo", help="Repositório OWNER/REPO usado com --github")
+    parser.add_argument("--run-id", type=int, help="ID da execução do CI usado com --github")
+    parser.add_argument("--ledger", help="Arquivo JSON do ledger idempotente por mission_id")
+    parser.add_argument("--chave-operacao", help="Chave idempotente desta execução no ledger")
+    parser.add_argument(
+        "--registrar-operacao",
+        metavar="CHAVE",
+        help="Apenas registra operação no ledger",
+    )
+    parser.add_argument("--saida", help="Caminho de saída (padrão: evidencia-<mission_id>.json)")
+    args = parser.parse_args(argv)
+
+    try:
+        validar_mission_id(args.mission_id)
+        if args.registrar_operacao:
+            resultado = registrar_operacao(
+                args.mission_id, args.registrar_operacao, ledger_path=args.ledger
+            )
+            print(resultado)
+            return 0
+
+        validar_executor(args.executor)
+        if args.github is None and not args.fontes:
+            parser.error("informe --fontes ARQUIVO.json ou --github PR")
+        if args.github is not None and args.manifesto:
+            raise ValueError(
+                "--manifesto é exclusivo do modo offline/local e não pode substituir a issue no modo --github"
+            )
+
+        fontes_offline: dict[str, Any] | None = None
+        if args.fontes:
+            fontes_offline = json.loads(Path(args.fontes).read_text(encoding="utf-8"))
+            if not isinstance(fontes_offline, dict):
+                raise ValueError("--fontes deve apontar para um objeto JSON")
+
+        if args.github is not None:
+            fontes = coletar_fontes_github(
+                args.github,
+                mission_id=args.mission_id,
+                repo=args.repo,
+                run_id=args.run_id,
+                complemento=fontes_offline,
+            )
+        else:
+            assert fontes_offline is not None
+            fontes = dict(fontes_offline)
+            if args.manifesto:
+                esperados_manifesto = carregar_manifesto_esperados(args.manifesto)
+                exec_atual = (
+                    dict(fontes["execucao"])
+                    if isinstance(fontes.get("execucao"), dict)
+                    else {}
+                )
+                exec_atual["artefatos_esperados"] = esperados_manifesto
+                exec_atual["fonte_esperados"] = f"manifesto:{Path(args.manifesto).name}"
+                fontes["execucao"] = exec_atual
+
+        evidencia = avaliar_evidencia(
+            args.mission_id,
+            args.executor,
+            fontes,
+            ledger_path=args.ledger,
+            chave_operacao=args.chave_operacao,
+        )
+    except (ValueError, json.JSONDecodeError, OSError, RuntimeError) as exc:
+        print(f"ERRO: {exc}", file=sys.stderr)
+        return 2
+
+    saida = Path(args.saida) if args.saida else Path(f"evidencia-{args.mission_id.strip()}.json")
+    _gravar_json_atomico(saida, evidencia)
+    print(
+        f"{evidencia['status']}: {saida} "
+        f"(head={evidencia['github']['head_sha'] or 'n/d'}, "
+        f"tecnica={evidencia['evidencia_tecnica']['status']}, "
+        f"humana={evidencia['aprovacao_humana']['estado']}, "
+        f"motivos={','.join(evidencia['motivos_reprovacao']) or 'nenhum'})"
+    )
+    return 0 if evidencia["evidencia_tecnica"]["ok"] else 1
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = list(sys.argv[1:] if argv is None else argv)
+    if args and args[0] == "registrar":
+        return _main_registrar(args[1:])
+    if args and args[0] == "avaliar":
+        return _main_avaliar(args[1:])
+    return _main_avaliar(args)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,0 +1,154 @@
+# Contrato de evidências por missão (Evidence Gate)
+
+Cada missão ou PR produz um artefato verificável em JSON (`evidencia-<mission_id>.json`), preso ao commit exato avaliado e resistente a quedas de conexão, retomadas e reexecuções.
+
+O **Evidence Gate** ([`scripts/evidencia_gate.py`](../scripts/evidencia_gate.py)) é um passo determinístico em Python (apenas biblioteca padrão, Python 3.9+) executado no CI ([`.github/workflows/evidencia.yml`](../.github/workflows/evidencia.yml)), **não um agente**. Nenhum texto dentro de PR, comentário ou arquivo substitui as fontes primárias.
+
+## Fluxo da missão
+
+```text
+Issue → Indy (quando precisar, antes do Neo) → Neo → revisores com veto + Ego lendo a evidência → André decide o merge
+```
+
+1. **Issue**: define o problema, o escopo, os critérios de aceite e declara os artefatos esperados na seção `## Artefatos esperados` (ou bloco JSON com `"artefatos_esperados"`). O identificador da execução combina o número da issue e a tentativa (`mission_id = "<issue>-t<tentativa>"`, por exemplo `36-t1`).
+2. **Indy (quando precisar, antes do Neo)**: entra antes da implementação quando a mudança exige pesquisa de campo, benchmark, hipótese explícita ou desenho de estudo de efeito. Não tem poder de veto nem edita código.
+3. **Neo**: executa a implementação usando as skills dos papéis tocados, registra operações sensíveis a retry no ledger write-ahead por `mission_id` e abre **PR Draft** com o pacote do [`REVIEW.md`](../REVIEW.md) (resumo do diff, custo fixo mensal e pré-check de 3 linhas).
+4. **Revisores com veto + Ego lendo a evidência**: os portões aplicáveis (`007`, `Smith`, `Murdock`, `Hunt`, `Atticus`, `Yoda`, `McClane`) e o `Ego` conferem o material real e a evidência ligada ao `HEAD` do PR. Se surgir novo commit depois do parecer, o parecer anterior perde validade.
+5. **André decide o merge**: a aprovação final e o merge são sempre humanos (`type: User` no GitHub). Nenhum agente faz merge.
+
+## Evidência técnica vs. aprovação humana
+
+O schema completo do artefato gerado está em [`scripts/evidencia.schema.json`](../scripts/evidencia.schema.json). O gate separa a validação em duas dimensões independentes:
+
+- **`evidencia_tecnica`** (`ok` / `falha`): governa o código de saída do gate no CI (só fica vermelho, `exit != 0`, quando `evidencia_tecnica.ok == false`).
+- **`aprovacao_humana`** (`estado` em `"aprovada"`, `"pendente"` ou `"bloqueada"`):
+  - Sem revisão humana e sem merge (inclusive quando apenas bots aprovaram): `estado = "pendente"`, `status = "PENDENTE_APROVACAO_HUMANA"` e código de saída `0` se a evidência técnica passou. O resumo do workflow destaca que a aprovação humana está pendente sem falhar o job.
+  - Revisão humana com `CHANGES_REQUESTED` sem aprovação posterior: `estado = "bloqueada"`, `aprovada = false` e `status = "REPROVADA"`.
+  - Merge realizado sem aprovação humana (`merge_sem_aprovacao_humana`): falha técnica grave (`evidencia_tecnica.ok = false`, código de saída `!= 0`) e `estado = "bloqueada"`.
+- **`aprovada`** (geral): só é `true` quando `evidencia_tecnica.ok == true` **e** `aprovacao_humana.estado == "aprovada"` (`status = "APROVADA"`).
+
+| Regra | Fonte primária | Motivo de falha / estado quando não cumpre |
+|---|---|---|
+| Identificação da tentativa | CLI (`--mission-id`, `--executor`) | Erro de validação (`exit 2`) se `mission_id` fugir de `<issue>-t<tentativa>` ou se `executor` não for `antigravity`, `codex`, `claude` ou `humano`. |
+| Consistência de commit | `github.head_sha` vs `ci.head_sha` | `sha_divergente`: execução de CI referente a outro commit não valida o `HEAD` atual. |
+| Testes e checks do CI | `ci.run_id` e `ci.checks` | `ci_run_id_invalido`, `ci_sem_checks` ou `check_obrigatorio_falhando` quando qualquer check obrigatório não termina em `success`. |
+| Conclusão da execução (`exit_code`) | Conclusão do run do CI no GitHub (`--github`) ou `execucao.exit_code` | `execucao_exit_code_ausente` quando não há conclusão (nunca inventa `0`), `execucao_exit_code_invalido` ou `execucao_falhou` (`exit_code != 0`). No GitHub, `conclusion == "success"` gera `0` e qualquer outra conclusão gera valor diferente de `0`. |
+| Artefatos esperados vs. produzidos | Issue da missão (`GET repos/{repo}/issues/{issue}`, registrada em `execucao.fonte_esperados`) vs arquivos do PR (`GET repos/{repo}/pulls/{pr}/files`) | `artefatos_esperados_nao_declarados` se a issue não declarar artefatos (não aprova por omissão), `execucao_sem_artefato` ou `artefato_sha_divergente`. No modo `--github`, `--fontes` não pode substituir os esperados nem o `exit_code`. |
+| Avaliação independente (Ego) | `ego.veredito` e `ego.commit_avaliado` | `ego_reprovado` (veredito diferente de `APROVADA` e `APROVADA COM RESSALVAS`) ou `ego_commit_divergente` (`commit_avaliado != github.head_sha`). |
+| Pacote de revisão (`REVIEW.md`) | `diff_resumo`, `custo_fixo_mensal_usd`, `precheck` | `diff_resumo_ausente`, `custo_fixo_invalido` ou `precheck_ausente`. |
+| Aprovação humana | GitHub Reviews / Merge (`tipo_autor == "User"`) | `pendente` antes da revisão humana (sem falhar o CI); `bloqueada` em `CHANGES_REQUESTED`; `merge_sem_aprovacao_humana` (falha técnica) se houver merge sem humano. Campos `approved`/`aprovado` em arquivo e reviews de `Bot` são ignorados e listados em `campos_ignorados`. |
+
+## Retomada após queda e idempotência (Write-Ahead Ledger)
+
+Para impedir operações duplicadas em quedas entre o efeito externo e o registro local, o gate mantém um ledger JSON atômico write-ahead por `mission_id` (`--ledger`):
+
+1. **Write-ahead (`"intencao"`)**: `registrar_operacao(mission_id, chave, ledger_path=..., operacao=..., ja_ocorreu=...)` grava atomicamente a fase `"intencao"` no disco **antes** de invocar `operacao()`.
+2. **Conclusão (`"concluida"`)**: somente depois que `operacao()` termina sem exceção a chave passa para `"concluida"` e devolve `"executada"`.
+3. **Retomada segura**:
+   - Se a chave já está `"concluida"`, devolve `"ja_registrada"` sem executar.
+   - Se a chave ficou em `"intencao"` (o processo caiu ou lançou exceção antes de marcar `"concluida"`, possivelmente após o efeito externo acontecer), **não repete** a operação e devolve `"intencao_pendente"`.
+   - Se um verificador `ja_ocorreu()` for fornecido na retomada: caso confirme que o efeito já ocorreu (`True`), marca `"concluida"` sem reexecutar e devolve `"ja_registrada"`; caso confirme que não ocorreu (`False`), executa e marca `"concluida"`.
+4. **Nova tentativa**: uma nova tentativa deliberada usa novo identificador (`36-t2`), isolado de `36-t1` no mesmo ledger.
+
+## Como rodar
+
+### 1. Rodar a suíte de testes
+
+```bash
+python3 scripts/test_evidencia_gate.py -v
+```
+
+### 2. Avaliar offline a partir de um arquivo de fontes (`--fontes` e `--manifesto` opcional)
+
+Exemplo de `fontes.json`:
+
+```json
+{
+  "github": {
+    "pr": 37,
+    "head_sha": "ea45a0b9c8d7e6f5a4b3c2d1e0f9a8b7c6d5e4f3",
+    "reviews": [
+      { "autor": "andrelemos2", "tipo_autor": "User", "estado": "APPROVED" }
+    ],
+    "merge": { "feito": false, "por": null, "tipo_autor": null }
+  },
+  "ci": {
+    "run_id": 987654321,
+    "head_sha": "ea45a0b9c8d7e6f5a4b3c2d1e0f9a8b7c6d5e4f3",
+    "checks": [
+      { "nome": "validate", "conclusao": "success", "obrigatorio": true }
+    ]
+  },
+  "ego": {
+    "veredito": "APROVADA",
+    "commit_avaliado": "ea45a0b9c8d7e6f5a4b3c2d1e0f9a8b7c6d5e4f3"
+  },
+  "execucao": {
+    "exit_code": 0,
+    "artefatos_esperados": [
+      { "nome": "scripts/evidencia_gate.py", "sha": "1111aaaa" }
+    ],
+    "artefatos_produzidos": [
+      { "nome": "scripts/evidencia_gate.py", "sha": "1111aaaa" }
+    ]
+  },
+  "diff_resumo": "+620 -0 em 6 arquivos",
+  "custo_fixo_mensal_usd": 0,
+  "precheck": [
+    "Escopo: contrato determinístico de evidências por missão (#36).",
+    "Risco: nível 3 por adicionar workflow em .github/workflows/evidencia.yml.",
+    "Operação: stdlib Python 3.9+, somente leitura no GitHub, custo fixo US$ 0/mês."
+  ]
+}
+```
+
+Comando (opcionalmente passando `--manifesto issue-36.md` apenas em modo offline/local):
+
+```bash
+python3 scripts/evidencia_gate.py \
+  --mission-id 36-t1 \
+  --executor antigravity \
+  --fontes fontes.json \
+  --ledger /tmp/ledger-36.json \
+  --saida evidencia-36-t1.json
+```
+
+### 3. Ler diretamente de um PR e da Issue no GitHub (`--github`, somente leitura)
+
+A issue da missão (extraída de `--mission-id`, ex.: `36-t1` lê a issue `#36`) deve declarar os artefatos esperados numa seção Markdown `## Artefatos esperados` ou bloco JSON com `"artefatos_esperados"`:
+
+```markdown
+## Artefatos esperados
+- `scripts/evidencia_gate.py`
+- `scripts/evidencia.schema.json`
+- `scripts/test_evidencia_gate.py`
+```
+
+O gate usa apenas chamadas `gh api --method GET` com permissões mínimas de leitura (`contents: read`, `issues: read`, `pull-requests: read`, `checks: read`, `actions: read`):
+
+```bash
+python3 scripts/evidencia_gate.py \
+  --mission-id 36-t1 \
+  --executor antigravity \
+  --github 37 \
+  --repo andrelemos2/estudio-de-software \
+  --ledger /tmp/ledger-36.json
+```
+
+### 4. Registrar operação write-ahead via CLI (`--fase intencao|concluida`)
+
+```bash
+python3 scripts/evidencia_gate.py registrar \
+  --mission-id 36-t1 \
+  --chave abrir-pr-draft \
+  --fase intencao \
+  --ledger /tmp/ledger-36.json
+
+# ... executa a operação externa se a saída foi "intencao" ...
+
+python3 scripts/evidencia_gate.py registrar \
+  --mission-id 36-t1 \
+  --chave abrir-pr-draft \
+  --fase concluida \
+  --ledger /tmp/ledger-36.json
+```

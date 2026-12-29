@@ -1,0 +1,109 @@
+name: Evidence Gate
+# Passo determinístico no CI (não um agente): roda os testes de contrato e
+# retomada e monta evidencia-<mission_id>.json a partir das fontes do GitHub.
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited, ready_for_review]
+  pull_request_review:
+    types: [submitted, dismissed]
+permissions:
+  contents: read
+  issues: read
+  pull-requests: read
+  checks: read
+  actions: read
+jobs:
+  evidencia:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Testes unitários do gate e de retomada idempotente
+        run: python3 scripts/test_evidencia_gate.py -v
+      - name: Resolver mission_id e executor a partir dos metadados do PR
+        env:
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+          HEAD_REF: ${{ github.event.pull_request.head.ref }}
+        run: |
+          python3 - <<'PY'
+          import os, re
+          pr_num = os.environ["PR_NUMBER"].strip()
+          body = os.environ.get("PR_BODY") or ""
+          ref = os.environ.get("HEAD_REF") or ""
+
+          m_explicit = re.search(r"\b([1-9][0-9]*-t[1-9][0-9]*)\b", body)
+          if m_explicit:
+              mission_id = m_explicit.group(1)
+          else:
+              m_issue = (
+                  re.search(r"(?:Ref|Closes|Fixes|Issue)\s+#([1-9][0-9]*)", body, re.I)
+                  or re.search(r"(?:^|/)([1-9][0-9]*)-", ref)
+              )
+              issue = m_issue.group(1) if m_issue else pr_num
+              m_tent = re.search(r"tentativa\s*[:=]?\s*([1-9][0-9]*)", body, re.I)
+              tentativa = m_tent.group(1) if m_tent else "1"
+              mission_id = f"{issue}-t{tentativa}"
+
+          m_exec = re.search(
+              r"Executor\s*:\s*(antigravity|codex|claude|humano)\b", body, re.I
+          )
+          executor = m_exec.group(1).lower() if m_exec else "humano"
+
+          with open(os.environ["GITHUB_ENV"], "a", encoding="utf-8") as env_file:
+              env_file.write(f"MISSION_ID={mission_id}\n")
+              env_file.write(f"EXECUTOR={executor}\n")
+          PY
+      - name: Executar Evidence Gate (somente leitura via gh api)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/evidencia"
+          python3 scripts/evidencia_gate.py \
+            --mission-id "$MISSION_ID" \
+            --executor "$EXECUTOR" \
+            --github "$PR_NUMBER" \
+            --repo "$REPO" \
+            --ledger "$RUNNER_TEMP/evidencia/ledger-${MISSION_ID}.json" \
+            --saida "$RUNNER_TEMP/evidencia/evidencia-${MISSION_ID}.json"
+      - name: Publicar resumo da evidência
+        if: always()
+        run: |
+          arq="$RUNNER_TEMP/evidencia/evidencia-${MISSION_ID}.json"
+          if [ -f "$arq" ]; then
+            python3 - "$arq" >> "$GITHUB_STEP_SUMMARY" <<'PY'
+          import json, pathlib, sys
+          arq = pathlib.Path(sys.argv[1])
+          ev = json.loads(arq.read_text(encoding="utf-8"))
+          est_hum = ev.get("aprovacao_humana", {}).get("estado", "n/d")
+          tec_status = ev.get("evidencia_tecnica", {}).get("status", "n/d")
+          print(f"## Evidence Gate (`{ev.get('mission_id', '')}`)")
+          print(f"- **Status**: `{ev.get('status', '')}`")
+          print(f"- **Evidência técnica**: `{tec_status}`")
+          print(f"- **Aprovação humana**: `{est_hum}`")
+          if est_hum == "pendente":
+              print("")
+              print("> Aprovação humana pendente: evidência técnica verificada; o PR aguarda revisão humana (`User`) sem falhar o job técnico.")
+          elif est_hum == "bloqueada":
+              print("")
+              print("> Aprovação humana bloqueada: há solicitação de mudanças de humano ou merge sem aprovação humana.")
+          print("")
+          print("```json")
+          print(arq.read_text(encoding="utf-8").rstrip())
+          print("```")
+          PY
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: evidencia-pr-${{ github.event.pull_request.number }}
+          path: ${{ runner.temp }}/evidencia/evidencia-*.json
+          if-no-files-found: ignore
+          retention-days: 30
