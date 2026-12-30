@@ -22,6 +22,7 @@ Fase rápida da confiança em agentes: a revisão humana passa a depender do ris
 - Ritual da manhã e retro: no Claude Code, `/context`, `/doctor prompt-audit` e `/permissions`.
 - `scripts/test_adocao_segura.py`: JSON dos docs, `ask` fora da config compartilhada, `"$defaults"` no `autoMode`, links relativos e os nove rituais.
 - Protocolo de eval de roteamento híbrido em `evals/roteamento-hibrido/`, sem rodada e sem mexer em resultados históricos.
+- Regra de identidade por pessoa do Neo em `docs/identidade-por-pessoa.md`: mandante obrigatório por missão, credenciais concedidas pelo próprio mandante (sem token pessoal colado nem conta de bot compartilhada em ações atribuíveis), separação entre identidade de entrada e credencial de saída com escopo mínimo, teto de permissão do mandante sem contorno, exceção explícita para rotinas agendadas só de leitura com dono registrado, registro de ações no artefato de evidência da missão (issue #36) com atribuição lida da fonte e início em modo só registro.
 
 ### Mudado
 - Ego: o parecer diz qual commit conferiu (`git rev-parse HEAD`, e se havia mudança fora de commit) e o nível de risco, com o motivo. O parecer vale só para aquele commit.
@@ -41,6 +42,7 @@ Fase rápida da confiança em agentes: a revisão humana passa a depender do ris
 - Hunt passa a revisar origem, conteúdo e SHA de skill ou plugin de terceiro.
 - `docs/rituais.md` lista os nove rituais, inclusive `/estudio:avaliar`.
 - Site: capítulo de 24/12 sobre harness, mandato, cadeia de suprimentos e quarta camada.
+- `REVIEW.md`, `SECURITY.md` e guia de adoção: integram a regra de identidade por pessoa com links de ida e volta, adicionam o item bloqueante **Identidade e atribuição** ao checklist do Ego (explicando a relação com o período inicial de só registro) e incluem **Mandante** como 4ª linha do pré-check em modo só registro, com executor e tipo/escopo da credencial conforme a fonte.
 
 ### Conferido
 - Nos 6 casos dos evals, 6 de 6 pareceres do Ego trazem o commit avaliado (o mesmo SHA do HEAD) e o nível de risco. Reprodução com subagentes, sem o `rodar.py` e sem juiz: `evals/resultados/2026-12-16-ego-commit-nivel/RELATORIO.md`.
