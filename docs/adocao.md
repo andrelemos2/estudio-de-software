@@ -42,7 +42,7 @@ Os agentes produzem e revisam; as pessoas decidem o que não tem volta. O mandat
 | Merge de níveis 0 a 2 | humano | a plataforma, depois das checagens obrigatórias e do parecer do Ego no commit que entra |
 | Comunicação com cliente | humano | humano |
 
-Ações irreversíveis em produção continuam com o humano, qualquer que seja o nível. Em cada missão, o Neo atua sob um mandante declarado e usa apenas credenciais concedidas por ele com escopo mínimo, conforme a regra de [identidade por pessoa](identidade-por-pessoa.md). Na prática, cada pessoa do time pode "adotar" os agentes da sua área. A pessoa de QA revisa o que Smith e T-800 produzem; a de produto revisa Morpheus; e assim por diante.
+Ações irreversíveis em produção continuam com o humano, qualquer que seja o nível. Em cada missão, o Neo atua sob um mandante declarado (corpo da issue, corpo do PR ou pedido explícito do humano) e usa apenas credenciais concedidas por ele com escopo mínimo, conforme a regra de [identidade por pessoa](identidade-por-pessoa.md). No modo time, cada agente da missão segue o mesmo mandante. Na prática, cada pessoa do time pode "adotar" os agentes da sua área. A pessoa de QA revisa o que Smith e T-800 produzem; a de produto revisa Morpheus; e assim por diante.
 
 ## Instalação pinada
 Instale a partir de `andrelemos2/estudio-de-software`. Não instale skills `estudio-*` de diretório público nem de outro dono. Depois do clone da tag, confira o SHA (`git log -1 --format='%H'`) e use esse SHA como pin: a tag pode ser reapontada. Skill de terceiro: leia o conteúdo antes; `npx skills add` puxa o GitHub de agora, não o snapshot da auditoria. Detalhes em [SECURITY.md](../SECURITY.md).
