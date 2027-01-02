@@ -1,0 +1,300 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://estudio.andrelemos.io/schemas/evidencia.schema.json",
+  "title": "Evidência determinística de missão",
+  "description": "Artefato verificável evidencia-<mission_id>.json produzido pelo Evidence Gate.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "mission_id",
+    "issue",
+    "tentativa",
+    "executor",
+    "aprovada",
+    "status",
+    "motivos_reprovacao",
+    "evidencia_tecnica",
+    "github",
+    "aprovacao_humana",
+    "ci",
+    "ego",
+    "execucao",
+    "diff_resumo",
+    "custo_fixo_mensal_usd",
+    "precheck",
+    "idempotencia"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "1.0.0"
+    },
+    "mission_id": {
+      "type": "string",
+      "pattern": "^[1-9][0-9]*-t[1-9][0-9]*$"
+    },
+    "issue": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "tentativa": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "executor": {
+      "type": "string",
+      "minLength": 1
+    },
+    "aprovada": {
+      "type": "boolean"
+    },
+    "status": {
+      "type": "string",
+      "enum": ["APROVADA", "PENDENTE_APROVACAO_HUMANA", "REPROVADA"]
+    },
+    "motivos_reprovacao": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "evidencia_tecnica": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ok", "status", "motivos"],
+      "properties": {
+        "ok": { "type": "boolean" },
+        "status": {
+          "type": "string",
+          "enum": ["ok", "falha"]
+        },
+        "motivos": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "github": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["pr", "head_sha", "reviews", "merge"],
+      "properties": {
+        "pr": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "head_sha": {
+          "type": "string"
+        },
+        "reviews": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["autor", "tipo_autor", "estado"],
+            "properties": {
+              "autor": { "type": "string", "minLength": 1 },
+              "tipo_autor": { "type": "string", "minLength": 1 },
+              "estado": { "type": "string", "minLength": 1 }
+            }
+          }
+        },
+        "merge": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["feito", "por", "tipo_autor"],
+          "properties": {
+            "feito": { "type": "boolean" },
+            "por": { "type": ["string", "null"] },
+            "tipo_autor": { "type": ["string", "null"] }
+          }
+        }
+      }
+    },
+    "aprovacao_humana": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "estado",
+        "aprovado",
+        "fonte",
+        "aprovadores",
+        "bloqueadores",
+        "campos_ignorados"
+      ],
+      "properties": {
+        "estado": {
+          "type": "string",
+          "enum": ["aprovada", "pendente", "bloqueada"]
+        },
+        "aprovado": { "type": "boolean" },
+        "fonte": {
+          "type": ["string", "null"],
+          "enum": ["review", "merge", null]
+        },
+        "aprovadores": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "bloqueadores": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "campos_ignorados": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "ci": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "run_id",
+        "head_sha",
+        "sha_compativel",
+        "obrigatorios_ok",
+        "checks_obrigatorios_falhos",
+        "checks"
+      ],
+      "properties": {
+        "run_id": {
+          "type": ["integer", "string"]
+        },
+        "head_sha": {
+          "type": "string"
+        },
+        "sha_compativel": {
+          "type": "boolean"
+        },
+        "obrigatorios_ok": {
+          "type": "boolean"
+        },
+        "checks_obrigatorios_falhos": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "checks": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["nome", "conclusao", "obrigatorio"],
+            "properties": {
+              "nome": { "type": "string", "minLength": 1 },
+              "conclusao": { "type": "string", "minLength": 1 },
+              "obrigatorio": { "type": "boolean" }
+            }
+          }
+        }
+      }
+    },
+    "ego": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["veredito", "commit_avaliado", "commit_compativel", "aprovado"],
+      "properties": {
+        "veredito": { "type": "string" },
+        "commit_avaliado": { "type": "string" },
+        "commit_compativel": { "type": "boolean" },
+        "aprovado": { "type": "boolean" }
+      }
+    },
+    "execucao": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "exit_code",
+        "status",
+        "detalhe",
+        "fonte_esperados",
+        "artefatos_esperados",
+        "artefatos_produzidos",
+        "artefatos_ausentes",
+        "artefatos_sha_divergente"
+      ],
+      "properties": {
+        "exit_code": { "type": ["integer", "null"] },
+        "status": {
+          "type": "string",
+          "enum": ["OK", "FALHA"]
+        },
+        "detalhe": { "type": "string", "minLength": 1 },
+        "fonte_esperados": {
+          "type": ["string", "null"]
+        },
+        "artefatos_esperados": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["nome", "sha"],
+            "properties": {
+              "nome": { "type": "string", "minLength": 1 },
+              "sha": { "type": ["string", "null"] }
+            }
+          }
+        },
+        "artefatos_produzidos": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["nome", "sha"],
+            "properties": {
+              "nome": { "type": "string", "minLength": 1 },
+              "sha": { "type": "string", "minLength": 1 }
+            }
+          }
+        },
+        "artefatos_ausentes": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "artefatos_sha_divergente": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "diff_resumo": {
+      "type": "string"
+    },
+    "custo_fixo_mensal_usd": {
+      "type": ["number", "null"],
+      "minimum": 0
+    },
+    "precheck": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "idempotencia": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["chave_operacao", "status_operacao", "operacoes_concluidas"],
+      "properties": {
+        "chave_operacao": { "type": "string", "minLength": 1 },
+        "status_operacao": {
+          "type": "string",
+          "enum": [
+            "executada",
+            "ja_registrada",
+            "intencao_pendente",
+            "intencao",
+            "concluida",
+            "sem_ledger"
+          ]
+        },
+        "operacoes_concluidas": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    }
+  }
+}

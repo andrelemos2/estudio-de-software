@@ -1,0 +1,183 @@
+name: Evidence Gate
+# Passo determinístico no CI (não um agente): roda os testes de contrato e
+# retomada e monta evidencia-<mission_id>.json a partir das fontes do GitHub.
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited, ready_for_review]
+  pull_request_review:
+    types: [submitted, dismissed]
+  workflow_run:
+    workflows: ["Validar plugin"]
+    types: [completed]
+permissions:
+  contents: read
+  issues: read
+  pull-requests: read
+  checks: read
+  actions: read
+concurrency:
+  group: evidence-gate-${{ github.event.pull_request.number || github.event.workflow_run.pull_requests[0].number || github.event.workflow_run.head_sha || github.ref }}
+  cancel-in-progress: true
+jobs:
+  evidencia:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.event == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # pull_request e review leem o head do PR; workflow_run usa o commit
+          # da branch padrão para não executar código do head com o token do job.
+          ref: ${{ github.event_name == 'workflow_run' && github.event.repository.default_branch || github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Testes unitários do gate e de retomada idempotente
+        run: python3 scripts/test_evidencia_gate.py -v
+      - name: Resolver mission_id e executor a partir dos metadados do PR
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          EVENT_NAME: ${{ github.event_name }}
+          SHA: ${{ github.event.pull_request.head.sha || github.event.workflow_run.head_sha }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+          HEAD_REF: ${{ github.event.pull_request.head.ref }}
+        run: |
+          if [ -z "${PR_NUMBER:-}" ]; then
+            PULLS_JSON="$(gh api --method GET "repos/$REPO/commits/$SHA/pulls")"
+            export PULLS_JSON
+          fi
+          python3 - <<'PY'
+          import json, os, re, sys
+
+          sys.path.insert(0, "scripts")
+          import evidencia_gate
+
+          pr_num = os.environ.get("PR_NUMBER", "").strip()
+          body = os.environ.get("PR_BODY") or ""
+          ref = os.environ.get("HEAD_REF") or ""
+
+          if not pr_num:
+              pulls = json.loads(os.environ.get("PULLS_JSON") or "[]")
+              pr_aberto = next(
+                  (
+                      p
+                      for p in pulls
+                      if isinstance(p, dict) and p.get("state") == "open"
+                  ),
+                  None,
+              )
+              if not pr_aberto:
+                  print(
+                      f"Sem PR aberto para SHA {os.environ.get('SHA', '')} "
+                      f"(evento {os.environ.get('EVENT_NAME', '')}); pulando gate."
+                  )
+                  with open(os.environ["GITHUB_ENV"], "a", encoding="utf-8") as env_file:
+                      env_file.write("SKIP=1\n")
+                  raise SystemExit(0)
+              pr_num = str(pr_aberto["number"]).strip()
+              body = pr_aberto.get("body") or ""
+              ref = (pr_aberto.get("head") or {}).get("ref") or ""
+
+          m_explicit = re.search(r"\b([1-9][0-9]*-t[1-9][0-9]*)\b", body)
+          if m_explicit:
+              mission_id = m_explicit.group(1)
+              issue = mission_id.split("-t", 1)[0]
+          else:
+              issue_num = evidencia_gate.extrair_numero_issue_do_pr(body, ref)
+              if issue_num is None:
+                  print(
+                      "Não foi possível resolver a issue da missão no corpo do PR "
+                      "nem no nome da branch; o número do PR não é usado como fallback."
+                  )
+                  raise SystemExit(1)
+              issue = str(issue_num)
+              m_tent = re.search(r"tentativa\s*[:=]?\s*([1-9][0-9]*)", body, re.I)
+              tentativa = m_tent.group(1) if m_tent else "1"
+              mission_id = f"{issue}-t{tentativa}"
+
+          if str(issue) == str(pr_num):
+              print(
+                  f"A referência #{issue} coincide com o próprio PR #{pr_num}; "
+                  "artefatos esperados precisam vir de uma issue, não do PR."
+              )
+              raise SystemExit(1)
+
+          m_exec = re.search(r"Executor\s*:\s*(.+)$", body, re.I | re.M)
+          executor_bruto = m_exec.group(1).strip().strip("`") if m_exec else "humano"
+          try:
+              executor = evidencia_gate.validar_executor(executor_bruto or "humano")
+          except ValueError as exc:
+              print(f"Executor inválido: {exc}")
+              raise SystemExit(1)
+
+          with open(os.environ["GITHUB_ENV"], "a", encoding="utf-8") as env_file:
+              env_file.write(f"PR_NUMBER={pr_num}\n")
+              env_file.write(f"MISSION_ID={mission_id}\n")
+              env_file.write(f"EXECUTOR={executor}\n")
+          PY
+      - name: Executar Evidence Gate (somente leitura via gh api)
+        if: env.SKIP != '1'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ env.PR_NUMBER }}
+          EVIDENCIA_ESPERA_S: "420"
+        run: |
+          mkdir -p "$RUNNER_TEMP/evidencia"
+          # Sem ledger entre runs: cada execução recalcula a evidência nas fontes
+          # primárias do GitHub. O ledger write-ahead continua disponível no CLI local.
+          python3 scripts/evidencia_gate.py \
+            --mission-id "$MISSION_ID" \
+            --executor "$EXECUTOR" \
+            --github "$PR_NUMBER" \
+            --repo "$REPO" \
+            --saida "$RUNNER_TEMP/evidencia/evidencia-${MISSION_ID}.json"
+      - name: Publicar resumo da evidência
+        if: always() && env.SKIP != '1'
+        run: |
+          arq="$RUNNER_TEMP/evidencia/evidencia-${MISSION_ID}.json"
+          if [ -f "$arq" ]; then
+            python3 - "$arq" >> "$GITHUB_STEP_SUMMARY" <<'PY'
+          import json, pathlib, sys
+          arq = pathlib.Path(sys.argv[1])
+          ev = json.loads(arq.read_text(encoding="utf-8"))
+          status = ev.get("status", "")
+          est_hum = ev.get("aprovacao_humana", {}).get("estado", "n/d")
+          tec_status = ev.get("evidencia_tecnica", {}).get("status", "n/d")
+          motivos = ev.get("motivos_reprovacao") or []
+          print(f"## Evidence Gate (`{ev.get('mission_id', '')}`)")
+          print(f"- **Status**: `{status}`")
+          print(f"- **Evidência técnica**: `{tec_status}`")
+          print(f"- **Aprovação humana**: `{est_hum}`")
+          if status == "PENDENTE_APROVACAO_HUMANA" and motivos:
+              print("- **Pendências**:")
+              for m in motivos:
+                  print(f"  - `{m}`")
+          if est_hum == "pendente":
+              print("")
+              if status == "PENDENTE_APROVACAO_HUMANA" and motivos:
+                  print("> Pendências em aberto: a evidência está pendente ou incompleta; o check fica em não-sucesso até a conclusão.")
+              else:
+                  print("> Aprovação humana pendente: a evidência ainda não está aprovada; o check fica em não-sucesso até a revisão humana (`User`).")
+          elif est_hum == "bloqueada":
+              print("")
+              print("> Aprovação humana bloqueada: há solicitação de mudanças de humano ou merge sem aprovação humana.")
+          elif status == "PENDENTE_APROVACAO_HUMANA" and motivos:
+              print("")
+              print("> Pendências em aberto: a evidência está pendente ou incompleta; o check fica em não-sucesso até a conclusão.")
+          print("")
+          print("```json")
+          print(arq.read_text(encoding="utf-8").rstrip())
+          print("```")
+          PY
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always() && env.SKIP != '1'
+        with:
+          name: evidencia-pr-${{ env.PR_NUMBER || github.event.pull_request.number || 'erro' }}
+          path: ${{ runner.temp }}/evidencia/evidencia-*.json
+          if-no-files-found: ignore
+          retention-days: 30
