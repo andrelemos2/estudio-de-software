@@ -69,11 +69,58 @@ def validar_executor(executor: str) -> str:
 
 
 def _autor_confiavel(obj: Any) -> bool:
-    """Aceita só comentários/reviews de OWNER, MEMBER ou COLLABORATOR."""
+    """Aceita só issue, comentário ou review de OWNER, MEMBER ou COLLABORATOR."""
     if not isinstance(obj, dict):
         return False
     assoc = str(obj.get("author_association") or "").strip().upper()
     return assoc in ASSOCIACOES_AUTOR_CONFIAVEIS
+
+
+def _chave_recencia_comentario(comentario: dict[str, Any]) -> tuple[str, int]:
+    criado = str(comentario.get("created_at") or "")
+    try:
+        cid = int(comentario.get("id") or 0)
+    except (TypeError, ValueError):
+        cid = 0
+    return criado, cid
+
+
+def _artefatos_esperados_da_missao(
+    issue_num: int,
+    issue_raw: dict[str, Any],
+    issue_comments: list[Any],
+) -> tuple[list[dict[str, str | None]], str | None]:
+    """Lê artefatos esperados só de autor confiável.
+
+    O corpo da issue vale apenas se quem a abriu for OWNER, MEMBER ou
+    COLLABORATOR. Caso contrário o corpo é ignorado. Sem declaração no
+    corpo confiável, usa o comentário confiável mais recente que tenha a
+    seção. Sem fonte confiável, devolve lista vazia.
+    """
+    if _autor_confiavel(issue_raw):
+        do_corpo = extrair_artefatos_esperados_de_texto(str(issue_raw.get("body") or ""))
+        if do_corpo:
+            return do_corpo, f"issue#{issue_num}"
+
+    escolhido: tuple[tuple[str, int], list[dict[str, str | None]], str] | None = None
+    for comentario in issue_comments:
+        if not isinstance(comentario, dict) or not comentario.get("body"):
+            continue
+        if not _autor_confiavel(comentario):
+            continue
+        extraidos = extrair_artefatos_esperados_de_texto(str(comentario["body"]))
+        if not extraidos:
+            continue
+        cid = comentario.get("id")
+        if cid is None or str(cid).strip() == "":
+            continue
+        chave = _chave_recencia_comentario(comentario)
+        fonte = f"issue#{issue_num}/comentario#{cid}"
+        if escolhido is None or chave > escolhido[0]:
+            escolhido = (chave, extraidos, fonte)
+    if escolhido is None:
+        return [], None
+    return escolhido[1], escolhido[2]
 
 
 def _extrair_sha_de_texto(texto: str) -> str:
@@ -1179,27 +1226,22 @@ def coletar_fontes_github(
         if isinstance(c, dict) and c.get("body") and _autor_confiavel(c):
             textos_avaliacao.append(str(c["body"]))
 
-    # Artefatos esperados vêm de fonte independente: a issue da missão.
-    issue_body = str(issue_raw.get("body") or "")
-    esperados = extrair_artefatos_esperados_de_texto(issue_body)
-    if not esperados:
+    # Artefatos esperados vêm de fonte independente e de autor confiável.
+    # Corpo de issue aberta por NONE/CONTRIBUTOR/FIRST_TIME_* é ignorado.
+    issue_comments: list[Any] = []
+    corpo_confiavel_declara = _autor_confiavel(issue_raw) and bool(
+        extrair_artefatos_esperados_de_texto(str(issue_raw.get("body") or ""))
+    )
+    if not corpo_confiavel_declara:
         try:
             issue_comments = _gh_api_get_lista(
                 f"repos/{repo_slug}/issues/{issue_num}/comments"
             )
         except RuntimeError:
             issue_comments = []
-        for comentario in issue_comments:
-            if (
-                isinstance(comentario, dict)
-                and comentario.get("body")
-                and _autor_confiavel(comentario)
-            ):
-                extraidos_comentario = extrair_artefatos_esperados_de_texto(
-                    str(comentario["body"])
-                )
-                if extraidos_comentario:
-                    esperados = extraidos_comentario
+    esperados, fonte_esperados = _artefatos_esperados_da_missao(
+        issue_num, issue_raw, issue_comments
+    )
 
     current_env_run = os.environ.get("GITHUB_RUN_ID", "").strip()
     ci_run_id: int | str = 0
@@ -1432,7 +1474,7 @@ def coletar_fontes_github(
         "execucao": {
             "exit_code": ci_exit_code,
             "em_andamento": ci_em_andamento,
-            "fonte_esperados": f"issue#{issue_num}",
+            "fonte_esperados": fonte_esperados,
             "artefatos_esperados": esperados,
             "artefatos_produzidos": produzidos,
         },

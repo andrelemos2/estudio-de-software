@@ -143,6 +143,7 @@ def _criar_fake_gh(
     tmp_path: Path,
     *,
     issue_body: str = "## Artefatos esperados\n- `scripts/evidencia_gate.py`\n",
+    issue_author_association: str = "OWNER",
     issue_comments: list[dict[str, Any]] | None = None,
     pr_files: list[dict[str, Any]] | None = None,
     reviews: list[dict[str, Any]] | None = None,
@@ -157,6 +158,7 @@ def _criar_fake_gh(
     payload = {
         "head_sha": HEAD_SHA,
         "issue_body": issue_body,
+        "issue_author_association": issue_author_association,
         "issue_comments": issue_comments if issue_comments is not None else [],
         "pr_files": pr_files
         if pr_files is not None
@@ -230,7 +232,7 @@ def _criar_fake_gh(
         "elif ep.split('?',1)[0].endswith('/issues/37'):\n"
         "    print(json.dumps({'number': 37, 'body': 'PR body', 'pull_request': {'url': 'x'}}))\n"
         "elif ep.split('?',1)[0].endswith('/issues/36'):\n"
-        "    payload = {'number': 36, 'body': dados['issue_body']}\n"
+        "    payload = {'number': 36, 'body': dados['issue_body'], 'author_association': dados.get('issue_author_association') or 'OWNER'}\n"
         "    if dados.get('issue_eh_pr'):\n"
         "        payload['pull_request'] = {'url': 'x'}\n"
         "    print(json.dumps(payload))\n"
@@ -1412,6 +1414,8 @@ class EvidenciaGateTests(unittest.TestCase):
                 issue_body="Issue #36 sem seção de artefatos esperados.",
                 issue_comments=[
                     {
+                        "id": 9001,
+                        "created_at": "2026-12-29T09:52:17Z",
                         "author_association": "OWNER",
                         "body": "## Artefatos esperados\n- `scripts/evidencia_gate.py`\n",
                     }
@@ -1421,7 +1425,9 @@ class EvidenciaGateTests(unittest.TestCase):
             proc = self._rodar_github(tmp_path, fake_gh, chamadas_log, saida)
             self.assertEqual(proc.returncode, 0, msg=proc.stderr or proc.stdout)
             ev = json.loads(saida.read_text(encoding="utf-8"))
-            self.assertEqual(ev["execucao"]["fonte_esperados"], "issue#36")
+            self.assertEqual(
+                ev["execucao"]["fonte_esperados"], "issue#36/comentario#9001"
+            )
             self.assertTrue(ev["evidencia_tecnica"]["ok"])
 
     def test_executor_livre_nao_e_reescrito_para_humano(self) -> None:
@@ -1830,6 +1836,115 @@ class EvidenciaGateTests(unittest.TestCase):
             self.assertIn("precheck_ausente", ev_gh["motivos_reprovacao"])
             self.assertNotIn("PR lido via GitHub API", ev_gh["precheck"])
             validar_contra_schema(ev_gh, SCHEMA)
+
+    def test_issue_de_autor_none_ignora_corpo_com_artefatos(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            fake_gh, chamadas_log = _criar_fake_gh(
+                tmp_path,
+                issue_author_association="NONE",
+                issue_body=(
+                    "## Artefatos esperados\n"
+                    "- `scripts/evidencia_gate.py`\n"
+                ),
+            )
+            saida = tmp_path / "ev-issue-none-corpo.json"
+            proc = self._rodar_github(tmp_path, fake_gh, chamadas_log, saida)
+            self.assertEqual(proc.returncode, 1, msg=proc.stderr or proc.stdout)
+            ev = json.loads(saida.read_text(encoding="utf-8"))
+            self.assertEqual(ev["execucao"]["artefatos_esperados"], [])
+            self.assertIsNone(ev["execucao"]["fonte_esperados"])
+            self.assertIn("artefatos_esperados_nao_declarados", ev["motivos_reprovacao"])
+            validar_contra_schema(ev, SCHEMA)
+
+    def test_issue_de_autor_none_aceita_comentario_owner(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            fake_gh, chamadas_log = _criar_fake_gh(
+                tmp_path,
+                issue_author_association="NONE",
+                issue_body=(
+                    "## Artefatos esperados\n"
+                    "- `docs/nao-deve-valer.md`\n"
+                ),
+                issue_comments=[
+                    {
+                        "id": 41,
+                        "created_at": "2027-01-02T10:00:00Z",
+                        "author_association": "OWNER",
+                        "body": "## Artefatos esperados\n- `CHANGELOG.md`\n",
+                    },
+                    {
+                        "id": 42,
+                        "created_at": "2027-01-02T11:00:00Z",
+                        "author_association": "OWNER",
+                        "body": "## Artefatos esperados\n- `scripts/evidencia_gate.py`\n",
+                    },
+                    {
+                        "id": 43,
+                        "created_at": "2027-01-02T12:00:00Z",
+                        "author_association": "NONE",
+                        "body": "## Artefatos esperados\n- `docs/intruso.md`\n",
+                    },
+                ],
+            )
+            saida = tmp_path / "ev-issue-none-comentario-owner.json"
+            proc = self._rodar_github(tmp_path, fake_gh, chamadas_log, saida)
+            self.assertEqual(proc.returncode, 0, msg=proc.stderr or proc.stdout)
+            ev = json.loads(saida.read_text(encoding="utf-8"))
+            self.assertEqual(
+                ev["execucao"]["fonte_esperados"], "issue#36/comentario#42"
+            )
+            self.assertEqual(
+                [item["nome"] for item in ev["execucao"]["artefatos_esperados"]],
+                ["scripts/evidencia_gate.py"],
+            )
+            self.assertTrue(ev["evidencia_tecnica"]["ok"])
+            validar_contra_schema(ev, SCHEMA)
+
+    def test_issue_de_autor_none_sem_comentario_confiavel_reprova(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            fake_gh, chamadas_log = _criar_fake_gh(
+                tmp_path,
+                issue_author_association="NONE",
+                issue_body="Issue aberta por autor sem vínculo.",
+                issue_comments=[
+                    {
+                        "id": 77,
+                        "created_at": "2027-01-02T11:00:00Z",
+                        "author_association": "NONE",
+                        "body": "## Artefatos esperados\n- `scripts/evidencia_gate.py`\n",
+                    }
+                ],
+            )
+            saida = tmp_path / "ev-issue-none-sem-confiavel.json"
+            proc = self._rodar_github(tmp_path, fake_gh, chamadas_log, saida)
+            self.assertEqual(proc.returncode, 1, msg=proc.stderr or proc.stdout)
+            ev = json.loads(saida.read_text(encoding="utf-8"))
+            self.assertIn("artefatos_esperados_nao_declarados", ev["motivos_reprovacao"])
+            self.assertIsNone(ev["execucao"]["fonte_esperados"])
+            validar_contra_schema(ev, SCHEMA)
+
+    def test_issue_de_autor_owner_aceita_corpo(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            fake_gh, chamadas_log = _criar_fake_gh(
+                tmp_path,
+                issue_author_association="OWNER",
+                issue_body="## Artefatos esperados\n- `scripts/evidencia_gate.py`\n",
+            )
+            saida = tmp_path / "ev-issue-owner-corpo.json"
+            proc = self._rodar_github(tmp_path, fake_gh, chamadas_log, saida)
+            self.assertEqual(proc.returncode, 0, msg=proc.stderr or proc.stdout)
+            ev = json.loads(saida.read_text(encoding="utf-8"))
+            self.assertEqual(ev["execucao"]["fonte_esperados"], "issue#36")
+            self.assertEqual(
+                [item["nome"] for item in ev["execucao"]["artefatos_esperados"]],
+                ["scripts/evidencia_gate.py"],
+            )
+            self.assertTrue(ev["evidencia_tecnica"]["ok"])
+            validar_contra_schema(ev, SCHEMA)
 
 
 if __name__ == "__main__":
