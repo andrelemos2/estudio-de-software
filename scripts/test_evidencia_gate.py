@@ -1761,10 +1761,14 @@ class EvidenciaGateTests(unittest.TestCase):
     def test_precheck_le_corpo_real_do_pr_42(self) -> None:
         fixture = ROOT / "scripts" / "fixtures" / "pr-42-body.md"
         corpo = fixture.read_text(encoding="utf-8")
-        self.assertIn("4ª linha do pré-check:", corpo)
-        self.assertLess(corpo.index("4ª linha do pré-check:"), corpo.index("## Pré-check"))
+        self.assertIn("## Pré-check", corpo)
+        self.assertIn("Mandante (modo só registro)", corpo)
 
-        precheck = evidencia_gate._extrair_precheck(corpo)
+        # Menção anterior ao título não pode desviar a leitura da seção.
+        corpo_com_mencao_anterior = (
+            "4ª linha do pré-check: formato de exemplo antes do título.\n\n" + corpo
+        )
+        precheck = evidencia_gate._extrair_precheck(corpo_com_mencao_anterior)
         self.assertEqual(len(precheck), 4)
         self.assertTrue(precheck[0].startswith("CI verde:"))
         self.assertTrue(precheck[1].startswith("Zero diff em infra/custo fixo:"))
