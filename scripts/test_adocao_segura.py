@@ -12,6 +12,7 @@ DOCS = [
     ROOT / "SECURITY.md",
     ROOT / "REVIEW.md",
     ROOT / "docs/adocao.md",
+    ROOT / "docs/identidade-por-pessoa.md",
     ROOT / "docs/rituais.md",
     ROOT / "docs/faq.md",
 ]

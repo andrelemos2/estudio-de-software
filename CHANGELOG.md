@@ -23,6 +23,7 @@ Fase rápida da confiança em agentes: a revisão humana passa a depender do ris
 - Ritual da manhã e retro: no Claude Code, `/context`, `/doctor prompt-audit` e `/permissions`.
 - `scripts/test_adocao_segura.py`: JSON dos docs, `ask` fora da config compartilhada, `"$defaults"` no `autoMode`, links relativos e os nove rituais.
 - Protocolo de eval de roteamento híbrido em `evals/roteamento-hibrido/`, sem rodada e sem mexer em resultados históricos.
+- Regra de identidade por pessoa do Neo em `docs/identidade-por-pessoa.md`: mandante obrigatório por missão (declarado no corpo da issue, do PR ou no pedido explícito do humano), credenciais concedidas pelo próprio mandante (sem token pessoal inserido em arquivo, prompt ou log e sem conta de bot compartilhada em ações atribuíveis), separação entre identidade de entrada e credencial de saída com escopo mínimo, teto de permissão do mandante sem contorno, exceção explícita para rotinas agendadas só de leitura com dono registrado e falso positivo conhecido, contrato-alvo dos campos de evidência da missão (issue #36) ainda não coletados pelo gate do #41, fonte de cada campo (GitHub prova autor do commit/PR; executor e escopo são declarados), Ego sem rede, cobertura do modo time e início em modo só registro. A correção da revisão ficou neste item e em Mudado: o registro na evidência é contrato-alvo, o modo só registro emite `bloquearia: <motivo>` e o exemplo não trata o GitHub como prova de executor nem de escopo.
 
 ### Mudado
 - Ego: o parecer diz qual commit conferiu (`git rev-parse HEAD`, e se havia mudança fora de commit) e o nível de risco, com o motivo. O parecer vale só para aquele commit.
@@ -42,6 +43,7 @@ Fase rápida da confiança em agentes: a revisão humana passa a depender do ris
 - Hunt passa a revisar origem, conteúdo e SHA de skill ou plugin de terceiro.
 - `docs/rituais.md` lista os nove rituais, inclusive `/estudio:avaliar`.
 - Site: capítulo de 24/12 sobre harness, mandato, cadeia de suprimentos e quarta camada.
+- `REVIEW.md`, `SECURITY.md` e guia de adoção: integram a regra de identidade por pessoa com links de ida e volta, adicionam o item **Identidade e atribuição** ao checklist do Ego em modo só registro (divergência gera aviso `bloquearia: <motivo>`; os demais itens do checklist continuam bloqueantes; passar a bloquear exige PR próprio em `REVIEW.md` e `src/`) e incluem **Mandante** como 4ª linha do pré-check em modo só registro, no formato `4. Mandante (modo só registro):` aceito pelo gate, com executor e tipo/escopo da credencial declarados e autoria do commit/PR lida no GitHub. `scripts/test_adocao_segura.py` passa a conferir os links relativos de `docs/identidade-por-pessoa.md`.
 
 ### Conferido
 - Nos 6 casos dos evals, 6 de 6 pareceres do Ego trazem o commit avaliado (o mesmo SHA do HEAD) e o nível de risco. Reprodução com subagentes, sem o `rodar.py` e sem juiz: `evals/resultados/2026-12-16-ego-commit-nivel/RELATORIO.md`.
