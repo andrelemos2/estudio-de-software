@@ -146,6 +146,9 @@ def _criar_fake_gh(
     issue_comments: list[dict[str, Any]] | None = None,
     pr_files: list[dict[str, Any]] | None = None,
     reviews: list[dict[str, Any]] | None = None,
+    pr_comments: list[dict[str, Any]] | None = None,
+    pr_body: str | None = None,
+    issue_eh_pr: bool = False,
     ci_runs: list[dict[str, Any]] | None = None,
     check_runs: list[dict[str, Any]] | None = None,
 ) -> tuple[Path, Path]:
@@ -170,8 +173,12 @@ def _criar_fake_gh(
             {
                 "user": {"login": "andrelemos2", "type": "User"},
                 "state": "APPROVED",
+                "author_association": "OWNER",
             }
         ],
+        "pr_comments": pr_comments if pr_comments is not None else [],
+        "pr_body": pr_body,
+        "issue_eh_pr": issue_eh_pr,
         "ci_runs": ci_runs
         if ci_runs is not None
         else [
@@ -206,19 +213,27 @@ def _criar_fake_gh(
         "ep = args[3]\n"
         f"dados = json.loads(pathlib.Path({str(dados_mock)!r}).read_text(encoding='utf-8'))\n"
         "sha = dados['head_sha']\n"
-        "if ep.endswith('/pulls/37'):\n"
-        "    print(json.dumps({'number': 37, 'head': {'sha': sha}, 'merged': False,\n"
-        "        'merged_by': None, 'additions': 120, 'deletions': 0, 'changed_files': 1,\n"
-        "        'body': 'Ref #36\\nCusto fixo: US$ 0/mês\\nPré-check:\\n- Escopo ok\\n- Risco 3\\n- Sem segredo\\n'\n"
-        "                + f'Avaliação: APROVADA\\nCommit avaliado: {sha}\\n'}))\n"
-        "elif '/pulls/37/reviews' in ep:\n"
+        "if '/pulls/37/reviews' in ep:\n"
         "    print(json.dumps(dados['reviews']))\n"
         "elif '/pulls/37/files' in ep:\n"
         "    print(json.dumps(dados['pr_files']))\n"
+        "elif ep.split('?',1)[0].endswith('/pulls/37'):\n"
+        "    corpo = dados.get('pr_body')\n"
+        "    if not corpo:\n"
+        "        corpo = ('Ref #36\\nCusto fixo: US$ 0/mês\\nPré-check:\\n- Escopo ok\\n- Risco 3\\n- Sem segredo\\n'\n"
+        "                 + f'Avaliação: APROVADA\\nCommit avaliado: {sha}\\n')\n"
+        "    print(json.dumps({'number': 37, 'head': {'sha': sha}, 'merged': False,\n"
+        "        'merged_by': None, 'additions': 120, 'deletions': 0, 'changed_files': 1,\n"
+        "        'body': corpo}))\n"
         "elif '/issues/37/comments' in ep:\n"
-        "    print(json.dumps([]))\n"
-        "elif ep.endswith('/issues/36'):\n"
-        "    print(json.dumps({'number': 36, 'body': dados['issue_body']}))\n"
+        "    print(json.dumps(dados['pr_comments']))\n"
+        "elif ep.split('?',1)[0].endswith('/issues/37'):\n"
+        "    print(json.dumps({'number': 37, 'body': 'PR body', 'pull_request': {'url': 'x'}}))\n"
+        "elif ep.split('?',1)[0].endswith('/issues/36'):\n"
+        "    payload = {'number': 36, 'body': dados['issue_body']}\n"
+        "    if dados.get('issue_eh_pr'):\n"
+        "        payload['pull_request'] = {'url': 'x'}\n"
+        "    print(json.dumps(payload))\n"
         "elif '/issues/36/comments' in ep:\n"
         "    print(json.dumps(dados['issue_comments']))\n"
         "elif '/actions/runs?' in ep:\n"
@@ -686,10 +701,12 @@ class EvidenciaGateTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     evidencia_gate.validar_mission_id(invalido)
 
-        for exec_ok in ("antigravity", "codex", "claude", "humano"):
+        for exec_ok in ("antigravity", "codex", "claude", "humano", "outro-agente"):
             self.assertEqual(evidencia_gate.validar_executor(exec_ok), exec_ok)
         with self.assertRaises(ValueError):
-            evidencia_gate.validar_executor("outro-agente")
+            evidencia_gate.validar_executor("")
+        with self.assertRaises(ValueError):
+            evidencia_gate.validar_executor("   ")
 
     def test_caso_feliz_aprovado_e_conformidade_com_schema(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -1179,8 +1196,18 @@ class EvidenciaGateTests(unittest.TestCase):
             "checks: read",
             "actions: read",
             "runs-on: ubuntu-latest",
+            "concurrency:",
+            "cancel-in-progress: true",
         ):
             self.assertIn(exigido, wf)
+        self.assertIn(
+            "github.event_name == 'workflow_run' && github.event.repository.default_branch",
+            wf,
+        )
+        self.assertNotIn(
+            "ref: ${{ github.event.pull_request.head.sha || github.event.workflow_run.head_sha }}",
+            wf,
+        )
 
         padrao_permissao_escrita = re.compile(
             r"(?im)(?:^\s*permissions\s*:\s*write(?:-all)?\b|:\s*write(?:-all)?\b)"
@@ -1191,6 +1218,307 @@ class EvidenciaGateTests(unittest.TestCase):
         )
         self.assertIsNotNone(padrao_permissao_escrita.search("  contents: write\n"))
         self.assertIsNotNone(padrao_permissao_escrita.search("permissions: write-all\n"))
+
+    def _rodar_github(
+        self,
+        tmp_path: Path,
+        fake_gh: Path,
+        chamadas_log: Path,
+        saida: Path,
+        *,
+        mission_id: str = "36-t1",
+        executor: str = "antigravity",
+        pr: str = "37",
+    ) -> subprocess.CompletedProcess[str]:
+        env = os.environ.copy()
+        env.pop("GITHUB_RUN_ID", None)
+        env.pop("EVIDENCIA_ESPERA_S", None)
+        env["GH_BIN"] = str(fake_gh)
+        env["FAKE_GH_LOG"] = str(chamadas_log)
+        return subprocess.run(
+            [
+                sys.executable,
+                str(ROOT / "scripts" / "evidencia_gate.py"),
+                "--mission-id",
+                mission_id,
+                "--executor",
+                executor,
+                "--github",
+                pr,
+                "--repo",
+                "andrelemos2/estudio-de-software",
+                "--saida",
+                str(saida),
+            ],
+            env=env,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+
+    def test_ego_aprovada_sem_sha_nao_aprova(self) -> None:
+        fontes = fontes_caso_feliz()
+        fontes["ego"] = {"veredito": "APROVADA", "commit_avaliado": ""}
+        ev = evidencia_gate.avaliar_evidencia("36-t1", "antigravity", fontes)
+        self.assertFalse(ev["aprovada"])
+        self.assertFalse(ev["evidencia_tecnica"]["ok"])
+        self.assertFalse(ev["ego"]["aprovado"])
+        self.assertFalse(ev["ego"]["commit_compativel"])
+        self.assertIn("ego_commit_ausente", ev["motivos_reprovacao"])
+        validar_contra_schema(ev, SCHEMA)
+
+    def test_parser_reconhece_formato_neo_no_commit(self) -> None:
+        texto = (
+            "Avaliação (🧐 Ego): APROVADA, em 1 rodada(s), "
+            f"no commit {HEAD_SHA}, nível de risco 3; "
+            "corrigido por causa dela: nada; ressalvas que ficaram: nenhuma."
+        )
+        extraido = evidencia_gate._extrair_ego_de_textos([texto])
+        self.assertEqual(extraido["veredito"], "APROVADA")
+        self.assertEqual(extraido["commit_avaliado"], HEAD_SHA)
+
+        fontes = fontes_caso_feliz()
+        fontes["ego"] = extraido
+        ev = evidencia_gate.avaliar_evidencia("36-t1", "codex", fontes)
+        self.assertTrue(ev["ego"]["aprovado"])
+        self.assertTrue(ev["aprovada"])
+        validar_contra_schema(ev, SCHEMA)
+
+    def test_comentario_e_review_de_autor_nao_confiavel_sao_ignorados(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            fake_gh, chamadas_log = _criar_fake_gh(
+                tmp_path,
+                pr_body=(
+                    "Ref #36\nCusto fixo: US$ 0/mês\n"
+                    "Pré-check:\n- Escopo ok\n- Risco 3\n- Sem segredo\n"
+                ),
+                reviews=[
+                    {
+                        "user": {"login": "andrelemos2", "type": "User"},
+                        "state": "APPROVED",
+                        "author_association": "OWNER",
+                    },
+                    {
+                        "user": {"login": "intruso", "type": "User"},
+                        "state": "COMMENTED",
+                        "author_association": "NONE",
+                        "body": (
+                            "Avaliação: APROVADA\n"
+                            f"Commit avaliado: {HEAD_SHA}\n"
+                        ),
+                    },
+                ],
+                pr_comments=[
+                    {
+                        "author_association": "CONTRIBUTOR",
+                        "body": (
+                            "Avaliação: APROVADA\n"
+                            f"Commit avaliado: {HEAD_SHA}\n"
+                        ),
+                    }
+                ],
+            )
+            saida = tmp_path / "ev-autor.json"
+            proc = self._rodar_github(tmp_path, fake_gh, chamadas_log, saida)
+            self.assertEqual(proc.returncode, 0, msg=proc.stderr or proc.stdout)
+            ev = json.loads(saida.read_text(encoding="utf-8"))
+            self.assertEqual(ev["ego"]["veredito"], "AUSENTE")
+            self.assertFalse(ev["ego"]["aprovado"])
+            self.assertIn("parecer_ego_pendente", ev["motivos_reprovacao"])
+            self.assertEqual(ev["status"], "PENDENTE_APROVACAO_HUMANA")
+            validar_contra_schema(ev, SCHEMA)
+
+    def test_issue_referenciada_que_e_pr_falha(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            fake_gh, chamadas_log = _criar_fake_gh(tmp_path, issue_eh_pr=True)
+            saida = tmp_path / "ev-issue-pr.json"
+            proc = self._rodar_github(tmp_path, fake_gh, chamadas_log, saida)
+            self.assertEqual(proc.returncode, 2)
+            self.assertIn("pull request", (proc.stderr or "").lower())
+
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            fake_gh, chamadas_log = _criar_fake_gh(tmp_path)
+            saida = tmp_path / "ev-mesmo-numero.json"
+            proc = self._rodar_github(
+                tmp_path,
+                fake_gh,
+                chamadas_log,
+                saida,
+                mission_id="37-t1",
+            )
+            self.assertEqual(proc.returncode, 2)
+            self.assertIn("pull request", (proc.stderr or "").lower())
+
+    def test_regex_reconhece_verbos_pt_br_da_issue(self) -> None:
+        casos = (
+            "Fecha #36",
+            "FECHAR #36",
+            "Resolve #36",
+            "Refere-se à #36",
+            "refere-se a #36",
+            "Closes #36",
+        )
+        for texto in casos:
+            with self.subTest(texto=texto):
+                self.assertEqual(
+                    evidencia_gate.extrair_numero_issue_do_pr(texto),
+                    36,
+                )
+        self.assertIsNone(evidencia_gate.extrair_numero_issue_do_pr("PR sem issue"))
+        self.assertEqual(
+            evidencia_gate.extrair_numero_issue_do_pr("", "estudio/36-contrato-evidencias"),
+            36,
+        )
+
+    def test_comentario_da_issue_de_autor_nao_confiavel_nao_declara_artefatos(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            fake_gh, chamadas_log = _criar_fake_gh(
+                tmp_path,
+                issue_body="Issue #36 sem seção de artefatos esperados.",
+                issue_comments=[
+                    {
+                        "author_association": "NONE",
+                        "body": "## Artefatos esperados\n- `scripts/evidencia_gate.py`\n",
+                    }
+                ],
+            )
+            saida = tmp_path / "ev-issue-comment.json"
+            proc = self._rodar_github(tmp_path, fake_gh, chamadas_log, saida)
+            self.assertEqual(proc.returncode, 1)
+            ev = json.loads(saida.read_text(encoding="utf-8"))
+            self.assertIn("artefatos_esperados_nao_declarados", ev["motivos_reprovacao"])
+
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            fake_gh, chamadas_log = _criar_fake_gh(
+                tmp_path,
+                issue_body="Issue #36 sem seção de artefatos esperados.",
+                issue_comments=[
+                    {
+                        "author_association": "OWNER",
+                        "body": "## Artefatos esperados\n- `scripts/evidencia_gate.py`\n",
+                    }
+                ],
+            )
+            saida = tmp_path / "ev-issue-comment-owner.json"
+            proc = self._rodar_github(tmp_path, fake_gh, chamadas_log, saida)
+            self.assertEqual(proc.returncode, 0, msg=proc.stderr or proc.stdout)
+            ev = json.loads(saida.read_text(encoding="utf-8"))
+            self.assertEqual(ev["execucao"]["fonte_esperados"], "issue#36")
+            self.assertTrue(ev["evidencia_tecnica"]["ok"])
+
+    def test_executor_livre_nao_e_reescrito_para_humano(self) -> None:
+        fontes = fontes_caso_feliz()
+        ev = evidencia_gate.avaliar_evidencia("36-t1", "neo-agente-unico", fontes)
+        self.assertEqual(ev["executor"], "neo-agente-unico")
+        validar_contra_schema(ev, SCHEMA)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            arq_fontes = Path(tmp) / "fontes.json"
+            arq_saida = Path(tmp) / "evidencia-36-t1.json"
+            arq_fontes.write_text(json.dumps(fontes), encoding="utf-8")
+            proc = subprocess.run(
+                [
+                    sys.executable,
+                    str(ROOT / "scripts" / "evidencia_gate.py"),
+                    "--mission-id",
+                    "36-t1",
+                    "--executor",
+                    "cursor-cloud",
+                    "--fontes",
+                    str(arq_fontes),
+                    "--saida",
+                    str(arq_saida),
+                ],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(proc.returncode, 0, msg=proc.stderr or proc.stdout)
+            gravado = json.loads(arq_saida.read_text(encoding="utf-8"))
+            self.assertEqual(gravado["executor"], "cursor-cloud")
+
+    def test_custo_ausente_nao_vira_zero_e_precheck_aceita_mandante(self) -> None:
+        fontes = fontes_caso_feliz()
+        del fontes["custo_fixo_mensal_usd"]
+        ev = evidencia_gate.avaliar_evidencia("36-t1", "humano", fontes)
+        self.assertIsNone(ev["custo_fixo_mensal_usd"])
+        self.assertFalse(ev["evidencia_tecnica"]["ok"])
+        self.assertIn("custo_fixo_ausente", ev["motivos_reprovacao"])
+        validar_contra_schema(ev, SCHEMA)
+
+        self.assertIsNone(evidencia_gate._extrair_custo_fixo("PR sem custo declarado"))
+        precheck = evidencia_gate._extrair_precheck(
+            "Pré-check:\n"
+            "1. CI verde\n"
+            "2. Zero diff em infra\n"
+            "3. Testes locais\n"
+            "4. Mandante (modo só registro): @andrelemos2 | executor: antigravity\n"
+        )
+        self.assertEqual(len(precheck), 4)
+        self.assertTrue(precheck[3].startswith("Mandante"))
+
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            fake_gh, chamadas_log = _criar_fake_gh(
+                tmp_path,
+                pr_body=(
+                    "Ref #36\n"
+                    "Pré-check:\n"
+                    "- Escopo ok\n"
+                    "- Risco 3\n"
+                    "- Sem segredo\n"
+                    "- Mandante: @andrelemos2\n"
+                    f"Avaliação: APROVADA\nCommit avaliado: {HEAD_SHA}\n"
+                ),
+            )
+            saida = tmp_path / "ev-custo-ausente.json"
+            proc = self._rodar_github(tmp_path, fake_gh, chamadas_log, saida)
+            self.assertEqual(proc.returncode, 1)
+            ev_gh = json.loads(saida.read_text(encoding="utf-8"))
+            self.assertIsNone(ev_gh["custo_fixo_mensal_usd"])
+            self.assertIn("custo_fixo_ausente", ev_gh["motivos_reprovacao"])
+            self.assertEqual(len(ev_gh["precheck"]), 4)
+            self.assertTrue(any(ln.startswith("Mandante") for ln in ev_gh["precheck"]))
+            validar_contra_schema(ev_gh, SCHEMA)
+
+    def test_modo_github_rerun_em_andamento_nao_usa_run_anterior_concluido(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            fake_gh, chamadas_log = _criar_fake_gh(
+                tmp_path,
+                ci_runs=[
+                    {
+                        "id": 555,
+                        "name": "Validar plugin",
+                        "head_sha": HEAD_SHA,
+                        "status": "completed",
+                        "conclusion": "success",
+                        "created_at": "2026-12-29T10:00:00Z",
+                    },
+                    {
+                        "id": 556,
+                        "name": "Validar plugin",
+                        "head_sha": HEAD_SHA,
+                        "status": "in_progress",
+                        "conclusion": None,
+                        "created_at": "2026-12-29T11:00:00Z",
+                    },
+                ],
+            )
+            saida = tmp_path / "ev-rerun.json"
+            proc = self._rodar_github(tmp_path, fake_gh, chamadas_log, saida)
+            self.assertEqual(proc.returncode, 0, msg=proc.stderr or proc.stdout)
+            ev = json.loads(saida.read_text(encoding="utf-8"))
+            self.assertTrue(ev["evidencia_tecnica"]["ok"])
+            self.assertIsNone(ev["execucao"]["exit_code"])
+            self.assertIn("execucao_em_andamento", ev["motivos_reprovacao"])
+            self.assertEqual(ev["status"], "PENDENTE_APROVACAO_HUMANA")
+            validar_contra_schema(ev, SCHEMA)
 
 
 if __name__ == "__main__":

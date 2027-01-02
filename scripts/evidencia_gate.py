@@ -22,13 +22,27 @@ import time
 from typing import Any, Callable
 
 SCHEMA_VERSION = "1.0.0"
-EXECUTORES_VALIDOS = ("antigravity", "codex", "claude", "humano")
+EXECUTORES_CONHECIDOS = ("antigravity", "codex", "claude", "humano")
+ASSOCIACOES_AUTOR_CONFIAVEIS = frozenset({"OWNER", "MEMBER", "COLLABORATOR"})
 VEREDITOS_EGO_APROVADOS = ("APROVADA", "APROVADA COM RESSALVAS")
 CONCLUSOES_CHECK_PENDENTES = ("in_progress", "queued", "pending", "waiting", "requested")
 FASES_LEDGER_VALIDAS = ("intencao", "concluida")
 MISSION_ID_RE = re.compile(r"^([1-9][0-9]*)-t([1-9][0-9]*)$")
 SHA_RE = re.compile(r"^[0-9a-fA-F]{7,40}$")
+SHA_NO_TEXTO_RE = re.compile(r"\b([0-9a-fA-F]{7,40})\b")
 CAMPOS_APROVACAO_IGNORADOS = ("approved", "aprovado", "human_approved", "aprovacao_humana")
+ISSUE_REF_RE = re.compile(
+    r"(?:"
+    r"refere-se\s+[àa]"
+    r"|fecha(?:r)?"
+    r"|resolve(?:r)?"
+    r"|closes"
+    r"|fixes"
+    r"|issue"
+    r"|ref"
+    r")\s+#([1-9][0-9]*)",
+    re.IGNORECASE,
+)
 
 
 def validar_mission_id(mission_id: str) -> tuple[int, int]:
@@ -44,11 +58,53 @@ def validar_mission_id(mission_id: str) -> tuple[int, int]:
 
 
 def validar_executor(executor: str) -> str:
-    """Valida o executor da missão."""
-    if not isinstance(executor, str) or executor.strip() not in EXECUTORES_VALIDOS:
-        opcoes = ", ".join(EXECUTORES_VALIDOS)
-        raise ValueError(f"executor inválido '{executor}': esperado um de {opcoes}")
+    """Aceita qualquer executor não vazio (agentes conhecidos e nomes livres)."""
+    if not isinstance(executor, str) or not executor.strip():
+        exemplos = ", ".join(EXECUTORES_CONHECIDOS)
+        raise ValueError(
+            f"executor inválido '{executor}': informe um texto não vazio "
+            f"(ex.: {exemplos})"
+        )
     return executor.strip()
+
+
+def _autor_confiavel(obj: Any) -> bool:
+    """Aceita só comentários/reviews de OWNER, MEMBER ou COLLABORATOR."""
+    if not isinstance(obj, dict):
+        return False
+    assoc = str(obj.get("author_association") or "").strip().upper()
+    return assoc in ASSOCIACOES_AUTOR_CONFIAVEIS
+
+
+def _extrair_sha_de_texto(texto: str) -> str:
+    if not isinstance(texto, str) or not texto.strip():
+        return ""
+    match = SHA_NO_TEXTO_RE.search(texto)
+    return match.group(1) if match else ""
+
+
+def _shas_equivalentes(avaliado: str, head_sha: str) -> bool:
+    a = (avaliado or "").strip().lower()
+    b = (head_sha or "").strip().lower()
+    if not SHA_RE.fullmatch(a) or not SHA_RE.fullmatch(b):
+        return False
+    return a == b or a.startswith(b) or b.startswith(a)
+
+
+def extrair_numero_issue_do_pr(body: str, ref: str = "") -> int | None:
+    """Resolve a issue da missão a partir do corpo ou do nome da branch.
+
+    Reconhece verbos em inglês e pt-BR (Fecha, Fechar, Resolve, Refere-se a/à).
+    Não usa o número do próprio PR como fallback.
+    """
+    texto = body or ""
+    match = ISSUE_REF_RE.search(texto)
+    if match:
+        return int(match.group(1))
+    match_ref = re.search(r"(?:^|/)([1-9][0-9]*)-", ref or "")
+    if match_ref:
+        return int(match_ref.group(1))
+    return None
 
 
 def _caminho_ledger_padrao(ledger_path: str | Path | None = None) -> Path:
@@ -413,7 +469,15 @@ def extrair_artefatos_esperados_de_texto(texto: str) -> list[dict[str, str | Non
                 if m_crase and m_crase.group(1).strip():
                     _adicionar([{"nome": m_crase.group(1).strip(), "sha": None}])
                 continue
+            m_link = re.match(r"^\[([^\]]+)\]\([^)]+\)", conteudo)
+            if m_link and m_link.group(1).strip():
+                conteudo = m_link.group(1).strip()
             caminho = re.split(r"\s+(?:—|--)\s+", conteudo, maxsplit=1)[0].strip()
+            if " " in caminho:
+                primeiro = caminho.split()[0].strip(".,;:")
+                if "/" in primeiro or "." in primeiro:
+                    caminho = primeiro
+            caminho = caminho.strip("`").strip()
             if caminho:
                 _adicionar([{"nome": caminho, "sha": None}])
 
@@ -479,6 +543,9 @@ def avaliar_evidencia(
         tipo_autor = str(item.get("tipo_autor") or "").strip()
         estado = str(item.get("estado") or "").strip().upper()
         if not autor or not tipo_autor or not estado:
+            continue
+        assoc = str(item.get("author_association") or "").strip()
+        if assoc and assoc.upper() not in ASSOCIACOES_AUTOR_CONFIAVEIS:
             continue
         reviews_norm.append(
             {"autor": autor, "tipo_autor": tipo_autor, "estado": estado}
@@ -610,18 +677,24 @@ def avaliar_evidencia(
     # 3. Ego: veredito e commit_avaliado
     ego_in = fontes.get("ego") if isinstance(fontes.get("ego"), dict) else {}
     ego_veredito = str(ego_in.get("veredito") or "").strip().upper()
-    ego_commit = str(ego_in.get("commit_avaliado") or "").strip()
+    ego_commit_bruto = str(ego_in.get("commit_avaliado") or "").strip()
+    ego_commit = _extrair_sha_de_texto(ego_commit_bruto) or ego_commit_bruto
     if not ego_veredito or ego_veredito == "AUSENTE":
         ego_veredito_ok = False
         ego_commit_ok = False
         registrar_pendencia("parecer_ego_pendente")
     else:
         ego_veredito_ok = ego_veredito in VEREDITOS_EGO_APROVADOS
-        ego_commit_ok = bool(head_sha) and (not ego_commit or ego_commit == head_sha)
         if not ego_veredito_ok:
             reprovar_tecnico("ego_reprovado")
-        if ego_commit and ego_commit != head_sha:
+        if not ego_commit:
+            ego_commit_ok = False
+            reprovar_tecnico("ego_commit_ausente")
+        elif not _shas_equivalentes(ego_commit, head_sha):
+            ego_commit_ok = False
             reprovar_tecnico("ego_commit_divergente")
+        else:
+            ego_commit_ok = True
 
     # 4. Execução e integridade dos artefatos (nunca assume exit_code 0 quando ausente)
     exec_in = fontes.get("execucao") if isinstance(fontes.get("execucao"), dict) else {}
@@ -725,14 +798,18 @@ def avaliar_evidencia(
         reprovar_tecnico("diff_resumo_ausente")
 
     custo_raw = fontes.get("custo_fixo_mensal_usd")
-    if (
+    custo_fixo: int | float | None
+    if custo_raw is None or (isinstance(custo_raw, str) and not custo_raw.strip()):
+        custo_fixo = None
+        reprovar_tecnico("custo_fixo_ausente")
+    elif (
         isinstance(custo_raw, (int, float))
         and not isinstance(custo_raw, bool)
         and custo_raw >= 0
     ):
-        custo_fixo: int | float = custo_raw
+        custo_fixo = custo_raw
     else:
-        custo_fixo = 0
+        custo_fixo = None
         reprovar_tecnico("custo_fixo_invalido")
 
     precheck_linhas = _normalizar_precheck(fontes.get("precheck"))
@@ -857,6 +934,38 @@ def _gh_api_get(endpoint: str) -> Any:
     return json.loads(proc.stdout)
 
 
+def _endpoint_paginado(endpoint: str, pagina: int, per_page: int = 100) -> str:
+    base = endpoint.split("?", 1)[0]
+    query = endpoint.split("?", 1)[1] if "?" in endpoint else ""
+    partes = [
+        p
+        for p in query.split("&")
+        if p and not p.startswith("per_page=") and not p.startswith("page=")
+    ]
+    partes.append(f"per_page={per_page}")
+    partes.append(f"page={pagina}")
+    return f"{base}?{'&'.join(partes)}"
+
+
+def _gh_api_get_lista(endpoint: str, chave: str | None = None) -> list[Any]:
+    """Lê todas as páginas de um endpoint de lista da API do GitHub."""
+    itens: list[Any] = []
+    pagina = 1
+    while pagina <= 20:
+        payload = _gh_api_get(_endpoint_paginado(endpoint, pagina))
+        if chave:
+            brutos = payload.get(chave, []) if isinstance(payload, dict) else []
+        else:
+            brutos = payload if isinstance(payload, list) else []
+        if not isinstance(brutos, list) or not brutos:
+            break
+        itens.extend(brutos)
+        if len(brutos) < 100:
+            break
+        pagina += 1
+    return itens
+
+
 def _descobrir_repo(repo: str | None) -> str:
     if repo and repo.strip():
         return repo.strip()
@@ -882,14 +991,20 @@ def _extrair_ego_de_textos(textos: list[str]) -> dict[str, str]:
         r"Avalia[çc][ãa]o(?:\s*\([^)]*\))?\s*:\s*(APROVADA COM RESSALVAS|APROVADA|REPROVADA)",
         re.IGNORECASE,
     )
-    commit_re = re.compile(r"Commit avaliado\s*:\s*([^\r\n]+)", re.IGNORECASE)
+    commit_re = re.compile(
+        r"Commit avaliado\s*:\s*`?([0-9a-fA-F]{7,40})`?"
+        r"|no commit\s+`?([0-9a-fA-F]{7,40})`?",
+        re.IGNORECASE,
+    )
     for texto in reversed(textos):
         if not texto:
             continue
         m_ver = veredito_re.search(texto)
         m_sha = commit_re.search(texto)
         if m_ver:
-            commit_val = m_sha.group(1).strip().strip("`") if m_sha else ""
+            commit_val = ""
+            if m_sha:
+                commit_val = (m_sha.group(1) or m_sha.group(2) or "").strip()
             return {
                 "veredito": m_ver.group(1).strip().upper(),
                 "commit_avaliado": commit_val,
@@ -897,16 +1012,16 @@ def _extrair_ego_de_textos(textos: list[str]) -> dict[str, str]:
     return {"veredito": "AUSENTE", "commit_avaliado": ""}
 
 
-def _extrair_custo_fixo(texto: str) -> float:
-    m = re.search(r"US\$\s*([0-9]+(?:[.,][0-9]+)?)\s*/\s*m[êe]s", texto, re.IGNORECASE)
+def _extrair_custo_fixo(texto: str) -> float | None:
+    m = re.search(r"US\$\s*([0-9]+(?:[.,][0-9]+)?)\s*/\s*m[êe]s", texto or "", re.IGNORECASE)
     if not m:
-        return 0.0
+        return None
     return float(m.group(1).replace(",", "."))
 
 
 def _extrair_precheck(texto: str) -> list[str]:
     m = re.search(
-        r"(?:pr[ée]-check[^\n]*\n)((?:\s*[-*0-9.]+\s+.+\n?){1,6})",
+        r"(?:pr[ée]-check[^\n]*\n)((?:\s*[-*0-9.]+\s+.+\n?){1,8})",
         texto,
         re.IGNORECASE,
     )
@@ -917,13 +1032,20 @@ def _extrair_precheck(texto: str) -> list[str]:
             if ln.strip()
         ]
         if linhas:
-            return linhas[:3]
+            return linhas
     linhas_gerais = [
         ln.strip()
         for ln in texto.splitlines()
         if ln.strip() and not ln.strip().startswith(("<!--", "#"))
     ]
-    return linhas_gerais[:3] if linhas_gerais else ["PR lido via GitHub API"]
+    if not linhas_gerais:
+        return ["PR lido via GitHub API"]
+    escolhidas = linhas_gerais[:3]
+    for ln in linhas_gerais:
+        limpa = re.sub(r"^\s*[-*0-9.]+\s+", "", ln).strip()
+        if re.match(r"Mandante\b", limpa, re.IGNORECASE) and limpa not in escolhidas:
+            escolhidas.append(limpa)
+    return escolhidas
 
 
 def _exit_code_de_execucao_ci(run_obj: dict[str, Any] | None) -> int | None:
@@ -972,57 +1094,61 @@ def coletar_fontes_github(
     repo_slug = _descobrir_repo(repo)
 
     pull = _gh_api_get(f"repos/{repo_slug}/pulls/{pr}")
-    reviews_raw = _gh_api_get(f"repos/{repo_slug}/pulls/{pr}/reviews?per_page=100")
-    files_raw = _gh_api_get(f"repos/{repo_slug}/pulls/{pr}/files?per_page=100")
-    comments_raw = _gh_api_get(f"repos/{repo_slug}/issues/{pr}/comments?per_page=100")
+    reviews_raw = _gh_api_get_lista(f"repos/{repo_slug}/pulls/{pr}/reviews")
+    files_raw = _gh_api_get_lista(f"repos/{repo_slug}/pulls/{pr}/files")
+    comments_raw = _gh_api_get_lista(f"repos/{repo_slug}/issues/{pr}/comments")
     issue_raw = _gh_api_get(f"repos/{repo_slug}/issues/{issue_num}")
+    if not isinstance(issue_raw, dict):
+        raise ValueError(f"issue #{issue_num} inválida ou inacessível")
+    if issue_raw.get("pull_request") is not None or issue_num == pr:
+        raise ValueError(
+            f"a referência #{issue_num} é um pull request, não a issue da missão"
+        )
 
     head_sha = str((pull.get("head") or {}).get("sha") or "").strip()
     merged_by = pull.get("merged_by") or {}
     reviews: list[dict[str, str]] = []
     textos_avaliacao: list[str] = [str(pull.get("body") or "")]
 
-    if isinstance(reviews_raw, list):
-        for r in reviews_raw:
-            if not isinstance(r, dict):
-                continue
-            user = r.get("user") or {}
-            autor = str(user.get("login") or "").strip()
-            tipo_autor = str(user.get("type") or "").strip()
-            estado = str(r.get("state") or "").strip()
-            if autor and tipo_autor and estado:
-                reviews.append(
-                    {"autor": autor, "tipo_autor": tipo_autor, "estado": estado}
-                )
-            if r.get("body"):
-                textos_avaliacao.append(str(r["body"]))
+    for r in reviews_raw:
+        if not isinstance(r, dict) or not _autor_confiavel(r):
+            continue
+        user = r.get("user") or {}
+        autor = str(user.get("login") or "").strip()
+        tipo_autor = str(user.get("type") or "").strip()
+        estado = str(r.get("state") or "").strip()
+        if autor and tipo_autor and estado:
+            reviews.append(
+                {"autor": autor, "tipo_autor": tipo_autor, "estado": estado}
+            )
+        if r.get("body"):
+            textos_avaliacao.append(str(r["body"]))
 
-    if isinstance(comments_raw, list):
-        for c in comments_raw:
-            if isinstance(c, dict) and c.get("body"):
-                textos_avaliacao.append(str(c["body"]))
+    for c in comments_raw:
+        if isinstance(c, dict) and c.get("body") and _autor_confiavel(c):
+            textos_avaliacao.append(str(c["body"]))
 
     # Artefatos esperados vêm de fonte independente: a issue da missão.
-    issue_body = str(issue_raw.get("body") or "") if isinstance(issue_raw, dict) else ""
+    issue_body = str(issue_raw.get("body") or "")
     esperados = extrair_artefatos_esperados_de_texto(issue_body)
     if not esperados:
-        if issue_num == pr:
-            issue_comments: Any = comments_raw
-        else:
-            try:
-                issue_comments = _gh_api_get(
-                    f"repos/{repo_slug}/issues/{issue_num}/comments?per_page=100"
+        try:
+            issue_comments = _gh_api_get_lista(
+                f"repos/{repo_slug}/issues/{issue_num}/comments"
+            )
+        except RuntimeError:
+            issue_comments = []
+        for comentario in issue_comments:
+            if (
+                isinstance(comentario, dict)
+                and comentario.get("body")
+                and _autor_confiavel(comentario)
+            ):
+                extraidos_comentario = extrair_artefatos_esperados_de_texto(
+                    str(comentario["body"])
                 )
-            except RuntimeError:
-                issue_comments = []
-        if isinstance(issue_comments, list):
-            for comentario in issue_comments:
-                if isinstance(comentario, dict) and comentario.get("body"):
-                    extraidos_comentario = extrair_artefatos_esperados_de_texto(
-                        str(comentario["body"])
-                    )
-                    if extraidos_comentario:
-                        esperados = extraidos_comentario
+                if extraidos_comentario:
+                    esperados = extraidos_comentario
 
     current_env_run = os.environ.get("GITHUB_RUN_ID", "").strip()
     ci_run_id: int | str = 0
@@ -1038,7 +1164,11 @@ def coletar_fontes_github(
         ci_exit_code = _exit_code_de_execucao_ci(
             run_data if isinstance(run_data, dict) else None
         )
-        jobs_data = _gh_api_get(f"repos/{repo_slug}/actions/runs/{run_id}/jobs?per_page=100")
+        jobs_data = {
+            "jobs": _gh_api_get_lista(
+                f"repos/{repo_slug}/actions/runs/{run_id}/jobs", chave="jobs"
+            )
+        }
         for job in jobs_data.get("jobs", []):
             if not isinstance(job, dict):
                 continue
@@ -1099,12 +1229,16 @@ def coletar_fontes_github(
 
         esperado_s = 0
         while True:
-            runs_data = _gh_api_get(
-                f"repos/{repo_slug}/actions/runs?head_sha={head_sha}&per_page=20"
+            runs_lista = _gh_api_get_lista(
+                f"repos/{repo_slug}/actions/runs?head_sha={head_sha}",
+                chave="workflow_runs",
             )
-            checks_data = _gh_api_get(
-                f"repos/{repo_slug}/commits/{head_sha}/check-runs?per_page=100"
+            checks_lista = _gh_api_get_lista(
+                f"repos/{repo_slug}/commits/{head_sha}/check-runs?filter=latest",
+                chave="check_runs",
             )
+            runs_data = {"workflow_runs": runs_lista}
+            checks_data = {"check_runs": checks_lista}
             if not head_sha or espera_s <= 0 or esperado_s >= espera_s:
                 break
             outros_runs_poll = _filtrar_outros_runs(runs_data)
@@ -1164,22 +1298,16 @@ def coletar_fontes_github(
             return (ts, cand_id, -idx)
 
         outros_runs = _filtrar_outros_runs(runs_data)
-        runs_concluidos = [
-            (idx, cand)
-            for idx, cand in enumerate(outros_runs)
-            if str(cand.get("status") or "").strip().lower() == "completed"
-        ]
-        if runs_concluidos:
-            escolhido = max(runs_concluidos, key=_chave_recencia_run)[1]
-            ci_run_id = int(escolhido.get("id") or 0)
-            ci_head_sha = str(escolhido.get("head_sha") or "").strip()
-            ci_exit_code = _exit_code_de_execucao_ci(escolhido)
-        elif outros_runs:
+        if outros_runs:
+            # Re-run: usa o run mais recente, mesmo que um anterior já tenha concluído.
             escolhido = max(enumerate(outros_runs), key=_chave_recencia_run)[1]
             ci_run_id = int(escolhido.get("id") or 0)
             ci_head_sha = str(escolhido.get("head_sha") or "").strip()
-            ci_exit_code = None
-            ci_em_andamento = True
+            if str(escolhido.get("status") or "").strip().lower() == "completed":
+                ci_exit_code = _exit_code_de_execucao_ci(escolhido)
+            else:
+                ci_exit_code = None
+                ci_em_andamento = True
         elif ha_outro_check_em_andamento:
             ci_exit_code = None
             ci_em_andamento = True
@@ -1263,8 +1391,10 @@ def coletar_fontes_github(
             f"-{int(pull.get('deletions') or 0)} "
             f"em {int(pull.get('changed_files') or 0)} arquivo(s)"
         ),
-        "custo_fixo_mensal_usd": base.get(
-            "custo_fixo_mensal_usd", _extrair_custo_fixo(pr_body)
+        "custo_fixo_mensal_usd": (
+            base["custo_fixo_mensal_usd"]
+            if "custo_fixo_mensal_usd" in base
+            else _extrair_custo_fixo(pr_body)
         ),
         "precheck": base.get("precheck") or _extrair_precheck(pr_body),
     }
@@ -1313,7 +1443,7 @@ def _main_avaliar(argv: list[str]) -> int:
         "--executor",
         required=False,
         default="humano",
-        help="Executor: antigravity, codex, claude ou humano",
+        help="Executor da missão (texto livre não vazio; ex.: antigravity, codex, claude, humano)",
     )
     parser.add_argument("--fontes", help="Arquivo JSON com as fontes offline")
     parser.add_argument(

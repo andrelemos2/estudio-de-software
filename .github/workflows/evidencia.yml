@@ -15,6 +15,9 @@ permissions:
   pull-requests: read
   checks: read
   actions: read
+concurrency:
+  group: evidence-gate-${{ github.event.pull_request.number || github.event.workflow_run.head_sha || github.ref }}
+  cancel-in-progress: true
 jobs:
   evidencia:
     if: github.event_name != 'workflow_run' || github.event.workflow_run.event == 'pull_request'
@@ -23,7 +26,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.pull_request.head.sha || github.event.workflow_run.head_sha }}
+          # pull_request e review leem o head do PR; workflow_run usa o commit
+          # da branch padrão para não executar código do head com o token do job.
+          ref: ${{ github.event_name == 'workflow_run' && github.event.repository.default_branch || github.event.pull_request.head.sha }}
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
@@ -45,7 +50,10 @@ jobs:
             export PULLS_JSON
           fi
           python3 - <<'PY'
-          import json, os, re
+          import json, os, re, sys
+
+          sys.path.insert(0, "scripts")
+          import evidencia_gate
 
           pr_num = os.environ.get("PR_NUMBER", "").strip()
           body = os.environ.get("PR_BODY") or ""
@@ -76,20 +84,34 @@ jobs:
           m_explicit = re.search(r"\b([1-9][0-9]*-t[1-9][0-9]*)\b", body)
           if m_explicit:
               mission_id = m_explicit.group(1)
+              issue = mission_id.split("-t", 1)[0]
           else:
-              m_issue = (
-                  re.search(r"(?:Ref|Closes|Fixes|Issue)\s+#([1-9][0-9]*)", body, re.I)
-                  or re.search(r"(?:^|/)([1-9][0-9]*)-", ref)
-              )
-              issue = m_issue.group(1) if m_issue else pr_num
+              issue_num = evidencia_gate.extrair_numero_issue_do_pr(body, ref)
+              if issue_num is None:
+                  print(
+                      "Não foi possível resolver a issue da missão no corpo do PR "
+                      "nem no nome da branch; o número do PR não é usado como fallback."
+                  )
+                  raise SystemExit(1)
+              issue = str(issue_num)
               m_tent = re.search(r"tentativa\s*[:=]?\s*([1-9][0-9]*)", body, re.I)
               tentativa = m_tent.group(1) if m_tent else "1"
               mission_id = f"{issue}-t{tentativa}"
 
-          m_exec = re.search(
-              r"Executor\s*:\s*(antigravity|codex|claude|humano)\b", body, re.I
-          )
-          executor = m_exec.group(1).lower() if m_exec else "humano"
+          if str(issue) == str(pr_num):
+              print(
+                  f"A referência #{issue} coincide com o próprio PR #{pr_num}; "
+                  "artefatos esperados precisam vir de uma issue, não do PR."
+              )
+              raise SystemExit(1)
+
+          m_exec = re.search(r"Executor\s*:\s*(.+)$", body, re.I | re.M)
+          executor_bruto = m_exec.group(1).strip().strip("`") if m_exec else "humano"
+          try:
+              executor = evidencia_gate.validar_executor(executor_bruto or "humano")
+          except ValueError as exc:
+              print(f"Executor inválido: {exc}")
+              raise SystemExit(1)
 
           with open(os.environ["GITHUB_ENV"], "a", encoding="utf-8") as env_file:
               env_file.write(f"PR_NUMBER={pr_num}\n")
@@ -155,6 +177,8 @@ jobs:
         if: always() && env.SKIP != '1'
         with:
           name: evidencia-pr-${{ env.PR_NUMBER || github.event.pull_request.number || 'erro' }}
-          path: ${{ runner.temp }}/evidencia/evidencia-*.json
+          path: |
+            ${{ runner.temp }}/evidencia/evidencia-*.json
+            ${{ runner.temp }}/evidencia/ledger-*.json
           if-no-files-found: ignore
           retention-days: 30
