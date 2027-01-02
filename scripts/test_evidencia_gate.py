@@ -621,9 +621,11 @@ class EvidenciaGateTests(unittest.TestCase):
                 text=True,
                 check=False,
             )
-            # Bot não conta como humano: aprovação humana fica pendente (não aprovada),
-            # mas a evidência técnica passou, então o gate no CI sai com código 0.
-            self.assertEqual(proc.returncode, 0, msg=proc.stderr or proc.stdout)
+            # Bot não conta como humano: aprovação humana fica pendente e o check
+            # do CI sai em não-sucesso, mesmo com evidência técnica ok.
+            self.assertEqual(proc.returncode, 1, msg=proc.stderr or proc.stdout)
+            self.assertIn("NAO_SUCESSO", proc.stderr)
+            self.assertIn("PENDENTE_APROVACAO_HUMANA", proc.stderr)
             ev = json.loads(arq_saida.read_text(encoding="utf-8"))
             self.assertTrue(ev["evidencia_tecnica"]["ok"])
             self.assertEqual(ev["evidencia_tecnica"]["status"], "ok")
@@ -1053,7 +1055,9 @@ class EvidenciaGateTests(unittest.TestCase):
                 text=True,
                 check=False,
             )
-            self.assertEqual(proc.returncode, 0, msg=proc.stderr or proc.stdout)
+            self.assertEqual(proc.returncode, 1, msg=proc.stderr or proc.stdout)
+            self.assertIn("NAO_SUCESSO", proc.stderr)
+            self.assertIn("execucao_em_andamento", proc.stderr)
             ev = json.loads(saida.read_text(encoding="utf-8"))
             self.assertTrue(ev["evidencia_tecnica"]["ok"])
             self.assertFalse(ev["aprovada"])
@@ -1218,6 +1222,12 @@ class EvidenciaGateTests(unittest.TestCase):
         )
         self.assertIsNotNone(padrao_permissao_escrita.search("  contents: write\n"))
         self.assertIsNotNone(padrao_permissao_escrita.search("permissions: write-all\n"))
+        self.assertNotIn("--ledger", wf)
+        self.assertNotIn("ledger-", wf)
+        self.assertIn("não-sucesso", wf)
+        self.assertIn("não-sucesso", texto_doc)
+        self.assertIn("não** depende de estado entre runs", texto_doc)
+        self.assertIn("NAO_SUCESSO", texto_doc)
 
     def _rodar_github(
         self,
@@ -1321,7 +1331,9 @@ class EvidenciaGateTests(unittest.TestCase):
             )
             saida = tmp_path / "ev-autor.json"
             proc = self._rodar_github(tmp_path, fake_gh, chamadas_log, saida)
-            self.assertEqual(proc.returncode, 0, msg=proc.stderr or proc.stdout)
+            self.assertEqual(proc.returncode, 1, msg=proc.stderr or proc.stdout)
+            self.assertIn("NAO_SUCESSO", proc.stderr)
+            self.assertIn("parecer_ego_pendente", proc.stderr)
             ev = json.loads(saida.read_text(encoding="utf-8"))
             self.assertEqual(ev["ego"]["veredito"], "AUSENTE")
             self.assertFalse(ev["ego"]["aprovado"])
@@ -1512,12 +1524,237 @@ class EvidenciaGateTests(unittest.TestCase):
             )
             saida = tmp_path / "ev-rerun.json"
             proc = self._rodar_github(tmp_path, fake_gh, chamadas_log, saida)
-            self.assertEqual(proc.returncode, 0, msg=proc.stderr or proc.stdout)
+            self.assertEqual(proc.returncode, 1, msg=proc.stderr or proc.stdout)
+            self.assertIn("NAO_SUCESSO", proc.stderr)
             ev = json.loads(saida.read_text(encoding="utf-8"))
             self.assertTrue(ev["evidencia_tecnica"]["ok"])
             self.assertIsNone(ev["execucao"]["exit_code"])
             self.assertIn("execucao_em_andamento", ev["motivos_reprovacao"])
             self.assertEqual(ev["status"], "PENDENTE_APROVACAO_HUMANA")
+            validar_contra_schema(ev, SCHEMA)
+
+    def test_check_pendente_sai_em_nao_sucesso(self) -> None:
+        fontes = fontes_caso_feliz()
+        fontes["ci"]["checks"][0] = {
+            "nome": "validate",
+            "conclusao": "in_progress",
+            "obrigatorio": True,
+        }
+        with tempfile.TemporaryDirectory() as tmp:
+            arq_fontes = Path(tmp) / "fontes.json"
+            arq_saida = Path(tmp) / "evidencia-36-t1.json"
+            arq_fontes.write_text(json.dumps(fontes), encoding="utf-8")
+            proc = subprocess.run(
+                [
+                    sys.executable,
+                    str(ROOT / "scripts" / "evidencia_gate.py"),
+                    "--mission-id",
+                    "36-t1",
+                    "--executor",
+                    "antigravity",
+                    "--fontes",
+                    str(arq_fontes),
+                    "--saida",
+                    str(arq_saida),
+                ],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(proc.returncode, 1, msg=proc.stderr or proc.stdout)
+            self.assertIn("NAO_SUCESSO", proc.stderr)
+            self.assertIn("check_obrigatorio_pendente", proc.stderr)
+            ev = json.loads(arq_saida.read_text(encoding="utf-8"))
+            self.assertFalse(ev["aprovada"])
+            self.assertEqual(ev["status"], "PENDENTE_APROVACAO_HUMANA")
+            self.assertIn("check_obrigatorio_pendente", ev["motivos_reprovacao"])
+            validar_contra_schema(ev, SCHEMA)
+
+        fontes_ego = fontes_caso_feliz()
+        fontes_ego["ego"] = {"veredito": "AUSENTE", "commit_avaliado": ""}
+        with tempfile.TemporaryDirectory() as tmp:
+            arq_fontes = Path(tmp) / "fontes.json"
+            arq_saida = Path(tmp) / "evidencia-ego.json"
+            arq_fontes.write_text(json.dumps(fontes_ego), encoding="utf-8")
+            proc = subprocess.run(
+                [
+                    sys.executable,
+                    str(ROOT / "scripts" / "evidencia_gate.py"),
+                    "--mission-id",
+                    "36-t1",
+                    "--executor",
+                    "antigravity",
+                    "--fontes",
+                    str(arq_fontes),
+                    "--saida",
+                    str(arq_saida),
+                ],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(proc.returncode, 1, msg=proc.stderr or proc.stdout)
+            self.assertIn("parecer_ego_pendente", proc.stderr)
+
+    def test_ci_recalcula_evidencia_sem_ledger_entre_runs(self) -> None:
+        wf = (ROOT / ".github" / "workflows" / "evidencia.yml").read_text(encoding="utf-8")
+        self.assertNotIn("--ledger", wf)
+        self.assertNotIn("download-artifact", wf)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            arq_fontes = Path(tmp) / "fontes.json"
+            arq_fontes.write_text(json.dumps(fontes_caso_feliz()), encoding="utf-8")
+            saidas = []
+            for idx in (1, 2):
+                arq_saida = Path(tmp) / f"evidencia-run-{idx}.json"
+                proc = subprocess.run(
+                    [
+                        sys.executable,
+                        str(ROOT / "scripts" / "evidencia_gate.py"),
+                        "--mission-id",
+                        "36-t1",
+                        "--executor",
+                        "antigravity",
+                        "--fontes",
+                        str(arq_fontes),
+                        "--saida",
+                        str(arq_saida),
+                    ],
+                    capture_output=True,
+                    text=True,
+                    check=False,
+                )
+                self.assertEqual(proc.returncode, 0, msg=proc.stderr or proc.stdout)
+                ev = json.loads(arq_saida.read_text(encoding="utf-8"))
+                self.assertEqual(ev["idempotencia"]["status_operacao"], "sem_ledger")
+                self.assertTrue(ev["aprovada"])
+                saidas.append(ev)
+            self.assertEqual(saidas[0]["status"], saidas[1]["status"])
+            self.assertEqual(saidas[0]["github"]["head_sha"], saidas[1]["github"]["head_sha"])
+
+    def test_artefatos_esperados_fora_de_lista_markdown(self) -> None:
+        paragrafo = (
+            "## Artefatos esperados\n\n"
+            "Os entregáveis são `scripts/evidencia_gate.py` e `docs/evidencia.md`.\n"
+        )
+        nomes_paragrafo = [
+            item["nome"]
+            for item in evidencia_gate.extrair_artefatos_esperados_de_texto(paragrafo)
+        ]
+        self.assertEqual(
+            nomes_paragrafo,
+            ["scripts/evidencia_gate.py", "docs/evidencia.md"],
+        )
+
+        bloco = (
+            "## Artefatos esperados\n\n"
+            "```\n"
+            "scripts/evidencia_gate.py\n"
+            "scripts/test_evidencia_gate.py\n"
+            "```\n"
+        )
+        nomes_bloco = [
+            item["nome"]
+            for item in evidencia_gate.extrair_artefatos_esperados_de_texto(bloco)
+        ]
+        self.assertEqual(
+            nomes_bloco,
+            ["scripts/evidencia_gate.py", "scripts/test_evidencia_gate.py"],
+        )
+
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            fake_gh, chamadas_log = _criar_fake_gh(
+                tmp_path,
+                issue_body=paragrafo,
+                pr_files=[
+                    {
+                        "filename": "scripts/evidencia_gate.py",
+                        "sha": "abcd1234",
+                        "status": "added",
+                    },
+                    {
+                        "filename": "docs/evidencia.md",
+                        "sha": "efgh5678",
+                        "status": "added",
+                    },
+                ],
+            )
+            saida = tmp_path / "ev-paragrafo.json"
+            proc = self._rodar_github(tmp_path, fake_gh, chamadas_log, saida)
+            self.assertEqual(proc.returncode, 0, msg=proc.stderr or proc.stdout)
+            ev = json.loads(saida.read_text(encoding="utf-8"))
+            esperados = [a["nome"] for a in ev["execucao"]["artefatos_esperados"]]
+            self.assertEqual(
+                esperados,
+                ["scripts/evidencia_gate.py", "docs/evidencia.md"],
+            )
+            self.assertTrue(ev["aprovada"])
+            validar_contra_schema(ev, SCHEMA)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            fake_gh, chamadas_log = _criar_fake_gh(
+                tmp_path,
+                issue_body=bloco,
+                pr_files=[
+                    {
+                        "filename": "scripts/evidencia_gate.py",
+                        "sha": "abcd1234",
+                        "status": "added",
+                    },
+                    {
+                        "filename": "scripts/test_evidencia_gate.py",
+                        "sha": "ijkl9012",
+                        "status": "added",
+                    },
+                ],
+            )
+            saida = tmp_path / "ev-bloco.json"
+            proc = self._rodar_github(tmp_path, fake_gh, chamadas_log, saida)
+            self.assertEqual(proc.returncode, 0, msg=proc.stderr or proc.stdout)
+            ev = json.loads(saida.read_text(encoding="utf-8"))
+            esperados = [a["nome"] for a in ev["execucao"]["artefatos_esperados"]]
+            self.assertEqual(
+                esperados,
+                ["scripts/evidencia_gate.py", "scripts/test_evidencia_gate.py"],
+            )
+            self.assertTrue(ev["aprovada"])
+            validar_contra_schema(ev, SCHEMA)
+
+    def test_precheck_aceita_quarta_linha_mandante_do_pr_42(self) -> None:
+        corpo_pr_42 = (
+            "PR Draft para revisão Neo + Ego. Refere-se à #36.\n\n"
+            "## Pré-check\n"
+            "1. CI: aguardando checks neste head.\n"
+            "2. Zero diff em infra/custo fixo: sem mudança em infra, workflows ou custo fixo.\n"
+            "3. Testes locais: `python3 -m pytest scripts/` (17 passed), "
+            "`scripts/validate_agents.py`, `evals/bracos.py --check`, "
+            "`scripts/test_permissoes_mcp.py` (10 testes) e "
+            "`scripts/test_adocao_segura.py` (7 testes).\n"
+            "4. Mandante (modo só registro): @andrelemos2 (declarado no corpo do PR/issue) | "
+            "executor: declarado | credencial: sessão do gh do mandante, escopo declarado, "
+            "sem valor | fonte: GitHub prova o autor do commit/PR; executor e escopo são declarados.\n\n"
+            f"Avaliação: APROVADA\nCommit avaliado: {HEAD_SHA}\n"
+            "Custo fixo: US$ 0/mês\n"
+        )
+        precheck = evidencia_gate._extrair_precheck(corpo_pr_42)
+        self.assertEqual(len(precheck), 4)
+        self.assertTrue(precheck[3].startswith("Mandante"))
+        self.assertIn("modo só registro", precheck[3])
+        self.assertIn("@andrelemos2", precheck[3])
+
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            fake_gh, chamadas_log = _criar_fake_gh(tmp_path, pr_body=corpo_pr_42)
+            saida = tmp_path / "ev-mandante-42.json"
+            proc = self._rodar_github(tmp_path, fake_gh, chamadas_log, saida)
+            self.assertEqual(proc.returncode, 0, msg=proc.stderr or proc.stdout)
+            ev = json.loads(saida.read_text(encoding="utf-8"))
+            self.assertEqual(len(ev["precheck"]), 4)
+            self.assertTrue(ev["precheck"][3].startswith("Mandante"))
+            self.assertIn("modo só registro", ev["precheck"][3])
+            self.assertTrue(ev["aprovada"])
             validar_contra_schema(ev, SCHEMA)
 
 

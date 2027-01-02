@@ -374,14 +374,48 @@ def _normalizar_produzidos(produzidos_raw: Any) -> tuple[list[dict[str, str]], b
     return normalizados, True
 
 
+def _parece_caminho_artefato(nome: str) -> bool:
+    candidato = (nome or "").strip().strip("`").strip()
+    if not candidato or " " in candidato or candidato.startswith(("http://", "https://")):
+        return False
+    return "/" in candidato or bool(re.search(r"\.[A-Za-z0-9]{1,8}$", candidato))
+
+
+def _artefatos_de_trecho_livre(trecho: str) -> list[dict[str, str | None]]:
+    """Lê caminhos em crases, linhas soltas ou bloco de código sem lista Markdown."""
+    itens: list[dict[str, str | None]] = []
+    vistos: set[str] = set()
+
+    def _guardar(nome: str) -> None:
+        limpo = nome.strip().strip("`").strip().rstrip(".,;:")
+        if not limpo or limpo in vistos or not _parece_caminho_artefato(limpo):
+            return
+        vistos.add(limpo)
+        itens.append({"nome": limpo, "sha": None})
+
+    for crase in re.findall(r"`([^`]+)`", trecho):
+        _guardar(crase)
+    for linha in trecho.splitlines():
+        bruto = linha.strip()
+        if not bruto or bruto.startswith(("```", "<!--", "#")):
+            continue
+        m_item = re.match(r"^(?:[-*+]|[0-9]+[.)])\s+(?:\[[ xX]\]\s+)?(.+)$", bruto)
+        if m_item:
+            bruto = m_item.group(1).strip()
+        _guardar(bruto.split()[0] if bruto else "")
+    return itens
+
+
 def extrair_artefatos_esperados_de_texto(texto: str) -> list[dict[str, str | None]]:
     """Extrai artefatos esperados declarados em seção Markdown ou bloco JSON.
 
     Aceita:
     1. Seção `## Artefatos esperados` com itens de lista (`-`, `*`, `+`, `1.`),
        com ou sem crases;
-    2. Bloco JSON cercado (```json ... ```) contendo `"artefatos_esperados"`;
-    3. Documento JSON puro (objeto com `"artefatos_esperados"` ou lista).
+    2. Na mesma seção, parágrafo com caminhos em code spans e bloco de código
+       com um caminho por linha;
+    3. Bloco JSON cercado (```json ... ```) contendo `"artefatos_esperados"`;
+    4. Documento JSON puro (objeto com `"artefatos_esperados"` ou lista).
     """
     if not isinstance(texto, str) or not texto.strip():
         return []
@@ -449,12 +483,24 @@ def extrair_artefatos_esperados_de_texto(texto: str) -> list[dict[str, str | Non
         corpo_secao = restante[: prox_titulo.start()] if prox_titulo else restante
 
         em_bloco_codigo = False
+        bloco_atual: list[str] = []
         for linha in corpo_secao.splitlines():
             if linha.strip().startswith("```"):
-                em_bloco_codigo = not em_bloco_codigo
+                if em_bloco_codigo:
+                    conteudo_bloco = "\n".join(bloco_atual).strip()
+                    if conteudo_bloco and not conteudo_bloco.lstrip().startswith(("{", "[")):
+                        _adicionar(_artefatos_de_trecho_livre(conteudo_bloco))
+                    bloco_atual = []
+                    em_bloco_codigo = False
+                else:
+                    em_bloco_codigo = True
+                    bloco_atual = []
                 continue
             if em_bloco_codigo:
+                bloco_atual.append(linha)
                 continue
+            if "`" in linha:
+                _adicionar(_artefatos_de_trecho_livre(linha))
             m_item = re.match(
                 r"^\s*(?:[-*+]|[0-9]+[.)])\s+(?:\[[ xX]\]\s+)?(.+?)\s*$",
                 linha,
@@ -1533,7 +1579,20 @@ def _main_avaliar(argv: list[str]) -> int:
         f"humana={evidencia['aprovacao_humana']['estado']}, "
         f"motivos={','.join(evidencia['motivos_reprovacao']) or 'nenhum'})"
     )
-    return 0 if evidencia["evidencia_tecnica"]["ok"] else 1
+    # Check verde só com evidência completa e aprovada. Pendente ou incompleta
+    # sai com código != 0 para o check do CI não ficar verde.
+    if evidencia["aprovada"]:
+        return 0
+    motivos = ",".join(evidencia["motivos_reprovacao"]) or "aprovacao_humana_pendente"
+    print(
+        "NAO_SUCESSO: evidência pendente, incompleta ou reprovada; "
+        f"status={evidencia['status']}; "
+        f"tecnica={evidencia['evidencia_tecnica']['status']}; "
+        f"humana={evidencia['aprovacao_humana']['estado']}; "
+        f"motivos={motivos}",
+        file=sys.stderr,
+    )
+    return 1
 
 
 def main(argv: list[str] | None = None) -> int:
