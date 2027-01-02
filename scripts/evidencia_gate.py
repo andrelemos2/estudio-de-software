@@ -1066,32 +1066,37 @@ def _extrair_custo_fixo(texto: str) -> float | None:
 
 
 def _extrair_precheck(texto: str) -> list[str]:
-    m = re.search(
-        r"(?:pr[ée]-check[^\n]*\n)((?:\s*[-*0-9.]+\s+.+\n?){1,8})",
-        texto,
-        re.IGNORECASE,
+    """Lê as linhas da seção Markdown de pré-check.
+
+    A busca ancora no título (`## Pré-check` e equivalentes), não na primeira
+    menção da palavra no corpo. Sem essa seção, devolve lista vazia para o
+    gate reprovar com `precheck_ausente`.
+    """
+    if not isinstance(texto, str) or not texto.strip():
+        return []
+    padrao = re.compile(
+        r"^(#{1,6})\s*Pr[eé]-check\b.*$",
+        re.IGNORECASE | re.MULTILINE,
     )
-    if m:
-        linhas = [
-            re.sub(r"^\s*[-*0-9.]+\s+", "", ln).strip()
-            for ln in m.group(1).splitlines()
-            if ln.strip()
-        ]
-        if linhas:
-            return linhas
-    linhas_gerais = [
-        ln.strip()
-        for ln in texto.splitlines()
-        if ln.strip() and not ln.strip().startswith(("<!--", "#"))
-    ]
-    if not linhas_gerais:
-        return ["PR lido via GitHub API"]
-    escolhidas = linhas_gerais[:3]
-    for ln in linhas_gerais:
-        limpa = re.sub(r"^\s*[-*0-9.]+\s+", "", ln).strip()
-        if re.match(r"Mandante\b", limpa, re.IGNORECASE) and limpa not in escolhidas:
-            escolhidas.append(limpa)
-    return escolhidas
+    match = padrao.search(texto)
+    if not match:
+        return []
+    nivel = len(match.group(1))
+    restante = texto[match.end() :]
+    prox_titulo = re.search(rf"^#{{1,{nivel}}}\s+\S", restante, re.MULTILINE)
+    corpo = restante[: prox_titulo.start()] if prox_titulo else restante
+    linhas: list[str] = []
+    for ln in corpo.splitlines():
+        m_item = re.match(
+            r"^\s*(?:[-*+]|[0-9]+[.)])\s+(?:\[[ xX]\]\s+)?(.+?)\s*$",
+            ln,
+        )
+        if not m_item:
+            continue
+        conteudo = m_item.group(1).strip()
+        if conteudo and not conteudo.startswith("<!--"):
+            linhas.append(conteudo)
+    return linhas
 
 
 def _exit_code_de_execucao_ci(run_obj: dict[str, Any] | None) -> int | None:

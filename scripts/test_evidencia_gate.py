@@ -220,7 +220,7 @@ def _criar_fake_gh(
         "elif ep.split('?',1)[0].endswith('/pulls/37'):\n"
         "    corpo = dados.get('pr_body')\n"
         "    if not corpo:\n"
-        "        corpo = ('Ref #36\\nCusto fixo: US$ 0/mês\\nPré-check:\\n- Escopo ok\\n- Risco 3\\n- Sem segredo\\n'\n"
+        "        corpo = ('Ref #36\\nCusto fixo: US$ 0/mês\\n## Pré-check\\n- Escopo ok\\n- Risco 3\\n- Sem segredo\\n'\n"
         "                 + f'Avaliação: APROVADA\\nCommit avaliado: {sha}\\n')\n"
         "    print(json.dumps({'number': 37, 'head': {'sha': sha}, 'merged': False,\n"
         "        'merged_by': None, 'additions': 120, 'deletions': 0, 'changed_files': 1,\n"
@@ -1202,6 +1202,7 @@ class EvidenciaGateTests(unittest.TestCase):
             "runs-on: ubuntu-latest",
             "concurrency:",
             "cancel-in-progress: true",
+            "github.event.workflow_run.pull_requests[0].number",
         ):
             self.assertIn(exigido, wf)
         self.assertIn(
@@ -1301,7 +1302,7 @@ class EvidenciaGateTests(unittest.TestCase):
                 tmp_path,
                 pr_body=(
                     "Ref #36\nCusto fixo: US$ 0/mês\n"
-                    "Pré-check:\n- Escopo ok\n- Risco 3\n- Sem segredo\n"
+                    "## Pré-check\n- Escopo ok\n- Risco 3\n- Sem segredo\n"
                 ),
                 reviews=[
                     {
@@ -1465,7 +1466,7 @@ class EvidenciaGateTests(unittest.TestCase):
 
         self.assertIsNone(evidencia_gate._extrair_custo_fixo("PR sem custo declarado"))
         precheck = evidencia_gate._extrair_precheck(
-            "Pré-check:\n"
+            "## Pré-check\n"
             "1. CI verde\n"
             "2. Zero diff em infra\n"
             "3. Testes locais\n"
@@ -1480,7 +1481,7 @@ class EvidenciaGateTests(unittest.TestCase):
                 tmp_path,
                 pr_body=(
                     "Ref #36\n"
-                    "Pré-check:\n"
+                    "## Pré-check\n"
                     "- Escopo ok\n"
                     "- Risco 3\n"
                     "- Sem segredo\n"
@@ -1756,6 +1757,75 @@ class EvidenciaGateTests(unittest.TestCase):
             self.assertIn("modo só registro", ev["precheck"][3])
             self.assertTrue(ev["aprovada"])
             validar_contra_schema(ev, SCHEMA)
+
+    def test_precheck_le_corpo_real_do_pr_42(self) -> None:
+        fixture = ROOT / "scripts" / "fixtures" / "pr-42-body.md"
+        corpo = fixture.read_text(encoding="utf-8")
+        self.assertIn("4ª linha do pré-check:", corpo)
+        self.assertLess(corpo.index("4ª linha do pré-check:"), corpo.index("## Pré-check"))
+
+        precheck = evidencia_gate._extrair_precheck(corpo)
+        self.assertEqual(len(precheck), 4)
+        self.assertTrue(precheck[0].startswith("CI verde:"))
+        self.assertTrue(precheck[1].startswith("Zero diff em infra/custo fixo:"))
+        self.assertTrue(precheck[2].startswith("Testes locais:"))
+        self.assertTrue(precheck[3].startswith("Mandante"))
+        self.assertIn("modo só registro", precheck[3])
+        self.assertNotIn("docs/identidade-por-pessoa.md", precheck[0])
+
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            fake_gh, chamadas_log = _criar_fake_gh(tmp_path, pr_body=corpo)
+            saida = tmp_path / "ev-pr42-real.json"
+            proc = self._rodar_github(tmp_path, fake_gh, chamadas_log, saida)
+            ev = json.loads(saida.read_text(encoding="utf-8"))
+            self.assertEqual(len(ev["precheck"]), 4)
+            self.assertTrue(ev["precheck"][3].startswith("Mandante"))
+            self.assertNotIn("precheck_ausente", ev["motivos_reprovacao"])
+            validar_contra_schema(ev, SCHEMA)
+            # O corpo real do #42 não traz parecer do Ego neste recorte; o
+            # importante aqui é o pré-check extraído, não o código de saída.
+            self.assertIn(proc.returncode, (0, 1))
+
+    def test_precheck_ausente_quando_secao_nao_existe(self) -> None:
+        self.assertEqual(
+            evidencia_gate._extrair_precheck(
+                "Ref #36\nCusto fixo: US$ 0/mês\n- Escopo ok\n- Risco 3\n"
+            ),
+            [],
+        )
+        self.assertEqual(evidencia_gate._extrair_precheck(""), [])
+        self.assertEqual(
+            evidencia_gate._extrair_precheck("Pré-check:\n- Escopo ok\n- Risco 3\n"),
+            [],
+        )
+
+        fontes = fontes_caso_feliz()
+        fontes["precheck"] = []
+        ev = evidencia_gate.avaliar_evidencia("36-t1", "antigravity", fontes)
+        self.assertFalse(ev["evidencia_tecnica"]["ok"])
+        self.assertIn("precheck_ausente", ev["motivos_reprovacao"])
+        validar_contra_schema(ev, SCHEMA)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            fake_gh, chamadas_log = _criar_fake_gh(
+                tmp_path,
+                pr_body=(
+                    "Ref #36\nCusto fixo: US$ 0/mês\n"
+                    "Resumo sem seção de pré-check.\n"
+                    "- item do diff que não é pré-check\n"
+                    f"Avaliação: APROVADA\nCommit avaliado: {HEAD_SHA}\n"
+                ),
+            )
+            saida = tmp_path / "ev-sem-precheck.json"
+            proc = self._rodar_github(tmp_path, fake_gh, chamadas_log, saida)
+            self.assertEqual(proc.returncode, 1, msg=proc.stderr or proc.stdout)
+            ev_gh = json.loads(saida.read_text(encoding="utf-8"))
+            self.assertEqual(ev_gh["precheck"], [])
+            self.assertIn("precheck_ausente", ev_gh["motivos_reprovacao"])
+            self.assertNotIn("PR lido via GitHub API", ev_gh["precheck"])
+            validar_contra_schema(ev_gh, SCHEMA)
 
 
 if __name__ == "__main__":
